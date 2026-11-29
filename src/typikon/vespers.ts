@@ -230,7 +230,9 @@ export function buildVespers(ctx: DayContext): Service {
   const dayRef = (...path: string[]) => (doxSource ? feastRef(doxSource, ctx, 'Εσπερινός', ...path) : menaionRef(ctx, 'Εσπερινός', ...path));
 
   // 6. Αναγνώσματα: με το κείμενο από τη βάση, αλλιώς μόνο οι παραπομπές των δικών μας εγγραφών.
-  const impReadings = (dayTexts?.vespers?.readings?.length ? dayTexts : seasonTexts)?.vespers?.readings?.filter((rd) => rd.label);
+  // Τα αναγνώσματα της ίδιας της ημέρας (όχι της εορτής στα μεθέορτα): Μηναίο της ημέρας, εορτή, ή περίοδος.
+  const ownDay = f.main || f.saint ? dayTexts : menaionDay(ctx);
+  const impReadings = (ownDay?.vespers?.readings?.length ? ownDay : seasonTexts)?.vespers?.readings?.filter((rd) => rd.label);
   const readSrc = [f.main, f.saint, f.afterfeast?.apodosis ? f.afterfeast.feast : null].find((x) => x?.readings?.vespers?.length);
   if (impReadings?.length) {
     const rb: Block[] = [];

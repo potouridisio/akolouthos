@@ -250,7 +250,8 @@ function vespers(items, from, to) {
     if (!/Ανάγνωσμα/.test(h) || /Εις τ[ηή]ν Λιτήν/.test(h)) continue;
     let title = M(h).replace(/\.$/, '');
     let j = i + 1;
-    if (items[j]?.kind === 'red' && /^\(/.test(items[j].text)) {
+    // Η παραπομπή «(Κεφ. …)» μπορεί να είναι κόκκινη ή απλό σύντομο κείμενο.
+    if ((items[j]?.kind === 'red' || (items[j]?.kind === 'text' && !items[j].red && items[j].text.length < 60)) && /^\(/.test(items[j].text.trim())) {
       title += ` ${M(items[j].text)}`;
       j++;
     }
