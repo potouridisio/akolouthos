@@ -11,11 +11,12 @@ interface Props {
   onTap: () => void;
 }
 
-const HERE = 'bg-here outline-2 outline-gold-line';
+// Το περίγραμμα υπάρχει πάντα (διάφανο), ώστε να αλλάζει ομαλά μόνο το χρώμα του.
+const HERE = 'bg-here outline-gold-line';
 
 /** Σταθερό κείμενο ή τυπική διάταξη. */
 export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) {
-  const base = `m-0 rounded-md px-1.5 py-1 ${MOTION}`;
+  const base = `m-0 rounded-md px-1.5 py-1 outline-2 outline-transparent ${MOTION}`;
   if (block.kind === 'rubric') {
     return (
       <p

@@ -23,8 +23,8 @@ export function VariableBlock({ block, id, code, here, checkMode, text, onTap }:
       data-code={code}
       data-book={refText(block.ref)}
       onClick={onTap}
-      className={`my-3 rounded-2xl border border-gold-line px-4 py-3 shadow-sm ${MOTION} ${
-        here ? 'bg-here outline-2 outline-gold-line' : 'bg-gold-bg'
+      className={`my-3 rounded-2xl border border-gold-line px-4 py-3 shadow-sm outline-2 outline-transparent ${MOTION} ${
+        here ? 'bg-here outline-gold-line' : 'bg-gold-bg'
       }`}
     >
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5 font-sans">

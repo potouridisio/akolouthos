@@ -26,7 +26,7 @@ import { OCTOECHOS } from '../data/octoechos';
 import { asTone, formatLong, RANK_ORDER, rankValue, toneName } from '../calendar';
 import { eveName, feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
-import { expandStichera, interleave, versesRubric, type StichiraGroup } from './stichera';
+import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
 import { sundayOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { feastTexts, joined, menaionDay, seasonDay, texts } from './sources';
 
@@ -65,7 +65,9 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
   const season = seasonDay(ctx);
 
   if (ctx.despotic && f.main) {
-    return [{ label: 'της εορτής', count: 8, ref: feastRef(f.main, ctx, ...place), texts: texts(feastTexts(f.main, ctx)?.vespers?.stichera, 8) }];
+    const fst = feastTexts(f.main, ctx)?.vespers?.stichera;
+    const n = rubricVerses(fst?.[0]?.label) ?? 8;
+    return [{ label: 'της εορτής', count: n, ref: feastRef(f.main, ctx, ...place), texts: repeatToFill(texts(fst, n), n) }];
   }
   if (ctx.isSunday) {
     const tone = ctx.tone;
@@ -82,11 +84,15 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
     ];
   }
   const top = Math.max(rankValue(f.main), rankValue(f.saint));
+  // Ο αριθμός των στίχων από το ίδιο το βιβλίο, αν τον ορίζει· αλλιώς κατά την τάξη της εορτής.
+  const fromBook = rubricVerses(st?.[0]?.label);
   if (top >= RANK_ORDER.polyeleos || f.main) {
-    return [{ label: menLabel.replace(/^· /, ''), count: 8, ref: menaion, texts: texts(st, 8) }];
+    const n = fromBook ?? 8;
+    return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: repeatToFill(texts(st, n), n) }];
   }
   if (top >= RANK_ORDER.doxology) {
-    return [{ label: menLabel.replace(/^· /, ''), count: 6, ref: menaion, texts: texts(st, 6) }];
+    const n = fromBook ?? 6;
+    return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: repeatToFill(texts(st, n), n) }];
   }
   const seasonLabel = ctx.period === 'ordinary' ? 'της Οκτωήχου' : ctx.period === 'pentecostarion' ? 'του Πεντηκοσταρίου' : 'του Τριωδίου';
   return [
@@ -203,10 +209,20 @@ export function buildVespers(ctx: DayContext): Service {
   for (const verse of pk.verses) entr.push(t(verse, 'St'), t(pk.text, 'X'));
   sections.push({ id: 'eisodos', title: 'Είσοδος · Φως ιλαρόν · Προκείμενο', blocks: entr });
 
-  // 6. Αναγνώσματα
+  // Παραπομπή σε θέση του Εσπερινού της ημέρας (εορτή/Άγιος ή Μηναίο).
+  const dayRef = (...path: string[]) => (doxSource ? feastRef(doxSource, ctx, 'Εσπερινός', ...path) : menaionRef(ctx, 'Εσπερινός', ...path));
+
+  // 6. Αναγνώσματα: με το κείμενο από τη βάση, αλλιώς μόνο οι παραπομπές των δικών μας εγγραφών.
+  const impReadings = (dayTexts?.vespers?.readings?.length ? dayTexts : seasonTexts)?.vespers?.readings?.filter((rd) => rd.label);
   const readSrc = [f.main, f.saint, f.afterfeast?.apodosis ? f.afterfeast.feast : null].find((x) => x?.readings?.vespers?.length);
-  if (readSrc?.readings?.vespers) {
-    const rb: Block[] = [r('Αναγνώσματα (Παλαιά Διαθήκη)')];
+  if (impReadings?.length) {
+    const rb: Block[] = [];
+    impReadings.forEach((rd, i) => {
+      rb.push(t('Σοφία.', 'D'), v(rd.label!, dayRef('Αναγνώσματα', `${i + 1}ο`), rd.text || undefined));
+    });
+    sections.push({ id: 'anagnosmata', title: 'Αναγνώσματα', blocks: rb });
+  } else if (readSrc?.readings?.vespers) {
+    const rb: Block[] = [];
     readSrc.readings.vespers.forEach((rd, i) => {
       rb.push(t('Σοφία.', 'D'), v(`Ανάγνωσμα ${i + 1}`, feastRef(readSrc, ctx, 'Εσπερινός', 'Αναγνώσματα', rd)));
     });
@@ -224,6 +240,19 @@ export function buildVespers(ctx: DayContext): Service {
     blocks: ek,
   });
 
+  // 7α. Λιτή (όπου τελείται): ιδιόμελα, δοξαστικό, θεοτοκίο.
+  const litySrc = dayTexts?.vespers?.lity?.length ? dayTexts : !doxSource ? seasonTexts : undefined;
+  const lity = litySrc?.vespers?.lity;
+  if (lity?.length) {
+    const lb: Block[] = [r('Όπου τελείται Λιτή, ψάλλονται τα ιδιόμελα.')];
+    lity.forEach((h, i) => lb.push(v(`Ιδιόμελο ${i + 1}/${lity.length}`, dayRef('Λιτή', `${i + 1}ο`), h.text)));
+    const ld = litySrc?.vespers?.lityDoxastikon;
+    const lt = litySrc?.vespers?.lityTheotokion;
+    if (ld) lb.push(t(DOXA, 'X'), v('Δοξαστικό της Λιτής', dayRef('Λιτή', 'Δόξα'), ld.text));
+    if (lt) lb.push(t(KAI_NYN, 'X'), v('Θεοτοκίο', dayRef('Λιτή', 'Θεοτοκίο'), lt.text));
+    sections.push({ id: 'lity', title: 'Λιτή', blocks: lb });
+  }
+
   // 8. Απόστιχα
   const ap: Block[] = [];
   if (ctx.despotic && f.main) {
@@ -237,7 +266,16 @@ export function buildVespers(ctx: DayContext): Service {
     ap.push(...interleave(APOSTICHA_VERSES_SUNDAY, st, false));
   } else if (ctx.festal && (f.main || f.saint)) {
     const src = (f.main ?? f.saint)!;
-    ap.push(v('Απόστιχα', feastRef(src, ctx, 'Εσπερινός', 'Απόστιχα'), joined(feastTexts(src, ctx)?.vespers?.aposticha), { note: 'Με τους στίχους του Μηναίου.' }));
+    const aps = feastTexts(src, ctx)?.vespers?.aposticha;
+    if (aps?.length) {
+      // Κάθε απόστιχο με τον στίχο του Μηναίου (το πρώτο ψάλλεται χωρίς στίχο).
+      aps.forEach((h, i) => {
+        if (h.verse) ap.push(t(h.verse, 'St'));
+        ap.push(v(`Απόστιχο ${i + 1}/${aps.length}`, feastRef(src, ctx, 'Εσπερινός', 'Απόστιχα', `${i + 1}ο`), h.text));
+      });
+    } else {
+      ap.push(v('Απόστιχα', feastRef(src, ctx, 'Εσπερινός', 'Απόστιχα'), undefined, { note: 'Με τους στίχους του Μηναίου.' }));
+    }
   } else {
     const st = expandStichera([
       {
@@ -268,7 +306,10 @@ export function buildVespers(ctx: DayContext): Service {
   ap.push(
     v(
       'Θεοτοκίο',
-      (isSatEve && ctx.tone) || apTheotokion ? seasonRef(ctx, eve(ctx), 'Απόστιχα', 'Θεοτοκίο') : menaionRef(ctx, 'Εσπερινός', 'Απόστιχα', 'Θεοτοκίο'),
+      // Η παραπομπή ακολουθεί το βιβλίο από το οποίο ήρθε το κείμενο.
+      isSatEve || (!ctx.festal && weekdayOctoechos(ctx)?.vespers.apostichaTheotokion)
+        ? seasonRef(ctx, eve(ctx), 'Απόστιχα', 'Θεοτοκίο')
+        : dayRef('Απόστιχα', 'Θεοτοκίο'),
       apTheotokion,
     ),
   );

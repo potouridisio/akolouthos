@@ -74,8 +74,27 @@ describe('Αριθμός στιχηρών στον Ψαλμό 140', () => {
     expect(stichCount(buildService('vespers', ctx), 'kekragarion')).toBe(10);
   });
   it('Εορτή: 8', () => {
-    expect(stichCount(buildService('vespers', buildDay(ymd(2026, 11, 30))), 'kekragarion')).toBe(8);
-    expect(stichCount(buildService('vespers', buildDay(ymd(2026, 12, 25))), 'kekragarion')).toBe(8);
+    expect(stichCount(buildService('vespers', buildDay(ymd(2026, 9, 8))), 'kekragarion')).toBe(8);
+  });
+  it('ο αριθμός στίχων από το Μηναίο: Αγίου Ανδρέα ς΄, τα 3 προσόμοια δευτερούντες', () => {
+    const s = buildService('vespers', buildDay(ymd(2026, 11, 30)));
+    expect(stichCount(s, 'kekragarion')).toBe(6);
+    const sec = s.sections.find((x) => x.id === 'kekragarion')!;
+    const txt = sec.blocks.filter((b) => b.kind === 'var' && b.label.startsWith('Στιχηρό')).map((b) => (b.kind === 'var' ? b.text?.slice(0, 20) : ''));
+    expect(txt.every(Boolean)).toBe(true);
+    expect(txt[0]).toBe(txt[1]);
+    expect(txt[2]).toBe(txt[3]);
+  });
+  it('Αγίου Ανδρέα: Λιτή, αναγνώσματα με κείμενο, απόστιχα με στίχους', () => {
+    const s = buildService('vespers', buildDay(ymd(2026, 11, 30)));
+    const sec = (id: string) => s.sections.find((x) => x.id === id);
+    expect(sec('lity')?.blocks.some((b) => b.kind === 'var' && b.text?.startsWith('Ο Πρωτόκλητος Μαθητής'))).toBe(true);
+    const rd = sec('anagnosmata')!.blocks.filter((b) => b.kind === 'var');
+    expect(rd).toHaveLength(3);
+    expect(rd.every((b) => b.kind === 'var' && (b.text?.length ?? 0) > 200)).toBe(true);
+    const ap = sec('aposticha')!.blocks;
+    expect(ap.some((b) => b.kind === 'text' && b.text.startsWith('Εις πάσαν την γην'))).toBe(true);
+    expect(ap.some((b) => b.kind === 'var' && b.text?.startsWith('Χαίροις ο λογικός ουρανός'))).toBe(true);
   });
   it('Καθημερινή: 6 (3 + 3)', () => {
     const ctx = buildDay(ymd(2026, 10, 13));

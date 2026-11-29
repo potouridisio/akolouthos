@@ -1,11 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/gfs-didot/greek-400.css';
-import '@fontsource/gfs-didot/latin-400.css';
-import '@fontsource/commissioner/greek-400.css';
-import '@fontsource/commissioner/greek-600.css';
-import '@fontsource/commissioner/latin-400.css';
-import '@fontsource/commissioner/latin-600.css';
+// Literata (κείμενα) και Inter (UI): μεταβλητές, με πλήρες πολυτονικό (greek-ext).
+import '@fontsource-variable/literata/wght.css';
+import '@fontsource-variable/literata/wght-italic.css';
+import '@fontsource-variable/inter/wght.css';
 import './styles.css';
 import App from './App';
 

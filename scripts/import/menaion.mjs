@@ -12,8 +12,29 @@ const RU_MONTHS = {
   июля: 7, августа: 8, сентября: 9, октября: 10, ноября: 11, декабря: 12,
 };
 
+const HEADING = /^(Απολυτ[ιί]κ[ιί]ο[νv]|Ωδή (?:στ|[αβγδεςζηθ])΄|Ήχος |Δόξα|Και ν[υύ]ν|Ή? ?Σταυροθεοτοκίον|Θεοτοκίον|Κοντάκιον|Ο Οίκος|Κάθισμα|Εξαποστειλάριον|Ο Ειρμός|Εις τους Αίνους|Απόστιχα|ΕΙΣ ΤΟΝ|ΕΝ ΤΩ)/;
+
+/**
+ * Μερικές σελίδες έχουν τις επικεφαλίδες ως απλό κείμενο: τις κάνουμε κόκκινες.
+ * Μετά από επικεφαλίδα, μια σύντομη γραμμή χωρίς τελική στίξη είναι το προσόμοιο (π.χ. «Ο υψωθείς εν τω Σταυρώ»).
+ */
+function promoteHeadings(items) {
+  return items.map((x, i) => {
+    if (x.kind !== 'text' || x.red) return x;
+    const t = x.text.trim();
+    if (t.length < 80 && HEADING.test(t)) return { kind: 'red', text: t };
+    // Προσόμοιο: μία σύντομη γραμμή αμέσως μετά από επικεφαλίδα ήχου, πριν από μακρύ ύμνο.
+    const prev = items[i - 1];
+    const next = items[i + 1];
+    const afterTone = prev && /^Ήχος /.test(prev.kind === 'text' ? prev.text.trim() : prev.text);
+    const beforeHymn = next && next.kind === 'text' && next.text.length > 60;
+    if (afterTone && beforeHymn && t.length < 40 && !/[.,·;!»]$/.test(t)) return { kind: 'red', text: t };
+    return x;
+  });
+}
+
 function monoItems(items) {
-  return items.map((x) => ({ ...x, text: toMonotonic(x.text), ...(x.red ? { red: toMonotonic(x.red) } : {}) }));
+  return promoteHeadings(items.map((x) => ({ ...x, text: toMonotonic(x.text), ...(x.red ? { red: toMonotonic(x.red) } : {}) })));
 }
 
 /** «Τη α΄ του μηνός… (1 сентября)» → «09-01» και ο ελληνικός τίτλος. */
@@ -79,7 +100,7 @@ for (const f of files) {
     continue;
   }
   const items = monoItems(parsePage(`${CACHE}/${f}`));
-  days[k.key] = { title: k.title, ...memoryOf(`${CACHE}/${f}`, items), ...parseDay(items, 'ΕΣΠΕΡΙΝΩ') };
+  days[k.key] = { title: k.title, ...memoryOf(`${CACHE}/${f}`, items), ...parseDay(items, 'ΕΣΠΕΡΙΝΩ', { preferFirst: true }) };
 }
 
 mkdirSync('src/data/imported', { recursive: true });

@@ -20,6 +20,7 @@ function findFrom(items, from, pred, to = items.length) {
 export function hymns(items, from, to) {
   const out = [];
   let label = null;
+  let verse = null;
   for (let i = from; i < to; i++) {
     const x = items[i];
     if (!x) continue;
@@ -27,15 +28,20 @@ export function hymns(items, from, to) {
       label = label ? `${label} · ${x.text}` : x.text;
       continue;
     }
-    if (isVerse(x)) continue;
+    if (isVerse(x)) {
+      // Ο στίχος (π.χ. «Στίχ. Εις πάσαν την γην…») μπαίνει πριν από τον επόμενο ύμνο.
+      verse = M(x.text.trim());
+      continue;
+    }
     if (x.kind === 'text' && x.red && x.text.length < 45) {
       label = `${label ? `${label} · ` : ''}${x.red} ${x.text}`.trim();
       continue;
     }
     const lab = x.red ? (label ? `${label} · ${x.red}` : x.red) : label;
     const text = M(x.text.replace(/^--\s*/, ''));
-    out.push(lab ? { text, label: L(lab) } : { text });
+    out.push({ text, ...(lab ? { label: L(lab) } : {}), ...(verse ? { verse } : {}) });
     label = null;
+    verse = null;
   }
   return out;
 }
@@ -164,7 +170,7 @@ function doxaKaiNyn(items, from, to) {
   return out;
 }
 
-const STOP_VESPERS = /^(Δόξα|Δοξαστικ|Κα[ιί] ν[υύ]ν|Θεοτοκίον|Είσοδος|Προκείμενον|Απόστιχα|Εις τ[οό]ν Στίχον|Απολυτίκιον|Εις τ[ηή]ν Λιτήν|.*Ανάγνωσμα)/;
+const STOP_VESPERS = /^(Δόξα|Δοξαστικ|Κα[ιί] ν[υύ]ν|Θεοτοκίον|Είσοδος|Προκείμενον|Απόστιχα|Εις τ[οό]ν Στίχον|Απολυτ[ιί]κ[ιί]ο[νv]|Εις τ[ηή]ν Λιτήν|.*Ανάγνωσμα)/;
 
 function vespers(items, from, to) {
   const out = {};
@@ -183,16 +189,36 @@ function vespers(items, from, to) {
     if (ad >= 0) Object.assign(out, prefix('aposticha', doxaKaiNyn(items, ad, to)));
   }
   // Απολυτίκιο
-  const ap = findFrom(items, from, (x) => /^Απολυτίκιον/.test(headOf(x)), to);
+  const ap = findFrom(items, from, (x) => /^Απολυτ[ιί]κ[ιί]ο[νv]/.test(headOf(x)), to);
   if (ap >= 0) {
     const k = findFrom(items, ap, isHymnText, to);
     if (k >= 0) out.apolytikion = { text: M(items[k].text), ...(items[ap].kind === 'text' ? { label: L(`${items[ap].red} ${items[ap].text}`) } : {}) };
   }
-  // Αναγνώσματα (μόνο οι τίτλοι, για παραπομπή)
-  out.readings = items
-    .slice(from, to)
-    .filter((x) => /Ανάγνωσμα/.test(headOf(x)))
-    .map((x) => M(headOf(x)));
+  // Λιτή: ιδιόμελα έως τα Απόστιχα, με δοξαστικό/θεοτοκίο.
+  const l = findFrom(items, from, (x) => /Εις τ[ηή]ν Λιτήν/.test(headOf(x)), to);
+  if (l >= 0) {
+    const le = findFrom(items, l + 1, (x) => /^Απόστιχα|^Εις τ[αά] Απόστιχα|^Εις τ[οό]ν Στίχον|^Απολυτ[ιί]κ[ιί]ο[νv]/.test(headOf(x)), to);
+    const ld = findFrom(items, l + 1, (x) => isDoxa(headOf(x)) || isKaiNyn(headOf(x)), le < 0 ? to : le);
+    const lity = hymns(items, l, ld < 0 ? (le < 0 ? to : le) : ld);
+    if (lity.length) out.lity = lity;
+    if (ld >= 0) Object.assign(out, prefix('lity', doxaKaiNyn(items, ld, le < 0 ? to : le)));
+  }
+  // Αναγνώσματα: τίτλος, κεφάλαια («(Κεφ. …)») και κείμενο.
+  out.readings = [];
+  for (let i = from; i < to; i++) {
+    const h = headOf(items[i]);
+    if (!/Ανάγνωσμα/.test(h) || /Εις τ[ηή]ν Λιτήν/.test(h)) continue;
+    let title = M(h).replace(/\.$/, '');
+    let j = i + 1;
+    if (items[j]?.kind === 'red' && /^\(/.test(items[j].text)) {
+      title += ` ${M(items[j].text)}`;
+      j++;
+    }
+    // Παλιά μορφή: τίτλος (κόκκινο) και κείμενο στο ίδιο κομμάτι.
+    const own = items[i].kind === 'text' && items[i].text.length > 80 ? items[i] : null;
+    const body = own ?? (items[j]?.kind === 'text' && items[j].text.length > 80 ? items[j] : null);
+    out.readings.push({ label: title, ...(body ? { text: M(body.text) } : { text: '' }) });
+  }
   return out;
 }
 
@@ -249,13 +275,29 @@ function orthros(items, from, to) {
 }
 
 /** Ανάλυση μίας ημέρας: { vespers, orthros } (το πρώτο τμήμα κάθε είδους). */
-export function parseDay(items, title = '') {
+export function parseDay(items, title = '', { preferFirst = false } = {}) {
   const segs = segments(items, title);
   const day = {};
   // Το μεγαλύτερο τμήμα κάθε είδους (π.χ. όχι το κενό πριν από τον Μικρό Εσπερινό).
-  const largest = (kind) => segs.filter((s) => s.kind === kind).sort((a, b) => b.to - b.from - (a.to - a.from))[0];
-  const v = largest('vespers');
-  const o = largest('orthros');
+  // Προτιμάται το πρώτο τμήμα με αρκετούς ύμνους (το τελευταίο μπορεί να είναι της επόμενης ημέρας).
+  const hymnCount = (s) => items.slice(s.from, s.to).filter(isHymnText).length;
+  const largest = (kind) => {
+    const all = segs.filter((s) => s.kind === kind);
+    return (preferFirst ? all.find((s) => hymnCount(s) >= 4) : undefined) ?? all.sort((a, b) => b.to - b.from - (a.to - a.from))[0];
+  };
+  let v = largest('vespers');
+  let o = largest('orthros');
+  if (v && !o) {
+    // Σελίδα χωρίς «ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ»: ο Όρθρος αρχίζει με το πρώτο κάθισμα ή τον κανόνα μετά το απολυτίκιο.
+    const ap = findFrom(items, v.from, (x) => /^Απολυτ[ιί]κ[ιί]ο[νv]/.test(headOf(x)), v.to);
+    if (ap >= 0) {
+      const os = findFrom(items, ap + 1, (x) => CANON_START(headOf(x)) || /^Κάθισμα|Στιχολογ/.test(headOf(x)), v.to);
+      if (os >= 0) {
+        o = { kind: 'orthros', from: os, to: v.to };
+        v = { ...v, to: os };
+      }
+    }
+  }
   if (v) day.vespers = vespers(items, v.from, v.to);
   if (o) day.orthros = orthros(items, o.from, o.to);
   return day;

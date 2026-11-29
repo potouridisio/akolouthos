@@ -77,8 +77,8 @@
 }
 
 @theme {
-  --font-serif: 'GFS Didot', 'Times New Roman', serif;
-  --font-sans: 'Commissioner', system-ui, sans-serif;
+  --font-serif: 'Literata Variable', Georgia, serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
   --animate-book-in: book-in 0.2s ease-out;
 
   @keyframes book-in {
@@ -116,6 +116,12 @@
   body {
     @apply bg-paper text-ink font-sans;
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Λεπτή, διακριτική μπάρα κύλισης (σαν overlay), στα χρώματα του θέματος. */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--ink-soft) 45%, transparent) transparent;
   }
   body {
     @apply overflow-x-hidden;

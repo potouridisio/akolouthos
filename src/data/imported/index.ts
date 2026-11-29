@@ -8,6 +8,8 @@ export interface ImportedHymn {
   text: string;
   /** Κόκκινη επικεφαλίδα πριν από τον ύμνο (π.χ. «Θεοτοκίον», «Ο Ειρμός», προσόμοιο). */
   label?: string;
+  /** Στίχος που προηγείται (π.χ. στα Απόστιχα: «Εις πάσαν την γην εξήλθεν…»). */
+  verse?: string;
 }
 
 export interface ImportedOde {
@@ -105,7 +107,12 @@ export interface DayTexts {
     apostichaDoxastikon?: ImportedHymn;
     apostichaTheotokion?: ImportedHymn;
     apolytikion?: ImportedHymn;
-    readings?: string[];
+    /** Λιτή: ιδιόμελα, δοξαστικό, θεοτοκίο. */
+    lity?: ImportedHymn[];
+    lityDoxastikon?: ImportedHymn;
+    lityTheotokion?: ImportedHymn;
+    /** Αναγνώσματα: label = τίτλος και κεφάλαια, text = κείμενο (κενό αν λείπει). */
+    readings?: ImportedHymn[];
   };
   orthros?: {
     kathismata?: ImportedHymn[][];

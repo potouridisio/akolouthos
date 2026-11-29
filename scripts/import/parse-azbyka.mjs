@@ -26,6 +26,53 @@ function bookBody(html) {
   return html.slice(start, end);
 }
 
+/**
+ * Παράγραφος με εσωτερικές αλλαγές γραμμής (<span class="break">): χωρίζεται σε κομμάτια.
+ * Παρακολουθούμε τα ανοιχτά <span> για να ξέρουμε τι είναι κόκκινο (η κόκκινη επικεφαλίδα
+ * μπορεί να περιέχει break) και τα <b> για τους στίχους.
+ */
+function splitBreaks(inner) {
+  const segs = [[]];
+  const stack = [];
+  let bold = 0;
+  for (const t of inner.matchAll(/<(\/?)(span|b|strong)\b([^>]*)>|([^<]+)|<[^>]*>/g)) {
+    const [, close, tag, attrs, txt] = t;
+    if (txt !== undefined) {
+      const s = decode(txt);
+      if (s.trim() || s.includes(' ')) segs.at(-1).push({ s, red: stack.includes('color-red'), bold: bold > 0 });
+      continue;
+    }
+    if (!tag) continue;
+    if (tag === 'b' || tag === 'strong') {
+      bold += close ? -1 : 1;
+      continue;
+    }
+    if (close) {
+      stack.pop();
+      continue;
+    }
+    const cls = /class="([^"]*)"/.exec(attrs)?.[1] ?? '';
+    stack.push(cls);
+    if (cls === 'break') segs.push([]);
+  }
+  const out = [];
+  for (const runs of segs) {
+    const join = (rs) => rs.map((r) => r.s).join('').replace(/\s+/g, ' ').trim();
+    const full = join(runs);
+    if (!full) continue;
+    const red = join(runs.filter((r) => r.red));
+    const plain = join(runs.filter((r) => !r.red));
+    if (!red) out.push({ kind: 'text', text: plain });
+    else if (!plain) out.push({ kind: 'red', text: red });
+    // Στίχος: «Στίχ.» (κόκκινο) + έντονο κείμενο.
+    else if (/^Στίχ/.test(red) && runs.some((r) => r.bold)) out.push({ kind: 'text', text: plain, red });
+    // Σύντομη γραμμή με κόκκινο (π.χ. «Καὶ νῦν... Θεοτοκίον»): επικεφαλίδα.
+    else if (plain.length < 30) out.push({ kind: 'red', text: full });
+    else out.push({ kind: 'text', text: plain, red });
+  }
+  return out;
+}
+
 export function parsePage(file) {
   const html = readFileSync(file, 'utf8');
   const body = bookBody(html);
@@ -33,6 +80,12 @@ export function parsePage(file) {
   for (const m of body.matchAll(/<(p|h\d)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
     const cls = /class="([^"]*)"/.exec(m[2])?.[1] ?? '';
     const inner = m[3];
+    if (cls.includes('txt') && inner.includes('class="break"')) {
+      const parts = splitBreaks(inner);
+      if (parts.some((x) => /[А-Яа-яЁё]/.test(x.text))) continue;
+      out.push(...parts);
+      continue;
+    }
     const reds = [...inner.matchAll(/<span class="color-red">([\s\S]*?)<\/span>/g)].map((r) => clean(r[1])).filter(Boolean);
     const plain = clean(inner.replace(/<span class="color-red">[\s\S]*?<\/span>/g, ''));
     const full = clean(inner);

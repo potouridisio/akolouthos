@@ -8,3 +8,5 @@ coverage
 android
 ios
 .cache
+
+audit-report.md

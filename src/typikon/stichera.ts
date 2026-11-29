@@ -11,6 +11,24 @@ export interface StichiraGroup {
   texts?: string[];
 }
 
+const VERSE_COUNTS: Record<string, number> = { δ: 4, ς: 6, στ: 6, η: 8, ι: 10 };
+
+/** Πόσους στίχους ορίζει το βιβλίο («ιστώμεν Στίχους ς΄…»), από την επικεφαλίδα του πρώτου στιχηρού. */
+export function rubricVerses(label: string | undefined): number | undefined {
+  const m = /Στίχους\s+(στ|[δςηι])΄/.exec(label ?? '');
+  return m ? VERSE_COUNTS[m[1]!] : undefined;
+}
+
+/**
+ * Γεμίζει τις θέσεις επαναλαμβάνοντας κάθε στιχηρό («δευτερούντες αυτά»), όταν τα κείμενα
+ * είναι λιγότερα και χωρούν ακριβώς (π.χ. 3 στιχηρά σε 6 στίχους).
+ */
+export function repeatToFill(texts: string[] | undefined, count: number): string[] | undefined {
+  if (!texts || texts.length === 0 || texts.length >= count || count % texts.length !== 0) return texts;
+  const k = count / texts.length;
+  return texts.flatMap((s) => Array.from({ length: k }, () => s));
+}
+
 /** Ανάπτυξη ομάδων στιχηρών σε μεμονωμένα μεταβλητά. */
 export function expandStichera(groups: StichiraGroup[]): VariableBlock[] {
   const out: VariableBlock[] = [];
