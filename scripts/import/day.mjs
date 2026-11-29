@@ -54,7 +54,8 @@ export function canon(items, from, to) {
   let label = null;
   for (let i = from; i < to; i++) {
     const x = items[i];
-    const h = headOf(x);
+    // Και σύντομη γραμμή κειμένου («Κανών α΄, Ωδή θ΄, της Εορτής») ως επικεφαλίδα ωδής.
+    const h = headOf(x) || (x?.kind === "text" && !x.red && x.text.length < 60 && /Ωδή (στ|[αβγδεςζηθ])΄/.test(x.text) ? x.text : "");
     const ode = /Ωδή (στ|[αβγδεςζηθ])΄/.exec(h);
     if (ode) {
       current = ODE_NUM[ode[1]] ?? current;
