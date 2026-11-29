@@ -316,7 +316,7 @@ function orthros(items, from, to) {
     out.exaposteilaria = hymns(items, ex, exEnd < 0 ? to : exEnd);
   }
   if (ai >= 0) {
-    const ad = findFrom(items, ai + 1, (x) => isDoxa(headOf(x)) || isKaiNyn(headOf(x)) || /Δοξολογία|ΛΕΙΤΟΥΡΓ/.test(headOf(x)), to);
+    const ad = findFrom(items, ai + 1, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /^Θεοτοκίον|Δοξολογία|ΛΕΙΤΟΥΡΓ/.test(headOf(x)), to);
     out.ainoi = hymns(items, ai, ad < 0 ? to : ad).filter((h) => !/^\d+\./.test(h.text));
     if (ad >= 0) Object.assign(out, prefix('ainoi', doxaKaiNyn(items, ad, to)));
   }

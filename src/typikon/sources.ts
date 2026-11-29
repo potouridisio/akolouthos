@@ -56,3 +56,10 @@ export function apostichaTexts(hs: ImportedHymn[] | undefined, n = 3): string[] 
   if (hs.length === 2 && n === 3) return [hs[0]!.text, hs[0]!.text, hs[1]!.text];
   return hs.slice(0, n).map((h) => h.text);
 }
+
+/** Αίνοι εορτής: τέσσερις στίχοι· αν το βιβλίο δίνει τρία στιχηρά, το πρώτο ψάλλεται δύο φορές. */
+export function ainoiTexts(hs: ImportedHymn[] | undefined): string[] | undefined {
+  if (!hs || hs.length === 0) return undefined;
+  if (hs.length === 3) return [hs[0]!.text, hs[0]!.text, hs[1]!.text, hs[2]!.text];
+  return hs.slice(0, 4).map((h) => h.text);
+}

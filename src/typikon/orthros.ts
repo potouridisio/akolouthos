@@ -53,7 +53,7 @@ import { feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from
 import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
 import { expandStichera, interleave } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
-import { apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
+import { ainoiTexts, apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
 import { importedEothinon, joinHymns, kathismaText, KATAVASIAI_TRIODION, psalmsText, menaionTexts, OCTOECHOS_APPENDIX, seasonTexts, type DayTexts } from '../data/imported';
 
 const odeName = (n: OdeNumber) => `Ωδή ${greekNumeral(n)}`;
@@ -463,14 +463,20 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   } else if (ctx.festal && (f.main || f.saint || f.afterfeast)) {
     const src = (f.main ?? f.afterfeast?.feast ?? f.saint)!;
     const ft = feastTexts(src, ctx)?.orthros;
-    const st4 = expandStichera([{ label: shortName(src), count: 4, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι'), texts: texts(ft?.ainoi, 4) }]);
+    // 3 στιχηρά στο βιβλίο → «δευτερούντες» το πρώτο (4 στίχοι).
+    const st4 = expandStichera([{ label: shortName(src), count: 4, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι'), texts: ainoiTexts(ft?.ainoi) }]);
     ainoi.push(r('Εις στίχους δ΄.'), ...interleave(AINOI_VERSES, st4));
-    ainoi.push(
-      t(DOXA, 'X'),
-      v('Δοξαστικό', feastRef(src, ctx, 'Όρθρος', 'Αίνοι', 'Δόξα'), ft?.ainoiDoxastikon?.text),
-      t(KAI_NYN, 'X'),
-      v('Θεοτοκίο', feastRef(src, ctx, 'Όρθρος', 'Αίνοι', 'Και νυν'), ft?.ainoiTheotokion?.text),
-    );
+    if (!ft?.ainoiDoxastikon && ft?.ainoiTheotokion) {
+      // Ένας μόνο ύμνος μετά τα στιχηρά: ψάλλεται ενωμένο «Δόξα… Και νυν…».
+      ainoi.push(t(DOXA_KAI_NYN, 'X'), v('Δόξα… Και νυν…', feastRef(src, ctx, 'Όρθρος', 'Αίνοι', 'Δόξα… Και νυν…'), ft.ainoiTheotokion.text));
+    } else {
+      ainoi.push(
+        t(DOXA, 'X'),
+        v('Δοξαστικό', feastRef(src, ctx, 'Όρθρος', 'Αίνοι', 'Δόξα'), ft?.ainoiDoxastikon?.text),
+        t(KAI_NYN, 'X'),
+        v('Θεοτοκίο', feastRef(src, ctx, 'Όρθρος', 'Αίνοι', 'Και νυν'), ft?.ainoiTheotokion?.text),
+      );
+    }
   } else {
     ainoi.push(...AINOI_VERSES.map((s) => t(s, 'X')), t(DOXA_KAI_NYN, 'X'));
   }
