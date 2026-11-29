@@ -149,7 +149,15 @@ export function buildLiturgy(ctx: DayContext): Service {
           ctx.isSunday && ctx.tone ? ref('Οκτώηχος', toneName(ctx.tone), 'Αλληλουιάριο') : ref('Αποστολοευαγγέλιο', reads.source, 'Αλληλουιάριο'),
         ),
   );
-  sections.push({ id: 'apostolos', title: 'Προκείμενο · Απόστολος', blocks: ap });
+  // Καθημερινές της Τεσσαρακοστής (Δευτέρα–Παρασκευή): δεν τελείται Θεία Λειτουργία (εκτός από εορτή).
+  const lentWeekday = ctx.period === 'lent' && ctx.weekday >= 1 && ctx.weekday <= 5 && !f.main;
+  if (lentWeekday) {
+    sections.push({
+      id: 'apostolos',
+      title: 'Προκείμενο · Απόστολος',
+      blocks: [r('Τις καθημερινές της Τεσσαρακοστής δεν τελείται Θεία Λειτουργία· Τετάρτη και Παρασκευή η Λειτουργία των Προηγιασμένων (χωρίς Απόστολο και Ευαγγέλιο, εκτός από εορτή).')],
+    });
+  } else sections.push({ id: 'apostolos', title: 'Προκείμενο · Απόστολος', blocks: ap });
 
   // 8. Ευαγγέλιο
   const gb: Block[] = [...BEFORE_GOSPEL];
@@ -160,7 +168,7 @@ export function buildLiturgy(ctx: DayContext): Service {
     gb.push(v('Ευαγγέλιο', ref('Ευαγγέλιο', reads.source, reads.gospel ?? 'κατά το Αποστολοευαγγέλιο')));
   }
   gb.push(t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
-  sections.push({ id: 'evangelio', title: 'Ευαγγέλιο', blocks: gb });
+  if (!lentWeekday) sections.push({ id: 'evangelio', title: 'Ευαγγέλιο', blocks: gb });
 
   // 9. Εκτενής
   sections.push({ id: 'ektenis', title: 'Εκτενής Ικεσία', blocks: ekteni() });

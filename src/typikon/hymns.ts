@@ -331,7 +331,12 @@ export function megalynarionBlock(ctx: DayContext): Block {
   }
   if (feast?.megalynarion) return v('Αντί του «Άξιόν εστιν»', feastRef(feast, ctx, 'Ειρμός θ΄ ωδής'), feast.megalynarion);
   if (feast && (feast.rank === 'despotic' || feast.rank === 'theometoric')) {
-    return v('Αντί του «Άξιόν εστιν»', feastRef(feast, ctx, 'Ειρμός θ΄ ωδής της εορτής'));
+    // Ο ειρμός της θ΄ ωδής του κανόνα της εορτής (σε εισαγωγικά «…» ή με την ετικέτα «Ο Ειρμός»).
+    const h = feastTexts(feast, ctx)
+      ?.orthros?.canon?.find((o) => o.ode === 9)
+      ?.hymns.find((x) => /^«/.test(x.text) || /Ειρμός/.test(x.label ?? ''));
+    const heirmos = h?.text.replace(/^«\s*/, '').replace(/\s*»\s*/, ' ').trim();
+    return v('Αντί του «Άξιόν εστιν»', feastRef(feast, ctx, 'Ειρμός θ΄ ωδής της εορτής'), heirmos);
   }
   return t(AXION_ESTIN, 'X');
 }

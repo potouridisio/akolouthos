@@ -415,14 +415,17 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     );
   }
   const eoTheotokion = sunday && ctx.eothinon && !f.saint && !f.afterfeast ? importedEothinon(ctx.eothinon)?.exaposteilarionTheotokion : undefined;
-  ex.push(
+  // Σαρακοστή: το Φωταγωγικό ψάλλεται εκ γ΄ (και ως «Δόξα… Και νυν…»)· χωριστό θεοτοκίο μόνο αν το δίνει το βιβλίο.
+  if (lentPhotagogikon && !exTheotokion) {
+    sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
+  } else ex.push(
     eoTheotokion && ctx.eothinon
       ? v('Θεοτοκίο', ref('Οκτώηχος', 'Εξαποστειλάρια εωθινά', eothinonName(ctx.eothinon), 'Θεοτοκίο'), eoTheotokion)
       : !exTheotokion && weekdayEx?.theotokion
         ? v('Θεοτοκίο', ref('Οκτώηχος', 'Εξαποστειλάρια της εβδομάδος', WEEKDAYS[ctx.weekday] ?? '', 'Θεοτοκίο'), weekdayEx.theotokion)
         : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Εξαποστειλάριο', 'Θεοτοκίο'), exTheotokion?.text),
   );
-  sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
+  if (!(lentPhotagogikon && !exTheotokion)) sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
 
   // 10. Αίνοι
   const ainoi: Block[] = [r('Αίνοι (Ψαλμοί 148–150)'), ...AINOI_START.map((s) => t(s, 'X'))];
