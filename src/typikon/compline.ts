@@ -22,10 +22,20 @@ import {
 import { CHRISTOS_ANESTI } from '../data/movable';
 import { formatLong } from '../calendar';
 import { menaionRef, seasonRef, type DayContext } from './context';
-import { dismissalBlocks, kontakionBlock } from './hymns';
+import { dismissalBlocks, kontakionBlock, kontakionPick } from './hymns';
+import { joinHymns } from '../data/imported';
+import { menaionDay } from './sources';
+import { greekNumeral } from '../calendar';
 
 export function buildCompline(ctx: DayContext): Service {
   const notes = [`Το Απόδειπνο ανήκει λειτουργικά στην επόμενη ημέρα: ${formatLong(ctx.date)}.`];
+  const men = menaionDay(ctx)?.orthros;
+  // Ο κανόνας του Μηναίου ανά ωδή (οι ωδές με επικεφαλίδα).
+  const saintCanon = men?.canon?.length
+    ? men.canon.map((o) => `[[Ωδή ${greekNumeral(o.ode)}]]\n${joinHymns(o.hymns)}`).join('\n')
+    : undefined;
+  // Το κοντάκιο του Μηναίου, όταν δεν ψάλλεται ήδη ως «κοντάκιο του Αγίου».
+  const extraKontakion = men?.kontakion && kontakionPick(ctx).source !== 'saint' ? men.kontakion.text : undefined;
 
   if (ctx.offset >= 0 && ctx.offset <= 6) {
     notes.push('Διακαινήσιμος: αντί του Αποδείπνου ψάλλονται οι Ώρες του Πάσχα.');
@@ -82,15 +92,16 @@ export function buildCompline(ctx: DayContext): Service {
       title: 'Κανών',
       optional: true,
       blocks: [
-        v('Κανών της ημέρας', seasonRef(ctx, 'Απόδειπνο', 'Κανών'), undefined, {
-          note: 'Προαιρετικά· ή ο Παρακλητικός Κανών, ή του Αγίου από το Μηναίο.',
+        // Κανών του Αγίου της επομένης (το Απόδειπνο ανήκει ήδη σε αυτήν), από το Μηναίο.
+        v('Κανών της ημέρας', saintCanon ? menaionRef(ctx, 'Όρθρος', 'Κανών') : seasonRef(ctx, 'Απόδειπνο', 'Κανών'), saintCanon, {
+          note: 'Προαιρετικά· ή ο κανών της Θεοτόκου από την Παρακλητική.',
         }),
       ],
     },
     {
       id: 'kontakio',
       title: 'Άξιόν εστιν · Τρισάγιο · Κοντάκιο',
-      blocks: [t(AXION_ESTIN, 'An'), ...trisagionPrayers(), kontakionBlock(ctx), v('Κοντάκια του Μηναίου', menaionRef(ctx, 'Απόδειπνο'), undefined, { note: 'Αν υπάρχουν επιπλέον.' })],
+      blocks: [t(AXION_ESTIN, 'An'), ...trisagionPrayers(), kontakionBlock(ctx), ...(extraKontakion ? [v('Κοντάκιο του Μηναίου', menaionRef(ctx, 'Κοντάκιο'), extraKontakion)] : [])],
     },
     {
       id: 'o-en-panti',

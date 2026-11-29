@@ -324,7 +324,15 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     if (n === 3) {
       canon.push(...smallLitany(EKPH.synEi));
       const ks = f.main ?? f.afterfeast?.feast ?? f.saint;
-      canon.push(v('Κάθισμα μετά την γ΄ ωδή', ks ? feastRef(ks, ctx, 'Όρθρος', 'Κάθισμα μετά την γ΄ ωδή') : menaionRef(ctx, 'Όρθρος', 'Κάθισμα μετά την γ΄ ωδή')));
+      // Από τη βάση: της εορτής/του Αγίου, αλλιώς του Μηναίου της ημέρας ή της περιόδου.
+      const k3 = (ks ? feastTexts(ks, ctx) : menaionDay(ctx))?.orthros?.kathisma3 ?? seasonDay(ctx)?.orthros?.kathisma3;
+      canon.push(
+        v(
+          'Κάθισμα μετά την γ΄ ωδή',
+          ks ? feastRef(ks, ctx, 'Όρθρος', 'Κάθισμα μετά την γ΄ ωδή') : menaionRef(ctx, 'Όρθρος', 'Κάθισμα μετά την γ΄ ωδή'),
+          joined(k3),
+        ),
+      );
     }
     if (n === 6) {
       canon.push(...smallLitany(EKPH.eirinis));
@@ -339,7 +347,11 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
         const oikos = (oikosSrc ? feastTexts(oikosSrc, ctx) : menaionDay(ctx))?.orthros?.oikos ?? seasonDay(ctx)?.orthros?.oikos;
         canon.push(v('Οίκος', menaionRef(ctx, 'Όρθρος', 'Οίκος'), oikos?.text));
       }
-      canon.push(v('Συναξάριο', menaionRef(ctx, 'Συναξάριο')));
+      // Συναξάριο του Μηναίου και, στο Τριώδιο/Πεντηκοστάριο, και της περιόδου.
+      const syn = menaionDay(ctx)?.orthros?.synaxarion;
+      canon.push(v('Συναξάριο', menaionRef(ctx, 'Συναξάριο'), syn));
+      const seasonSyn = seasonDay(ctx)?.orthros?.synaxarion;
+      if (seasonSyn) canon.push(v('Συναξάριο της περιόδου', ref(ctx.period === 'pentecostarion' ? 'Πεντηκοστάριο' : 'Τριώδιο', ctx.lection, 'Συναξάριο'), seasonSyn));
     }
     if (n === 9) {
       canon.push(...smallLitany(EKPH.ainousi));

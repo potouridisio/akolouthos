@@ -65,6 +65,25 @@ export function canon(items, from, to) {
       }
       continue;
     }
+    // Κάθισμα μετά την γ΄ ωδή και Συναξάριο μετά την ς΄: έως την επόμενη ωδή.
+    const nextOde = () => {
+      const j = findFrom(items, i + 1, (y) => /Ωδή (στ|[αβγδεςζηθ])΄/.test(headOf(y)), to);
+      return j < 0 ? to : j;
+    };
+    if (current === 3 && /^Κάθισμα/.test(h) && !extras.kathisma3) {
+      const end = nextOde();
+      const ks = hymns(items, i, end);
+      if (ks.length) extras.kathisma3 = ks;
+      i = end - 1;
+      continue;
+    }
+    if (/^ΣΥΝΑΞΑΡΙΟΝ|^Συναξάριον/.test(h.replace(/\s+/g, '')) && !extras.synaxarion) {
+      const end = nextOde();
+      const lines = items.slice(i + 1, end).filter((y) => y.kind === 'text' || y.kind === 'verse').map((y) => M(y.text.trim()));
+      if (lines.length) extras.synaxarion = lines.join('\n');
+      i = end - 1;
+      continue;
+    }
     if (/^Κοντάκιον/.test(h) || /^Οίκος|^Ο Οίκος/.test(h)) {
       const k = findFrom(items, i + 1, isHymnText, to);
       if (k > 0) {
@@ -253,6 +272,8 @@ function orthros(items, from, to) {
     out.canon = cn.odes;
     if (cn.kontakion) out.kontakion = cn.kontakion;
     if (cn.oikos) out.oikos = cn.oikos;
+    if (cn.kathisma3) out.kathisma3 = cn.kathisma3;
+    if (cn.synaxarion) out.synaxarion = cn.synaxarion;
   }
   const ex = findFrom(items, from, (x) => /Εξαποστειλάρι|Φωταγωγικ/.test(headOf(x)), to);
   const ai = findFrom(items, from, (x) => /Αίνους|^Αίνοι/.test(headOf(x)), to);

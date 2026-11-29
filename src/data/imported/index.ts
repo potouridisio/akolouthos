@@ -119,6 +119,10 @@ export interface DayTexts {
     canon?: ImportedOde[];
     kontakion?: ImportedHymn;
     oikos?: ImportedHymn;
+    /** Κάθισμα μετά την γ΄ ωδή (με δοξαστικό/θεοτοκίο). */
+    kathisma3?: ImportedHymn[];
+    /** Συναξάριο (μετά την ς΄ ωδή): μνήμη, στίχοι, αναφορές των Αγίων της ημέρας. */
+    synaxarion?: string;
     exaposteilaria?: ImportedHymn[];
     ainoi?: ImportedHymn[];
     ainoiDoxastikon?: ImportedHymn;
