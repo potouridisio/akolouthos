@@ -258,3 +258,12 @@ export function psalmsText(nums: number[]): string | undefined {
   }
   return lines.length ? lines.join('\n') : undefined;
 }
+
+// ───────────── Παράρτημα Οκτωήχου: Φωταγωγικά, Εξαποστειλάρια της εβδομάδος ─────────────
+
+import appendixJson from './octoechos-appendix.json';
+
+export const OCTOECHOS_APPENDIX = appendixJson as unknown as {
+  photagogika: Record<string, string>;
+  exaposteilaria: Record<string, { text?: string; text2?: string; theotokion?: string }>;
+};

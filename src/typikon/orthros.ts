@@ -54,7 +54,7 @@ import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hym
 import { expandStichera, interleave } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
-import { importedEothinon, joinHymns, kathismaText, psalmsText, menaionTexts, seasonTexts, type DayTexts } from '../data/imported';
+import { importedEothinon, joinHymns, kathismaText, psalmsText, menaionTexts, OCTOECHOS_APPENDIX, seasonTexts, type DayTexts } from '../data/imported';
 
 const odeName = (n: OdeNumber) => `Ωδή ${greekNumeral(n)}`;
 
@@ -393,20 +393,34 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   const exSrc = f.main ?? f.afterfeast?.feast ?? f.saint;
   // Τα εξαποστειλάρια της βάσης· το θεοτοκίο (με την ετικέτα του) χωριστά.
   const exAll = (exSrc ? feastTexts(exSrc, ctx) : (seasonDay(ctx) ?? menaionDay(ctx)))?.orthros?.exaposteilaria ?? [];
-  const isTheotokion = (h: { label?: string }) => /Θεοτοκ/.test(h.label ?? '');
-  const exTheotokion = exAll.filter(isTheotokion).at(-1);
-  ex.push(
-    v(
-      sunday ? 'Εξαποστειλάριο του Μηναίου' : 'Εξαποστειλάριο (Φωταγωγικό)',
-      exSrc ? feastRef(exSrc, ctx, 'Όρθρος', 'Εξαποστειλάριο') : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Εξαποστειλάριο'),
-      joined(exAll.filter((h) => !isTheotokion(h))),
-    ),
-  );
+  const isTheotokion = (h: { label?: string }) => /[Θθ]εοτοκ/.test(h.label ?? '');
+  const exTheotokion = exAll.find(isTheotokion);
+  const exOwn = exAll.filter((h) => !isTheotokion(h));
+  // Καθημερινή: το εξαποστειλάριο «της όλης εβδομάδος» (Οκτώηχος)· στη Σαρακοστή το Φωταγωγικό του ήχου (εκ γ΄).
+  const weekdayEx = !sunday && !ctx.festal && (ctx.period === 'ordinary' || triodionWithOctoechos(ctx)) ? OCTOECHOS_APPENDIX.exaposteilaria[String(ctx.weekday)] : undefined;
+  const lentPhotagogikon = !sunday && ctx.period === 'lent' && ctx.tone ? OCTOECHOS_APPENDIX.photagogika[String(ctx.tone)] : undefined;
+  if (weekdayEx?.text) {
+    ex.push(v('Εξαποστειλάριο της ημέρας', ref('Οκτώηχος', 'Εξαποστειλάρια της εβδομάδος', WEEKDAYS[ctx.weekday] ?? ''), [weekdayEx.text, weekdayEx.text2].filter(Boolean).join('\n')));
+  }
+  if (lentPhotagogikon) {
+    ex.push(v('Φωταγωγικό του ήχου (εκ γ΄)', ref('Οκτώηχος', toneName(ctx.tone!), 'Φωταγωγικό'), lentPhotagogikon));
+  }
+  if (exOwn.length || !(weekdayEx?.text || lentPhotagogikon)) {
+    ex.push(
+      v(
+        sunday ? 'Εξαποστειλάριο του Μηναίου' : weekdayEx?.text ? 'Εξαποστειλάριο του Αγίου' : 'Εξαποστειλάριο (Φωταγωγικό)',
+        exSrc ? feastRef(exSrc, ctx, 'Όρθρος', 'Εξαποστειλάριο') : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Εξαποστειλάριο'),
+        joined(exOwn),
+      ),
+    );
+  }
   const eoTheotokion = sunday && ctx.eothinon && !f.saint && !f.afterfeast ? importedEothinon(ctx.eothinon)?.exaposteilarionTheotokion : undefined;
   ex.push(
     eoTheotokion && ctx.eothinon
       ? v('Θεοτοκίο', ref('Οκτώηχος', 'Εξαποστειλάρια εωθινά', eothinonName(ctx.eothinon), 'Θεοτοκίο'), eoTheotokion)
-      : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Εξαποστειλάριο', 'Θεοτοκίο'), exTheotokion?.text),
+      : !exTheotokion && weekdayEx?.theotokion
+        ? v('Θεοτοκίο', ref('Οκτώηχος', 'Εξαποστειλάρια της εβδομάδος', WEEKDAYS[ctx.weekday] ?? '', 'Θεοτοκίο'), weekdayEx.theotokion)
+        : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Εξαποστειλάριο', 'Θεοτοκίο'), exTheotokion?.text),
   );
   sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
 

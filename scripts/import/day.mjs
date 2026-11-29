@@ -278,7 +278,7 @@ function orthros(items, from, to) {
   const ex = findFrom(items, from, (x) => /Εξαποστειλάρι|Φωταγωγικ/.test(headOf(x)), to);
   const ai = findFrom(items, from, (x) => /Αίνους|^Αίνοι/.test(headOf(x)), to);
   if (ex >= 0) {
-    const exEnd = findFrom(items, ex + 1, (x) => /Αίνους|^Αίνοι|^Απόστιχα|Δοξολογία|ΛΕΙΤΟΥΡΓ/.test(headOf(x)), to);
+    const exEnd = findFrom(items, ex + 1, (x) => /Αίνους|^Αίνοι|^Απόστιχα|^Εις τ[οό]ν Στίχον|Δοξολογία|ΛΕΙΤΟΥΡΓ|Λειτουργ|^Αντίφωνο|^Μακαρισμ|^Κοινωνικ|^Εις το,? Εξαιρέτως/.test(headOf(x)), to);
     out.exaposteilaria = hymns(items, ex, exEnd < 0 ? to : exEnd);
   }
   if (ai >= 0) {

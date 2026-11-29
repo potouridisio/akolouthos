@@ -169,6 +169,7 @@ Tailwind CSS v4 (μόνο κλάσεις της κλίμακας του Tailwind
    node scripts/import/lectionary.mjs   # μετά το menaion.mjs (χρησιμοποιεί τις μνήμες του)
    node scripts/import/psalter.mjs
    node scripts/import/theotokia.mjs
+   node scripts/import/octoechos-appendix.mjs
    ```
 
    Κάθε script τυπώνει αναφορά κάλυψης. Κοινά εργαλεία:
