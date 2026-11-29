@@ -1,5 +1,5 @@
 import type { Block, Section, Service } from '../data/types';
-import { DOXA, KAI_NYN, r, t, v } from '../data/build';
+import { DOXA, DOXA_KAI_NYN, KAI_NYN, r, t, v } from '../data/build';
 import {
   APOSTICHA_VERSES_SUNDAY,
   APOSTICHA_VERSES_WEEKDAY,
@@ -171,15 +171,22 @@ export function buildVespers(ctx: DayContext): Service {
   const dayTexts = doxSource ? feastTexts(doxSource, ctx) : menaionDay(ctx);
   const seasonTexts = seasonDay(ctx);
   const doxa = dayTexts?.vespers?.sticheraDoxastikon ?? (!doxSource ? seasonTexts?.vespers?.sticheraDoxastikon : undefined);
-  kekr.push(
-    v(
-      'Δοξαστικό',
-      doxSource ? feastRef(doxSource, ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Δόξα') : menaionRef(ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Δόξα'),
-      doxa?.text,
-      doxa ? {} : { note: 'Αν δεν υπάρχει δοξαστικό, λέγεται ενωμένο «Δόξα… Και νυν…».' },
-    ),
-  );
-  kekr.push(t(KAI_NYN, 'X'));
+  // Το βιβλίο της ημέρας υπάρχει στη βάση αλλά δεν έχει δοξαστικό: ενωμένο «Δόξα… Και νυν…» και το θεοτοκίο.
+  const noDoxa = !doxa && !!dayTexts?.vespers?.stichera?.length;
+  if (noDoxa) {
+    kekr.pop();
+    kekr.push(t(DOXA_KAI_NYN, 'X'));
+  } else {
+    kekr.push(
+      v(
+        'Δοξαστικό',
+        doxSource ? feastRef(doxSource, ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Δόξα') : menaionRef(ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Δόξα'),
+        doxa?.text,
+        doxa ? {} : { note: 'Αν δεν υπάρχει δοξαστικό, λέγεται ενωμένο «Δόξα… Και νυν…».' },
+      ),
+    );
+    kekr.push(t(KAI_NYN, 'X'));
+  }
   if (isSatEve && ctx.tone && !ctx.despotic) {
     kekr.push(
       v('Θεοτοκίο (Δογματικό)', seasonRef(ctx, eve(ctx), KEKRAGARION_TITLE, 'Δογματικό'), sundayOctoechos(ctx)?.vespers.dogmatikon ?? OCTOECHOS[ctx.tone]?.dogmatikon, {
@@ -288,17 +295,22 @@ export function buildVespers(ctx: DayContext): Service {
     ]);
     ap.push(...interleave(APOSTICHA_VERSES_WEEKDAY, st, false));
   }
-  ap.push(t(DOXA, 'X'));
   const apDoxa = dayTexts?.vespers?.apostichaDoxastikon ?? (!doxSource ? seasonTexts?.vespers?.apostichaDoxastikon : undefined);
-  ap.push(
-    v(
-      'Δοξαστικό των Αποστίχων',
-      doxSource ? feastRef(doxSource, ctx, 'Εσπερινός', 'Απόστιχα', 'Δόξα') : menaionRef(ctx, 'Εσπερινός', 'Απόστιχα', 'Δόξα'),
-      apDoxa?.text,
-      apDoxa ? {} : { note: 'Αν υπάρχει.' },
-    ),
-  );
-  ap.push(t(KAI_NYN, 'X'));
+  if (!apDoxa && !!dayTexts?.vespers?.stichera?.length) {
+    // Χωρίς δοξαστικό στο βιβλίο της ημέρας: ενωμένο «Δόξα… Και νυν…».
+    ap.push(t(DOXA_KAI_NYN, 'X'));
+  } else {
+    ap.push(t(DOXA, 'X'));
+    ap.push(
+      v(
+        'Δοξαστικό των Αποστίχων',
+        doxSource ? feastRef(doxSource, ctx, 'Εσπερινός', 'Απόστιχα', 'Δόξα') : menaionRef(ctx, 'Εσπερινός', 'Απόστιχα', 'Δόξα'),
+        apDoxa?.text,
+        apDoxa ? {} : { note: 'Αν υπάρχει.' },
+      ),
+    );
+    ap.push(t(KAI_NYN, 'X'));
+  }
   const apTheotokion = isSatEve
     ? sundayOctoechos(ctx)?.vespers.apostichaTheotokion
     : !ctx.festal
