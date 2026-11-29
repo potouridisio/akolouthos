@@ -3,7 +3,7 @@
 import { toMonotonic, normalizeLabel as L } from './monotonic.mjs';
 
 const M = (s) => toMonotonic(s);
-const ODE_NUM = { α: 1, β: 2, γ: 3, δ: 4, ε: 5, ς: 6, στ: 6, ζ: 7, η: 8, θ: 9 };
+const ODE_NUM = { α: 1, β: 2, γ: 3, δ: 4, ε: 5, ς: 6, ϛ: 6, Ϛ: 6, στ: 6, ζ: 7, η: 8, θ: 9 };
 
 /** Το κείμενο επικεφαλίδας ενός κομματιού (κόκκινη γραμμή, ήχος ή κόκκινο πρόθεμα). */
 export const headOf = (x) => (x.kind === 'red' || x.kind === 'tone' ? x.text : (x.red ?? ''));
@@ -55,11 +55,11 @@ export function canon(items, from, to) {
   for (let i = from; i < to; i++) {
     const x = items[i];
     // Και σύντομη γραμμή κειμένου («Κανών α΄, Ωδή θ΄, της Εορτής») ως επικεφαλίδα ωδής.
-    const h = headOf(x) || (x?.kind === "text" && !x.red && x.text.length < 60 && /Ωδή (στ|[αβγδεςζηθ])΄/.test(x.text) ? x.text : "");
-    const ode = /Ωδή (στ|[αβγδεςζηθ])΄/.exec(h);
+    const h = headOf(x) || (x?.kind === "text" && !x.red && x.text.length < 60 && /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.test(x.text) ? x.text : "");
+    const ode = /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.exec(h);
     if (ode) {
       current = ODE_NUM[ode[1]] ?? current;
-      label = x.kind === 'text' && x.text.length < 45 ? x.text : h.replace(/^.*?Ωδή (?:στ|[αβγδεςζηθ])΄\s*/, '') || null;
+      label = x.kind === 'text' && x.text.length < 45 ? x.text : h.replace(/^.*?Ωδή (?:στ|[αβγδεςϛϚζηθ])΄\s*/, '') || null;
       if (x.kind === 'text' && x.text.length >= 45) {
         (odes.get(current) ?? odes.set(current, []).get(current)).push({ text: M(x.text) });
         label = null;
@@ -68,7 +68,7 @@ export function canon(items, from, to) {
     }
     // Κάθισμα μετά την γ΄ ωδή και Συναξάριο μετά την ς΄: έως την επόμενη ωδή.
     const nextOde = () => {
-      const j = findFrom(items, i + 1, (y) => /Ωδή (στ|[αβγδεςζηθ])΄/.test(headOf(y)), to);
+      const j = findFrom(items, i + 1, (y) => /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.test(headOf(y)), to);
       return j < 0 ? to : j;
     };
     if (current === 3 && /^Κάθισμα/.test(h) && !extras.kathisma3) {
@@ -272,7 +272,7 @@ function prefix(p, o) {
 }
 
 // Αρχή κανόνα: «Κανών» ή οποιαδήποτε ωδή (τα τριώδια της Τεσσαρακοστής δεν αρχίζουν από την α΄).
-const CANON_START = (h) => /^(Ο )?(πρώτος |δεύτερος |τρίτος )?Κανών|^Κανών|^Τριώδιον|^Διώδιον|^Τετραώδιον|Ωδή (?:στ|[αβγδεςζηθ])΄/.test(h);
+const CANON_START = (h) => /^(Ο )?(πρώτος |δεύτερος |τρίτος )?Κανών|^Κανών|^Τριώδιον|^Διώδιον|^Τετραώδιον|Ωδή (?:στ|[αβγδεςϛϚζηθ])΄/.test(h);
 const CANON_END = /Εξαποστειλάρι|Φωταγωγικ|Εις τους Αίνους|Εις τούς Αίνους|^Αίνοι|^Απόστιχα|Δοξολογία/;
 
 function orthros(items, from, to) {
