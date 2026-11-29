@@ -54,7 +54,7 @@ import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hym
 import { expandStichera, interleave } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { ainoiTexts, apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
-import { importedEothinon, joinHymns, kathismaText, KATAVASIAI_TRIODION, psalmsText, menaionTexts, OCTOECHOS_APPENDIX, seasonTexts, type DayTexts } from '../data/imported';
+import { importedEothinon, joinHymns, kathismaText, octoechosWeekday, KATAVASIAI_TRIODION, psalmsText, menaionTexts, OCTOECHOS_APPENDIX, seasonTexts, type DayTexts } from '../data/imported';
 
 const odeName = (n: OdeNumber) => `Ωδή ${greekNumeral(n)}`;
 
@@ -514,7 +514,11 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
         label: ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : 'της περιόδου',
         count: 3,
         ref: seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', 'Απόστιχα'),
-        texts: wo?.orthros.aposticha.slice(0, 3).map((h) => h.text) ?? apostichaTexts(seasonDay(ctx)?.orthros?.aposticha),
+        // Οκτώηχος· αλλιώς της περιόδου· αλλιώς «τα κατά τον τυχόντα ήχον» (Οκτώηχος του ήχου της εβδομάδας).
+        texts:
+          wo?.orthros.aposticha.slice(0, 3).map((h) => h.text) ??
+          apostichaTexts(seasonDay(ctx)?.orthros?.aposticha) ??
+          (ctx.tone && !ctx.isSunday ? octoechosWeekday(ctx.tone, ctx.weekday)?.orthros.aposticha.slice(0, 3).map((h) => h.text) : undefined),
       },
     ]);
     dx.push(r('Απόστιχα του Όρθρου'), ...interleave(APOSTICHA_VERSES_ORTHROS.slice(0, 2), st3, false));
