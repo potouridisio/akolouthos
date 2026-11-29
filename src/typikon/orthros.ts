@@ -54,7 +54,7 @@ import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hym
 import { expandStichera, interleave } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { ainoiTexts, apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
-import { importedEothinon, joinHymns, kathismaText, octoechosWeekday, KATAVASIAI_TRIODION, psalmsText, menaionTexts, OCTOECHOS_APPENDIX, seasonTexts, type DayTexts } from '../data/imported';
+import { importedEothinon, joinHymns, kathismaText, octoechosSunday, octoechosWeekday, KATAVASIAI_TRIODION, psalmsText, menaionTexts, OCTOECHOS_APPENDIX, seasonTexts, type DayTexts } from '../data/imported';
 
 const odeName = (n: OdeNumber) => `Ωδή ${greekNumeral(n)}`;
 
@@ -275,7 +275,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     const ev: Block[] = [r('Ευλογητάρια (ήχος πλ. α΄)'), ...EVLOGITARIA, ...smallLitany(EKPH.eulogitai)];
     const so = sundayOctoechos(ctx);
     ev.push(v('Υπακοή', ref('Οκτώηχος', toneName(tone), 'Υπακοή'), so?.orthros.hypakoe ?? OCTOECHOS[tone]?.hypakoe, { tone: toneName(tone) }));
-    ev.push(v('Αναβαθμοί', ref('Οκτώηχος', toneName(tone), 'Αναβαθμοί'), so ? joinHymns(so.orthros.anavathmoi) : undefined, { tone: toneName(tone) }));
+    ev.push(v('Αναβαθμοί', ref('Οκτώηχος', toneName(tone), 'Αναβαθμοί'), (so ?? octoechosSunday(tone))?.orthros.anavathmoi ? joinHymns((so ?? octoechosSunday(tone))!.orthros.anavathmoi) : undefined, { tone: toneName(tone) }));
     const pk = OCTOECHOS[tone]!.prokeimenonOrthros;
     ev.push(t('Πρόσχωμεν. Σοφία. Πρόσχωμεν.', 'D'));
     ev.push(v('Προκείμενο', ref('Οκτώηχος', toneName(tone), 'Προκείμενο Όρθρου'), pk.text, { tone: toneName(tone) }));
@@ -447,7 +447,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     const st8 = expandStichera([
       { label: 'Αναστάσιμα', count: 4, ref: ref('Οκτώηχος', toneName(tone), 'Όρθρος', 'Αίνοι'), texts: sundayOctoechos(ctx)?.orthros.ainoi.slice(0, 4) ?? texts(seasonDay(ctx)?.orthros?.ainoi, 4) },
       f.saint || f.afterfeast
-        ? { label: 'του Μηναίου', count: 4, ref: menaionRef(ctx, 'Όρθρος', 'Αίνοι'), texts: texts(feastTexts(f.afterfeast?.feast ?? f.saint, ctx)?.orthros?.ainoi, 4) }
+        ? { label: 'του Μηναίου', count: 4, ref: menaionRef(ctx, 'Όρθρος', 'Αίνοι'), texts: texts(feastTexts(f.afterfeast?.feast ?? f.saint, ctx)?.orthros?.ainoi, 4) ?? texts(seasonDay(ctx)?.orthros?.ainoi?.slice(4, 8)) }
         : { label: 'Αναστάσιμα', count: 4, ref: ref('Οκτώηχος', toneName(tone), 'Όρθρος', 'Αίνοι'), texts: sundayOctoechos(ctx)?.orthros.ainoi.slice(4, 8) ?? texts(seasonDay(ctx)?.orthros?.ainoi?.slice(4, 8)) },
     ]);
     ainoi.push(r('Εις στίχους η΄.'), ...interleave([...AINOI_VERSES, ...AINOI_SUNDAY_VERSES], st8));
@@ -464,7 +464,8 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     ainoi.push(t(KAI_NYN, 'X'), t(YPEREVLOGIMENI, 'X'));
   } else if (ctx.festal && (f.main || f.saint || f.afterfeast)) {
     const src = (f.main ?? f.afterfeast?.feast ?? f.saint)!;
-    const ft = feastTexts(src, ctx)?.orthros;
+    const movableAfterfeast = !f.main && !!f.afterfeast && /^m-/.test(f.afterfeast.feast.id);
+    const ft = (movableAfterfeast ? seasonDay(ctx) : feastTexts(src, ctx))?.orthros;
     // 3 στιχηρά στο βιβλίο → «δευτερούντες» το πρώτο (4 στίχοι).
     const st4 = expandStichera([{ label: shortName(src), count: 4, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι'), texts: ainoiTexts(ft?.ainoi) }]);
     ainoi.push(r('Εις στίχους δ΄.'), ...interleave(AINOI_VERSES, st4));
