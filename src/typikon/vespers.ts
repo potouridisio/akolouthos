@@ -29,7 +29,7 @@ import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { apostichaTexts, feastTexts, joined, menaionDay, seasonDay, texts } from './sources';
-import { kathismaText } from '../data/imported';
+import { kathismaText, octoechosWeekday } from '../data/imported';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
 export const KEKRAGARION_TITLE = 'Ψαλμοί 140, 141';
@@ -301,7 +301,11 @@ export function buildVespers(ctx: DayContext): Service {
         label: ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : 'της περιόδου',
         count: 3,
         ref: seasonRef(ctx, eve(ctx), 'Απόστιχα'),
-        texts: weekdayOctoechos(ctx)?.vespers.aposticha.slice(0, 3).map((h) => h.text) ?? apostichaTexts(seasonTexts?.vespers?.aposticha),
+        texts:
+          weekdayOctoechos(ctx)?.vespers.aposticha.slice(0, 3).map((h) => h.text) ??
+          apostichaTexts(seasonTexts?.vespers?.aposticha) ??
+          // «τα κατά τον τυχόντα ήχον»: της Οκτωήχου του ήχου της εβδομάδας.
+          (ctx.tone && !ctx.isSunday ? octoechosWeekday(ctx.tone, ctx.weekday)?.vespers.aposticha.slice(0, 3).map((h) => h.text) : undefined),
       },
     ]);
     ap.push(...interleave(APOSTICHA_VERSES_WEEKDAY, st, false));
