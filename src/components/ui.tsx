@@ -156,7 +156,6 @@ export function Chip({
       data-active={active ? 'true' : undefined}
       className={`inline-flex h-8 flex-none items-center whitespace-nowrap rounded-full border px-3 text-xs font-medium ${MOTION} ${tone}`}
     >
-      {gold && <span className={`mr-1.5 size-1.5 rounded-full ${MOTION} ${active ? 'bg-byz-ink' : 'bg-gold-line'}`} />}
       {children}
     </button>
   );
