@@ -262,7 +262,9 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     const kOct =
       (sunday ? sundayOctoechos(ctx)?.orthros.kathismata[i] : !ctx.festal ? weekdayOctoechos(ctx)?.orthros.kathismata[i] : undefined) ??
       kOwn ??
-      seasonDay(ctx)?.orthros?.kathismata?.[i];
+      seasonDay(ctx)?.orthros?.kathismata?.[i] ??
+      // Όταν ούτε το Μηναίο ούτε η περίοδος δίνουν: της Οκτωήχου του ήχου της εβδομάδας.
+      (!sunday && tone ? octoechosWeekday(tone, ctx.weekday)?.orthros.kathismata[i] : undefined);
     st.push(v(`Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`, kSrc, kOct ? joinHymns(kOct) : undefined));
   });
   if (rankValue(f.main ?? f.saint) >= RANK_ORDER.polyeleos) {
