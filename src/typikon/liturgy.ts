@@ -1,0 +1,169 @@
+import type { Block, Section, Service } from '../data/types';
+import { r, t, v } from '../data/build';
+import { EKPH, ekteni, greatLitany, smallLitany } from '../data/horologion';
+import {
+  AFTER_AXION,
+  ANAFORA,
+  BEFORE_APOSTLE,
+  BEFORE_GOSPEL,
+  CATECHUMENS_AND_FAITHFUL,
+  COMMUNION,
+  CREED,
+  EISODIKON_PASCHA,
+  EISODIKON_SUNDAY,
+  EISODIKON_WEEKDAY,
+  GREAT_ENTRANCE,
+  LIT_START,
+  MONOGENIS,
+  OPISTHAMVONOS,
+  PLIROTHITO_PROSKOMIDIS,
+  afterCommunion,
+  antiphonBlocks,
+  antiphons,
+  paschaAntiphons,
+  trisagionBlocks,
+} from '../data/liturgy';
+import { CHRISTOS_ANESTI } from '../data/movable';
+import { asTone, toneName } from '../calendar';
+import { feastRef, ref, shortName, type DayContext } from './context';
+import {
+  apolytikiaBlocks,
+  apolytikiaPicks,
+  dismissalBlocks,
+  kontakionBlock,
+  koinonikonBlock,
+  liturgyReadings,
+  megalynarionBlock,
+  prokeimenonPick,
+  prokeimenonText,
+  trisagionKind,
+} from './hymns';
+
+export function buildLiturgy(ctx: DayContext): Service {
+  const f = ctx.feasts;
+  const paschal = ctx.offset >= 0 && ctx.offset <= 38;
+  const bright = ctx.offset >= 0 && ctx.offset <= 6;
+  const feastAntiphons = ctx.despotic && f.main && f.main.id !== 'm-pascha';
+  const sections: Section[] = [];
+  const notes: string[] = [];
+  for (const x of [f.main, f.movable, ...f.fixed]) if (x?.note && !notes.includes(x.note)) notes.push(x.note);
+  if (ctx.period === 'lent' && ctx.weekday >= 1 && ctx.weekday <= 5) {
+    notes.push('Καθημερινή της Μ. Τεσσαρακοστής: δεν τελείται Λειτουργία του Χρυσοστόμου (Τετάρτη και Παρασκευή τελείται η Προηγιασμένη).');
+  }
+
+  // 1. Αρχή
+  const start: Block[] = [...LIT_START];
+  if (paschal) {
+    start.push(t(`${CHRISTOS_ANESTI} (τρις)`, 'X'));
+  }
+  start.push(...greatLitany());
+  sections.push({ id: 'eirinika', title: 'Ευλογημένη η Βασιλεία · Ειρηνικά', blocks: start });
+
+  // 2–4. Αντίφωνα
+  const [a1, a2, a3] = bright ? paschaAntiphons() : antiphons(ctx.isSunday);
+  if (feastAntiphons) {
+    sections.push({
+      id: 'antifona',
+      title: 'Αντίφωνα της εορτής',
+      blocks: [
+        v('Α΄, Β΄ και Γ΄ αντίφωνο της εορτής', feastRef(f.main!, ctx, 'Θεία Λειτουργία', 'Αντίφωνα')),
+        ...smallLitany(EKPH.kratos),
+        t(MONOGENIS, 'X'),
+        ...smallLitany(EKPH.agathos),
+      ],
+    });
+  } else {
+    sections.push({
+      id: 'antifono-a',
+      title: 'Α΄ Αντίφωνο',
+      blocks: [...antiphonBlocks(a1, true), ...smallLitany(EKPH.kratos)],
+    });
+    sections.push({
+      id: 'antifono-b',
+      title: 'Β΄ Αντίφωνο · Ο Μονογενής',
+      blocks: [...antiphonBlocks(a2, true, MONOGENIS), ...smallLitany(EKPH.agathos)],
+    });
+    // Γ΄ αντίφωνο: στίχοι με το (πρώτο) απολυτίκιο
+    const first = apolytikiaPicks(ctx, 'liturgy')[0];
+    const g: Block[] = [];
+    for (const verse of a3.verses) {
+      g.push(t(verse, 'St'));
+      if (a3.refrain) g.push(t(a3.refrain, 'X'));
+      else if (first) g.push(v(first.label, first.ref, first.hymn.text, first.hymn.tone ? { tone: toneName(asTone(first.hymn.tone)) } : {}));
+    }
+    sections.push({ id: 'antifono-g', title: 'Γ΄ Αντίφωνο', blocks: g });
+  }
+
+  // 5. Είσοδος
+  const eis: Block[] = [r('Μικρά Είσοδος.'), t('Σοφία. Ορθοί.', 'D')];
+  if (bright) eis.push(t(EISODIKON_PASCHA, 'X'));
+  else if (feastAntiphons) eis.push(v('Εισοδικό της εορτής', feastRef(f.main!, ctx, 'Θεία Λειτουργία', 'Εισοδικό')));
+  else eis.push(t(ctx.isSunday ? EISODIKON_SUNDAY : EISODIKON_WEEKDAY, 'X'));
+  eis.push(...apolytikiaBlocks(ctx, 'liturgy'));
+  eis.push(kontakionBlock(ctx));
+  sections.push({ id: 'eisodos', title: 'Είσοδος · Απολυτίκια · Κοντάκιο', blocks: eis });
+
+  // 6. Τρισάγιο
+  const tk = trisagionKind(ctx);
+  sections.push({
+    id: 'trisagio',
+    title: tk === 'baptized' ? '«Όσοι εις Χριστόν»' : tk === 'cross' ? '«Τον Σταυρόν σου»' : 'Τρισάγιος Ύμνος',
+    blocks: trisagionBlocks(tk),
+  });
+
+  // 7. Απόστολος
+  const reads = liturgyReadings(ctx);
+  const { pk, ref: pkRef } = prokeimenonPick(ctx);
+  const ap: Block[] = [...BEFORE_APOSTLE];
+  ap.push(
+    v('Προκείμενο', pkRef, pk ? prokeimenonText(pk) : undefined, pk?.tone ? { tone: toneName(asTone(pk.tone)) } : {}),
+  );
+  ap.push(t('Σοφία.', 'D'));
+  ap.push(v('Απόστολος', ref('Απόστολος', reads.source, reads.apostle ?? 'κατά το Αποστολοευαγγέλιο')));
+  ap.push(
+    v(
+      'Αλληλουιάριο',
+      ctx.isSunday && ctx.tone ? ref('Οκτώηχος', toneName(ctx.tone), 'Αλληλουιάριο') : ref('Αποστολοευαγγέλιο', reads.source, 'Αλληλουιάριο'),
+    ),
+  );
+  sections.push({ id: 'apostolos', title: 'Προκείμενο · Απόστολος', blocks: ap });
+
+  // 8. Ευαγγέλιο
+  sections.push({
+    id: 'evangelio',
+    title: 'Ευαγγέλιο',
+    blocks: [
+      ...BEFORE_GOSPEL,
+      v('Ευαγγέλιο', ref('Ευαγγέλιο', reads.source, reads.gospel ?? 'κατά το Αποστολοευαγγέλιο')),
+      t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'),
+    ],
+  });
+
+  // 9. Εκτενής
+  sections.push({ id: 'ektenis', title: 'Εκτενής Ικεσία', blocks: ekteni() });
+
+  // 10. Χερουβικός
+  sections.push({
+    id: 'cherouvikos',
+    title: 'Χερουβικός Ύμνος · Μεγάλη Είσοδος',
+    blocks: [...CATECHUMENS_AND_FAITHFUL, ...GREAT_ENTRANCE],
+  });
+
+  // 11. Πληρωθήτω, Σύμβολο
+  sections.push({ id: 'symvolo', title: 'Πληρωθήτω · Σύμβολο της Πίστεως', blocks: [...PLIROTHITO_PROSKOMIDIS, ...CREED] });
+
+  // 12. Αναφορά, Άξιον εστί
+  sections.push({ id: 'anafora', title: 'Αγία Αναφορά · Άξιόν εστιν', blocks: [...ANAFORA, megalynarionBlock(ctx)] });
+
+  // 13. Πάτερ ημών, Κοινωνικό
+  sections.push({ id: 'koinoniko', title: 'Πάτερ ημών · Κοινωνικό', blocks: [...AFTER_AXION, koinonikonBlock(ctx)] });
+
+  // 14. Θεία Κοινωνία
+  sections.push({ id: 'koinonia', title: 'Θεία Κοινωνία', blocks: [...COMMUNION, ...afterCommunion(paschal)] });
+
+  // 15. Απόλυση
+  sections.push({ id: 'apolysi', title: 'Οπισθάμβωνος · Απόλυση', blocks: [...OPISTHAMVONOS, ...dismissalBlocks(ctx, 'liturgy')] });
+
+  if (f.main && f.main.rank !== 'simple') notes.unshift(`Θεία Λειτουργία της εορτής: ${shortName(f.main)}.`);
+  return { id: 'liturgy', title: 'Θεία Λειτουργία', fixedBook: 'Ιερατικόν', sections, notes };
+}

@@ -1,0 +1,70 @@
+import type { Feast } from '../data/types';
+import { MENAION } from '../data/menaion';
+import { MOVABLE, SPECIAL_SUNDAYS } from '../data/movable';
+
+/** Αφαίρεση τόνων, πεζά, τελικό σίγμα → σ. */
+export function normalizeGreek(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/ς/g, 'σ');
+}
+
+/** Πού «ζει» κάθε εορτή: ημερομηνία Μηναίου ή απόσταση από το Πάσχα. */
+export type FeastHome = { kind: 'fixed'; key: string } | { kind: 'movable'; offset: number } | { kind: 'special' };
+
+const HOMES = new Map<string, FeastHome>();
+const BY_ID = new Map<string, Feast>();
+
+for (const [key, list] of Object.entries(MENAION)) {
+  for (const f of list) {
+    HOMES.set(f.id, { kind: 'fixed', key });
+    BY_ID.set(f.id, f);
+  }
+}
+for (const [off, f] of Object.entries(MOVABLE)) {
+  HOMES.set(f.id, { kind: 'movable', offset: Number(off) });
+  BY_ID.set(f.id, f);
+}
+for (const s of SPECIAL_SUNDAYS) {
+  HOMES.set(s.feast.id, { kind: 'special' });
+  BY_ID.set(s.feast.id, s.feast);
+}
+
+export function feastById(id: string | undefined): Feast | null {
+  return id ? (BY_ID.get(id) ?? null) : null;
+}
+
+export function feastHome(id: string): FeastHome | null {
+  return HOMES.get(id) ?? null;
+}
+
+/** Όλες οι εορτές που μπορεί να είναι εορτή ναού (για επιλογή από τον χρήστη). */
+export function selectableFeasts(): Feast[] {
+  return [...BY_ID.values()].filter((f) => f.keywords && f.keywords.length > 0);
+}
+
+const GENERIC_PANAGIA = '08-15-koimisi';
+
+/**
+ * Αναγνώριση της εορτής ενός ναού από το όνομά του.
+ * Κάθε εορτή έχει ομάδες ριζών· ταιριάζει μια ομάδα όταν όλες οι ρίζες υπάρχουν.
+ * Νικά η ομάδα με τις περισσότερες ρίζες και μετά με το μεγαλύτερο μήκος.
+ * Τελευταία επιλογή: «Παναγία» / «Θεοτόκος» → 15 Αυγούστου.
+ */
+export function matchChurchFeast(name: string): Feast | null {
+  const n = normalizeGreek(name);
+  let best: { feast: Feast; score: number } | null = null;
+  for (const f of BY_ID.values()) {
+    for (const group of f.keywords ?? []) {
+      if (group.every((stem) => n.includes(normalizeGreek(stem)))) {
+        const score = group.length * 100 + group.reduce((a, s) => a + s.length, 0);
+        if (!best || score > best.score) best = { feast: f, score };
+      }
+    }
+  }
+  if (best) return best.feast;
+  if (/παναγι|θεοτοκ|panagia|theotokos/.test(n)) return feastById(GENERIC_PANAGIA);
+  return null;
+}

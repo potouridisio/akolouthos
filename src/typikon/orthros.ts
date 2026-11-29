@@ -1,0 +1,399 @@
+import type { Block, Section, Service } from '../data/types';
+import { DOXA, DOXA_KAI_NYN, KAI_NYN, r, t, v } from '../data/build';
+import {
+  AFTER_PSALM50_SUNDAY,
+  AGATHON,
+  AINOI_START,
+  AINOI_SUNDAY_VERSES,
+  AINOI_VERSES,
+  ALLILOUIA_DOXA,
+  ANASTASEOS_IMERA_DOXASTIKO,
+  ANASTASIN_CHRISTOU,
+  ANASTAS_EK_TOU_MNIMATOS,
+  APOSTICHA_VERSES_ORTHROS,
+  DOXA_TI_AGIA,
+  EKPH,
+  EVLOGITARIA,
+  EXAPSALMOS_START,
+  GREAT_DOXOLOGY,
+  MEGALYNEI,
+  ORTHROS_FINAL_EKPH,
+  ORTHROS_KATHISMATA,
+  ORTHROS_TROPARIA,
+  PASCHA_STICHERA,
+  PASCHA_VERSES,
+  PSALM_102,
+  PSALM_142_EXAPSALMOS,
+  PSALM_19,
+  PSALM_20,
+  PSALM_3,
+  PSALM_37,
+  PSALM_50,
+  PSALM_62,
+  PSALM_87,
+  SARKI_YPNOSAS,
+  SIMERON_SOTIRIA,
+  THEOS_KYRIOS,
+  YPEREVLOGIMENI,
+  ekteni,
+  endingBeforeDismissal,
+  greatLitany,
+  plirothito,
+  readDoxology,
+  smallEkteni,
+  smallLitany,
+  trisagionPrayers,
+} from '../data/horologion';
+import { CHRISTOS_ANESTI } from '../data/movable';
+import { ODES, type OdeNumber } from '../data/katavasiai';
+import { EOTHINA, OCTOECHOS } from '../data/octoechos';
+import { eothinonLetter, eothinonName, greekNumeral, RANK_ORDER, rankValue, toneName, WEEKDAYS } from '../calendar';
+import { feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
+import { apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
+import { expandStichera, interleave } from './stichera';
+
+const odeName = (n: OdeNumber) => `Ωδή ${greekNumeral(n)}`;
+
+function katavasiaBlock(ctx: DayContext, n: OdeNumber): Block {
+  const k = ctx.katavasia;
+  return v(`Καταβασία ${greekNumeral(n)} ωδής · «${k.name}»`, { book: k.book, path: [odeName(n)] }, k.odes[n]);
+}
+
+function canonsBlock(ctx: DayContext, n: OdeNumber): Block {
+  const f = ctx.feasts;
+  const parts: string[] = [];
+  if (ctx.isSunday && ctx.tone && !ctx.despotic) parts.push('Αναστάσιμος και Θεοτοκίου (Οκτώηχος)');
+  const src = f.main ?? f.afterfeast?.feast ?? f.movable ?? f.saint;
+  if (src) parts.push(`${shortName(src)}`);
+  else parts.push('του Αγίου της ημέρας (Μηναίο)');
+  if (!ctx.isSunday && ctx.period === 'ordinary' && !ctx.festal) parts.unshift('της Οκτωήχου');
+  const refBase = src ? feastRef(src, ctx, 'Όρθρος', 'Κανόνες', odeName(n)) : menaionRef(ctx, 'Όρθρος', 'Κανών', odeName(n));
+  return v(`${odeName(n)} · Κανόνες`, refBase, undefined, { note: parts.join(' · ') });
+}
+
+function exapsalmos(): Block[] {
+  return [
+    ...EXAPSALMOS_START.map((s) => t(s, 'An')),
+    r('Ψαλμός 3'),
+    ...PSALM_3.map((s) => t(s, 'An')),
+    r('Ψαλμός 37'),
+    ...PSALM_37.map((s) => t(s, 'An')),
+    r('Ψαλμός 62'),
+    ...PSALM_62.map((s) => t(s, 'An')),
+    t(ALLILOUIA_DOXA, 'An'),
+    t('Κύριε, ελέησον. (τρις)', 'An'),
+    t(DOXA_KAI_NYN, 'An'),
+    r('Ψαλμός 87'),
+    ...PSALM_87.map((s) => t(s, 'An')),
+    r('Ψαλμός 102'),
+    ...PSALM_102.map((s) => t(s, 'An')),
+    r('Ψαλμός 142'),
+    ...PSALM_142_EXAPSALMOS.map((s) => t(s, 'An')),
+    t(ALLILOUIA_DOXA, 'An'),
+  ];
+}
+
+function paschalOrthros(ctx: DayContext): Service {
+  const sections: Section[] = [];
+  const verses: Block[] = [
+    t('Δόξα τη αγία και ομοουσίω και ζωοποιώ και αδιαιρέτω Τριάδι, πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
+    t('Αμήν.', 'X'),
+    t(`${CHRISTOS_ANESTI} (τρις)`, 'X'),
+  ];
+  for (const s of PASCHA_VERSES) verses.push(t(s, 'St'), t(CHRISTOS_ANESTI, 'X'));
+  verses.push(t(DOXA, 'St'), t(CHRISTOS_ANESTI, 'X'), t(KAI_NYN, 'St'), t(CHRISTOS_ANESTI, 'X'));
+  sections.push({ id: 'arxi', title: 'Χριστός ανέστη', blocks: verses });
+  sections.push({ id: 'eirinika', title: 'Μεγάλη Συναπτή', blocks: greatLitany() });
+  const canon: Block[] = [];
+  for (const n of ODES) {
+    canon.push(v(`${odeName(n)} · Κανών του Πάσχα`, ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Κανών', odeName(n)), undefined, { note: 'Τροπάρια της ωδής' }));
+    canon.push(katavasiaBlock(ctx, n));
+    canon.push(t(`${CHRISTOS_ANESTI} (τρις)`, 'X'));
+    if (n === 3) {
+      canon.push(...smallLitany(EKPH.synEi));
+      canon.push(
+        v('Υπακοή', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Υπακοή'),
+          'Προλαβούσαι τον όρθρον αι περί Μαριάμ, και ευρούσαι τον λίθον αποκυλισμένον του μνήματος, ήκουον εκ του Αγγέλου· Τον εν φωτί αϊδίω όντα, μετά νεκρών τι ζητείτε ως άνθρωπον; βλέπετε τα ενταφίων σπάργανα· δράμετε και τω κόσμω κηρύξατε, ως ηγέρθη ο Κύριος, θανατώσας τον θάνατον· ότι υπάρχει Θεού Υιός, του σώζοντος το γένος των ανθρώπων.',
+          { tone: 'Ήχος δ΄' }),
+      );
+    }
+    if (n === 6) {
+      canon.push(...smallLitany(EKPH.eirinis));
+      canon.push(kontakionBlock(ctx));
+      canon.push(t(`${ANASTASIN_CHRISTOU} (τρις)`, 'X'));
+    }
+    if (n === 9) canon.push(...smallLitany(EKPH.ainousi));
+  }
+  sections.push({ id: 'kanon', title: 'Κανών του Πάσχα', blocks: canon });
+  sections.push({
+    id: 'exaposteilaria',
+    title: 'Εξαποστειλάριο',
+    blocks: [v('Εξαποστειλάριο του Πάσχα', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Εξαποστειλάριο'), SARKI_YPNOSAS, { note: '(τρις)' })],
+  });
+  const ainoi: Block[] = [r('Αίνοι (Ψαλμοί 148–150)'), ...AINOI_START.map((s) => t(s, 'X'))];
+  ainoi.push(v('Στιχηρά των Αίνων', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Αίνοι'), undefined, { note: 'Στιχηρά αναστάσιμα του α΄ ήχου.' }));
+  PASCHA_VERSES.forEach((s, i) => {
+    ainoi.push(t(s, 'St'), t(PASCHA_STICHERA[i] ?? '', 'X'));
+  });
+  ainoi.push(t(DOXA_KAI_NYN, 'X'), t(ANASTASEOS_IMERA_DOXASTIKO, 'X'), t(`${CHRISTOS_ANESTI} (τρις)`, 'X'));
+  sections.push({ id: 'ainoi', title: 'Αίνοι · Στιχηρά του Πάσχα', blocks: ainoi });
+  sections.push({
+    id: 'katichitikos',
+    title: 'Κατηχητικός λόγος',
+    blocks: [v('Κατηχητικός λόγος του Ιωάννου του Χρυσοστόμου', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Κατηχητικός λόγος'))],
+  });
+  sections.push({
+    id: 'apolysi',
+    title: 'Εκτενής · Απόλυση',
+    blocks: [...ekteni(), ...plirothito('εωθινήν', EKPH.eleous, ORTHROS_FINAL_EKPH), ...dismissalBlocks(ctx, 'orthros')],
+  });
+  return {
+    id: 'orthros',
+    title: 'Όρθρος του Πάσχα',
+    fixedBook: 'Πεντηκοστάριο',
+    sections,
+    notes: [
+      ctx.offset === 0
+        ? 'Ο Όρθρος του Πάσχα· ψάλλεται όμοια όλη τη Διακαινήσιμο εβδομάδα.'
+        : 'Διακαινήσιμος: ο Όρθρος ψάλλεται όπως την Κυριακή του Πάσχα.',
+    ],
+  };
+}
+
+export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): Service {
+  if (ctx.offset >= 0 && ctx.offset <= 6) return paschalOrthros(ctx);
+
+  const f = ctx.feasts;
+  const sunday = ctx.isSunday && !!ctx.tone && !ctx.despotic;
+  const greatDoxology = ctx.isSunday || ctx.festal;
+  const sections: Section[] = [];
+  const notes: string[] = [];
+  if (ctx.period === 'holyweek') notes.push('Μεγάλη Εβδομάδα: ο Όρθρος τελείται κατά το Τριώδιο· φαίνεται το γενικό σχήμα.');
+  if (ctx.period === 'lent' && !ctx.isSunday) notes.push('Μεγάλη Τεσσαρακοστή: αντί του «Θεός Κύριος» ψάλλεται το «Αλληλούια» και τα τριαδικά (Τριώδιο).');
+
+  // 1. Αρχή
+  sections.push({
+    id: 'arxi',
+    title: 'Αρχή του Όρθρου',
+    blocks: [
+      t('Ευλογητός ο Θεός ημών, πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
+      t('Αμήν.', 'An'),
+      ...trisagionPrayers(),
+    ],
+  });
+  sections.push({
+    id: 'vasilikoi',
+    title: 'Βασιλικοί ψαλμοί (19, 20)',
+    optional: !opts.royalPsalms,
+    blocks: [
+      r('Ψαλμός 19'),
+      ...PSALM_19.map((s) => t(s, 'An')),
+      r('Ψαλμός 20'),
+      ...PSALM_20.map((s) => t(s, 'An')),
+      t(DOXA_KAI_NYN, 'An'),
+      ...trisagionPrayers(),
+    ],
+  });
+  sections.push({
+    id: 'troparia',
+    title: 'Τροπάρια · Μικρή Εκτενής',
+    blocks: [...ORTHROS_TROPARIA, ...smallEkteni(), t(DOXA_TI_AGIA, 'I'), t('Αμήν.', 'An')],
+  });
+
+  // 2. Εξάψαλμος
+  sections.push({ id: 'exapsalmos', title: 'Εξάψαλμος', blocks: exapsalmos() });
+
+  // 3. Ειρηνικά
+  sections.push({ id: 'eirinika', title: 'Μεγάλη Συναπτή', blocks: greatLitany() });
+
+  // 4. Θεός Κύριος
+  const tk: Block[] = [];
+  const tone = ctx.tone;
+  tk.push(
+    v('Θεός Κύριος', tone ? ref('Οκτώηχος', toneName(tone), 'Θεός Κύριος') : ref('Ωρολόγιο', 'Θεός Κύριος'), THEOS_KYRIOS.refrain, {
+      tone: tone ? toneName(tone) : undefined,
+    }),
+  );
+  THEOS_KYRIOS.verses.forEach((s) => tk.push(t(s, 'St'), t(THEOS_KYRIOS.refrain, 'X')));
+  tk.push(...apolytikiaBlocks(ctx, 'orthros'));
+  sections.push({ id: 'theos-kyrios', title: 'Θεός Κύριος · Απολυτίκια', blocks: tk });
+
+  // 5. Στιχολογία
+  const kath = ORTHROS_KATHISMATA[ctx.weekday] ?? [];
+  const st: Block[] = [];
+  kath.forEach((k, i) => {
+    st.push(v(`Στιχολογία · ${k}`, ref('Ψαλτήριο', k), undefined, { note: 'Στις ενορίες συχνά παραλείπεται.' }));
+    st.push(...smallLitany(i === 0 ? EKPH.kratos : EKPH.agathos));
+    const kSrc = sunday ? seasonRef(ctx, 'Όρθρος', `Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`) : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', `Καθίσματα ${greekNumeral(i + 1)}`);
+    st.push(v(`Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`, kSrc));
+  });
+  if (rankValue(f.main ?? f.saint) >= RANK_ORDER.polyeleos) {
+    st.push(v('Πολυέλεος', ref('Ψαλτήριο', 'Ψαλμοί 134–135 («Δούλοι, Κύριον»)'), undefined, { note: 'Στις εορτές με πολυέλεο.' }));
+  }
+  sections.push({ id: 'stichologia', title: 'Στιχολογία · Καθίσματα', blocks: st });
+
+  // 6. Κυριακή: Ευλογητάρια, Υπακοή, Αναβαθμοί, Ευαγγέλιο
+  if (sunday && tone) {
+    const ev: Block[] = [r('Ευλογητάρια (ήχος πλ. α΄)'), ...EVLOGITARIA, ...smallLitany(EKPH.eulogitai)];
+    ev.push(v('Υπακοή', ref('Οκτώηχος', toneName(tone), 'Υπακοή'), OCTOECHOS[tone]?.hypakoe, { tone: toneName(tone) }));
+    ev.push(v('Αναβαθμοί', ref('Οκτώηχος', toneName(tone), 'Αναβαθμοί')));
+    const pk = OCTOECHOS[tone]!.prokeimenonOrthros;
+    ev.push(t('Πρόσχωμεν. Σοφία. Πρόσχωμεν.', 'D'));
+    ev.push(v('Προκείμενο', ref('Οκτώηχος', toneName(tone), 'Προκείμενο Όρθρου'), pk.text, { tone: toneName(tone) }));
+    if (pk.verse) ev.push(t(pk.verse, 'St'), t(pk.text, 'X'));
+    ev.push(t('Του Κυρίου δεηθώμεν.', 'D'), t('Κύριε, ελέησον.', 'X'), t(EKPH.agios, 'I'), t('Αμήν.', 'X'));
+    ev.push(t('Πάσα πνοή αινεσάτω τον Κύριον. (δις)', 'X'));
+    ev.push(t('Αινείτε τον Θεόν εν τοις αγίοις αυτού, αινείτε αυτόν εν στερεώματι δυνάμεως αυτού.', 'St'));
+    ev.push(t('Πάσα πνοή αινεσάτω τον Κύριον.', 'X'));
+    ev.push(
+      t('Και υπέρ του καταξιωθήναι ημάς της ακροάσεως του αγίου Ευαγγελίου, Κύριον τον Θεόν ημών ικετεύσωμεν.', 'D'),
+      t('Κύριε, ελέησον. (τρις)', 'X'),
+      t('Σοφία· ορθοί· ακούσωμεν του αγίου Ευαγγελίου. Ειρήνη πάσι.', 'D'),
+      t('Και τω πνεύματί σου.', 'X'),
+    );
+    if (ctx.eothinon) {
+      const e = EOTHINA[ctx.eothinon]!;
+      ev.push(t(`Εκ του κατά ${e.evangelist} αγίου Ευαγγελίου το ανάγνωσμα.`, 'I'), t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
+      ev.push(v(`Εωθινό Ευαγγέλιο ${eothinonLetter(ctx.eothinon)}`, ref('Ευαγγέλιο', eothinonName(ctx.eothinon), e.perikope), e.text));
+    } else {
+      ev.push(v('Εωθινό Ευαγγέλιο', ref('Πεντηκοστάριο', ctx.lection, 'Ευαγγέλιο Όρθρου')));
+    }
+    ev.push(t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
+    ev.push(t(ANASTASIN_CHRISTOU, 'An'));
+    sections.push({ id: 'evangelio', title: 'Ευλογητάρια · Εωθινό Ευαγγέλιο', blocks: ev });
+  } else {
+    const feast = f.main ?? (rankValue(f.saint) >= RANK_ORDER.polyeleos ? f.saint : null);
+    if (feast) {
+      const g: Block[] = [
+        v('Προκείμενο Όρθρου της εορτής', feastRef(feast, ctx, 'Όρθρος', 'Προκείμενο')),
+        t('Πάσα πνοή αινεσάτω τον Κύριον.', 'X'),
+        t('Σοφία· ορθοί· ακούσωμεν του αγίου Ευαγγελίου. Ειρήνη πάσι.', 'D'),
+        t('Και τω πνεύματί σου.', 'X'),
+        v(
+          'Ευαγγέλιο Όρθρου',
+          feastRef(feast, ctx, 'Όρθρος', 'Ευαγγέλιο', feast.readings?.orthrosGospel ?? 'κατά το Μηναίο'),
+        ),
+        t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'),
+      ];
+      if (ctx.isSunday && ctx.tone) g.push(t(ANASTASIN_CHRISTOU, 'An'));
+      sections.push({ id: 'evangelio', title: 'Ευαγγέλιο του Όρθρου', blocks: g });
+    }
+  }
+
+  // 7. Ν΄ ψαλμός
+  const p50: Block[] = [r('Ψαλμός 50'), ...PSALM_50.map((s) => t(s, 'An'))];
+  if (sunday) p50.push(...AFTER_PSALM50_SUNDAY);
+  else if (f.main) p50.push(v('Ιδιόμελο μετά τον Ν΄', feastRef(f.main, ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό')));
+  sections.push({ id: 'psalmos-50', title: 'Ψαλμός 50', blocks: p50 });
+
+  // 8. Κανόνες
+  const greatFeast = f.main && (f.main.rank === 'despotic' || f.main.rank === 'theometoric');
+  const canon: Block[] = [];
+  for (const n of ODES) {
+    if (n === 9) {
+      if (greatFeast) {
+        canon.push(r('Δεν στιχολογείται η Τιμιωτέρα· ψάλλονται τα μεγαλυνάρια της εορτής.'));
+        canon.push(v('Μεγαλυνάρια της θ΄ ωδής', feastRef(f.main!, ctx, 'Όρθρος', 'Ωδή θ΄', 'Μεγαλυνάρια')));
+      } else {
+        canon.push(t('Την Θεοτόκον και Μητέρα του Φωτός εν ύμνοις τιμώντες μεγαλύνομεν.', 'I'));
+        for (const verse of MEGALYNEI.verses) canon.push(t(verse, 'St'), t(MEGALYNEI.refrain, 'X'));
+      }
+    }
+    canon.push(canonsBlock(ctx, n));
+    if (n === 8) canon.push(t('Αινούμεν, ευλογούμεν και προσκυνούμεν τον Κύριον.', 'X'));
+    canon.push(katavasiaBlock(ctx, n));
+    if (n === 3) {
+      canon.push(...smallLitany(EKPH.synEi));
+      const ks = f.main ?? f.afterfeast?.feast ?? f.saint;
+      canon.push(v('Κάθισμα μετά την γ΄ ωδή', ks ? feastRef(ks, ctx, 'Όρθρος', 'Κάθισμα μετά την γ΄ ωδή') : menaionRef(ctx, 'Όρθρος', 'Κάθισμα μετά την γ΄ ωδή')));
+    }
+    if (n === 6) {
+      canon.push(...smallLitany(EKPH.eirinis));
+      if (sunday && !f.main && !f.afterfeast && !f.nativityForefeast && tone) {
+        canon.push(
+          v('Κοντάκιο αναστάσιμο', ref('Οκτώηχος', toneName(tone), 'Κοντάκιο'), OCTOECHOS[tone]?.kontakion, { tone: toneName(tone) }),
+        );
+        canon.push(v('Οίκος', ref('Οκτώηχος', toneName(tone), 'Οίκος')));
+      } else {
+        canon.push(kontakionBlock(ctx));
+        canon.push(v('Οίκος', menaionRef(ctx, 'Όρθρος', 'Οίκος')));
+      }
+      canon.push(v('Συναξάριο', menaionRef(ctx, 'Συναξάριο')));
+    }
+    if (n === 9) {
+      canon.push(...smallLitany(EKPH.ainousi));
+      if (ctx.isSunday) canon.push(t('Άγιος Κύριος ο Θεός ημών. (τρις)', 'X'));
+    }
+  }
+  sections.push({ id: 'kanones', title: 'Κανόνες · Καταβασίες', blocks: canon });
+
+  // 9. Εξαποστειλάρια
+  const ex: Block[] = [];
+  if (sunday && ctx.eothinon) {
+    ex.push(v(`Εξαποστειλάριο εωθινό ${eothinonLetter(ctx.eothinon)}`, ref('Οκτώηχος', 'Εξαποστειλάρια εωθινά', eothinonName(ctx.eothinon))));
+  }
+  const exSrc = f.main ?? f.afterfeast?.feast ?? f.saint;
+  ex.push(
+    v(
+      sunday ? 'Εξαποστειλάριο του Μηναίου' : 'Εξαποστειλάριο (Φωταγωγικό)',
+      exSrc ? feastRef(exSrc, ctx, 'Όρθρος', 'Εξαποστειλάριο') : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Εξαποστειλάριο'),
+    ),
+  );
+  ex.push(v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Εξαποστειλάριο', 'Θεοτοκίο')));
+  sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
+
+  // 10. Αίνοι
+  const ainoi: Block[] = [r('Αίνοι (Ψαλμοί 148–150)'), ...AINOI_START.map((s) => t(s, 'X'))];
+  if (sunday && tone) {
+    const st8 = expandStichera([
+      { label: 'Αναστάσιμα', count: 4, ref: ref('Οκτώηχος', toneName(tone), 'Όρθρος', 'Αίνοι') },
+      { label: f.saint || f.afterfeast ? 'του Μηναίου' : 'Αναστάσιμα (Ανατολικά)', count: 4, ref: f.saint || f.afterfeast ? menaionRef(ctx, 'Όρθρος', 'Αίνοι') : ref('Οκτώηχος', toneName(tone), 'Όρθρος', 'Αίνοι') },
+    ]);
+    ainoi.push(r('Εις στίχους η΄.'), ...interleave([...AINOI_VERSES, ...AINOI_SUNDAY_VERSES], st8));
+    ainoi.push(t(DOXA, 'X'));
+    ainoi.push(v(ctx.eothinon ? `Δοξαστικό εωθινό ${eothinonLetter(ctx.eothinon)}` : 'Δοξαστικό', ctx.eothinon ? ref('Οκτώηχος', 'Δοξαστικά εωθινά', eothinonName(ctx.eothinon)) : seasonRef(ctx, 'Αίνοι', 'Δόξα')));
+    ainoi.push(t(KAI_NYN, 'X'), t(YPEREVLOGIMENI, 'X'));
+  } else if (ctx.festal && (f.main || f.saint || f.afterfeast)) {
+    const src = (f.main ?? f.afterfeast?.feast ?? f.saint)!;
+    const st4 = expandStichera([{ label: shortName(src), count: 4, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι') }]);
+    ainoi.push(r('Εις στίχους δ΄.'), ...interleave(AINOI_VERSES, st4));
+    ainoi.push(t(DOXA, 'X'), v('Δοξαστικό', feastRef(src, ctx, 'Όρθρος', 'Αίνοι', 'Δόξα')), t(KAI_NYN, 'X'), v('Θεοτοκίο', feastRef(src, ctx, 'Όρθρος', 'Αίνοι', 'Και νυν')));
+  } else {
+    ainoi.push(...AINOI_VERSES.map((s) => t(s, 'X')), t(DOXA_KAI_NYN, 'X'));
+  }
+  sections.push({ id: 'ainoi', title: 'Αίνοι', blocks: ainoi });
+
+  // 11. Δοξολογία
+  if (greatDoxology) {
+    const dx: Block[] = [r('Μεγάλη Δοξολογία'), ...GREAT_DOXOLOGY.map((s) => t(s, 'X'))];
+    if (sunday && tone) {
+      const odd = tone % 2 === 1;
+      dx.push(
+        v(odd ? 'Σήμερον σωτηρία (μονός ήχος)' : 'Αναστάς εκ του μνήματος (ζυγός ήχος)', ref('Ωρολόγιο', 'Τροπάρια μετά τη Δοξολογία'), odd ? SIMERON_SOTIRIA : ANASTAS_EK_TOU_MNIMATOS),
+      );
+    } else {
+      const src = f.main ?? f.afterfeast?.feast ?? f.saint;
+      dx.push(v('Απολυτίκιο μετά τη Δοξολογία', src ? feastRef(src, ctx, 'Απολυτίκιο') : menaionRef(ctx, 'Απολυτίκιο')));
+    }
+    dx.push(...ekteni(), ...plirothito('εωθινήν', EKPH.eleous, ORTHROS_FINAL_EKPH));
+    sections.push({ id: 'doxologia', title: 'Μεγάλη Δοξολογία', blocks: dx });
+  } else {
+    const dx: Block[] = [
+      t('Σοι δόξα πρέπει, Κύριε ο Θεός ημών, και σοι την δόξαν αναπέμπομεν, τω Πατρί και τω Υιώ και τω Αγίω Πνεύματι, νυν και αεί και εις τους αιώνας των αιώνων. Αμήν.', 'I'),
+      t('Δόξα σοι τω δείξαντι το φως.', 'I'),
+      r('Δοξολογία (αναγνωστική)'),
+      ...readDoxology('ημέρα').map((s) => t(s, 'An')),
+      ...plirothito('εωθινήν', EKPH.eleous, ORTHROS_FINAL_EKPH),
+    ];
+    const st3 = expandStichera([{ label: ctx.period === 'ordinary' ? 'της Οκτωήχου' : 'της περιόδου', count: 3, ref: seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', 'Απόστιχα') }]);
+    dx.push(r('Απόστιχα του Όρθρου'), ...interleave(APOSTICHA_VERSES_ORTHROS.slice(0, 2), st3, false));
+    dx.push(t(DOXA_KAI_NYN, 'X'), v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο')));
+    dx.push(t(AGATHON, 'An'), ...trisagionPrayers(), ...apolytikiaBlocks(ctx, 'orthros'), ...ekteni());
+    sections.push({ id: 'doxologia', title: 'Δοξολογία · Απόστιχα', blocks: dx });
+  }
+
+  // 12. Απόλυση
+  sections.push({ id: 'apolysi', title: 'Απόλυση', blocks: [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'orthros')] });
+
+  return { id: 'orthros', title: 'Όρθρος', fixedBook: 'Ωρολόγιο', sections, notes };
+}

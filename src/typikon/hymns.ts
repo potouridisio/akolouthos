@@ -1,0 +1,351 @@
+import type { Block, Feast, Hymn, Prokeimenon, Ref, VariableBlock } from '../data/types';
+import { DOXA, KAI_NYN, t, v } from '../data/build';
+import { OCTOECHOS } from '../data/octoechos';
+import { CHRISTOS_ANESTI } from '../data/movable';
+import { AXION_ESTIN, PROSTASIA, THEOTOKE_PARTHENE } from '../data/horologion';
+import {
+  DAILY_APOLYTIKIA,
+  KOINONIKON_CATEGORY,
+  KOINONIKON_SUNDAY,
+  KOINONIKON_WEEKDAY,
+  PROKEIMENON_CATEGORY,
+  PROKEIMENON_WEEKDAY,
+} from '../data/common';
+import { asTone, isGreatFeast, rankValue, RANK_ORDER, toneName } from '../calendar';
+import { feastRef, menaionRef, octoechosRef, ref, shortName, type DayContext } from './context';
+
+export interface HymnPick {
+  label: string;
+  hymn: Hymn;
+  ref: Ref;
+  /** Ποια πηγή επιλέχθηκε (για tests). */
+  source: 'resurrection' | 'afterfeast' | 'feast' | 'movable' | 'special' | 'saint' | 'church' | 'forefeast' | 'daily' | 'theotokos' | 'prostasia' | 'pascha';
+}
+
+function hymnBlock(p: HymnPick): VariableBlock {
+  const extra: Partial<VariableBlock> = {};
+  if (p.hymn.tone) extra.tone = toneName(asTone(p.hymn.tone));
+  return v(p.label, p.ref, p.hymn.text, extra);
+}
+
+const inBright = (ctx: DayContext) => ctx.offset >= 0 && ctx.offset <= 6;
+
+/** Είναι η μεγάλη εορτή «μόνη της» (χωρίς αναστάσιμα και Άγιο); */
+function feastAlone(ctx: DayContext): Feast | null {
+  const m = ctx.feasts.main;
+  if (!m) return null;
+  if (m.rank === 'despotic' || m.rank === 'theometoric') return m;
+  if (m.category === 'lord' && m.rank === 'great') return m; // Μεγάλη Εβδομάδα, Λαζάρου
+  return null;
+}
+
+/**
+ * Σειρά απολυτικίων:
+ * αναστάσιμο (Κυριακή), μεθέορτο, της εορτής / του Αγίου, του Ναού.
+ * Στις Δεσποτικές εορτές μόνο της εορτής (παραλείπεται το αναστάσιμο).
+ */
+export function apolytikiaPicks(ctx: DayContext, service: 'vespers' | 'orthros' | 'liturgy'): HymnPick[] {
+  const picks: HymnPick[] = [];
+  const f = ctx.feasts;
+
+  if (inBright(ctx)) {
+    return [
+      {
+        label: 'Απολυτίκιο του Πάσχα',
+        hymn: { tone: 5, text: CHRISTOS_ANESTI },
+        ref: ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Απολυτίκιο'),
+        source: 'pascha',
+      },
+    ];
+  }
+
+  const alone = feastAlone(ctx);
+  if (alone) {
+    picks.push({
+      label: 'Απολυτίκιο της εορτής',
+      hymn: alone.apolytikion ?? {},
+      ref: feastRef(alone, ctx, 'Απολυτίκιο'),
+      source: 'feast',
+    });
+    return picks;
+  }
+
+  if (ctx.isSunday && ctx.tone) {
+    picks.push({
+      label: 'Αναστάσιμο απολυτίκιο',
+      hymn: { tone: ctx.tone, text: OCTOECHOS[ctx.tone]?.apolytikion },
+      ref: octoechosRef(ctx.tone, 'Απολυτίκιο αναστάσιμο'),
+      source: 'resurrection',
+    });
+  }
+  if (f.afterfeast) {
+    const af = f.afterfeast.feast;
+    picks.push({
+      label: f.afterfeast.apodosis ? 'Απολυτίκιο της εορτής (απόδοση)' : 'Απολυτίκιο της εορτής (μεθέορτο)',
+      hymn: af.apolytikion ?? {},
+      ref: feastRef(af, ctx, 'Απολυτίκιο'),
+      source: 'afterfeast',
+    });
+  } else if (f.nativityForefeastApolytikion) {
+    picks.push({
+      label: 'Απολυτίκιο προεόρτιο των Χριστουγέννων',
+      hymn: {
+        tone: 4,
+        text: 'Απεγράφετο ποτέ συν τω πρεσβύτη Ιωσήφ, ως εκ σπέρματος Δαυΐδ, εν Βηθλεέμ η Μαριάμ, κυοφορούσα την ασπόρον κυοφορίαν. Επέστη δε καιρός ο της γεννήσεως, και τόπος ην ουδείς τω καταλύματι· αλλ᾽ ως τερπνόν παλάτιον το Σπήλαιον τη Βασιλίδι εδείκνυτο. Χριστός γεννάται, την πριν πεσούσαν αναστήσων εικόνα.',
+      },
+      ref: menaionRef(ctx, 'Απολυτίκιο προεόρτιο'),
+      source: 'forefeast',
+    });
+  }
+  if (f.main) {
+    picks.push({ label: 'Απολυτίκιο της εορτής', hymn: f.main.apolytikion ?? {}, ref: feastRef(f.main, ctx, 'Απολυτίκιο'), source: 'feast' });
+  }
+  if (f.movable && f.movable !== f.main && f.movable.apolytikion) {
+    picks.push({ label: `Απολυτίκιο · ${shortName(f.movable)}`, hymn: f.movable.apolytikion, ref: feastRef(f.movable, ctx, 'Απολυτίκιο'), source: 'movable' });
+  }
+  if (f.special?.apolytikion) {
+    picks.push({ label: `Απολυτίκιο · ${shortName(f.special)}`, hymn: f.special.apolytikion, ref: menaionRef(ctx, shortName(f.special), 'Απολυτίκιο'), source: 'special' });
+  }
+  if (f.saint && f.saint.apolytikion) {
+    picks.push({ label: 'Απολυτίκιο του Αγίου', hymn: f.saint.apolytikion, ref: feastRef(f.saint, ctx, 'Απολυτίκιο'), source: 'saint' });
+  }
+  const cf = ctx.churchFeast;
+  if (cf && cf !== f.main && cf !== f.saint && cf !== f.afterfeast?.feast && cf !== f.movable) {
+    picks.push({ label: 'Απολυτίκιο του Ναού', hymn: cf.apolytikion ?? {}, ref: feastRef(cf, ctx, 'Απολυτίκιο'), source: 'church' });
+  }
+
+  if (picks.length === 0) {
+    if (service === 'vespers') {
+      picks.push({
+        label: 'Απολυτίκιο',
+        hymn: { tone: 4, text: THEOTOKE_PARTHENE },
+        ref: ref('Ωρολόγιο', 'Εσπερινός', 'Θεοτόκε Παρθένε'),
+        source: 'theotokos',
+      });
+    } else {
+      for (const d of DAILY_APOLYTIKIA[ctx.weekday] ?? []) {
+        picks.push({
+          label: `Απολυτίκιο ${d.label}`,
+          hymn: { tone: d.tone, text: d.text },
+          ref: ref('Ωρολόγιο', 'Απολυτίκια της εβδομάδος', d.label),
+          source: 'daily',
+        });
+      }
+    }
+  }
+  return picks;
+}
+
+/** Θεοτοκίο μετά το «Δόξα… Και νυν…» (Εσπερινός, Όρθρος). */
+export function theotokionPick(ctx: DayContext, picks: HymnPick[]): HymnPick | null {
+  if (picks.length === 0) return null;
+  const only = picks[0];
+  if (picks.length === 1 && only && (only.source === 'theotokos' || only.source === 'feast' || only.source === 'pascha')) return null;
+  const hasSaint = picks.some((p) => p.source !== 'resurrection');
+  const last = picks[picks.length - 1];
+  const tone = ctx.isSunday && ctx.tone && !hasSaint ? ctx.tone : asTone(last?.hymn.tone ?? ctx.tone ?? 1);
+  const label = ctx.isSunday && !hasSaint ? 'Θεοτοκίο αναστάσιμο' : 'Θεοτοκίο';
+  return {
+    label,
+    hymn: { tone, text: OCTOECHOS[tone]?.theotokion },
+    ref: ref('Ωρολόγιο', 'Θεοτοκία των απολυτικίων', toneName(tone)),
+    source: 'theotokos',
+  };
+}
+
+/** Τα απολυτίκια ως blocks, με «Δόξα… Και νυν…» και θεοτοκίο. */
+export function apolytikiaBlocks(ctx: DayContext, service: 'vespers' | 'orthros' | 'liturgy'): Block[] {
+  const picks = apolytikiaPicks(ctx, service);
+  const out: Block[] = [];
+  const alone = picks.length === 1 && (picks[0]?.source === 'feast' || picks[0]?.source === 'pascha');
+  picks.forEach((p) => out.push(hymnBlock(p)));
+  if (alone) {
+    out.push(t('(τρις)', 'X'));
+    return out;
+  }
+  if (service === 'liturgy') return out;
+  const th = theotokionPick(ctx, picks);
+  if (th) {
+    out.push(t(`${DOXA} ${KAI_NYN}`, 'X'));
+    out.push(hymnBlock(th));
+  }
+  return out;
+}
+
+/**
+ * Κοντάκιο κατά προτεραιότητα: μεγάλης εορτής, μεθέορτο, προεόρτιο Χριστουγέννων,
+ * του Αγίου, του Ναού, «Προστασία των Χριστιανών».
+ */
+export function kontakionPick(ctx: DayContext): HymnPick {
+  const f = ctx.feasts;
+  if (isGreatFeast(f.main) && f.main.kontakion) {
+    return { label: 'Κοντάκιο της εορτής', hymn: f.main.kontakion, ref: feastRef(f.main, ctx, 'Κοντάκιο'), source: 'feast' };
+  }
+  if (f.afterfeast?.feast.kontakion) {
+    return {
+      label: 'Κοντάκιο της εορτής (μεθέορτο)',
+      hymn: f.afterfeast.feast.kontakion,
+      ref: feastRef(f.afterfeast.feast, ctx, 'Κοντάκιο'),
+      source: 'afterfeast',
+    };
+  }
+  if (f.nativityForefeast) {
+    return {
+      label: 'Κοντάκιο προεόρτιο των Χριστουγέννων',
+      hymn: {
+        tone: 3,
+        text: 'Η Παρθένος σήμερον τον προαιώνιον Λόγον εν σπηλαίω έρχεται αποτεκείν απορρήτως. Χόρευε η οικουμένη ακουτισθείσα, δόξασον μετά Αγγέλων και των ποιμένων βουληθέντα εποφθήναι Παιδίον νέον, τον προ αιώνων Θεόν.',
+      },
+      ref: menaionRef(ctx, 'Κοντάκιο προεόρτιο'),
+      source: 'forefeast',
+    };
+  }
+  if (f.movable && f.movable.kontakion) {
+    return { label: `Κοντάκιο · ${shortName(f.movable)}`, hymn: f.movable.kontakion, ref: feastRef(f.movable, ctx, 'Κοντάκιο'), source: 'movable' };
+  }
+  if (f.saint && f.saint.kontakion) {
+    return { label: 'Κοντάκιο του Αγίου', hymn: f.saint.kontakion, ref: feastRef(f.saint, ctx, 'Κοντάκιο'), source: 'saint' };
+  }
+  if (ctx.churchFeast?.kontakion) {
+    return { label: 'Κοντάκιο του Ναού', hymn: ctx.churchFeast.kontakion, ref: feastRef(ctx.churchFeast, ctx, 'Κοντάκιο'), source: 'church' };
+  }
+  return {
+    label: 'Κοντάκιο',
+    hymn: { tone: 6, text: PROSTASIA },
+    ref: ref('Ωρολόγιο', 'Κοντάκιο «Προστασία των Χριστιανών»'),
+    source: 'prostasia',
+  };
+}
+
+export function kontakionBlock(ctx: DayContext): VariableBlock {
+  return hymnBlock(kontakionPick(ctx));
+}
+
+// ───────────── Απόλυση ─────────────
+
+function relativePronoun(genitive: string): string {
+  if (genitive.startsWith('της ')) return 'ης';
+  if (genitive.startsWith('των ')) return 'ων';
+  return 'ου';
+}
+
+const CHRYSOSTOM = 'του εν αγίοις πατρός ημών Ιωάννου, Αρχιεπισκόπου Κωνσταντινουπόλεως, του Χρυσοστόμου';
+
+/** Δυναμική απόλυση. */
+export function dismissalText(ctx: DayContext, service: 'vespers' | 'orthros' | 'liturgy' | 'compline'): string {
+  const f = ctx.feasts;
+  const easterPeriod = ctx.offset >= 0 && ctx.offset <= 38;
+  let start =
+    f.main?.dismissalStart ??
+    f.afterfeast?.feast.dismissalStart ??
+    (ctx.isSunday || easterPeriod ? 'Ο αναστάς εκ νεκρών, Χριστός ο αληθινός Θεός ημών' : 'Χριστός ο αληθινός Θεός ημών');
+  if (service === 'compline') start = 'Χριστός ο αληθινός Θεός ημών';
+
+  const parts = [
+    `${start}, ταις πρεσβείαις της παναχράντου και παναμώμου αγίας ενδόξου Δεσποίνης ημών Θεοτόκου και αειπαρθένου Μαρίας`,
+    'δυνάμει του τιμίου και ζωοποιού Σταυρού',
+    'προστασίαις των τιμίων επουρανίων Δυνάμεων ασωμάτων',
+    'ικεσίαις του τιμίου ενδόξου Προφήτου, Προδρόμου και Βαπτιστού Ιωάννου',
+    'των αγίων ενδόξων και πανευφήμων Αποστόλων',
+    'των αγίων ενδόξων και καλλινίκων Μαρτύρων',
+    'των οσίων και θεοφόρων πατέρων ημών',
+  ];
+  const day = [f.saint, f.movable, f.special].find((x) => x && x.genitive) ?? null;
+  const cf = ctx.churchFeast;
+  if (cf && cf.genitive && cf.genitive !== day?.genitive) parts.push(cf.genitive);
+  if (service === 'liturgy' && day?.genitive !== CHRYSOSTOM) parts.push(CHRYSOSTOM);
+  parts.push('των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης');
+  let tail = 'και πάντων των Αγίων, ελεήσαι και σώσαι ημάς, ως αγαθός και φιλάνθρωπος.';
+  if (day?.genitive) tail = `${day.genitive}, ${relativePronoun(day.genitive)} και την μνήμην επιτελούμεν, ${tail}`;
+  return `${parts.join('· ')}· ${tail}`;
+}
+
+export function dismissalBlocks(ctx: DayContext, service: 'vespers' | 'orthros' | 'liturgy' | 'compline'): Block[] {
+  const out: Block[] = [
+    v('Απόλυση', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, service), { role: 'I' }),
+    t('Δι᾽ ευχών των αγίων πατέρων ημών, Κύριε Ιησού Χριστέ ο Θεός ημών, ελέησον και σώσον ημάς.', 'I'),
+    t('Αμήν.', 'X'),
+  ];
+  if (ctx.offset >= 0 && ctx.offset <= 38) {
+    out.push(t('Χριστός ανέστη!', 'I'), t('Αληθώς ανέστη! (τρις)', 'L'));
+  }
+  return out;
+}
+
+// ───────────── Θεία Λειτουργία: μεταβλητά ─────────────
+
+export function koinonikonBlock(ctx: DayContext): VariableBlock {
+  const f = ctx.feasts;
+  const own = f.main?.koinonikon ?? f.afterfeast?.feast.koinonikon;
+  if (own) {
+    const src = f.main?.koinonikon ? f.main : f.afterfeast!.feast;
+    return v('Κοινωνικό της εορτής', feastRef(src, ctx, 'Κοινωνικό'), own);
+  }
+  if (ctx.isSunday) return v('Κοινωνικό της Κυριακής', ref('Ιερατικόν', 'Κοινωνικά', 'Κυριακής'), KOINONIKON_SUNDAY);
+  const saint = f.saint;
+  if (saint && rankValue(saint) >= RANK_ORDER.doxology) {
+    const text = saint.koinonikon ?? KOINONIKON_CATEGORY[saint.category];
+    if (text) return v('Κοινωνικό του Αγίου', ref('Ιερατικόν', 'Κοινωνικά', 'κατά την κατηγορία του Αγίου'), text);
+  }
+  return v(
+    'Κοινωνικό της ημέρας',
+    ref('Ιερατικόν', 'Κοινωνικά', 'της εβδομάδος'),
+    KOINONIKON_WEEKDAY[ctx.weekday] ?? KOINONIKON_SUNDAY,
+  );
+}
+
+/** «Άξιόν εστιν» ή μεγαλυνάριο/ειρμός της εορτής. */
+export function megalynarionBlock(ctx: DayContext): Block {
+  const f = ctx.feasts;
+  const feast = f.main && (f.main.rank === 'despotic' || f.main.rank === 'theometoric') ? f.main : (f.afterfeast?.feast ?? null);
+  if (inBright(ctx) || (ctx.offset > 6 && ctx.offset <= 38)) {
+    const pascha = f.main?.id === 'm-pascha' ? f.main : f.afterfeast?.feast;
+    if (pascha?.megalynarion && pascha.id === 'm-pascha') {
+      return v('Αντί του «Άξιόν εστιν»', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Ο Άγγελος εβόα'), pascha.megalynarion);
+    }
+  }
+  if (feast?.megalynarion) return v('Αντί του «Άξιόν εστιν»', feastRef(feast, ctx, 'Ειρμός θ΄ ωδής'), feast.megalynarion);
+  if (feast && (feast.rank === 'despotic' || feast.rank === 'theometoric')) {
+    return v('Αντί του «Άξιόν εστιν»', feastRef(feast, ctx, 'Ειρμός θ΄ ωδής της εορτής'));
+  }
+  return t(AXION_ESTIN, 'X');
+}
+
+export function trisagionKind(ctx: DayContext): 'normal' | 'baptized' | 'cross' {
+  if (inBright(ctx)) return 'baptized';
+  return ctx.feasts.main?.trisagion ?? ctx.feasts.movable?.trisagion ?? ctx.feasts.saint?.trisagion ?? 'normal';
+}
+
+export function prokeimenonPick(ctx: DayContext): { pk: Prokeimenon | null; ref: Ref } {
+  const f = ctx.feasts;
+  if (f.main?.prokeimenon) return { pk: f.main.prokeimenon, ref: feastRef(f.main, ctx, 'Προκείμενο Αποστόλου') };
+  if (inBright(ctx)) return { pk: null, ref: ref('Πεντηκοστάριο', ctx.lection, 'Προκείμενο') };
+  if (ctx.isSunday && ctx.tone) {
+    return { pk: { ...OCTOECHOS[ctx.tone]!.prokeimenonLiturgy, tone: ctx.tone }, ref: octoechosRef(ctx.tone, 'Προκείμενο Αποστόλου') };
+  }
+  const s = f.saint;
+  if (s && rankValue(s) >= RANK_ORDER.doxology) {
+    const pk = s.prokeimenon ?? PROKEIMENON_CATEGORY[s.category] ?? null;
+    if (pk) return { pk, ref: feastRef(s, ctx, 'Προκείμενο Αποστόλου') };
+  }
+  const daily = PROKEIMENON_WEEKDAY[ctx.weekday];
+  if (daily && daily.text) return { pk: daily, ref: ref('Αποστολοευαγγέλιο', 'Προκείμενα της εβδομάδος') };
+  return { pk: null, ref: ref('Αποστολοευαγγέλιο', ctx.lection, 'Προκείμενο') };
+}
+
+export function prokeimenonText(pk: Prokeimenon): string {
+  return pk.verse ? `${pk.text}\nΣτίχ. ${pk.verse}` : pk.text;
+}
+
+/** Αναγνώσματα Λειτουργίας: η πηγή με τις περισσότερες πληροφορίες. */
+export function liturgyReadings(ctx: DayContext): { apostle?: string; gospel?: string; source: string } {
+  const f = ctx.feasts;
+  const candidates: (Feast | null)[] = [f.main, f.special, f.movable];
+  if (!ctx.isSunday && f.saint && rankValue(f.saint) >= RANK_ORDER.doxology) candidates.push(f.saint);
+  for (const c of candidates) {
+    if (c?.readings?.apostle || c?.readings?.gospel) {
+      return { apostle: c.readings.apostle, gospel: c.readings.gospel, source: shortName(c) };
+    }
+  }
+  return { source: ctx.lection };
+}
