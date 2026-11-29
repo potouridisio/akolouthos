@@ -22,15 +22,15 @@ export function Header({ service, ctx, now, testMode, onSettings, onChurch }: Pr
   return (
     <header
       data-part="header"
-      className="border-b border-line/70 bg-paper px-4 pb-4 pt-safe text-ink"
+      className="bg-paper px-4 pb-3 pt-safe text-ink"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wider text-ink-soft">
+          <p className="text-xs font-medium uppercase tracking-wide text-ink-soft">
             {formatLong(now)} · {formatTime(now)}
             {testMode && <span className="ml-2 rounded-full bg-gold-bg px-2 py-0.5 normal-case text-gold ring-1 ring-gold-line/50">δοκιμή</span>}
           </p>
-          <h1 className="mt-1 font-serif text-3xl font-semibold leading-tight tracking-tight text-rubric">{service.title}</h1>
+          <h1 className="mt-0.5 font-serif text-2xl font-semibold leading-tight tracking-tight text-rubric sm:text-3xl">{service.title}</h1>
         </div>
         <div className="flex gap-2 pt-1">
           <IconButton onClick={onChurch} aria-label="Ναός">
@@ -42,8 +42,8 @@ export function Header({ service, ctx, now, testMode, onSettings, onChurch }: Pr
         </div>
       </div>
       {evening && <p className="mt-1 text-sm font-medium text-gold">Λειτουργική ημέρα: {formatLong(ctx.date)}</p>}
-      <p className="mt-2 font-serif text-lg leading-snug text-ink">{ctx.commemorations.join(' · ')}</p>
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      <p className="mt-1.5 font-serif text-base leading-snug text-ink sm:text-lg">{ctx.commemorations.join(' · ')}</p>
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
         <Pill>{ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο της Οκτωήχου'}</Pill>
         {ctx.eothinon && <Pill>{eothinonName(ctx.eothinon)}</Pill>}
         <Pill data-part="fast">

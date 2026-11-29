@@ -251,7 +251,7 @@ export default function App() {
         onSettings={() => setShowSettings(true)}
         onChurch={() => setShowChurch(true)}
       />
-      <div className="sticky top-0 z-10 flex flex-col gap-2 border-b border-line/60 bg-paper/85 px-4 py-2 backdrop-blur-md">
+      <div className="sticky top-0 z-10 flex flex-col gap-2 border-b border-line/60 bg-paper/90 px-4 pb-2 backdrop-blur-md">
         <ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />
         <SectionChips
           sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
