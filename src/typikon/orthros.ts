@@ -485,7 +485,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
         ? v('Θεοτοκίο', seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο'), woTh)
         : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο'), menTh),
     );
-    dx.push(t(AGATHON, 'An'), ...trisagionPrayers(), ...apolytikiaBlocks(ctx, 'orthros'), ...ekteni());
+    dx.push(t(AGATHON, 'An'), ...trisagionPrayers(), ...apolytikiaBlocks(ctx, 'orthros', true), ...ekteni());
     sections.push({ id: 'doxologia', title: 'Δοξολογία · Απόστιχα', blocks: dx });
   }
 

@@ -1,4 +1,5 @@
 import type { Block, Feast, Hymn, Prokeimenon, Ref, VariableBlock } from '../data/types';
+import { THEOTOKIA } from '../data/imported';
 import { DOXA, KAI_NYN, t, v } from '../data/build';
 import { OCTOECHOS } from '../data/octoechos';
 import { CHRISTOS_ANESTI } from '../data/movable';
@@ -151,7 +152,7 @@ export function apolytikiaPicks(ctx: DayContext, service: 'vespers' | 'orthros' 
 }
 
 /** Θεοτοκίο μετά το «Δόξα… Και νυν…» (Εσπερινός, Όρθρος). */
-export function theotokionPick(ctx: DayContext, picks: HymnPick[]): HymnPick | null {
+export function theotokionPick(ctx: DayContext, picks: HymnPick[], end = false): HymnPick | null {
   if (picks.length === 0) return null;
   const only = picks[0];
   if (picks.length === 1 && only && (only.source === 'theotokos' || only.source === 'feast' || only.source === 'pascha')) return null;
@@ -159,16 +160,22 @@ export function theotokionPick(ctx: DayContext, picks: HymnPick[]): HymnPick | n
   const last = picks[picks.length - 1];
   const tone = ctx.isSunday && ctx.tone && !hasSaint ? ctx.tone : asTone(last?.hymn.tone ?? ctx.tone ?? 1);
   const label = ctx.isSunday && !hasSaint ? 'Θεοτοκίο αναστάσιμο' : 'Θεοτοκίο';
+  // Καθημερινή: το θεοτοκίο της ημέρας από την Οκτώηχο («Θεοτοκία εις έκαστον ήχον»)· στο τέλος του
+  // Όρθρου το δικό του. Κυριακή: το αναστάσιμο.
+  const daily = !ctx.isSunday ? THEOTOKIA.tones[String(tone)]?.[String(ctx.weekday)] : undefined;
+  const dailyText = daily ? (end ? daily.endOrthros : daily.theosKyrios) ?? daily.theosKyrios : undefined;
   return {
     label,
-    hymn: { tone, text: OCTOECHOS[tone]?.theotokion },
-    ref: ref('Ωρολόγιο', 'Θεοτοκία των απολυτικίων', toneName(tone)),
+    hymn: { tone, text: dailyText ?? OCTOECHOS[tone]?.theotokion },
+    ref: dailyText
+      ? ref('Οκτώηχος', toneName(tone), 'Θεοτοκία', end ? 'Εις το τέλος του Όρθρου' : 'Εις το «Θεός Κύριος»')
+      : ref('Ωρολόγιο', 'Θεοτοκία των απολυτικίων', toneName(tone)),
     source: 'theotokos',
   };
 }
 
 /** Τα απολυτίκια ως blocks, με «Δόξα… Και νυν…» και θεοτοκίο. */
-export function apolytikiaBlocks(ctx: DayContext, service: 'vespers' | 'orthros' | 'liturgy'): Block[] {
+export function apolytikiaBlocks(ctx: DayContext, service: 'vespers' | 'orthros' | 'liturgy', end = false): Block[] {
   const picks = apolytikiaPicks(ctx, service);
   const out: Block[] = [];
   const alone = picks.length === 1 && (picks[0]?.source === 'feast' || picks[0]?.source === 'pascha');
@@ -178,7 +185,7 @@ export function apolytikiaBlocks(ctx: DayContext, service: 'vespers' | 'orthros'
     return out;
   }
   if (service === 'liturgy') return out;
-  const th = theotokionPick(ctx, picks);
+  const th = theotokionPick(ctx, picks, end);
   if (th) {
     out.push(t(`${DOXA} ${KAI_NYN}`, 'X'));
     out.push(hymnBlock(th));

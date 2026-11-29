@@ -236,3 +236,12 @@ export function kathismaText(name: string): string | undefined {
   }
   return lines.join('\n');
 }
+
+// ───────────── Θεοτοκία των απολυτικίων (Οκτώηχος) ─────────────
+
+import theotokiaJson from './theotokia.json';
+
+/** tones[ήχος][λειτουργική ημέρα 1…6] = { theosKyrios, endOrthros }. */
+export const THEOTOKIA = theotokiaJson as unknown as {
+  tones: Record<string, Record<string, { theosKyrios?: string; endOrthros?: string }>>;
+};
