@@ -86,8 +86,7 @@ src/
      `185.199.110.153`, `185.199.111.153` (και προαιρετικά CNAME `www` → `<χρήστης>.github.io`)
 2. Στο GitHub: Settings → Pages → Custom domain → το domain → Save, και μετά **Enforce HTTPS**
    (χρειάζεται HTTPS για την τοποθεσία των ναών).
-3. Settings → Secrets and variables → Actions → Variables: `CUSTOM_DOMAIN` = το domain, ώστε το build να
-   σερβίρεται από τη ρίζα (`/`) αντί για `/analogion/`. Μετά ένα νέο push (ή «Run workflow»).
+3. Δεν χρειάζεται άλλη ρύθμιση: το build χρησιμοποιεί σχετικές διαδρομές και δουλεύει και στο domain και στο `<χρήστης>.github.io/analogion/`.
 
 ## Εγκατάσταση στο κινητό
 

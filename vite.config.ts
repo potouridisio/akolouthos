@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Σχετικό base ('./') ώστε να δουλεύει από οποιονδήποτε φάκελο και μέσα σε Capacitor.
-// Στο GitHub Pages το Action ορίζει BASE_PATH=/<όνομα-repository>/.
+// Σχετικό base ('./'): δουλεύει από οποιονδήποτε φάκελο (GitHub Pages, δικό σας domain, Capacitor).
+// Προαιρετικά BASE_PATH για απόλυτη διαδρομή.
 const base = process.env.BASE_PATH ?? './';
 
 export default defineConfig({
