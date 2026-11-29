@@ -305,7 +305,12 @@ export function buildVespers(ctx: DayContext): Service {
     ap.push(...interleave(APOSTICHA_VERSES_WEEKDAY, st, false));
   }
   const apDoxa = dayTexts?.vespers?.apostichaDoxastikon ?? (!doxSource ? seasonTexts?.vespers?.apostichaDoxastikon : undefined);
-  if (!apDoxa && !!dayTexts?.vespers?.stichera?.length) {
+  const apTheoInBook = dayTexts?.vespers?.apostichaTheotokion;
+  const combinedDoxa = !!apDoxa && !apTheoInBook && !isSatEve && ctx.festal && !!(f.main || afterfeastOf(ctx));
+  if (combinedDoxa) {
+    // Εορτή: μόνο δοξαστικό στο βιβλίο → ενωμένο «Δόξα… Και νυν…» με αυτό, χωρίς θεοτοκίο.
+    ap.push(t(DOXA_KAI_NYN, 'X'), v('Δόξα… Και νυν…', doxSource ? feastRef(doxSource, ctx, 'Εσπερινός', 'Απόστιχα', 'Δόξα… Και νυν…') : menaionRef(ctx, 'Εσπερινός', 'Απόστιχα', 'Δόξα… Και νυν…'), apDoxa!.text));
+  } else if (!apDoxa && !!dayTexts?.vespers?.stichera?.length) {
     // Χωρίς δοξαστικό στο βιβλίο της ημέρας: ενωμένο «Δόξα… Και νυν…».
     ap.push(t(DOXA_KAI_NYN, 'X'));
   } else {
@@ -325,7 +330,7 @@ export function buildVespers(ctx: DayContext): Service {
     : !ctx.festal
       ? weekdayOctoechos(ctx)?.vespers.apostichaTheotokion ?? dayTexts?.vespers?.apostichaTheotokion?.text ?? seasonTexts?.vespers?.apostichaTheotokion?.text
       : (dayTexts?.vespers?.apostichaTheotokion?.text ?? undefined);
-  ap.push(
+  if (!combinedDoxa) ap.push(
     v(
       'Θεοτοκίο',
       // Η παραπομπή ακολουθεί το βιβλίο από το οποίο ήρθε το κείμενο.

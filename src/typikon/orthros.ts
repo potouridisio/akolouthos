@@ -428,7 +428,8 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   }
   const eoTheotokion = sunday && ctx.eothinon && !f.saint && !f.afterfeast ? importedEothinon(ctx.eothinon)?.exaposteilarionTheotokion : undefined;
   // Σαρακοστή: το Φωταγωγικό ψάλλεται εκ γ΄ (και ως «Δόξα… Και νυν…»)· χωριστό θεοτοκίο μόνο αν το δίνει το βιβλίο.
-  if (lentPhotagogikon && !exTheotokion) {
+  const feastExNoTheotokion = !exTheotokion && !eoTheotokion && !weekdayEx?.theotokion && !!(f.main || f.afterfeast) && exOwn.length > 0;
+  if ((lentPhotagogikon && !exTheotokion) || feastExNoTheotokion) {
     sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
   } else ex.push(
     eoTheotokion && ctx.eothinon
@@ -437,7 +438,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
         ? v('Θεοτοκίο', ref('Οκτώηχος', 'Εξαποστειλάρια της εβδομάδος', WEEKDAYS[ctx.weekday] ?? '', 'Θεοτοκίο'), weekdayEx.theotokion)
         : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Εξαποστειλάριο', 'Θεοτοκίο'), exTheotokion?.text),
   );
-  if (!(lentPhotagogikon && !exTheotokion)) sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
+  if (!((lentPhotagogikon && !exTheotokion) || feastExNoTheotokion)) sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
 
   // 10. Αίνοι
   const ainoi: Block[] = [r('Αίνοι (Ψαλμοί 148–150)'), ...AINOI_START.map((s) => t(s, 'X'))];
@@ -466,9 +467,10 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     // 3 στιχηρά στο βιβλίο → «δευτερούντες» το πρώτο (4 στίχοι).
     const st4 = expandStichera([{ label: shortName(src), count: 4, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι'), texts: ainoiTexts(ft?.ainoi) }]);
     ainoi.push(r('Εις στίχους δ΄.'), ...interleave(AINOI_VERSES, st4));
-    if (!ft?.ainoiDoxastikon && ft?.ainoiTheotokion) {
+    const single = !ft?.ainoiDoxastikon !== !ft?.ainoiTheotokion ? (ft?.ainoiTheotokion ?? ft?.ainoiDoxastikon) : undefined;
+    if (single) {
       // Ένας μόνο ύμνος μετά τα στιχηρά: ψάλλεται ενωμένο «Δόξα… Και νυν…».
-      ainoi.push(t(DOXA_KAI_NYN, 'X'), v('Δόξα… Και νυν…', feastRef(src, ctx, 'Όρθρος', 'Αίνοι', 'Δόξα… Και νυν…'), ft.ainoiTheotokion.text));
+      ainoi.push(t(DOXA_KAI_NYN, 'X'), v('Δόξα… Και νυν…', feastRef(src, ctx, 'Όρθρος', 'Αίνοι', 'Δόξα… Και νυν…'), single.text));
     } else {
       ainoi.push(
         t(DOXA, 'X'),
