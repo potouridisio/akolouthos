@@ -161,6 +161,7 @@ Tailwind CSS v4 (μόνο κλάσεις της κλίμακας του Tailwind
 
    ```bash
    node scripts/import/octoechos.mjs
+   node scripts/import/octoechos-patch.mjs   # συμπλήρωση από την πολυτονική Οκτώηχο
    node scripts/import/triodion.mjs
    node scripts/import/pentecostarion.mjs
    node scripts/import/menaion.mjs
