@@ -119,6 +119,8 @@ export interface DayTexts {
     canon?: ImportedOde[];
     kontakion?: ImportedHymn;
     oikos?: ImportedHymn;
+    /** Κατηχητικός λόγος (Πάσχα). */
+    catechetical?: string;
     /** Προκείμενο του Όρθρου (εορτές). */
     prokeimenon?: { tone: string; text: string; verses: string[] };
     /** Ιδιόμελο μετά τον Ν΄ ψαλμό. */

@@ -47,6 +47,13 @@ for (let page = 1; page <= PAGES; page++) {
   });
 }
 
+// Κατηχητικός λόγος του Ιωάννου του Χρυσοστόμου (Όρθρος του Πάσχα, σελίδα 1).
+{
+  const items = monoItems(parsePage(`${CACHE}/pent-1.html`));
+  const cat = items.find((x) => x.kind === 'text' && /^Ει τις ευσεβής και φιλόθεος/.test(x.text));
+  if (cat && days[0]) days[0].orthros = { ...(days[0].orthros ?? {}), catechetical: cat.text };
+}
+
 mkdirSync('src/data/imported', { recursive: true });
 writeFileSync(
   OUT,
