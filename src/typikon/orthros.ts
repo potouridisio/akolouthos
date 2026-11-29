@@ -357,7 +357,8 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
       canon.push(...smallLitany(EKPH.synEi));
       const ks = f.main ?? f.afterfeast?.feast ?? f.saint;
       // Από τη βάση: της εορτής/του Αγίου, αλλιώς του Μηναίου της ημέρας ή της περιόδου.
-      const k3 = (ks ? feastTexts(ks, ctx) : menaionDay(ctx))?.orthros?.kathisma3 ?? seasonDay(ctx)?.orthros?.kathisma3;
+      // Στα μεθέορτα: της ημέρας (Μηναίο ή Πεντηκοστάριο) πριν από της εορτής.
+      const k3 = (ks && ks === f.main ? feastTexts(ks, ctx) : null)?.orthros?.kathisma3 ?? (f.saint ? feastTexts(f.saint, ctx) : null)?.orthros?.kathisma3 ?? menaionDay(ctx)?.orthros?.kathisma3 ?? seasonDay(ctx)?.orthros?.kathisma3 ?? (ks ? feastTexts(ks, ctx) : null)?.orthros?.kathisma3;
       canon.push(
         v(
           'Κάθισμα μετά την γ΄ ωδή',
