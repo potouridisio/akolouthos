@@ -279,6 +279,19 @@ function orthros(items, from, to) {
   const ce = findFrom(items, c < 0 ? from : c + 1, (x) => CANON_END.test(headOf(x)), to);
   // Καθίσματα: από την αρχή του Όρθρου έως τον κανόνα, σε ομάδες ανά «Κάθισμα/Στιχολογία».
   const kEnd = c < 0 ? (ce < 0 ? to : ce) : c;
+  // Προκείμενο του Όρθρου (εορτές): ήχος, κείμενο, στίχοι.
+  const pk = findFrom(items, from, (x) => /^Προκείμενον/.test(headOf(x)), kEnd);
+  if (pk >= 0 && items[pk + 1]?.kind === 'text' && !items[pk + 1].red) {
+    const verses = [];
+    for (let j = pk + 2; items[j] && isVerse(items[j]); j++) verses.push(M(items[j].text.trim()));
+    out.prokeimenon = { tone: M(headOf(items[pk]).replace(/^Προκείμενον\.?\s*/, '').replace(/\.$/, '')), text: M(items[pk + 1].text.trim()), verses };
+  }
+  // Ιδιόμελο μετά τον Ν΄ ψαλμό.
+  const idi = findFrom(items, pk >= 0 ? pk : from, (x) => /Ιδιόμελον/.test(headOf(x)) && !/Λιτήν/.test(headOf(x)), kEnd);
+  if (idi >= 0) {
+    const t = findFrom(items, idi + 1, isHymnText, kEnd);
+    if (t >= 0) out.idiomelon50 = { text: M(items[t].text), label: L(headOf(items[idi])) };
+  }
   const ks = [];
   let k = findFrom(items, from, (x) => /Κάθισμα|Καθίσματα|Στιχολογ/.test(headOf(x)), kEnd);
   while (k >= 0) {

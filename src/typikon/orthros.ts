@@ -304,7 +304,11 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     const feast = f.main ?? (rankValue(f.saint) >= RANK_ORDER.polyeleos ? f.saint : null);
     if (feast) {
       const g: Block[] = [
-        v('Προκείμενο Όρθρου της εορτής', feastRef(feast, ctx, 'Όρθρος', 'Προκείμενο')),
+        (() => {
+          const pk = feastTexts(feast, ctx)?.orthros?.prokeimenon;
+          const text = pk ? [pk.text, ...pk.verses.map((x) => `Στίχ. ${x}`)].join('\n') : undefined;
+          return v('Προκείμενο Όρθρου της εορτής', feastRef(feast, ctx, 'Όρθρος', 'Προκείμενο'), text, pk?.tone ? { tone: pk.tone } : {});
+        })(),
         t('Πάσα πνοή αινεσάτω τον Κύριον.', 'X'),
         t('Σοφία· ορθοί· ακούσωμεν του αγίου Ευαγγελίου. Ειρήνη πάσι.', 'D'),
         t('Και τω πνεύματί σου.', 'X'),
@@ -325,7 +329,12 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   // 7. Ν΄ ψαλμός
   const p50: Block[] = [r('Ψαλμός 50'), ...PSALM_50.map((s) => t(s, 'An'))];
   if (sunday) p50.push(...AFTER_PSALM50_SUNDAY);
-  else if (f.main) p50.push(v('Ιδιόμελο μετά τον Ν΄', feastRef(f.main, ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό')));
+  else {
+    // Εορτή ή Άγιος με πολυέλεο: ιδιόμελο μετά τον Ν΄ (από τη βάση).
+    const idSrc = f.main ?? (rankValue(f.saint) >= RANK_ORDER.polyeleos ? f.saint : null);
+    const idi = idSrc ? feastTexts(idSrc, ctx)?.orthros?.idiomelon50 : menaionDay(ctx)?.orthros?.idiomelon50;
+    if (idSrc || idi) p50.push(v('Ιδιόμελο μετά τον Ν΄', idSrc ? feastRef(idSrc, ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό') : menaionRef(ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό'), idi?.text));
+  }
   sections.push({ id: 'psalmos-50', title: 'Ψαλμός 50', blocks: p50 });
 
   // 8. Κανόνες
@@ -407,7 +416,8 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   if (lentPhotagogikon) {
     ex.push(v('Φωταγωγικό του ήχου (εκ γ΄)', ref('Οκτώηχος', toneName(ctx.tone!), 'Φωταγωγικό'), lentPhotagogikon));
   }
-  if (exOwn.length || !(weekdayEx?.text || lentPhotagogikon)) {
+  // Κυριακή με εωθινό: το εξαποστειλάριο του Μηναίου μόνο αν το βιβλίο έχει.
+  if (exOwn.length || !(weekdayEx?.text || lentPhotagogikon || (sunday && ctx.eothinon))) {
     ex.push(
       v(
         sunday ? 'Εξαποστειλάριο του Μηναίου' : weekdayEx?.text ? 'Εξαποστειλάριο του Αγίου' : 'Εξαποστειλάριο (Φωταγωγικό)',

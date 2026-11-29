@@ -119,6 +119,10 @@ export interface DayTexts {
     canon?: ImportedOde[];
     kontakion?: ImportedHymn;
     oikos?: ImportedHymn;
+    /** Προκείμενο του Όρθρου (εορτές). */
+    prokeimenon?: { tone: string; text: string; verses: string[] };
+    /** Ιδιόμελο μετά τον Ν΄ ψαλμό. */
+    idiomelon50?: ImportedHymn;
     /** Κάθισμα μετά την γ΄ ωδή (με δοξαστικό/θεοτοκίο). */
     kathisma3?: ImportedHymn[];
     /** Συναξάριο (μετά την ς΄ ωδή): μνήμη, στίχοι, αναφορές των Αγίων της ημέρας. */
