@@ -368,7 +368,9 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
         canon.push(kontakionBlock(ctx));
         const oikosSrc = f.main ?? f.afterfeast?.feast ?? f.movable ?? f.saint;
         const oikos = (oikosSrc ? feastTexts(oikosSrc, ctx) : menaionDay(ctx))?.orthros?.oikos ?? seasonDay(ctx)?.orthros?.oikos;
-        canon.push(v('Οίκος', menaionRef(ctx, 'Όρθρος', 'Οίκος'), oikos?.text));
+        // Όταν το βιβλίο της ημέρας υπάρχει αλλά δεν έχει οίκο, δεν διαβάζεται οίκος (μόνο το κοντάκιο).
+        const bookHasDay = !!((oikosSrc ? feastTexts(oikosSrc, ctx) : menaionDay(ctx))?.orthros?.canon?.length);
+        if (oikos?.text || !bookHasDay) canon.push(v('Οίκος', menaionRef(ctx, 'Όρθρος', 'Οίκος'), oikos?.text));
       }
       // Συναξάριο του Μηναίου και, στο Τριώδιο/Πεντηκοστάριο, και της περιόδου.
       const syn = menaionDay(ctx)?.orthros?.synaxarion;

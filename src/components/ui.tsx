@@ -125,7 +125,7 @@ export function IconButton({
 /** Ετικέτα πληροφορίας (κεφαλίδα). */
 export function Pill({ children, ...rest }: { children: ReactNode; 'data-part'?: string }) {
   return (
-    <span {...rest} className="inline-flex h-7 items-center rounded-full bg-white/10 px-3 text-xs ring-1 ring-white/15">
+    <span {...rest} className="inline-flex h-7 items-center rounded-full bg-paper-2 px-3 text-xs text-ink-soft ring-1 ring-line">
       {children}
     </span>
   );
