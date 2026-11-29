@@ -54,7 +54,7 @@ import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hym
 import { expandStichera, interleave } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
-import { importedEothinon, joinHymns, kathismaText, menaionTexts, seasonTexts, type DayTexts } from '../data/imported';
+import { importedEothinon, joinHymns, kathismaText, psalmsText, menaionTexts, seasonTexts, type DayTexts } from '../data/imported';
 
 const odeName = (n: OdeNumber) => `Ωδή ${greekNumeral(n)}`;
 
@@ -256,13 +256,17 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     st.push(v(`Στιχολογία · ${k}`, ref('Ψαλτήριο', k), kathismaText(k), { note: 'Στις ενορίες συχνά παραλείπεται.' }));
     st.push(...smallLitany(i === 0 ? EKPH.kratos : EKPH.agathos));
     const kSrc = sunday ? seasonRef(ctx, 'Όρθρος', `Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`) : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', `Καθίσματα ${greekNumeral(i + 1)}`);
+    // Οκτώηχος (Κυριακή ή απλή καθημερινή)· στις εορτές του Μηναίου/της εορτής· αλλιώς της περιόδου.
+    const kSrcFeast = f.main ?? f.afterfeast?.feast ?? f.saint;
+    const kOwn = ctx.festal ? (kSrcFeast ? feastTexts(kSrcFeast, ctx) : menaionDay(ctx))?.orthros?.kathismata?.[i] : undefined;
     const kOct =
       (sunday ? sundayOctoechos(ctx)?.orthros.kathismata[i] : !ctx.festal ? weekdayOctoechos(ctx)?.orthros.kathismata[i] : undefined) ??
+      kOwn ??
       seasonDay(ctx)?.orthros?.kathismata?.[i];
     st.push(v(`Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`, kSrc, kOct ? joinHymns(kOct) : undefined));
   });
   if (rankValue(f.main ?? f.saint) >= RANK_ORDER.polyeleos) {
-    st.push(v('Πολυέλεος', ref('Ψαλτήριο', 'Ψαλμοί 134–135 («Δούλοι, Κύριον»)'), undefined, { note: 'Στις εορτές με πολυέλεο.' }));
+    st.push(v('Πολυέλεος', ref('Ψαλτήριο', 'Ψαλμοί 134–135 («Δούλοι, Κύριον»)'), psalmsText([134, 135]), { note: 'Στις εορτές με πολυέλεο· σε πολλούς ναούς ψάλλονται επιλεγμένοι στίχοι με το «Αλληλούια».' }));
   }
   sections.push({ id: 'stichologia', title: 'Στιχολογία · Καθίσματα', blocks: st });
 

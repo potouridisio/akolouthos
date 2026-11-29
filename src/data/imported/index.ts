@@ -245,3 +245,14 @@ import theotokiaJson from './theotokia.json';
 export const THEOTOKIA = theotokiaJson as unknown as {
   tones: Record<string, Record<string, { theosKyrios?: string; endOrthros?: string }>>;
 };
+
+/** Το κείμενο συγκεκριμένων ψαλμών από το Ψαλτήριο (π.χ. [134, 135] για τον Πολυέλεο). */
+export function psalmsText(nums: number[]): string | undefined {
+  const all = Object.values(PSALTER.kathismata).flat(2);
+  const lines: string[] = [];
+  for (const n of nums) {
+    const p = all.find((x) => x.psalm === n);
+    if (p) lines.push(`[[Ψαλμός ${n}]] ${p.verses[0] ?? ''}`, ...p.verses.slice(1));
+  }
+  return lines.length ? lines.join('\n') : undefined;
+}
