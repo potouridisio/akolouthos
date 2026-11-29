@@ -78,7 +78,7 @@ export const KATAVASIAI: Record<string, Katavasia> = {
   },
   triodion: {
     id: 'triodion',
-    name: 'του Τριωδίου',
+    name: 'Υγράν διοδεύσας',
     book: 'Τριώδιο · Καταβασίαι',
     odes: {},
   },

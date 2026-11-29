@@ -267,3 +267,9 @@ export const OCTOECHOS_APPENDIX = appendixJson as unknown as {
   photagogika: Record<string, string>;
   exaposteilaria: Record<string, { text?: string; text2?: string; theotokion?: string }>;
 };
+
+// ───────────── Καταβασίες του Τριωδίου («Υγράν διοδεύσας») ─────────────
+
+import katavasiaiTriodionJson from './katavasiai-triodion.json';
+
+export const KATAVASIAI_TRIODION = katavasiaiTriodionJson as unknown as { odes: Record<string, string> };

@@ -1,4 +1,4 @@
-# Αναλόγιο (analogion)
+﻿# Αναλόγιο (analogion)
 
 Εφαρμογή για κινητά (PWA) που βοηθά τον πιστό να παρακολουθεί τις ορθόδοξες ακολουθίες στον ναό:
 Όρθρο, Θεία Λειτουργία του Ιωάννου του Χρυσοστόμου, Εσπερινό και Μικρό Απόδειπνο.
@@ -170,6 +170,7 @@ Tailwind CSS v4 (μόνο κλάσεις της κλίμακας του Tailwind
    node scripts/import/psalter.mjs
    node scripts/import/theotokia.mjs
    node scripts/import/octoechos-appendix.mjs
+   node scripts/import/katavasiai-triodion.mjs   # Ειρμολόγιο
    ```
 
    Κάθε script τυπώνει αναφορά κάλυψης. Κοινά εργαλεία:

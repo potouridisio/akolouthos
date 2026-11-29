@@ -54,7 +54,7 @@ import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hym
 import { expandStichera, interleave } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
-import { importedEothinon, joinHymns, kathismaText, psalmsText, menaionTexts, OCTOECHOS_APPENDIX, seasonTexts, type DayTexts } from '../data/imported';
+import { importedEothinon, joinHymns, kathismaText, KATAVASIAI_TRIODION, psalmsText, menaionTexts, OCTOECHOS_APPENDIX, seasonTexts, type DayTexts } from '../data/imported';
 
 const odeName = (n: OdeNumber) => `Ωδή ${greekNumeral(n)}`;
 
@@ -67,7 +67,6 @@ const KATAVASIA_SOURCE: Record<string, () => DayTexts | null> = {
   christougenna: () => menaionTexts('12-25'),
   analipsi: () => seasonTexts(39),
   pentikosti: () => seasonTexts(49),
-  triodion: () => seasonTexts(-70),
 };
 
 /** Ο ειρμός μιας ωδής: ο ύμνος σε εισαγωγικά («…») ή με την ετικέτα «Ο Ειρμός». */
@@ -78,7 +77,8 @@ function heirmos(src: DayTexts | null, n: OdeNumber): string | undefined {
 
 function katavasiaBlock(ctx: DayContext, n: OdeNumber): Block {
   const k = ctx.katavasia;
-  const text = k.odes[n] ?? heirmos(KATAVASIA_SOURCE[k.id]?.() ?? null, n);
+  // Του Τριωδίου: «Υγράν διοδεύσας» (Ειρμολόγιο)· των εορτών: οι ειρμοί του κανόνα της εορτής.
+  const text = k.odes[n] ?? (k.id === 'triodion' ? KATAVASIAI_TRIODION.odes[String(n)] : undefined) ?? heirmos(KATAVASIA_SOURCE[k.id]?.() ?? null, n);
   return v(`Καταβασία ${greekNumeral(n)} ωδής · «${k.name}»`, { book: k.book, path: [odeName(n)] }, text);
 }
 
