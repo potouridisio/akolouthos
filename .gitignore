@@ -7,3 +7,4 @@ coverage
 # Capacitor (όταν προστεθεί)
 android
 ios
+.cache

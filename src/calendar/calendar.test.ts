@@ -186,6 +186,15 @@ describe('Νηστείες', () => {
     expect(fastFor(addDays(p, 2)).level).toBe('free');
     expect(fastFor(addDays(p, 58)).label).toContain('Αποστόλων');
   });
+  it('νηστεία Χριστουγέννων: ιχθύς εκτός Τετάρτης/Παρασκευής, και σε μεγάλη εορτή', () => {
+    expect(fastFor(ymd(2026, 11, 29)).level).toBe('fish'); // Κυριακή
+    expect(fastFor(ymd(2026, 11, 30)).level).toBe('fish'); // Δευτέρα, Αγ. Ανδρέας
+    expect(fastFor(ymd(2026, 12, 7)).level).toBe('fish'); // Δευτέρα
+    expect(fastFor(ymd(2026, 12, 2)).level).toBe('oil'); // Τετάρτη
+    expect(fastFor(ymd(2027, 12, 6)).level).toBe('fish'); // Δευτέρα, Αγ. Νικόλαος
+    expect(fastFor(ymd(2028, 12, 6)).level).toBe('fish'); // Τετάρτη, Αγ. Νικόλαος
+    expect(fastFor(ymd(2026, 12, 20)).level).toBe('oil'); // 18–23/12
+  });
   it('Τετάρτη/Παρασκευή εκτός περιόδων', () => {
     expect(fastFor(ymd(2026, 10, 7)).label).toContain('Τετάρτη');
     expect(fastFor(ymd(2026, 10, 9)).label).toContain('Παρασκευή');

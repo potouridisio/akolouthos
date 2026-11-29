@@ -1,0 +1,48 @@
+import type { Feast, Hymn } from '../data/types';
+import { joinHymns, menaionTexts, seasonTexts, type DayTexts, type ImportedHymn, type ImportedOde } from '../data/imported';
+import { mmdd } from '../calendar';
+import { feastHome } from './church';
+import type { DayContext } from './context';
+
+/**
+ * Από ποιο βιβλίο της δικής μας βάσης έρχονται τα κείμενα:
+ * Μηναίο (κατά ημερομηνία), Τριώδιο/Πεντηκοστάριο (κατά απόσταση από το Πάσχα).
+ */
+
+/** Τα κείμενα της περιόδου (Τριώδιο ή Πεντηκοστάριο) για τη λειτουργική ημέρα. */
+export function seasonDay(ctx: DayContext): DayTexts | null {
+  return seasonTexts(ctx.offset);
+}
+
+/** Τα κείμενα του Μηναίου για τη λειτουργική ημέρα. */
+export function menaionDay(ctx: DayContext): DayTexts | null {
+  return menaionTexts(mmdd(ctx.date));
+}
+
+/** Τα κείμενα μιας εορτής: Μηναίο της ημερομηνίας της, ή Τριώδιο/Πεντηκοστάριο για τις κινητές. */
+export function feastTexts(f: Feast | null | undefined, ctx: DayContext): DayTexts | null {
+  if (!f) return null;
+  const home = feastHome(f.id);
+  if (home?.kind === 'fixed') return menaionTexts(home.key);
+  if (home?.kind === 'movable') return seasonTexts(home.offset);
+  return menaionDay(ctx);
+}
+
+export const texts = (hs: ImportedHymn[] | undefined, n?: number): string[] | undefined => {
+  if (!hs || hs.length === 0) return undefined;
+  return (n ? hs.slice(0, n) : hs).map((h) => h.text);
+};
+
+export const joined = (hs: ImportedHymn[] | undefined): string | undefined => (hs && hs.length ? joinHymns(hs) : undefined);
+
+/** Ωδή n ενός κανόνα (ή undefined). */
+export function odeHymns(canon: ImportedOde[] | undefined, n: number): ImportedHymn[] | undefined {
+  return canon?.find((o) => o.ode === n)?.hymns;
+}
+
+/** Συμπληρώνει το κείμενο ενός απολυτικίου/κοντακίου από τη βάση, αν λείπει. */
+export function fillHymn(h: Hymn | undefined, from: ImportedHymn | undefined): Hymn {
+  const out: Hymn = { ...(h ?? {}) };
+  if (!out.text && from?.text) out.text = from.text;
+  return out;
+}

@@ -59,14 +59,14 @@ describe('Σειρά απολυτικίων', () => {
     }
   });
 
-  it('Καθημερινή χωρίς εορτή: «Θεοτόκε Παρθένε» στον Εσπερινό', () => {
-    const picks = apolytikiaPicks(buildDay(ymd(2026, 10, 13)), 'vespers');
+  it('Καθημερινή χωρίς δική μας εγγραφή: απολυτίκιο του Αγίου από το Μηναίο', () => {
+    const picks = apolytikiaPicks(buildDay(ymd(2026, 7, 14)), 'vespers');
     expect(picks).toHaveLength(1);
-    expect(picks[0]?.hymn.text).toContain('Θεοτόκε Παρθένε');
+    expect(picks[0]?.hymn.text).toContain('Ακύλα');
   });
 });
 
-describe('Αριθμός στιχηρών στο «Κύριε εκέκραξα»', () => {
+describe('Αριθμός στιχηρών στον Ψαλμό 140', () => {
   it('Σάββατο εσπέρας: 10 (7 Οκτωήχου + 3 Μηναίου)', () => {
     const ctx = buildDay(ymd(2026, 10, 4));
     const plan = kekragarionPlan(ctx);
@@ -112,9 +112,13 @@ describe('Κοντάκιο κατά προτεραιότητα', () => {
   it('του Αγίου', () => {
     expect(kontakionPick(buildDay(ymd(2026, 10, 26))).source).toBe('saint');
   });
-  it('του Ναού, αλλιώς «Προστασία»', () => {
-    expect(kontakionPick(buildDay(ymd(2026, 10, 13), { church: nikolaos })).source).toBe('church');
-    expect(kontakionPick(buildDay(ymd(2026, 10, 13))).source).toBe('prostasia');
+  it('ο Άγιος της ημέρας (από το Μηναίο) προηγείται του Ναού', () => {
+    expect(kontakionPick(buildDay(ymd(2026, 7, 14), { church: nikolaos })).source).toBe('saint');
+  });
+  it('του Αγίου από το Μηναίο, όταν δεν υπάρχει δική μας εγγραφή', () => {
+    const k = kontakionPick(buildDay(ymd(2026, 10, 13)));
+    expect(k.source).toBe('saint');
+    expect(k.hymn.text?.length).toBeGreaterThan(20);
   });
 });
 
@@ -222,5 +226,18 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
     const ana = lit.sections.find((s) => s.id === 'anafora')!.blocks;
     expect(JSON.stringify(ana)).toContain('Ο Άγγελος εβόα');
     expect(buildService('compline', buildDay(addDays(orthodoxPascha(2026), 2))).title).toBe('Ώρες του Πάσχα');
+  });
+});
+
+describe('Μνήμη της ημέρας από το Μηναίο', () => {
+  it('όταν δεν υπάρχει δική μας εγγραφή, η κεφαλίδα δείχνει τη μνήμη του Μηναίου', () => {
+    expect(buildDay(ymd(2026, 7, 14)).commemorations).toEqual(['Μνήμη του Αγίου Αποστόλου Ακύλα, ενός των εβδομήκοντα']);
+  });
+  it('η Παράκληση δεν επαναλαμβάνει τον τίτλο της ενότητας', () => {
+    const s = buildService('paraklisi', buildDay(ymd(2026, 8, 5)));
+    for (const sec of s.sections) {
+      const first = sec.blocks[0];
+      expect(first?.kind === 'rubric' && first.text.trim() === sec.title.trim()).toBe(false);
+    }
   });
 });

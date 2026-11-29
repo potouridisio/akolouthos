@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from './Modal';
+import { Button, Card, Hint, IconChurch, IconPin, MOTION } from './ui';
 import type { Church } from '../data/types';
 import { CHURCHES } from '../data/churches';
-import { feastById, matchChurchFeast, normalizeGreek, selectableFeasts, feastHome } from '../typikon/church';
+import { feastById, feastHome, matchChurchFeast, normalizeGreek, selectableFeasts } from '../typikon/church';
 import { useGeolocation } from '../hooks/useGeolocation';
 import { distanceMeters, fetchNearbyChurches } from '../lib/overpass';
 import { formatDistance } from '../lib/format';
@@ -27,6 +28,8 @@ const FEAST_OPTIONS = selectableFeasts()
     return { id: f.id, label: `${f.name.split(' · ')[0]} (${when})`, sort: home?.kind === 'fixed' ? home.key : 'zz' };
   })
   .sort((a, b) => a.sort.localeCompare(b.sort));
+
+const listCls = 'max-h-80 list-none divide-y divide-line overflow-y-auto rounded-xl border border-line bg-paper p-0';
 
 export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }: Props) {
   const [query, setQuery] = useState('');
@@ -56,10 +59,13 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
     try {
       const pos = await geo.request();
       try {
-        setNearby(await fetchNearbyChurches(pos.lat, pos.lon));
+        const found = await fetchNearbyChurches(pos.lat, pos.lon);
+        setNearby(found);
+        // Από προεπιλογή: ο πλησιέστερος, αν δεν έχει επιλεγεί ναός.
+        if (!current && found[0]) onSelect(found[0]);
       } catch {
         setNearby(null);
-        setError('Δεν υπάρχει σύνδεση ή η υπηρεσία δεν απαντά· δείτε παρακάτω την τοπική λίστα, ταξινομημένη κατά απόσταση.');
+        setError('Δεν υπάρχει σύνδεση ή η υπηρεσία χαρτών δεν απαντά· δείτε παρακάτω την τοπική λίστα, ταξινομημένη κατά απόσταση.');
       }
     } catch (e) {
       setError((e as Error).message);
@@ -67,6 +73,15 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
       setLoading(false);
     }
   }
+
+  // Αναζήτηση των κοντινότερων αμέσως μόλις ανοίξει το παράθυρο.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void findNearby();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function addCustom() {
     const name = newName.trim();
@@ -79,63 +94,79 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
     onClose();
   }
 
-  const row = (c: Church) => (
-    <li key={c.id}>
-      <button
-        type="button"
-        className={`church${current?.id === c.id ? ' selected' : ''}`}
-        onClick={() => {
-          onSelect(c);
-          onClose();
-        }}
-      >
-        <span className="church-name">{c.name}</span>
-        <span className="church-meta">
-          {feastLabel(c)}
-          {c.city ? ` · ${c.city}` : ''}
-          {c.distance !== undefined ? ` · ${formatDistance(c.distance)}` : ''}
-        </span>
-      </button>
-    </li>
-  );
+  const row = (c: Church) => {
+    const selected = current?.id === c.id;
+    return (
+      <li key={c.id}>
+        <button
+          type="button"
+          onClick={() => {
+            onSelect(c);
+            onClose();
+          }}
+          className={`flex w-full items-center gap-3 px-3 py-2.5 text-left ${MOTION} ${selected ? 'bg-gold-bg' : 'hover:bg-paper-2'}`}
+        >
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate font-serif text-base">{c.name}</span>
+            <span className="truncate text-xs text-ink-soft">
+              {feastLabel(c)}
+              {c.city ? ` · ${c.city}` : ''}
+            </span>
+          </span>
+          {c.distance !== undefined && (
+            <span className="flex-none rounded-full bg-paper-2 px-2 py-0.5 text-xs text-ink-soft ring-1 ring-line">
+              {formatDistance(c.distance)}
+            </span>
+          )}
+        </button>
+      </li>
+    );
+  };
 
   return (
     <Modal title="Ναός" onClose={onClose}>
       {current && (
-        <p className="current-church">
-          Τώρα: <strong>{current.name}</strong> — {feastLabel(current)}{' '}
-          <button type="button" className="link" onClick={() => onSelect(null)}>
+        <div className="mb-3 flex items-center gap-3 rounded-2xl border border-gold-line bg-gold-bg p-3 shadow-sm">
+          <IconChurch className="size-5 flex-none text-gold" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-serif text-base">{current.name}</p>
+            <p className="truncate text-xs text-ink-soft">{feastLabel(current)}</p>
+          </div>
+          <Button variant="ghost" onClick={() => onSelect(null)}>
             Χωρίς ναό
-          </button>
-        </p>
+          </Button>
+        </div>
       )}
-      <button type="button" className="btn primary wide" onClick={findNearby} disabled={loading}>
-        {loading ? 'Αναζήτηση…' : '📍 Κοντινότεροι ναοί (3 χλμ.)'}
-      </button>
-      {error && <p className="error">{error}</p>}
+      <Button variant="primary" className="w-full" onClick={findNearby} disabled={loading}>
+        <IconPin />
+        {loading ? 'Αναζήτηση κοντινών ναών…' : 'Κοντινότεροι ναοί (3 χλμ.)'}
+      </Button>
+      {error && <p className="mt-2 text-sm text-rubric">{error}</p>}
       {nearby && (
-        <>
-          <h3>Κοντά σας (OpenStreetMap)</h3>
-          {nearby.length === 0 ? <p>Δεν βρέθηκαν ναοί σε ακτίνα 3 χλμ.</p> : <ul className="church-list">{nearby.map(row)}</ul>}
-        </>
+        <Card title="Κοντά σας (OpenStreetMap)">
+          {nearby.length === 0 ? <Hint>Δεν βρέθηκαν ναοί σε ακτίνα 3 χλμ.</Hint> : <ul className={listCls}>{nearby.map(row)}</ul>}
+        </Card>
       )}
-      <h3>Αναζήτηση στη λίστα</h3>
-      <input type="search" placeholder="Όνομα ή πόλη…" value={query} onChange={(e) => setQuery(e.target.value)} />
-      <ul className="church-list">{list.map(row)}</ul>
+      <div className="mt-3" />
+      <Card title="Αναζήτηση στη λίστα">
+        <input type="search" className="field" placeholder="Όνομα ή πόλη…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <ul className={listCls}>{list.map(row)}</ul>
+      </Card>
 
-      <h3>Δικός μου ναός</h3>
-      <input type="text" placeholder="Όνομα ναού" value={newName} onChange={(e) => setNewName(e.target.value)} />
-      <select value={newFeast} onChange={(e) => setNewFeast(e.target.value)}>
-        <option value="">Εορτή: αυτόματα από το όνομα</option>
-        {FEAST_OPTIONS.map((o) => (
-          <option key={o.id} value={o.id}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <button type="button" className="btn wide" onClick={addCustom} disabled={!newName.trim()}>
-        Προσθήκη και επιλογή
-      </button>
+      <Card title="Δικός μου ναός">
+        <input type="text" className="field" placeholder="Όνομα ναού" value={newName} onChange={(e) => setNewName(e.target.value)} />
+        <select className="field" value={newFeast} onChange={(e) => setNewFeast(e.target.value)}>
+          <option value="">Εορτή: αυτόματα από το όνομα</option>
+          {FEAST_OPTIONS.map((o) => (
+            <option key={o.id} value={o.id}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <Button className="w-full" onClick={addCustom} disabled={!newName.trim()}>
+          Προσθήκη και επιλογή
+        </Button>
+      </Card>
     </Modal>
   );
 }

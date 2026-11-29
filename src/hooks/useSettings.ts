@@ -14,6 +14,8 @@ export interface Settings {
   episkoposName: string;
   checkMode: boolean;
   theme: Theme;
+  /** Μικρή ή Μεγάλη Παράκληση. */
+  paraklesis: 'small' | 'great';
   church: Church | null;
   customChurches: Church[];
   /** Κλειστές ενότητες: «serviceId:sectionId» */
@@ -29,15 +31,25 @@ export const DEFAULT_SETTINGS: Settings = {
   episkoposName: '',
   checkMode: false,
   theme: 'auto',
+  paraklesis: 'small',
   church: null,
   customChurches: [],
   collapsed: [],
 };
 
-const KEY = 'analogio.settings.v1';
+const KEY = 'analogion.settings.v1';
+/** Παλιό κλειδί (πριν από τη μετονομασία σε «analogion»): μεταφέρεται μία φορά. */
+const LEGACY_KEY = 'analogio.settings.v1';
 
 function load(): Settings {
   try {
+    if (!localStorage.getItem(KEY)) {
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy) {
+        localStorage.setItem(KEY, legacy);
+        localStorage.removeItem(LEGACY_KEY);
+      }
+    }
     const raw = localStorage.getItem(KEY);
     if (!raw) return withUrlOverrides(DEFAULT_SETTINGS);
     const parsed = JSON.parse(raw) as Partial<Settings>;

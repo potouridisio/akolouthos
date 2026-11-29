@@ -3,6 +3,7 @@ import type { Block, Church, ServiceId } from './data/types';
 import { composeAt, serviceForTime, SERVICE_CODES } from './typikon';
 import { useSettings, episkoposText } from './hooks/useSettings';
 import { useNow } from './hooks/useNow';
+import { useNearestChurch } from './hooks/useNearestChurch';
 import { Header } from './components/Header';
 import { SectionChips, ServiceTabs } from './components/ServiceTabs';
 import { Section } from './components/Section';
@@ -33,23 +34,31 @@ export default function App() {
   const [showChurch, setShowChurch] = useState(false);
   const [here, setHere] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [nav, setNav] = useState<{ book: string; next: number; prev: number }>({ book: '', next: 0, prev: -1 });
+  const [nav, setNav] = useState<{ book: string; next: number; prev: number; section: string | null }>({
+    book: '',
+    next: 0,
+    prev: -1,
+    section: null,
+  });
 
   const minuteKey = Math.floor(now.getTime() / 60_000);
   const { ctx, service } = useMemo(
-    () => composeAt(serviceId, now, { church: settings.church, royalPsalms: settings.royalPsalms }),
+    () => composeAt(serviceId, now, { church: settings.church, royalPsalms: settings.royalPsalms, paraklesis: settings.paraklesis }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [serviceId, minuteKey, settings.church, settings.royalPsalms],
+    [serviceId, minuteKey, settings.church, settings.royalPsalms, settings.paraklesis],
   );
   const episkopos = episkoposText(settings);
   const code = SERVICE_CODES[service.id];
+
+  // Κοντινότερος ναός από προεπιλογή (μόνο αν δεν έχει επιλεγεί και η άδεια θέσης υπάρχει ήδη).
+  useNearestChurch(!settings.church, (c) => update({ church: c }));
 
   // Θέμα και μέγεθος γραμμάτων
   useEffect(() => {
     const root = document.documentElement;
     if (settings.theme === 'auto') delete root.dataset.theme;
     else root.dataset.theme = settings.theme;
-    root.style.setProperty('--scale', String(settings.fontScale));
+    root.style.setProperty('--scale', String(Math.min(1.5, Math.max(0.85, settings.fontScale))));
   }, [settings.theme, settings.fontScale]);
 
   // Νέα ακολουθία: στην αρχή
@@ -137,7 +146,15 @@ export default function App() {
       }
       if (top < line - 4) prev = i;
     }
-    setNav((n) => (n.book === book && n.next === next && n.prev === prev ? n : { book, next, prev }));
+    // Scroll-spy: η τελευταία ενότητα που έχει περάσει τη γραμμή ανάγνωσης (για το ενεργό chip).
+    let section: string | null = null;
+    for (const el of document.querySelectorAll<HTMLElement>('[data-section]')) {
+      if (el.getBoundingClientRect().top <= line) section = el.dataset.section ?? null;
+      else break;
+    }
+    setNav((n) =>
+      n.book === book && n.next === next && n.prev === prev && n.section === section ? n : { book, next, prev, section },
+    );
   }, [targets, targetElement, service.fixedBook]);
 
   const raf = useRef(0);
@@ -225,7 +242,7 @@ export default function App() {
   const addCustom = (c: Church) => update({ customChurches: [c, ...settings.customChurches] });
 
   return (
-    <div className="app">
+    <div className="mx-auto min-h-dvh max-w-3xl pb-44">
       <Header
         service={service}
         ctx={ctx}
@@ -234,22 +251,23 @@ export default function App() {
         onSettings={() => setShowSettings(true)}
         onChurch={() => setShowChurch(true)}
       />
-      <div className="sticky">
+      <div className="sticky top-0 z-10 flex flex-col gap-2 border-b border-line/60 bg-paper/85 px-4 py-2 backdrop-blur-md">
         <ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />
         <SectionChips
           sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
+          activeId={nav.section}
           onJump={jumpToSection}
         />
       </div>
 
-      <main className="book">
+      <main className="px-4 pb-6 pt-2 font-serif text-lg leading-relaxed">
         {service.notes.map((n) => (
-          <p key={n} className="note">
+          <p key={n} className="mt-3 rounded-xl bg-paper-2 px-3 py-2 font-sans text-sm italic text-rubric ring-1 ring-line">
             {n}
           </p>
         ))}
         {visible.map(({ s, si, blocks }) => (
-          <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-book={service.fixedBook}>
+          <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-section={s.id} data-book={service.fixedBook}>
             <Section
               id={`title-${si}`}
               title={s.title}
@@ -261,7 +279,7 @@ export default function App() {
             </Section>
           </div>
         ))}
-        <p className="colophon">
+        <p className="mb-2 mt-8 text-center font-sans text-xs text-ink-soft">
           Τα κείμενα χρειάζονται έλεγχο με τα επίσημα λειτουργικά βιβλία. Όπου λείπει κείμενο, ακολουθήστε την παραπομπή.
         </p>
       </main>
@@ -274,7 +292,11 @@ export default function App() {
         onNext={() => goTo(nav.next)}
       />
 
-      {toast && <div className="toast">{toast}</div>}
+      {toast && (
+        <div className="pointer-events-none fixed inset-x-4 bottom-44 z-50 flex justify-center">
+          <div className="rounded-full bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
+        </div>
+      )}
       {showSettings && <Settings settings={settings} update={update} now={now} onClose={() => setShowSettings(false)} />}
       {showChurch && (
         <ChurchPicker

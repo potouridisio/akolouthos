@@ -34,10 +34,10 @@ const DAYS: [string, string][] = [
 describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθίες', () => {
   for (const [name, dt] of DAYS) {
     it(`${name} (${dt}): χωρίς σφάλμα, «undefined» ή κενό`, async () => {
-      localStorage.setItem('analogio.settings.v1', JSON.stringify({ testDateTime: dt, royalPsalms: true }));
+      localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: dt, royalPsalms: true }));
       const { container, getAllByRole } = render(<App />);
       const tabs = getAllByRole('tab');
-      expect(tabs).toHaveLength(4);
+      expect(tabs).toHaveLength(5);
       for (const tab of tabs) {
         await act(async () => {
           fireEvent.click(tab);
@@ -45,15 +45,15 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
         const text = container.textContent ?? '';
         expect(text).not.toMatch(/undefined|NaN|\bnull\b|\[object/);
         // Οι Ώρες του Πάσχα (αντί Αποδείπνου) έχουν μία ενότητα· οι άλλες πολλές.
-        expect(container.querySelectorAll('.section').length).toBeGreaterThan(0);
-        expect(container.querySelectorAll('.piece').length).toBeGreaterThan(5);
-        for (const v of container.querySelectorAll('.var')) {
-          expect(v.querySelector('.var-ref')?.textContent?.trim().length).toBeGreaterThan(3);
-          const hasText = v.querySelectorAll('.var-text').length > 0;
-          const hasMissing = !!v.querySelector('.var-missing');
+        expect(container.querySelectorAll('[data-part="section"]').length).toBeGreaterThan(0);
+        expect(container.querySelectorAll('[data-part="piece"]').length).toBeGreaterThan(5);
+        for (const v of container.querySelectorAll('[data-part="var"]')) {
+          expect(v.querySelector('[data-part="var-ref"]')?.textContent?.trim().length).toBeGreaterThan(3);
+          const hasText = v.querySelectorAll('[data-part="var-text"]').length > 0;
+          const hasMissing = !!v.querySelector('[data-part="var-missing"]');
           expect(hasText || hasMissing).toBe(true);
         }
-        for (const p of container.querySelectorAll('.piece, .rubric')) {
+        for (const p of container.querySelectorAll('[data-part="piece"], [data-part="rubric"]')) {
           expect(p.textContent?.trim().length).toBeGreaterThan(0);
         }
       }
@@ -62,7 +62,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
 
   it('ο {EPISKOPOS} αντικαθίσταται', () => {
     localStorage.setItem(
-      'analogio.settings.v1',
+      'analogion.settings.v1',
       JSON.stringify({ testDateTime: '2026-11-29T07:00', episkoposTitle: 'Αρχιεπισκόπου', episkoposName: 'Ιερωνύμου' }),
     );
     const { container } = render(<App />);
@@ -71,12 +71,41 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
   });
 
   it('η κεφαλίδα δείχνει ήχο, εωθινό και λειτουργική ημέρα στον Εσπερινό', () => {
-    localStorage.setItem('analogio.settings.v1', JSON.stringify({ testDateTime: '2026-11-28T18:00' }));
+    localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: '2026-11-28T18:00' }));
     const { container } = render(<App />);
-    const header = container.querySelector('.header')!.textContent ?? '';
+    const header = container.querySelector('[data-part="header"]')!.textContent ?? '';
     expect(header).toContain('Εσπερινός');
     expect(header).toContain('Λειτουργική ημέρα: Κυριακή 29 Νοεμβρίου 2026');
     expect(header).toContain('Ήχος α΄');
     expect(header).toContain('Εωθινό Δ΄');
+  });
+
+  it('η νηστεία στην κεφαλίδα είναι της σημερινής (πολιτικής) ημέρας, και στον Εσπερινό', () => {
+    // Κυριακή 29/11/2026 βράδυ: ο Εσπερινός ανήκει στη Δευτέρα, αλλά η νηστεία είναι της Κυριακής.
+    localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: '2026-11-29T18:00' }));
+    const { container } = render(<App />);
+    const fast = container.querySelector('[data-part="fast"]')!.textContent ?? '';
+    expect(fast).toBe('Νηστεία Κυρ 29/11: Νηστεία των Χριστουγέννων · Κατάλυση ιχθύος');
+  });
+
+  it('η νηστεία ακολουθεί την ημερομηνία που διαλέγεται', () => {
+    const fastOn = (dt: string) => {
+      localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: dt }));
+      const { container, unmount } = render(<App />);
+      const s = container.querySelector('[data-part="fast"]')!.textContent ?? '';
+      unmount();
+      return s;
+    };
+    expect(fastOn('2027-03-17T07:00')).toContain('Μεγάλη Τεσσαρακοστή');
+    expect(fastOn('2026-12-28T07:00')).toContain('Κατάλυση εις πάντα');
+    expect(fastOn('2026-10-08T07:00')).toContain('Χωρίς νηστεία');
+    expect(fastOn('2026-08-10T07:00')).toContain('Θεοτόκου');
+  });
+
+  it('οι παλιές ρυθμίσεις (analogio) μεταφέρονται στο νέο κλειδί', () => {
+    localStorage.setItem('analogio.settings.v1', JSON.stringify({ episkoposName: 'Ιερωνύμου', episkoposTitle: 'Αρχιεπισκόπου' }));
+    const { container } = render(<App />);
+    expect(container.textContent).toContain('Αρχιεπισκόπου ημών Ιερωνύμου');
+    expect(localStorage.getItem('analogio.settings.v1')).toBeNull();
   });
 });

@@ -38,7 +38,7 @@ export const P = {
   palama: -35,
   stavroproskynisi: -28,
   klimakos: -21,
-  akathistos: -16,
+  akathistos: -15,
   mariasAigyptias: -14,
   lazarus: -8,
   vaion: -7,

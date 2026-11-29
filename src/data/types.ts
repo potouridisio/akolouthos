@@ -15,7 +15,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   L: 'Λ.',
 };
 
-/** Παραπομπή σε βιβλίο: «Μηναίο Νοεμβρίου · 30 Νοεμβρίου · Εσπερινός · Κύριε εκέκραξα». */
+/** Παραπομπή σε βιβλίο: «Μηναίο Νοεμβρίου · 30 Νοεμβρίου · Εσπερινός · Ψαλμοί 140, 141». */
 export interface Ref {
   book: string;
   path: string[];
@@ -59,7 +59,7 @@ export interface Section {
   optional?: boolean;
 }
 
-export type ServiceId = 'orthros' | 'liturgy' | 'vespers' | 'compline';
+export type ServiceId = 'orthros' | 'liturgy' | 'vespers' | 'compline' | 'paraklisi';
 
 export interface Service {
   id: ServiceId;

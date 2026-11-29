@@ -1,0 +1,279 @@
+// Γενικός αναλυτής «λειτουργικής ημέρας» (Τριώδιο, Πεντηκοστάριο, Μηναία):
+// χωρίζει σε ακολουθίες και εντοπίζει τις θέσεις που χρειάζεται η εφαρμογή.
+import { toMonotonic, normalizeLabel as L } from './monotonic.mjs';
+
+const M = (s) => toMonotonic(s);
+const ODE_NUM = { α: 1, β: 2, γ: 3, δ: 4, ε: 5, ς: 6, στ: 6, ζ: 7, η: 8, θ: 9 };
+
+/** Το κείμενο επικεφαλίδας ενός κομματιού (κόκκινη γραμμή, ήχος ή κόκκινο πρόθεμα). */
+export const headOf = (x) => (x.kind === 'red' || x.kind === 'tone' ? x.text : (x.red ?? ''));
+const isVerse = (x) => x.kind === 'verse' || (x.kind === 'text' && /^Στ[ιί]χ/.test(x.red ?? ''));
+const isHymnText = (x) => x.kind === 'text' && !isVerse(x) && !(x.red && x.text.length < 45);
+
+function findFrom(items, from, pred, to = items.length) {
+  if (from < 0) return -1;
+  for (let i = from; i < Math.min(to, items.length); i++) if (items[i] && pred(items[i])) return i;
+  return -1;
+}
+
+/** Ύμνοι στο [from, to) με τις κόκκινες επικεφαλίδες ως ετικέτες. */
+export function hymns(items, from, to) {
+  const out = [];
+  let label = null;
+  for (let i = from; i < to; i++) {
+    const x = items[i];
+    if (!x) continue;
+    if (x.kind === 'red' || x.kind === 'tone') {
+      label = label ? `${label} · ${x.text}` : x.text;
+      continue;
+    }
+    if (isVerse(x)) continue;
+    if (x.kind === 'text' && x.red && x.text.length < 45) {
+      label = `${label ? `${label} · ` : ''}${x.red} ${x.text}`.trim();
+      continue;
+    }
+    const lab = x.red ? (label ? `${label} · ${x.red}` : x.red) : label;
+    const text = M(x.text.replace(/^--\s*/, ''));
+    out.push(lab ? { text, label: L(lab) } : { text });
+    label = null;
+  }
+  return out;
+}
+
+/** Κανόνας ανά ωδή, με κοντάκιο/οίκο/κάθισμα που παρεμβάλλονται. */
+export function canon(items, from, to) {
+  const odes = new Map();
+  const extras = {};
+  let current = 1;
+  let label = null;
+  for (let i = from; i < to; i++) {
+    const x = items[i];
+    const h = headOf(x);
+    const ode = /Ωδή (στ|[αβγδεςζηθ])΄/.exec(h);
+    if (ode) {
+      current = ODE_NUM[ode[1]] ?? current;
+      label = x.kind === 'text' && x.text.length < 45 ? x.text : h.replace(/^.*?Ωδή (?:στ|[αβγδεςζηθ])΄\s*/, '') || null;
+      if (x.kind === 'text' && x.text.length >= 45) {
+        (odes.get(current) ?? odes.set(current, []).get(current)).push({ text: M(x.text) });
+        label = null;
+      }
+      continue;
+    }
+    if (/^Κοντάκιον/.test(h) || /^Οίκος|^Ο Οίκος/.test(h)) {
+      const k = findFrom(items, i + 1, isHymnText, to);
+      if (k > 0) {
+        extras[/^Κοντάκιον/.test(h) ? 'kontakion' : 'oikos'] = { text: M(items[k].text), ...(x.kind === 'text' && x.red ? { label: L(`${x.red} ${x.text}`) } : {}) };
+        i = k;
+      }
+      continue;
+    }
+    if (x.kind === 'red' || x.kind === 'tone') {
+      label = label ? `${label} · ${x.text}` : x.text;
+      continue;
+    }
+    if (isVerse(x)) continue;
+    if (x.kind === 'text' && x.red && x.text.length < 45) {
+      label = `${x.red} ${x.text}`;
+      continue;
+    }
+    const list = odes.get(current) ?? [];
+    const lab = x.red ? (label ? `${label} · ${x.red}` : x.red) : label;
+    list.push(lab ? { text: M(x.text), label: L(lab) } : { text: M(x.text) });
+    odes.set(current, list);
+    label = null;
+  }
+  return { odes: [...odes.entries()].sort((a, b) => a[0] - b[0]).map(([n, hs]) => ({ ode: n, hymns: hs })), ...extras };
+}
+
+// ───────────── Τμήματα ακολουθιών ─────────────
+
+const SERVICE_RE = [
+  ['compline', /ΑΠΟΔΕΙΠΝ|Απόδειπν/],
+  ['other', /ΜΙΚΡΩ ΕΣΠΕΡΙΝΩ|ΜΕΣΟΝΥΚΤΙΚ|ΤΡΙΘΕΚΤ|ΩΡΑ[ΙΣ]?\b|ΤΥΠΙΚ|ΑΚΑΘΙΣΤ|ΑΓΙΑΣΜ|ΠΡΟΗΓΙΑΣΜ/],
+  ['vespers', /ΕΣΠΕΡΙΝ|ΛΥΧΝΙΚ|ΕΣΠΕΡΑΣ/],
+  ['orthros', /ΟΡΘΡ|ΠΡΩΙ/],
+  ['liturgy', /ΛΕΙΤΟΥΡΓ|ΜΑΚΑΡΙΣΜ/],
+];
+
+/** Κεφαλαία χωρίς τόνους, για σύγκριση επικεφαλίδων. */
+function upper(s) {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+}
+
+function serviceOf(heading) {
+  for (const [k, re] of SERVICE_RE) if (re.test(heading)) return k;
+  return null;
+}
+
+/** Χωρίζει μια ημέρα σε τμήματα ακολουθιών. Ο τίτλος του κεφαλαίου ορίζει το πρώτο τμήμα. */
+export function segments(items, title = '') {
+  const segs = [];
+  let cur = { kind: serviceOf(title) ?? 'vespers', from: 0 };
+  items.forEach((x, i) => {
+    // Όρθρος χωρίς επικεφαλίδα: αρχίζει με «Μετά την α΄ Στιχολογίαν» ή «Θεός Κύριος».
+    if (cur.kind === 'vespers' && /^(Μετά την α΄ Στιχολογ|Εις το Θεός Κύριος|Εις το, Θεός Κύριος)/.test(headOf(x))) {
+      segs.push({ ...cur, to: i });
+      cur = { kind: 'orthros', from: i };
+      return;
+    }
+    if (x.kind !== 'red') return;
+    // Αλλαγή ακολουθίας: κεφαλαία επικεφαλίδα ή «Εις τον Όρθρον / Εν τω Εσπερινώ…» (και με πεζά).
+    const up = upper(x.text);
+    const isHeading = (x.text === x.text.toUpperCase() && /[Α-Ω]{4}/.test(x.text)) || /^(ΕΙΣ|ΕΝ) (ΤΟΝ|ΤΩ|ΤΗΝ|ΤΟ) /.test(up);
+    if (!isHeading || up.length > 80) return;
+    const k = serviceOf(up);
+    if (k && k !== cur.kind) {
+      segs.push({ ...cur, to: i });
+      cur = { kind: k, from: i + 1 };
+    }
+  });
+  segs.push({ ...cur, to: items.length });
+  return segs;
+}
+
+// ───────────── Θέσεις ─────────────
+
+const isDoxa = (h) => /^Δόξα|^Δοξαστικ/.test(h);
+const isKaiNyn = (h) => /^Κα[ιί] ν[υύ]ν/.test(h);
+
+/** Μετά από ομάδα στιχηρών: «Δόξα» (δοξαστικό) και «Και νυν» (θεοτοκίο). */
+function doxaKaiNyn(items, from, to) {
+  const out = {};
+  let i = from;
+  while (i < to) {
+    const x = items[i];
+    const h = headOf(x);
+    if (!h || (!isDoxa(h) && !isKaiNyn(h) && !/^Θεοτοκίον/.test(h))) break;
+    const both = isDoxa(h) && /Κα[ιί] ν[υύ]ν/.test(h);
+    const k = findFrom(items, i + 1, isHymnText, to);
+    if (k < 0) break;
+    const hymn = { text: M(items[k].text), label: L(h + (x.kind === 'text' && x.text.length < 45 ? ` ${x.text}` : '')) };
+    if (both || isKaiNyn(h) || /^Θεοτοκίον/.test(h)) out.theotokion = hymn;
+    else out.doxastikon = hymn;
+    i = k + 1;
+    // Επόμενο «Και νυν» μετά από δοξαστικό
+    if (!both && isDoxa(h)) {
+      const n = findFrom(items, i, (y) => headOf(y) !== '', to);
+      if (n >= 0 && (isKaiNyn(headOf(items[n])) || /^Θεοτοκίον/.test(headOf(items[n])))) {
+        i = n;
+        continue;
+      }
+    }
+    break;
+  }
+  return out;
+}
+
+const STOP_VESPERS = /^(Δόξα|Δοξαστικ|Κα[ιί] ν[υύ]ν|Θεοτοκίον|Είσοδος|Προκείμενον|Απόστιχα|Εις τ[οό]ν Στίχον|Απολυτίκιον|Εις τ[ηή]ν Λιτήν|.*Ανάγνωσμα)/;
+
+function vespers(items, from, to) {
+  const out = {};
+  // Ψαλμός 140: από την αρχή (ή «Κύριε εκέκραξα/Στιχηρά») έως το πρώτο «Δόξα»/σημάδι.
+  let s = findFrom(items, from, (x) => /Κύριε εκέκραξα|Στιχηρ|Προσόμοια/.test(headOf(x)), to);
+  if (s < 0) s = from;
+  const d = findFrom(items, s + 1, (x) => STOP_VESPERS.test(headOf(x)), to);
+  const end = d < 0 ? to : d;
+  out.stichera = hymns(items, s, end);
+  if (d >= 0) Object.assign(out, prefix('stichera', doxaKaiNyn(items, d, to)));
+  // Απόστιχα
+  const a = findFrom(items, end, (x) => /^Απόστιχα|^Εις τ[αά] Απόστιχα|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
+  if (a >= 0) {
+    const ad = findFrom(items, a + 1, (x) => isDoxa(headOf(x)) || isKaiNyn(headOf(x)) || /Απολυτίκιον|Νυν απολύεις|Νύν απολύεις/.test(headOf(x)), to);
+    out.aposticha = hymns(items, a + 1, ad < 0 ? to : ad);
+    if (ad >= 0) Object.assign(out, prefix('aposticha', doxaKaiNyn(items, ad, to)));
+  }
+  // Απολυτίκιο
+  const ap = findFrom(items, from, (x) => /^Απολυτίκιον/.test(headOf(x)), to);
+  if (ap >= 0) {
+    const k = findFrom(items, ap, isHymnText, to);
+    if (k >= 0) out.apolytikion = { text: M(items[k].text), ...(items[ap].kind === 'text' ? { label: L(`${items[ap].red} ${items[ap].text}`) } : {}) };
+  }
+  // Αναγνώσματα (μόνο οι τίτλοι, για παραπομπή)
+  out.readings = items
+    .slice(from, to)
+    .filter((x) => /Ανάγνωσμα/.test(headOf(x)))
+    .map((x) => M(headOf(x)));
+  return out;
+}
+
+function prefix(p, o) {
+  const r = {};
+  if (o.doxastikon) r[`${p}Doxastikon`] = o.doxastikon;
+  if (o.theotokion) r[`${p}Theotokion`] = o.theotokion;
+  return r;
+}
+
+// Αρχή κανόνα: «Κανών» ή οποιαδήποτε ωδή (τα τριώδια της Τεσσαρακοστής δεν αρχίζουν από την α΄).
+const CANON_START = (h) => /^(Ο )?(πρώτος |δεύτερος |τρίτος )?Κανών|^Κανών|^Τριώδιον|^Διώδιον|^Τετραώδιον|Ωδή (?:στ|[αβγδεςζηθ])΄/.test(h);
+const CANON_END = /Εξαποστειλάρι|Φωταγωγικ|Εις τους Αίνους|Εις τούς Αίνους|^Αίνοι|^Απόστιχα|Δοξολογία/;
+
+function orthros(items, from, to) {
+  const out = {};
+  const c = findFrom(items, from, (x) => CANON_START(headOf(x)), to);
+  const ce = findFrom(items, c < 0 ? from : c + 1, (x) => CANON_END.test(headOf(x)), to);
+  // Καθίσματα: από την αρχή του Όρθρου έως τον κανόνα, σε ομάδες ανά «Κάθισμα/Στιχολογία».
+  const kEnd = c < 0 ? (ce < 0 ? to : ce) : c;
+  const ks = [];
+  let k = findFrom(items, from, (x) => /Κάθισμα|Καθίσματα|Στιχολογ/.test(headOf(x)), kEnd);
+  while (k >= 0) {
+    const next = findFrom(items, k + 1, (x) => /Στιχολογ|^Μετά τ|^Ο Ν΄|Πολυέλε|Ευλογητάρια|Ψαλμός Ν/.test(headOf(x)), kEnd);
+    const group = hymns(items, k, next < 0 ? kEnd : next);
+    if (group.length) ks.push(group);
+    k = next;
+  }
+  out.kathismata = ks;
+  if (c >= 0) {
+    const cn = canon(items, c, ce < 0 ? to : ce);
+    out.canon = cn.odes;
+    if (cn.kontakion) out.kontakion = cn.kontakion;
+    if (cn.oikos) out.oikos = cn.oikos;
+  }
+  const ex = findFrom(items, from, (x) => /Εξαποστειλάρι|Φωταγωγικ/.test(headOf(x)), to);
+  const ai = findFrom(items, from, (x) => /Αίνους|^Αίνοι/.test(headOf(x)), to);
+  if (ex >= 0) {
+    const exEnd = findFrom(items, ex + 1, (x) => /Αίνους|^Αίνοι|^Απόστιχα|Δοξολογία|ΛΕΙΤΟΥΡΓ/.test(headOf(x)), to);
+    out.exaposteilaria = hymns(items, ex, exEnd < 0 ? to : exEnd);
+  }
+  if (ai >= 0) {
+    const ad = findFrom(items, ai + 1, (x) => isDoxa(headOf(x)) || isKaiNyn(headOf(x)) || /Δοξολογία|ΛΕΙΤΟΥΡΓ/.test(headOf(x)), to);
+    out.ainoi = hymns(items, ai, ad < 0 ? to : ad).filter((h) => !/^\d+\./.test(h.text));
+    if (ad >= 0) Object.assign(out, prefix('ainoi', doxaKaiNyn(items, ad, to)));
+  }
+  const ap = findFrom(items, Math.max(ai, ex, c, from), (x) => /^Απόστιχα|^Εις τ[αά] Απόστιχα|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
+  if (ap >= 0) {
+    const ad = findFrom(items, ap + 1, (x) => isDoxa(headOf(x)) || isKaiNyn(headOf(x)), to);
+    out.aposticha = hymns(items, ap + 1, ad < 0 ? to : ad);
+    if (ad >= 0) Object.assign(out, prefix('aposticha', doxaKaiNyn(items, ad, to)));
+  }
+  return out;
+}
+
+/** Ανάλυση μίας ημέρας: { vespers, orthros } (το πρώτο τμήμα κάθε είδους). */
+export function parseDay(items, title = '') {
+  const segs = segments(items, title);
+  const day = {};
+  // Το μεγαλύτερο τμήμα κάθε είδους (π.χ. όχι το κενό πριν από τον Μικρό Εσπερινό).
+  const largest = (kind) => segs.filter((s) => s.kind === kind).sort((a, b) => b.to - b.from - (a.to - a.from))[0];
+  const v = largest('vespers');
+  const o = largest('orthros');
+  if (v) day.vespers = vespers(items, v.from, v.to);
+  if (o) day.orthros = orthros(items, o.from, o.to);
+  return day;
+}
+
+/** Σύντομη αναφορά πληρότητας ημέρας. */
+export function summary(day) {
+  const v = day.vespers ?? {};
+  const o = day.orthros ?? {};
+  return [
+    `Ψ140=${v.stichera?.length ?? 0}${v.sticheraDoxastikon ? '+Δ' : ''}${v.sticheraTheotokion ? '+Θ' : ''}`,
+    `απόστ=${v.aposticha?.length ?? 0}`,
+    `απολ=${v.apolytikion ? '✓' : '–'}`,
+    `καθ=${o.kathismata?.length ?? 0}`,
+    `ωδές=${o.canon?.length ?? 0}`,
+    `κοντ=${o.kontakion ? '✓' : '–'}`,
+    `εξαπ=${o.exaposteilaria?.length ?? 0}`,
+    `αίνοι=${o.ainoi?.length ?? 0}${o.ainoiDoxastikon ? '+Δ' : ''}`,
+    `απόστΟ=${o.aposticha?.length ?? 0}`,
+  ].join(' ');
+}

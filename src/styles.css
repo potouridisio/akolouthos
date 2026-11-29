@@ -1,4 +1,10 @@
-/* Αναλόγιο: σαν λειτουργικό βιβλίο ανοιχτό στο αναλόγιο. */
+@import 'tailwindcss';
+
+/*
+ * Αναλόγιο: σαν λειτουργικό βιβλίο ανοιχτό στο αναλόγιο.
+ * Τα χρώματα ορίζονται ως μεταβλητές (φωτεινό/σκοτεινό θέμα) και εκτίθενται
+ * στο Tailwind ως tokens: bg-paper, text-ink, text-rubric, border-gold-line κ.λπ.
+ */
 
 :root {
   --scale: 1;
@@ -6,7 +12,7 @@
   --paper-2: #f3eee2;
   --ink: #1b1712;
   --ink-soft: #5b5348;
-  --red: #a3161a;
+  --rubric: #a3161a;
   --byz: #7a1414;
   --byz-ink: #fff7ea;
   --gold: #a87b12;
@@ -14,12 +20,7 @@
   --gold-bg: #fbf2d8;
   --here: #fff1a8;
   --line: #e2d9c6;
-  --shadow: 0 1px 3px rgb(0 0 0 / 0.12);
-  --serif: 'GFS Didot', 'Times New Roman', serif;
-  --sans: 'Commissioner', system-ui, sans-serif;
-  --text-size: calc(1.18rem * var(--scale));
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tab-active: #7a1414;
   color-scheme: light;
 }
 
@@ -29,7 +30,7 @@
     --paper-2: #1f1a14;
     --ink: #ece4d4;
     --ink-soft: #a99f8e;
-    --red: #e46a5e;
+    --rubric: #e46a5e;
     --byz: #4a0f0f;
     --byz-ink: #fbeedd;
     --gold: #e0b75a;
@@ -37,15 +38,17 @@
     --gold-bg: #241d10;
     --here: #3d3510;
     --line: #2e271e;
+    --tab-active: #e46a5e;
     color-scheme: dark;
   }
 }
+
 :root[data-theme='dark'] {
   --paper: #15120e;
   --paper-2: #1f1a14;
   --ink: #ece4d4;
   --ink-soft: #a99f8e;
-  --red: #e46a5e;
+  --rubric: #e46a5e;
   --byz: #4a0f0f;
   --byz-ink: #fbeedd;
   --gold: #e0b75a;
@@ -53,603 +56,83 @@
   --gold-bg: #241d10;
   --here: #3d3510;
   --line: #2e271e;
+  --tab-active: #e46a5e;
   color-scheme: dark;
 }
 
-* {
-  box-sizing: border-box;
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rubric: var(--rubric);
+  --color-byz: var(--byz);
+  --color-byz-ink: var(--byz-ink);
+  --color-gold: var(--gold);
+  --color-gold-line: var(--gold-line);
+  --color-gold-bg: var(--gold-bg);
+  --color-here: var(--here);
+  --color-line: var(--line);
+  --color-tab-active: var(--tab-active);
 }
 
-html,
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  -webkit-text-size-adjust: 100%;
-}
+@theme {
+  --font-serif: 'GFS Didot', 'Times New Roman', serif;
+  --font-sans: 'Commissioner', system-ui, sans-serif;
+  --animate-book-in: book-in 0.2s ease-out;
 
-body {
-  font-family: var(--sans);
-  overflow-x: hidden;
-}
-
-button,
-input,
-select {
-  font: inherit;
-  color: inherit;
-}
-
-button {
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.app {
-  max-width: 760px;
-  margin: 0 auto;
-  min-height: 100dvh;
-  padding-bottom: calc(132px + var(--safe-bottom));
-}
-
-/* ───────── Κεφαλίδα ───────── */
-.header {
-  background: var(--byz);
-  color: var(--byz-ink);
-  padding: calc(12px + var(--safe-top)) 16px 12px;
-}
-.header-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.header-title {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 1.7rem;
-  margin: 0;
-  line-height: 1.15;
-}
-.header-actions {
-  display: flex;
-  gap: 4px;
-}
-.icon-btn {
-  min-width: 44px;
-  min-height: 44px;
-  border: 0;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.12);
-  font-size: 1.25rem;
-}
-.modal .icon-btn {
-  background: var(--paper-2);
-}
-.header-date {
-  font-size: 0.92rem;
-  opacity: 0.92;
-  margin-top: 4px;
-}
-.header-liturgical {
-  font-size: 0.85rem;
-  margin-top: 2px;
-  color: #ffd9a0;
-}
-.header-feast {
-  font-family: var(--serif);
-  font-size: 1.12rem;
-  margin-top: 8px;
-  line-height: 1.35;
-}
-.header-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-.header-meta span {
-  font-size: 0.78rem;
-  background: rgb(255 255 255 / 0.14);
-  padding: 3px 8px;
-  border-radius: 999px;
-}
-.badge {
-  margin-left: 8px;
-  background: #ffd9a0;
-  color: #4a0f0f;
-  font-size: 0.72rem;
-  padding: 1px 6px;
-  border-radius: 6px;
-  font-weight: 600;
-}
-
-/* ───────── Καρτέλες & chips ───────── */
-.sticky {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-  box-shadow: var(--shadow);
-}
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-}
-.tab {
-  position: relative;
-  min-height: 48px;
-  border: 0;
-  background: transparent;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-  border-bottom: 3px solid transparent;
-  padding: 6px 2px;
-}
-.tab.active {
-  color: var(--byz);
-  border-bottom-color: var(--red);
-}
-:root[data-theme='dark'] .tab.active {
-  color: var(--red);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .tab.active {
-    color: var(--red);
+  @keyframes book-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
-.now {
-  display: block;
-  font-size: 0.62rem;
-  font-weight: 600;
-  color: var(--paper);
-  background: var(--red);
-  border-radius: 6px;
-  width: fit-content;
-  margin: 2px auto 0;
-  padding: 0 5px;
+
+/* Περιθώρια για την «εγκοπή» και τη γραμμή αρχικής του iPhone (δεν υπάρχουν στο Tailwind). */
+@utility pt-safe {
+  padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
 }
-.chips {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 8px 12px;
+@utility pb-safe {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+}
+@utility no-scrollbar {
   scrollbar-width: none;
-}
-.chips::-webkit-scrollbar {
-  display: none;
-}
-.chip {
-  flex: none;
-  border: 1px solid var(--line);
-  background: var(--paper-2);
-  border-radius: 999px;
-  padding: 6px 12px;
-  min-height: 34px;
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-.chip.gold {
-  border-color: var(--gold-line);
-  background: var(--gold-bg);
-  color: var(--gold);
-  font-weight: 600;
-}
-
-/* ───────── Βιβλίο ───────── */
-.book {
-  padding: 8px 16px 24px;
-  font-family: var(--serif);
-  font-size: var(--text-size);
-  line-height: 1.55;
-}
-.note {
-  font-family: var(--sans);
-  font-size: 0.85rem;
-  color: var(--red);
-  font-style: italic;
-  border-left: 3px solid var(--red);
-  padding: 4px 10px;
-  margin: 10px 0;
-}
-.section-title {
-  margin: 22px 0 6px;
-  font-weight: 400;
-}
-.section-title button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  font-family: var(--serif);
-  font-size: calc(1.3rem * var(--scale));
-  color: var(--red);
-  padding: 6px 0;
-  min-height: 44px;
-  border-bottom: 1px solid var(--line);
-}
-.chev {
-  font-family: var(--sans);
-  font-size: 0.9rem;
-  width: 1em;
-}
-.section-name {
-  flex: 1;
-}
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--gold-line);
-}
-.piece,
-.rubric {
-  margin: 0;
-  padding: 4px 6px;
-  border-radius: 6px;
-  transition: background 0.2s;
-}
-.piece + .piece,
-div + div > .piece {
-  margin-top: 2px;
-}
-.rubric {
-  color: var(--red);
-  font-style: italic;
-  font-size: 0.92em;
-  margin-top: 6px;
-}
-.role {
-  color: var(--red);
-  font-family: var(--sans);
-  font-size: 0.72em;
-  font-weight: 600;
-  margin-right: 6px;
-  letter-spacing: 0.02em;
-}
-.here {
-  background: var(--here) !important;
-  outline: 2px solid var(--gold-line);
-}
-.code {
-  font-family: var(--sans);
-  font-size: 0.65rem;
-  background: var(--paper-2);
-  border: 1px solid var(--line);
-  color: var(--ink-soft);
-  padding: 0 4px;
-  border-radius: 4px;
-  margin-right: 6px;
-  vertical-align: middle;
-}
-
-/* ───────── Μεταβλητά ───────── */
-.var {
-  margin: 10px 0;
-  border: 2px solid var(--gold-line);
-  background: var(--gold-bg);
-  border-radius: 10px;
-  padding: 8px 12px 10px;
-  scroll-margin-top: 30vh;
-}
-.var-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 10px;
-  font-family: var(--sans);
-}
-.var-label {
-  color: var(--gold);
-  font-weight: 600;
-  font-size: 0.85em;
-}
-.var-tone {
-  color: var(--red);
-  font-size: 0.75em;
-  font-weight: 600;
-}
-.var-ref {
-  font-family: var(--sans);
-  font-size: 0.74em;
-  color: var(--ink-soft);
-  margin: 2px 0 6px;
-}
-.var-text {
-  margin: 0;
-}
-.var-text + .var-text {
-  margin-top: 4px;
-}
-.var-missing {
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 0.8em;
-  font-style: italic;
-  color: var(--ink-soft);
-}
-.var-note {
-  margin: 6px 0 0;
-  font-family: var(--sans);
-  font-size: 0.74em;
-  color: var(--red);
-  font-style: italic;
-}
-.colophon {
-  font-family: var(--sans);
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-  text-align: center;
-  margin: 32px 0 8px;
-}
-
-/* ───────── Κάτω μπάρα ───────── */
-.bottombar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 20;
-  background: var(--paper);
-  border-top: 1px solid var(--line);
-  box-shadow: 0 -2px 8px rgb(0 0 0 / 0.08);
-  padding: 6px 12px calc(8px + var(--safe-bottom));
-}
-.book-now {
-  max-width: 736px;
-  margin: 0 auto 6px;
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.book-name {
-  display: inline-block;
-  color: var(--gold);
-  font-weight: 600;
-  animation: book-in 0.35s ease-out;
-}
-@keyframes book-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
-.nav-buttons {
-  max-width: 736px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 8px;
-}
-.nav-btn {
-  min-height: 52px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--paper-2);
-  padding: 4px 14px;
-  font-weight: 600;
-  font-size: 0.88rem;
-}
-.nav-btn.next {
-  background: var(--byz);
-  color: var(--byz-ink);
-  border-color: transparent;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-}
-.nav-btn:disabled {
-  opacity: 0.45;
-}
-.next-title {
-  font-size: 0.82rem;
-}
-.next-label {
-  font-size: 0.72rem;
-  font-weight: 400;
-  opacity: 0.9;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+
+@layer base {
+  /* Το «Μέγεθος γραμμάτων» κλιμακώνει το root, άρα όλες τις κλάσεις text-* του Tailwind. */
+  html {
+    font-size: calc(100% * var(--scale));
+  }
+  html,
+  body {
+    @apply bg-paper text-ink font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply overflow-x-hidden;
+  }
+  button {
+    @apply cursor-pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:disabled {
+    @apply cursor-default;
+  }
 }
 
-/* ───────── Παράθυρα ───────── */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: rgb(0 0 0 / 0.45);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.modal {
-  width: 100%;
-  max-width: 640px;
-  max-height: 92dvh;
-  background: var(--paper);
-  border-radius: 16px 16px 0 0;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: var(--safe-bottom);
-}
-@media (min-width: 700px) {
-  .modal-backdrop {
-    align-items: center;
+@layer components {
+  /* Κοινά πεδία φορμών στα παράθυρα. */
+  /* Πεδία φορμών: ίδιο ύψος και γωνίες με τα κουμπιά (h-11 rounded-xl). */
+  .field {
+    @apply h-11 w-full rounded-xl border border-line bg-paper px-3 text-sm outline-none transition focus:border-gold-line focus:ring-2 focus:ring-gold-line/30;
   }
-  .modal {
-    border-radius: 16px;
-  }
-}
-.modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 16px;
-  border-bottom: 1px solid var(--line);
-}
-.modal-head h2 {
-  margin: 0;
-  font-family: var(--serif);
-  font-weight: 400;
-  color: var(--red);
-}
-.modal-body {
-  overflow-y: auto;
-  padding: 12px 16px 20px;
-}
-.modal-body h3 {
-  font-size: 0.95rem;
-  margin: 18px 0 8px;
-  color: var(--red);
-}
-fieldset {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  margin: 0 0 12px;
-  padding: 10px 12px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-legend {
-  font-weight: 600;
-  color: var(--red);
-  padding: 0 4px;
-}
-fieldset small,
-.toggle small {
-  color: var(--ink-soft);
-  font-size: 0.78rem;
-  display: block;
-}
-input[type='text'],
-input[type='search'],
-input[type='datetime-local'],
-select {
-  width: 100%;
-  min-height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--paper-2);
-  padding: 8px 10px;
-  margin-bottom: 8px;
-}
-input[type='range'] {
-  width: 100%;
-  accent-color: var(--red);
-}
-.row {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.88rem;
-}
-.toggle {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  min-height: 44px;
-  padding: 4px 0;
-}
-.toggle input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--red);
-  flex: none;
-  margin-top: 2px;
-}
-.btn {
-  min-height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--paper-2);
-  padding: 8px 14px;
-  font-weight: 600;
-}
-.btn.primary {
-  background: var(--byz);
-  color: var(--byz-ink);
-  border-color: transparent;
-}
-.btn.wide {
-  width: 100%;
-}
-.btn:disabled {
-  opacity: 0.5;
-}
-.value {
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-}
-.link {
-  border: 0;
-  background: none;
-  color: var(--red);
-  text-decoration: underline;
-  padding: 0;
-}
-.error {
-  color: var(--red);
-  font-size: 0.85rem;
-}
-.current-church {
-  font-size: 0.9rem;
-}
-.church-list {
-  list-style: none;
-  margin: 0 0 8px;
-  padding: 0;
-  max-height: 40vh;
-  overflow-y: auto;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-.church {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  padding: 10px 12px;
-  min-height: 52px;
-}
-.church.selected {
-  background: var(--gold-bg);
-}
-.church-name {
-  font-family: var(--serif);
-  font-size: 1.02rem;
-}
-.church-meta {
-  font-size: 0.76rem;
-  color: var(--ink-soft);
-}
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(140px + var(--safe-bottom));
-  transform: translateX(-50%);
-  background: var(--ink);
-  color: var(--paper);
-  padding: 8px 14px;
-  border-radius: 10px;
-  font-size: 0.85rem;
-  z-index: 60;
-  max-width: calc(100vw - 32px);
 }

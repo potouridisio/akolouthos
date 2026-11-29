@@ -1,4 +1,5 @@
 import type { Church, Feast, Ref } from '../data/types';
+import { menaionTexts } from '../data/imported';
 import {
   dayFeasts,
   dayMonth,
@@ -9,6 +10,7 @@ import {
   katavasiaFor,
   lectionLabel,
   menaionBook,
+  mmdd,
   MONTHS_GEN,
   orthodoxPascha,
   periodOf,
@@ -77,7 +79,7 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
     commemorations.push(af.apodosis ? `Απόδοση της εορτής: ${shortName(af.feast)}` : `Μεθέορτα: ${shortName(af.feast)}`);
   }
   for (const f of feasts.fixed) push(f);
-  if (commemorations.length === 0) commemorations.push('Μνήμη των Αγίων της ημέρας (βλ. Μηναίο)');
+  if (commemorations.length === 0) commemorations.push(menaionTexts(mmdd(d))?.memory ?? 'Μνήμη των Αγίων της ημέρας (βλ. Μηναίο)');
 
   return {
     date: d,

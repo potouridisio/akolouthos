@@ -5,6 +5,8 @@ import { buildVespers, kekragarionPlan } from './vespers';
 import { buildOrthros } from './orthros';
 import { buildLiturgy } from './liturgy';
 import { buildCompline } from './compline';
+import { buildParaklesis, type ParaklesisKind } from './paraklesis';
+import { inRangeMMDD } from '../calendar';
 
 export * from './context';
 export * from './hymns';
@@ -12,13 +14,14 @@ export * from './stichera';
 export * from './church';
 export { buildVespers, buildOrthros, buildLiturgy, buildCompline, kekragarionPlan };
 
-export const SERVICE_ORDER: ServiceId[] = ['orthros', 'liturgy', 'vespers', 'compline'];
+export const SERVICE_ORDER: ServiceId[] = ['orthros', 'liturgy', 'vespers', 'compline', 'paraklisi'];
 
 export const SERVICE_NAMES: Record<ServiceId, string> = {
   orthros: 'Όρθρος',
-  liturgy: 'Θ. Λειτουργία',
+  liturgy: 'Λειτουργία',
   vespers: 'Εσπερινός',
   compline: 'Απόδειπνο',
+  paraklisi: 'Παράκληση',
 };
 
 /** Κωδικός για τη «Λειτουργία ελέγχου». */
@@ -27,6 +30,7 @@ export const SERVICE_CODES: Record<ServiceId, string> = {
   liturgy: 'ΛΕΙ',
   vespers: 'ΕΣΠ',
   compline: 'ΑΠΟ',
+  paraklisi: 'ΠΑΡ',
 };
 
 /**
@@ -39,6 +43,8 @@ export function serviceForTime(now: Date): ServiceId {
   const orthrosEnd = now.getDay() === 0 ? 9 * 60 : 8 * 60 + 30;
   if (m >= 4 * 60 && m < orthrosEnd) return 'orthros';
   if (m >= orthrosEnd && m < 13 * 60) return 'liturgy';
+  // Δεκαπενταύγουστος: η Παράκληση το απόγευμα (18:30–21:00).
+  if (inRangeMMDD(now, '08-01', '08-14') && m >= 18 * 60 + 30 && m < 21 * 60) return 'paraklisi';
   if (m >= 13 * 60 && m < 20 * 60) return 'vespers';
   return 'compline';
 }
@@ -57,6 +63,7 @@ export function liturgicalDate(service: ServiceId, now: Date): Date {
 
 export interface ServiceOptions extends BuildOptions {
   royalPsalms?: boolean;
+  paraklesis?: ParaklesisKind;
 }
 
 export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOptions = {}): Service {
@@ -69,6 +76,8 @@ export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOption
       return buildLiturgy(ctx);
     case 'compline':
       return buildCompline(ctx);
+    case 'paraklisi':
+      return buildParaklesis(ctx, opts.paraklesis ?? 'small');
   }
 }
 

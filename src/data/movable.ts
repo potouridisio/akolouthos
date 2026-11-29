@@ -133,7 +133,7 @@ export const MOVABLE: Record<number, Feast> = {
     readings: { apostle: 'Εβρ. 6:13-20', gospel: 'Μάρκ. 9:17-31' },
     note: 'Τελείται η Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
-  [-16]: {
+  [-15]: {
     id: 'm-akathistos',
     name: 'Σάββατο του Ακαθίστου Ύμνου',
     genitive: '',

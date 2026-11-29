@@ -1,6 +1,6 @@
 import { addDays, diffDays, inRangeMMDD, mmdd, ymd } from './dates';
 import { orthodoxPascha, P } from './pascha';
-import { dayFeasts, isGreatFeast } from './feasts';
+import { dayFeasts, isGreatFeast, rankValue, RANK_ORDER } from './feasts';
 
 export type FastLevel =
   | 'free' // Κατάλυση εις πάντα (ελεύθερη εβδομάδα)
@@ -42,6 +42,8 @@ export function fastFor(d: Date): FastInfo {
   const key = mmdd(d);
   const feasts = dayFeasts(d);
   const greatFeast = isGreatFeast(feasts.main);
+  // Εορτή Αγίου με πολυέλεο/αγρυπνία: κατάλυση ιχθύος ακόμη και Τετάρτη/Παρασκευή στις νηστείες Χριστουγέννων και Αποστόλων.
+  const feastFish = greatFeast || rankValue(feasts.saint) >= RANK_ORDER.polyeleos;
 
   // Ελεύθερες περίοδοι.
   if (inRangeMMDD(d, '12-25', '12-31') || inRangeMMDD(d, '01-01', '01-04')) return info('free', 'Δωδεκαήμερο');
@@ -71,7 +73,7 @@ export function fastFor(d: Date): FastInfo {
   const apostlesStart = addDays(pascha, P.agionPanton + 1);
   const apostlesEnd = ymd(year, 6, 28);
   if (diffDays(apostlesStart, d) >= 0 && diffDays(d, apostlesEnd) >= 0) {
-    if (wedFri) return info(greatFeast ? 'fish' : 'oil', 'Νηστεία των Αγίων Αποστόλων');
+    if (wedFri) return info(feastFish ? 'fish' : 'oil', 'Νηστεία των Αγίων Αποστόλων');
     return info('fish', 'Νηστεία των Αγίων Αποστόλων');
   }
 
@@ -83,13 +85,13 @@ export function fastFor(d: Date): FastInfo {
   }
 
   // Νηστεία των Χριστουγέννων: 15/11–24/12.
+  // Έως 17/12 κατάλυση ιχθύος εκτός Τετάρτης και Παρασκευής· 18–23/12 οίνου και ελαίου.
   if (inRangeMMDD(d, '11-15', '12-24')) {
+    const name = 'Νηστεία των Χριστουγέννων';
     if (key === '12-24') return info('strict', 'Παραμονή των Χριστουγέννων');
-    if (key === '11-21') return info('fish', 'Νηστεία των Χριστουγέννων');
-    if (inRangeMMDD(d, '12-18', '12-23')) return info('oil', 'Νηστεία των Χριστουγέννων');
-    if (wedFri) return info('oil', 'Νηστεία των Χριστουγέννων');
-    if (wd === 1) return info('oil', 'Νηστεία των Χριστουγέννων');
-    return info('fish', 'Νηστεία των Χριστουγέννων');
+    if (inRangeMMDD(d, '12-18', '12-23')) return info('oil', name);
+    if (wedFri) return info(feastFish ? 'fish' : 'oil', name);
+    return info('fish', name);
   }
 
   // Τετάρτη και Παρασκευή.

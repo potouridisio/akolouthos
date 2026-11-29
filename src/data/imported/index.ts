@@ -1,0 +1,160 @@
+/**
+ * Η δική μας βάση κειμένων, εισαγμένη μία φορά από ψηφιακή πηγή (βλ. scripts/import/).
+ * Η εφαρμογή ΔΕΝ κάνει ποτέ fetch για κείμενα: όλα είναι μέσα στο bundle και στο offline precache.
+ */
+import octoechosJson from './octoechos.json';
+
+export interface ImportedHymn {
+  text: string;
+  /** Κόκκινη επικεφαλίδα πριν από τον ύμνο (π.χ. «Θεοτοκίον», «Ο Ειρμός», προσόμοιο). */
+  label?: string;
+}
+
+export interface ImportedOde {
+  ode: number;
+  hymns: ImportedHymn[];
+}
+
+export interface OctoechosSunday {
+  vespers: { kekragarion: string[]; dogmatikon: string; aposticha: string[]; apostichaTheotokion: string };
+  orthros: {
+    kathismata: ImportedHymn[][];
+    hypakoe: string;
+    anavathmoi: ImportedHymn[];
+    canon: ImportedOde[];
+    kontakion?: string;
+    oikos?: string;
+    ainoi: string[];
+  };
+  makarismoi: string[];
+}
+
+export interface OctoechosWeekday {
+  vespers: {
+    kekragarion: ImportedHymn[];
+    kekragarionTheotokion?: string;
+    aposticha: ImportedHymn[];
+    apostichaTheotokion?: string;
+  };
+  orthros: {
+    kathismata: ImportedHymn[][];
+    canon: ImportedOde[];
+    aposticha: ImportedHymn[];
+    apostichaTheotokion?: string;
+  };
+  makarismoi: string[];
+}
+
+export interface ImportedEothinon {
+  n: number;
+  letter: string;
+  exaposteilarion?: string;
+  exaposteilarionTheotokion?: string;
+  doxastikon?: string;
+  doxastikonTone: string;
+  perikope: string;
+  gospel: string;
+}
+
+export interface ImportedOctoechos {
+  source: { title: string; url: string; retrieved: string };
+  tones: Record<string, { sunday: OctoechosSunday; days: (OctoechosWeekday | null)[] }>;
+  eothina: ImportedEothinon[];
+}
+
+export const IMPORTED_OCTOECHOS = octoechosJson as unknown as ImportedOctoechos;
+
+/** Κυριακή του ήχου (1–8). */
+export function octoechosSunday(tone: number): OctoechosSunday | null {
+  return IMPORTED_OCTOECHOS.tones[String(tone)]?.sunday ?? null;
+}
+
+/** Καθημερινή του ήχου: weekday 1 = Δευτέρα … 6 = Σάββατο (λειτουργική ημέρα). */
+export function octoechosWeekday(tone: number, weekday: number): OctoechosWeekday | null {
+  if (weekday < 1 || weekday > 6) return null;
+  return IMPORTED_OCTOECHOS.tones[String(tone)]?.days[weekday - 1] ?? null;
+}
+
+export function importedEothinon(n: number): ImportedEothinon | null {
+  return IMPORTED_OCTOECHOS.eothina[n - 1] ?? null;
+}
+
+/**
+ * Ένωση ύμνων σε κείμενο για ένα μεταβλητό: κάθε ύμνος σε δική του γραμμή,
+ * με την ετικέτα του σε μορφή «[[ετικέτα]]» (το UI τη δείχνει κόκκινη).
+ */
+export function joinHymns(hymns: ImportedHymn[]): string {
+  return hymns.map((h) => (h.label ? `[[${h.label}]] ${h.text}` : h.text)).join('\n');
+}
+
+// ───────────── Τριώδιο, Πεντηκοστάριο, Μηναίο (κοινή μορφή «ημέρας») ─────────────
+
+import triodionJson from './triodion.json';
+import pentecostarionJson from './pentecostarion.json';
+import menaionJson from './menaion.json';
+
+export interface DayTexts {
+  title: string;
+  /** Μνήμη της ημέρας (Μηναίο), π.χ. «Μνήμη του Αγίου Αποστόλου Ακύλα». */
+  memory?: string;
+  vespers?: {
+    stichera?: ImportedHymn[];
+    sticheraDoxastikon?: ImportedHymn;
+    sticheraTheotokion?: ImportedHymn;
+    aposticha?: ImportedHymn[];
+    apostichaDoxastikon?: ImportedHymn;
+    apostichaTheotokion?: ImportedHymn;
+    apolytikion?: ImportedHymn;
+    readings?: string[];
+  };
+  orthros?: {
+    kathismata?: ImportedHymn[][];
+    canon?: ImportedOde[];
+    kontakion?: ImportedHymn;
+    oikos?: ImportedHymn;
+    exaposteilaria?: ImportedHymn[];
+    ainoi?: ImportedHymn[];
+    ainoiDoxastikon?: ImportedHymn;
+    ainoiTheotokion?: ImportedHymn;
+    aposticha?: ImportedHymn[];
+    apostichaDoxastikon?: ImportedHymn;
+    apostichaTheotokion?: ImportedHymn;
+  };
+}
+
+interface DayBook {
+  source: { title: string; url: string; retrieved: string };
+  days: Record<string, DayTexts>;
+}
+
+export const IMPORTED_TRIODION = triodionJson as unknown as DayBook;
+export const IMPORTED_PENTECOSTARION = pentecostarionJson as unknown as DayBook;
+export const IMPORTED_MENAION = menaionJson as unknown as DayBook;
+
+/** Τριώδιο (Πάσχα −70 … −1) ή Πεντηκοστάριο (Πάσχα 0 … +56), κατά την απόσταση από το Πάσχα. */
+export function seasonTexts(offset: number): DayTexts | null {
+  if (offset >= -70 && offset < 0) return IMPORTED_TRIODION.days[String(offset)] ?? null;
+  if (offset >= 0 && offset <= 56) return IMPORTED_PENTECOSTARION.days[String(offset)] ?? null;
+  return null;
+}
+
+/** Μηναίο κατά «MM-DD». */
+export function menaionTexts(key: string): DayTexts | null {
+  return IMPORTED_MENAION.days[key] ?? null;
+}
+
+// ───────────── Παρακλητικοί Κανόνες (Ωρολόγιο) ─────────────
+
+import paraklesisJson from './paraklesis.json';
+import type { Section } from '../types';
+
+export interface ImportedService {
+  title: string;
+  sections: Section[];
+}
+
+export const IMPORTED_PARAKLESIS = paraklesisJson as unknown as {
+  source: { title: string; url: string; retrieved: string };
+  small: ImportedService;
+  great: ImportedService;
+};

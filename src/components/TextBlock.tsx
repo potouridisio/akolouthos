@@ -1,4 +1,6 @@
 import { ROLE_LABELS, type RubricBlock, type TextBlock as TB } from '../data/types';
+import { CodeTag, RoleTag } from './Tags';
+import { MOTION } from './ui';
 
 interface Props {
   block: TB | RubricBlock;
@@ -9,20 +11,28 @@ interface Props {
   onTap: () => void;
 }
 
+const HERE = 'bg-here outline-2 outline-gold-line';
+
 /** Σταθερό κείμενο ή τυπική διάταξη. */
 export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) {
+  const base = `m-0 rounded-md px-1.5 py-1 ${MOTION}`;
   if (block.kind === 'rubric') {
     return (
-      <p className={`rubric${here ? ' here' : ''}`} data-code={code} onClick={onTap}>
-        {checkMode && <span className="code">{code}</span>}
+      <p
+        data-part="rubric"
+        data-code={code}
+        onClick={onTap}
+        className={`${base} mt-1.5 text-base italic text-rubric ${here ? HERE : ''}`}
+      >
+        {checkMode && <CodeTag code={code} />}
         {text}
       </p>
     );
   }
   return (
-    <p className={`piece${here ? ' here' : ''}`} data-code={code} onClick={onTap}>
-      {checkMode && <span className="code">{code}</span>}
-      {block.role && <span className="role">{ROLE_LABELS[block.role]}</span>}
+    <p data-part="piece" data-code={code} onClick={onTap} className={`${base} mt-0.5 ${here ? HERE : ''}`}>
+      {checkMode && <CodeTag code={code} />}
+      {block.role && <RoleTag label={ROLE_LABELS[block.role]} />}
       {text}
     </p>
   );
