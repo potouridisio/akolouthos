@@ -214,11 +214,17 @@ function vespers(items, from, to) {
       if (items[j]?.kind === 'text' && !items[j].red) j++;
       while (items[j] && isVerse(items[j])) j++;
       const next = items[j];
-      if (next && !/^Απολυτ|^Ανάγνωσμα|^ΕΙΣ ΤΟΝ|^Εις την Λιτήν/.test(headOf(next))) aStart = j;
+      if (next && (next.kind === 'red' || next.kind === 'tone') && !/^Απολυτ|^Ανάγνωσμα|^ΕΙΣ ΤΟΝ|^Εις την Λιτήν|Διάκονος|Ευχ/.test(headOf(next))) aStart = j;
+    }
+    // Ή κατευθείαν με «Αναστάσιμον» (καθημερινές του Πεντηκοσταρίου χωρίς προκείμενο στο βιβλίο).
+    if (aStart < 0) {
+      const an = findFrom(items, end, (x) => /^Αναστάσιμον|^Κατανυκτικ/.test(headOf(x)), to);
+      const apolIdx = findFrom(items, end, (x) => /^Απολυτ[ιί]κ[ιί]ο[νv]|^ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ/.test(headOf(x)), to);
+      if (an >= 0 && (apolIdx < 0 || an < apolIdx)) aStart = an;
     }
   }
   if (aStart >= 0) {
-    const ad = findFrom(items, aStart, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /Απολυτ[ιί]κ[ιί]ο[νv]|Νυν απολύεις|Νύν απολύεις/.test(headOf(x)), to);
+    const ad = findFrom(items, aStart, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /Απολυτ[ιί]κ[ιί]ο[νv]|Νυν απολύεις|Νύν απολύεις|^Ευχ[ήη]|ΕΥΧΗ|^ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ/.test(headOf(x)), to);
     out.aposticha = hymns(items, aStart, ad < 0 ? to : ad);
     if (ad >= 0) Object.assign(out, prefix('aposticha', doxaKaiNyn(items, ad, to)));
   }
