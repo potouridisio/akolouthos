@@ -28,7 +28,7 @@ import { eveName, feastRef, menaionRef, ref, seasonRef, shortName, type DayConte
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
-import { feastTexts, joined, menaionDay, seasonDay, texts } from './sources';
+import { apostichaTexts, feastTexts, joined, menaionDay, seasonDay, texts } from './sources';
 import { kathismaText } from '../data/imported';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
@@ -52,12 +52,21 @@ function withPsalmHeadings(blocks: Block[]): Block[] {
 }
 
 /** Πόσα στιχηρά στον Ψαλμό 140: 10 Σάββατο εσπέρας, 8 εορτές, 6 καθημερινές. */
+/**
+ * Η εορτή της οποίας τα μεθέορτα ψάλλονται. Όχι το Πάσχα: στο Πεντηκοστάριο τα κείμενα είναι της ημέρας του
+ * Πεντηκοσταρίου (και του Μηναίου), όχι της Κυριακής του Πάσχα.
+ */
+function afterfeastOf(ctx: DayContext) {
+  const af = ctx.feasts.afterfeast?.feast;
+  return af && af.id !== 'm-pascha' ? af : null;
+}
+
 export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
   const f = ctx.feasts;
   const eve = eveName(ctx);
   const place = ['Εσπερινός', KEKRAGARION_TITLE];
   const seasonPlace = seasonRef(ctx, eve, ...place);
-  const menaionSource = f.main ?? f.afterfeast?.feast ?? f.movable ?? f.special ?? f.saint;
+  const menaionSource = f.main ?? afterfeastOf(ctx) ?? f.movable ?? f.special ?? f.saint;
   const menaion = menaionSource ? feastRef(menaionSource, ctx, ...place) : menaionRef(ctx, ...place);
   const menLabel = menaionSource ? (menaionSource === f.saint ? 'του Αγίου' : `· ${shortName(menaionSource)}`) : 'του Μηναίου';
   // Κείμενα από τη βάση: της εορτής/του Αγίου, αλλιώς του Μηναίου της ημέρας.
@@ -166,7 +175,7 @@ export function buildVespers(ctx: DayContext): Service {
     ...withPsalmHeadings(interleave(KEKRAGARION_VERSES, stichera)),
     t(DOXA, 'X'),
   ];
-  const doxSource = f.main ?? f.afterfeast?.feast ?? f.saint ?? f.movable;
+  const doxSource = f.main ?? afterfeastOf(ctx) ?? f.saint ?? f.movable;
   // Κείμενα της ημέρας από τη βάση: της εορτής/του Αγίου, αλλιώς του Μηναίου· στο Τριώδιο/Πεντηκοστάριο και της περιόδου.
   const dayTexts = doxSource ? feastTexts(doxSource, ctx) : menaionDay(ctx);
   const seasonTexts = seasonDay(ctx);
@@ -290,7 +299,7 @@ export function buildVespers(ctx: DayContext): Service {
         label: ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : 'της περιόδου',
         count: 3,
         ref: seasonRef(ctx, eve(ctx), 'Απόστιχα'),
-        texts: weekdayOctoechos(ctx)?.vespers.aposticha.slice(0, 3).map((h) => h.text) ?? texts(seasonTexts?.vespers?.aposticha, 3),
+        texts: weekdayOctoechos(ctx)?.vespers.aposticha.slice(0, 3).map((h) => h.text) ?? apostichaTexts(seasonTexts?.vespers?.aposticha),
       },
     ]);
     ap.push(...interleave(APOSTICHA_VERSES_WEEKDAY, st, false));

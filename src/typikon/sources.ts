@@ -46,3 +46,13 @@ export function fillHymn(h: Hymn | undefined, from: ImportedHymn | undefined): H
   if (!out.text && from?.text) out.text = from.text;
   return out;
 }
+
+/**
+ * Απόστιχα της Τεσσαρακοστής: «Ιδιόμελον δις, και το Μαρτυρικόν». Το βιβλίο τυπώνει δύο ύμνους·
+ * για τρεις θέσεις επαναλαμβάνεται το πρώτο.
+ */
+export function apostichaTexts(hs: ImportedHymn[] | undefined, n = 3): string[] | undefined {
+  if (!hs || hs.length === 0) return undefined;
+  if (hs.length === 2 && n === 3) return [hs[0]!.text, hs[0]!.text, hs[1]!.text];
+  return hs.slice(0, n).map((h) => h.text);
+}

@@ -53,7 +53,7 @@ import { feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from
 import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
 import { expandStichera, interleave } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
-import { feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
+import { apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
 import { importedEothinon, joinHymns, kathismaText, menaionTexts, seasonTexts, type DayTexts } from '../data/imported';
 
 const odeName = (n: OdeNumber) => `Ωδή ${greekNumeral(n)}`;
@@ -137,7 +137,7 @@ function paschalOrthros(ctx: DayContext): Service {
   sections.push({ id: 'eirinika', title: 'Μεγάλη Συναπτή', blocks: greatLitany() });
   const canon: Block[] = [];
   for (const n of ODES) {
-    canon.push(v(`${odeName(n)} · Κανών του Πάσχα`, ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Κανών', odeName(n)), undefined, { note: 'Τροπάρια της ωδής' }));
+    canon.push(v(`${odeName(n)} · Κανών του Πάσχα`, ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Κανών', odeName(n)), joined(odeHymns(seasonTexts(0)?.orthros?.canon, n)), { note: 'Τροπάρια της ωδής' }));
     canon.push(katavasiaBlock(ctx, n));
     canon.push(t(`${CHRISTOS_ANESTI} (τρις)`, 'X'));
     if (n === 3) {
@@ -472,7 +472,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
         label: ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : 'της περιόδου',
         count: 3,
         ref: seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', 'Απόστιχα'),
-        texts: wo?.orthros.aposticha.slice(0, 3).map((h) => h.text) ?? texts(seasonDay(ctx)?.orthros?.aposticha, 3),
+        texts: wo?.orthros.aposticha.slice(0, 3).map((h) => h.text) ?? apostichaTexts(seasonDay(ctx)?.orthros?.aposticha),
       },
     ]);
     dx.push(r('Απόστιχα του Όρθρου'), ...interleave(APOSTICHA_VERSES_ORTHROS.slice(0, 2), st3, false));
