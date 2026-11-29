@@ -324,7 +324,7 @@ function orthros(items, from, to) {
   }
   const ap = findFrom(items, Math.max(ai, ex, c, from), (x) => /^Απόστιχα|^Εις τ[αά] Απόστιχα|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
   if (ap >= 0) {
-    const ad = findFrom(items, ap + 1, (x) => isDoxa(headOf(x)) || isKaiNyn(headOf(x)), to);
+    const ad = findFrom(items, ap + 1, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)), to);
     out.aposticha = hymns(items, ap + 1, ad < 0 ? to : ad);
     if (ad >= 0) Object.assign(out, prefix('aposticha', doxaKaiNyn(items, ad, to)));
   }
