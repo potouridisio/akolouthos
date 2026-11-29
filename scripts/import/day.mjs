@@ -312,9 +312,10 @@ function orthros(items, from, to) {
     if (cn.synaxarion) out.synaxarion = cn.synaxarion;
   }
   const ex = findFrom(items, from, (x) => /Εξαποστειλάρι|Φωταγωγικ/.test(headOf(x)), to);
-  const ai = findFrom(items, from, (x) => /Αίνους|^Αίνοι/.test(headOf(x)), to);
+  // Αίνοι: «Εις τους Αίνους» ή (Πεντηκοστάριο) κατευθείαν «Στιχηρά Αναστάσιμα» μετά το εξαποστειλάριο.
+  const ai = findFrom(items, from, (x) => /Αίνους|^Αίνοι/.test(headOf(x)), to) >= 0 ? findFrom(items, from, (x) => /Αίνους|^Αίνοι/.test(headOf(x)), to) : findFrom(items, Math.max(from, ex), (x) => /^Στιχηρά Αναστάσιμα/.test(headOf(x)), to);
   if (ex >= 0) {
-    const exEnd = findFrom(items, ex + 1, (x) => /Αίνους|^Αίνοι|^Απόστιχα|^Εις τ[οό]ν Στίχον|Δοξολογία|ΛΕΙΤΟΥΡΓ|Λειτουργ|^Αντίφωνο|^Μακαρισμ|^Κοινωνικ|^Εις το,? Εξαιρέτως/.test(headOf(x)), to);
+    const exEnd = findFrom(items, ex + 1, (x) => /Αίνους|^Αίνοι|^Στιχηρά Αναστάσιμα|^Απόστιχα|^Εις τ[οό]ν Στίχον|Δοξολογία|ΛΕΙΤΟΥΡΓ|Λειτουργ|^Αντίφωνο|^Μακαρισμ|^Κοινωνικ|^Εις το,? Εξαιρέτως/.test(headOf(x)), to);
     out.exaposteilaria = hymns(items, ex, exEnd < 0 ? to : exEnd);
   }
   if (ai >= 0) {
