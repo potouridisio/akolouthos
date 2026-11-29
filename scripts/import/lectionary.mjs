@@ -138,6 +138,9 @@ function parseBook(file, kind) {
   const ps = paragraphs(file);
   const days = {};
   const tones = {};
+  const weekdays = {};
+  let sundayKoinonikon = null;
+  let frontDay = null; // null: Κυριακές· −1: αρχή καθημερινών· 1…6: ημέρα
   let cycle = kind === 'gospel' ? 'P' : 'P';
   let anchor = 0; // P/T: απόσταση από το Πάσχα της τελευταίας Κυριακής· M/L/A: αριθμός Κυριακής
   let key = null;
@@ -169,14 +172,35 @@ function parseBook(file, kind) {
     const h = fold(p.red);
 
     // Γενικά προκείμενα/αλληλουιάρια ανά ήχο (αρχή του Αποστόλου, πριν από τις ημέρες).
-    if (kind === 'apostle' && !key && p.headOnly) {
-      const pk = /^ΠΡΟΚΕΙΜΕΝΟΝ\.? ΗΧΟΣ (.+)$/.exec(h);
-      const al = /^ΑΛΛΗΛΟΥΙΑ\.? ΗΧΟΣ (.+)$/.exec(h);
-      if (pk || al) {
-        const { block } = verseBlock(ps, i, (pk ?? al)[1]);
-        const t = M((pk ?? al)[1]);
-        (tones[t] ??= {})[pk ? 'prokeimenon' : 'alleluia'] = block;
+    // Πρώτα των Κυριακών ανά ήχο, μετά «Των Καθημερινών» ανά ημέρα (Δευτέρα των Ασωμάτων κ.λπ.), με κοινωνικά.
+    if (kind === 'apostle' && !key) {
+      const all = fold(p.all);
+      if (/^ΤΩΝ ΚΑΘΗΜΕΡΙΝΩΝ/.test(all)) {
+        frontDay = -1;
         continue;
+      }
+      const day = frontDay !== null ? WEEKDAY.find(([re]) => new RegExp(`^${re.source}[^ ]*,`).test(all))?.[1] : undefined;
+      if (day) {
+        frontDay = day;
+        weekdays[day] = { name: M(p.text.replace(/^,?\s*/, '')) };
+        continue;
+      }
+      if (p.headOnly) {
+        const pk = /^ΠΡΟΚΕΙΜΕΝΟΝ\s*\.?\s*ΗΧΟΣ (.+)$/.exec(h);
+        const al = /^ΑΛΛΗΛΟΥΙΑ\s*\.?\s*ΗΧΟΣ (.+)$/.exec(h);
+        const kn = /^ΚΟΙΝΩΝΙΚΟΝ/.test(h);
+        if (pk || al || kn) {
+          const toneName = M((pk ?? al)?.[1] ?? '').replace(/^ΠΛ, /, 'ΠΛ. ');
+          const { block } = verseBlock(ps, i, toneName);
+          const slot = pk ? 'prokeimenon' : al ? 'alleluia' : 'koinonikon';
+          if (frontDay === null) {
+            if (kn) sundayKoinonikon = block.text;
+            else (tones[toneName] ??= {})[slot] = block;
+          } else if (frontDay > 0) {
+            weekdays[frontDay][slot] = kn ? block.text : block;
+          }
+          continue;
+        }
       }
     }
 
@@ -348,7 +372,7 @@ function parseBook(file, kind) {
       if (key && p.red.length < 120 && /[α-ωάέήίόύώϊϋΐΰἀ-ῷ]/.test(p.red)) label = p.red.replace(/\.$/, '');
     }
   }
-  return { days, tones };
+  return { days, tones, weekdays, sundayKoinonikon };
 }
 
 const gospel = parseBook(`${CACHE}/bogosluzhebnoe-evangelie-na-grecheskom-jazyke.html`, 'gospel');
@@ -365,6 +389,8 @@ writeFileSync(
     gospel: gospel.days,
     apostle: apostle.days,
     tones: apostle.tones,
+    weekdays: apostle.weekdays,
+    sundayKoinonikon: apostle.sundayKoinonikon,
   }),
 );
 
@@ -379,3 +405,4 @@ const report = (name, days) => {
 report('Ευαγγέλιο', gospel.days);
 report('Απόστολος', apostle.days);
 console.log('ήχοι:', Object.keys(apostle.tones).join(', '));
+console.log('καθημερινές:', Object.entries(apostle.weekdays).map(([d, w]) => `${d} ${w.name} ${w.prokeimenon ? 'Π' : '-'}${w.alleluia ? 'Α' : '-'}${w.koinonikon ? 'Κ' : '-'}`).join(' | '), '· κοινωνικό Κυριακής:', apostle.sundayKoinonikon);

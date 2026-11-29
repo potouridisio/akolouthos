@@ -127,6 +127,11 @@ export function sundayToneVerses(tone: number | null) {
   return tone ? LECTIONARY.tones[TONE_KEYS[tone] ?? ''] : undefined;
 }
 
+/** Προκείμενο/αλληλουιάριο της καθημερινής (Απόστολος, «Των Καθημερινών»). */
+export function weekdayVerses(weekday: number) {
+  return weekday >= 1 && weekday <= 6 ? LECTIONARY.weekdays[String(weekday)] : undefined;
+}
+
 /** «Ιω. α΄ 1 – 17» → σύντομη παραπομπή για ετικέτες. */
 export function lectionRef(e: LectionEntry): string {
   const book = e.book

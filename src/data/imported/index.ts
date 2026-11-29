@@ -202,6 +202,8 @@ export const LECTIONARY = lectionaryJson as unknown as {
   apostle: Record<string, LectionEntry[]>;
   /** Προκείμενο και αλληλουιάριο των Κυριακών ανά ήχο («Α΄», «ΠΛ. Δ΄», «ΒΑΡΥΣ»). */
   tones: Record<string, { prokeimenon?: VerseBlock; alleluia?: VerseBlock }>;
+  /** Των καθημερινών (1 = Δευτέρα των Ασωμάτων … 6 = Σάββατο νεκρώσιμον). */
+  weekdays: Record<string, { name: string; prokeimenon?: VerseBlock; alleluia?: VerseBlock; koinonikon?: string }>;
 };
 
 // ───────────── Ψαλτήριο (λειτουργικό) ─────────────

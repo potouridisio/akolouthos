@@ -26,7 +26,7 @@ import {
 import { CHRISTOS_ANESTI } from '../data/movable';
 import { asTone, toneName } from '../calendar';
 import { feastRef, ref, shortName, type DayContext } from './context';
-import { lectionRef, liturgyLections, sundayToneVerses } from './lectionary';
+import { cycleKeys, lectionRef, liturgyLections, sundayToneVerses, weekdayVerses } from './lectionary';
 import type { VerseBlock } from '../data/imported';
 import {
   apolytikiaBlocks,
@@ -118,8 +118,13 @@ export function buildLiturgy(ctx: DayContext): Service {
   const lect = liturgyLections(ctx);
   const sourceName = lect.source === 'day' ? ctx.lection : reads.source;
   const { pk, ref: pkRef } = prokeimenonPick(ctx);
-  const toneVerses = ctx.isSunday && lect.source === 'day' ? sundayToneVerses(ctx.tone) : undefined;
-  const bookPk = lect.apostle?.prokeimenon ?? toneVerses?.prokeimenon;
+  // Χωρίς δικά τους: των Κυριακών κατά τον ήχο, ή της καθημερινής (Ασωμάτων, Προδρόμου κ.λπ.).
+  const toneVerses = lect.source === 'day' ? (ctx.isSunday ? sundayToneVerses(ctx.tone) : weekdayVerses(ctx.weekday)) : undefined;
+  // Απλή Κυριακή της κοινής περιόδου: του ήχου της εβδομάδας (το βιβλίο τυπώνει για έναν «υποθετικό» ήχο).
+  // (Οι Κυριακές προ/μετά της Υψώσεως ακολουθούν κι αυτές τον ήχο· δικά τους έχουν Χριστούγεννα, Φώτα, Προπάτορες, Πατέρες.)
+  const sk = cycleKeys(ctx.date).apostle[0]!;
+  const toneFirst = ctx.isSunday && lect.source === 'day' && ctx.period === 'ordinary' && (!sk.startsWith('S:') || /cross/.test(sk));
+  const bookPk = toneFirst ? (toneVerses?.prokeimenon ?? lect.apostle?.prokeimenon) : (lect.apostle?.prokeimenon ?? toneVerses?.prokeimenon);
   const verseText = (b: VerseBlock) => [b.text, ...b.verses.map((s) => `Στίχ. ${s}`)].join('\n');
   const ap: Block[] = [...BEFORE_APOSTLE];
   ap.push(
@@ -135,7 +140,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   } else {
     ap.push(v('Απόστολος', ref('Απόστολος', reads.source, reads.apostle ?? 'κατά το Αποστολοευαγγέλιο')));
   }
-  const alleluia = lect.apostle?.alleluia ?? toneVerses?.alleluia;
+  const alleluia = (toneFirst ? (toneVerses?.alleluia ?? lect.apostle?.alleluia) : (lect.apostle?.alleluia ?? toneVerses?.alleluia)) ?? (!ctx.isSunday ? weekdayVerses(ctx.weekday)?.alleluia : undefined);
   ap.push(
     alleluia
       ? v('Αλληλουιάριο', ref('Απόστολος', sourceName, 'Αλληλουιάριο'), verseText(alleluia), { tone: `Ήχος ${alleluia.tone.toLowerCase()}` })

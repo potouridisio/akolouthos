@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ymd } from '../calendar';
-import { buildDay } from './index';
+import { buildDay, buildService } from './index';
 import { lectionRef, liturgyLections } from './lectionary';
 
 const at = (y: number, m: number, d: number) => {
@@ -43,5 +43,30 @@ describe('Αναγνώσματα Λειτουργίας (Απόστολος, Ε�
     const r = at(2027, 2, 14);
     expect(r.apostle).toContain('4:9–15');
     expect(r.gospel).toContain('ιθ΄ 1 – 10');
+  });
+});
+
+describe('Προκείμενα και αλληλουιάρια από τον Απόστολο', () => {
+  const liturgyText = (d: Date) =>
+    buildService('liturgy', buildDay(d))
+      .sections.flatMap((s) => s.blocks)
+      .filter((b) => b.kind === 'var' && /Προκείμενο|Αλληλουιάριο/.test(b.label))
+      .map((b) => (b.kind === 'var' ? b.text ?? '' : ''))
+      .join('\n');
+  it('Κυριακή βαρέος ήχου χωρίς εορτή: «Κύριος ισχύν τω λαώ αυτού δώσει» (όχι το της Τρίτης)', () => {
+    let d = ymd(2026, 10, 4);
+    for (let i = 0; i < 60; i++, d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7)) {
+      const ctx = buildDay(d);
+      if (ctx.tone === 7 && !ctx.feasts.main && !ctx.feasts.saint && ctx.period === 'ordinary') break;
+    }
+    expect(liturgyText(d)).toContain('Κύριος ισχύν τω λαώ αυτού δώσει');
+  });
+  it('Τρίτη χωρίς Άγιο: αλληλουιάριο του Προδρόμου («Δίκαιος ως φοίνιξ ανθήσει»)', () => {
+    let d = ymd(2026, 10, 6);
+    for (let i = 0; i < 40; i++, d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7)) {
+      const ctx = buildDay(d);
+      if (!ctx.feasts.main && !ctx.feasts.saint && liturgyLections(ctx).source === 'day') break;
+    }
+    expect(liturgyText(d)).toMatch(/Δίκαιος ως φο[ίι]νιξ ανθήσει/);
   });
 });
