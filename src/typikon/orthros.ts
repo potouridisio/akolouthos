@@ -50,7 +50,7 @@ import { EOTHINA, OCTOECHOS } from '../data/octoechos';
 import { eothinonLetter, eothinonName, greekNumeral, RANK_ORDER, rankValue, toneName, WEEKDAYS } from '../calendar';
 import { lectionRef, orthrosGospel } from './lectionary';
 import { feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
-import { apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
+import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
 import { expandStichera, interleave } from './stichera';
 import { sundayOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
@@ -387,18 +387,22 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     );
   }
   const exSrc = f.main ?? f.afterfeast?.feast ?? f.saint;
+  // Τα εξαποστειλάρια της βάσης· το θεοτοκίο (με την ετικέτα του) χωριστά.
+  const exAll = (exSrc ? feastTexts(exSrc, ctx) : (seasonDay(ctx) ?? menaionDay(ctx)))?.orthros?.exaposteilaria ?? [];
+  const isTheotokion = (h: { label?: string }) => /Θεοτοκ/.test(h.label ?? '');
+  const exTheotokion = exAll.filter(isTheotokion).at(-1);
   ex.push(
     v(
       sunday ? 'Εξαποστειλάριο του Μηναίου' : 'Εξαποστειλάριο (Φωταγωγικό)',
       exSrc ? feastRef(exSrc, ctx, 'Όρθρος', 'Εξαποστειλάριο') : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Εξαποστειλάριο'),
-      joined((exSrc ? feastTexts(exSrc, ctx) : (seasonDay(ctx) ?? menaionDay(ctx)))?.orthros?.exaposteilaria),
+      joined(exAll.filter((h) => !isTheotokion(h))),
     ),
   );
   const eoTheotokion = sunday && ctx.eothinon && !f.saint && !f.afterfeast ? importedEothinon(ctx.eothinon)?.exaposteilarionTheotokion : undefined;
   ex.push(
     eoTheotokion && ctx.eothinon
       ? v('Θεοτοκίο', ref('Οκτώηχος', 'Εξαποστειλάρια εωθινά', eothinonName(ctx.eothinon), 'Θεοτοκίο'), eoTheotokion)
-      : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Εξαποστειλάριο', 'Θεοτοκίο')),
+      : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Εξαποστειλάριο', 'Θεοτοκίο'), exTheotokion?.text),
   );
   sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
 
@@ -449,7 +453,8 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
       );
     } else {
       const src = f.main ?? f.afterfeast?.feast ?? f.saint;
-      dx.push(v('Απολυτίκιο μετά τη Δοξολογία', src ? feastRef(src, ctx, 'Απολυτίκιο') : menaionRef(ctx, 'Απολυτίκιο')));
+      const apol = src ? apolOf(src, ctx).text : menaionDay(ctx)?.vespers?.apolytikion?.text;
+      dx.push(v('Απολυτίκιο μετά τη Δοξολογία', src ? feastRef(src, ctx, 'Απολυτίκιο') : menaionRef(ctx, 'Απολυτίκιο'), apol));
     }
     dx.push(...ekteni(), ...plirothito('εωθινήν', EKPH.eleous, ORTHROS_FINAL_EKPH));
     sections.push({ id: 'doxologia', title: 'Μεγάλη Δοξολογία', blocks: dx });
@@ -472,11 +477,13 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     ]);
     dx.push(r('Απόστιχα του Όρθρου'), ...interleave(APOSTICHA_VERSES_ORTHROS.slice(0, 2), st3, false));
     const woTh = !ctx.festal ? wo?.orthros.apostichaTheotokion : undefined;
+    const apSrc = f.main ?? f.afterfeast?.feast ?? f.saint;
+    const menTh = (apSrc ? feastTexts(apSrc, ctx) : (seasonDay(ctx) ?? menaionDay(ctx)))?.orthros?.apostichaTheotokion?.text;
     dx.push(
       t(DOXA_KAI_NYN, 'X'),
       woTh
         ? v('Θεοτοκίο', seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο'), woTh)
-        : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο')),
+        : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο'), menTh),
     );
     dx.push(t(AGATHON, 'An'), ...trisagionPrayers(), ...apolytikiaBlocks(ctx, 'orthros'), ...ekteni());
     sections.push({ id: 'doxologia', title: 'Δοξολογία · Απόστιχα', blocks: dx });

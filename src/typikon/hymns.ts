@@ -16,7 +16,7 @@ import { feastRef, menaionRef, octoechosRef, ref, shortName, type DayContext } f
 import { feastTexts, fillHymn, menaionDay } from './sources';
 
 /** Απολυτίκιο/κοντάκιο μιας εορτής, με το κείμενο από τη βάση όταν λείπει. */
-const apolOf = (f: Feast, ctx: DayContext): Hymn => fillHymn(f.apolytikion, feastTexts(f, ctx)?.vespers?.apolytikion);
+export const apolOf = (f: Feast, ctx: DayContext): Hymn => fillHymn(f.apolytikion, feastTexts(f, ctx)?.vespers?.apolytikion);
 const kontOf = (f: Feast, ctx: DayContext): Hymn => fillHymn(f.kontakion, feastTexts(f, ctx)?.orthros?.kontakion);
 
 export interface HymnPick {
