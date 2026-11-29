@@ -26,6 +26,8 @@ import {
 import { CHRISTOS_ANESTI } from '../data/movable';
 import { asTone, toneName } from '../calendar';
 import { feastRef, ref, shortName, type DayContext } from './context';
+import { lectionRef, liturgyLections, sundayToneVerses } from './lectionary';
+import type { VerseBlock } from '../data/imported';
 import {
   apolytikiaBlocks,
   apolytikiaPicks,
@@ -111,33 +113,49 @@ export function buildLiturgy(ctx: DayContext): Service {
     blocks: trisagionBlocks(tk),
   });
 
-  // 7. Απόστολος
+  // 7. Απόστολος: από τον Απόστολο της βάσης (προκείμενο, ανάγνωσμα, αλληλουιάριο).
   const reads = liturgyReadings(ctx);
+  const lect = liturgyLections(ctx);
+  const sourceName = lect.source === 'day' ? ctx.lection : reads.source;
   const { pk, ref: pkRef } = prokeimenonPick(ctx);
+  const toneVerses = ctx.isSunday && lect.source === 'day' ? sundayToneVerses(ctx.tone) : undefined;
+  const bookPk = lect.apostle?.prokeimenon ?? toneVerses?.prokeimenon;
+  const verseText = (b: VerseBlock) => [b.text, ...b.verses.map((s) => `Στίχ. ${s}`)].join('\n');
   const ap: Block[] = [...BEFORE_APOSTLE];
   ap.push(
-    v('Προκείμενο', pkRef, pk ? prokeimenonText(pk) : undefined, pk?.tone ? { tone: toneName(asTone(pk.tone)) } : {}),
+    bookPk
+      ? v('Προκείμενο', ref('Απόστολος', sourceName, 'Προκείμενο'), verseText(bookPk), { tone: `Ήχος ${bookPk.tone.toLowerCase()}` })
+      : v('Προκείμενο', pkRef, pk ? prokeimenonText(pk) : undefined, pk?.tone ? { tone: toneName(asTone(pk.tone)) } : {}),
   );
   ap.push(t('Σοφία.', 'D'));
-  ap.push(v('Απόστολος', ref('Απόστολος', reads.source, reads.apostle ?? 'κατά το Αποστολοευαγγέλιο')));
+  if (lect.apostle) {
+    ap.push(t(`${lect.apostle.book}.`, 'An'));
+    ap.push(v(`Απόστολος · ${lectionRef(lect.apostle)}`, ref('Απόστολος', sourceName, lectionRef(lect.apostle)), lect.apostle.text || undefined));
+    if (lect.altApostle) ap.push(r(`${lect.source === 'day' ? 'Ή του Αγίου' : 'Ή της ημέρας'}: ${lectionRef(lect.altApostle)}.`));
+  } else {
+    ap.push(v('Απόστολος', ref('Απόστολος', reads.source, reads.apostle ?? 'κατά το Αποστολοευαγγέλιο')));
+  }
+  const alleluia = lect.apostle?.alleluia ?? toneVerses?.alleluia;
   ap.push(
-    v(
-      'Αλληλουιάριο',
-      ctx.isSunday && ctx.tone ? ref('Οκτώηχος', toneName(ctx.tone), 'Αλληλουιάριο') : ref('Αποστολοευαγγέλιο', reads.source, 'Αλληλουιάριο'),
-    ),
+    alleluia
+      ? v('Αλληλουιάριο', ref('Απόστολος', sourceName, 'Αλληλουιάριο'), verseText(alleluia), { tone: `Ήχος ${alleluia.tone.toLowerCase()}` })
+      : v(
+          'Αλληλουιάριο',
+          ctx.isSunday && ctx.tone ? ref('Οκτώηχος', toneName(ctx.tone), 'Αλληλουιάριο') : ref('Αποστολοευαγγέλιο', reads.source, 'Αλληλουιάριο'),
+        ),
   );
   sections.push({ id: 'apostolos', title: 'Προκείμενο · Απόστολος', blocks: ap });
 
   // 8. Ευαγγέλιο
-  sections.push({
-    id: 'evangelio',
-    title: 'Ευαγγέλιο',
-    blocks: [
-      ...BEFORE_GOSPEL,
-      v('Ευαγγέλιο', ref('Ευαγγέλιο', reads.source, reads.gospel ?? 'κατά το Αποστολοευαγγέλιο')),
-      t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'),
-    ],
-  });
+  const gb: Block[] = [...BEFORE_GOSPEL];
+  if (lect.gospel) {
+    gb.push(v(`Ευαγγέλιο · ${lectionRef(lect.gospel)}`, ref('Ευαγγέλιο', sourceName, lectionRef(lect.gospel)), lect.gospel.text || undefined));
+    if (lect.altGospel) gb.push(r(`${lect.source === 'day' ? 'Ή του Αγίου' : 'Ή της ημέρας'}: ${lectionRef(lect.altGospel)}.`));
+  } else {
+    gb.push(v('Ευαγγέλιο', ref('Ευαγγέλιο', reads.source, reads.gospel ?? 'κατά το Αποστολοευαγγέλιο')));
+  }
+  gb.push(t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
+  sections.push({ id: 'evangelio', title: 'Ευαγγέλιο', blocks: gb });
 
   // 9. Εκτενής
   sections.push({ id: 'ektenis', title: 'Εκτενής Ικεσία', blocks: ekteni() });

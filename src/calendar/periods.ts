@@ -39,7 +39,7 @@ export function seasonalBook(p: Period): string {
 }
 
 /** Η πρώτη Κυριακή μετά την Ύψωση (14/9) του έτους. */
-function sundayAfterElevation(year: number): Date {
+export function sundayAfterElevation(year: number): Date {
   return sundayAfter(ymd(year, 9, 14));
 }
 

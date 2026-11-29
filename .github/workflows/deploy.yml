@@ -29,10 +29,11 @@ jobs:
 
       - run: npm test
 
-      - name: Base path από το όνομα του repository
+      - name: Base path από το όνομα του repository (ή «/» με δικό σας domain)
         run: |
           REPO="${{ github.event.repository.name }}"
-          if [[ "$REPO" == *.github.io ]]; then
+          # Με δικό σας domain (μεταβλητή repository CUSTOM_DOMAIN) η εφαρμογή σερβίρεται από τη ρίζα.
+          if [[ -n "${{ vars.CUSTOM_DOMAIN }}" || "$REPO" == *.github.io ]]; then
             echo "BASE_PATH=/" >> "$GITHUB_ENV"
           else
             echo "BASE_PATH=/$REPO/" >> "$GITHUB_ENV"

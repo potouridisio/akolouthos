@@ -48,6 +48,7 @@ import { CHRISTOS_ANESTI } from '../data/movable';
 import { ODES, type OdeNumber } from '../data/katavasiai';
 import { EOTHINA, OCTOECHOS } from '../data/octoechos';
 import { eothinonLetter, eothinonName, greekNumeral, RANK_ORDER, rankValue, toneName, WEEKDAYS } from '../calendar';
+import { lectionRef, orthrosGospel } from './lectionary';
 import { feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
 import { expandStichera, interleave } from './stichera';
@@ -284,10 +285,13 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
         t('Πάσα πνοή αινεσάτω τον Κύριον.', 'X'),
         t('Σοφία· ορθοί· ακούσωμεν του αγίου Ευαγγελίου. Ειρήνη πάσι.', 'D'),
         t('Και τω πνεύματί σου.', 'X'),
-        v(
-          'Ευαγγέλιο Όρθρου',
-          feastRef(feast, ctx, 'Όρθρος', 'Ευαγγέλιο', feast.readings?.orthrosGospel ?? 'κατά το Μηναίο'),
-        ),
+        (() => {
+          // Από το Ευαγγέλιο της βάσης (Μηνολόγιο), αλλιώς μόνο η παραπομπή.
+          const og = orthrosGospel(ctx);
+          return og
+            ? v(`Ευαγγέλιο Όρθρου · ${lectionRef(og)}`, feastRef(feast, ctx, 'Όρθρος', 'Ευαγγέλιο', lectionRef(og)), og.text || undefined)
+            : v('Ευαγγέλιο Όρθρου', feastRef(feast, ctx, 'Όρθρος', 'Ευαγγέλιο', feast.readings?.orthrosGospel ?? 'κατά το Μηναίο'));
+        })(),
         t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'),
       ];
       if (ctx.isSunday && ctx.tone) g.push(t(ANASTASIN_CHRISTOU, 'An'));

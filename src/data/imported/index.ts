@@ -165,3 +165,37 @@ export const IMPORTED_PARAKLESIS = paraklesisJson as unknown as {
   small: ImportedService;
   great: ImportedService;
 };
+
+// ───────────── Ευαγγέλιο και Απόστολος (λειτουργικά βιβλία) ─────────────
+
+import lectionaryJson from './lectionary.json';
+
+export interface VerseBlock {
+  tone: string;
+  text: string;
+  verses: string[];
+}
+
+export interface LectionEntry {
+  service: 'liturgy' | 'orthros' | 'vespers';
+  /** π.χ. «Του Οσίου» (όταν η ημέρα έχει πολλά αναγνώσματα). */
+  label?: string;
+  /** «Εκ του κατά Ιωάννην» ή «Προς Ρωμαίους Επιστολής Παύλου το Ανάγνωσμα». */
+  book: string;
+  /** «α΄ 1 – 17» ή «2:28–29; 3:1–18». */
+  ref: string;
+  text: string;
+  prokeimenon?: VerseBlock;
+  alleluia?: VerseBlock;
+}
+
+/**
+ * Κλειδιά: P:<απόσταση από Πάσχα>, T:<απόσταση>, M/L:<εβδομάδα>:<ημέρα> (Ευαγγέλιο),
+ * A:<εβδομάδα>:<ημέρα> (Απόστολος), F:<ΜΜ-ΗΗ> (Μηνολόγιο), S:<ειδική Κυριακή>.
+ */
+export const LECTIONARY = lectionaryJson as unknown as {
+  gospel: Record<string, LectionEntry[]>;
+  apostle: Record<string, LectionEntry[]>;
+  /** Προκείμενο και αλληλουιάριο των Κυριακών ανά ήχο («Α΄», «ΠΛ. Δ΄», «ΒΑΡΥΣ»). */
+  tones: Record<string, { prokeimenon?: VerseBlock; alleluia?: VerseBlock }>;
+};
