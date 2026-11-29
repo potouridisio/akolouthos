@@ -160,6 +160,8 @@ export function segments(items, title = '') {
 
 const isDoxa = (h) => /^Δόξα|^Δοξαστικ/.test(h);
 const isKaiNyn = (h) => /^Κα[ιί] ν[υύ]ν/.test(h);
+/** Επικεφαλίδα ή σύντομο κείμενο με κόκκινο ήχο (π.χ. «[Ήχος α΄] Δόξα… Και νυν…»). */
+const headOrShort = (x) => (x?.kind === 'text' && x.red && x.text.length < 45 && /^(Δόξα|Κα[ιί] ν[υύ]ν)/.test(x.text) ? x.text : headOf(x));
 
 /** Μετά από ομάδα στιχηρών: «Δόξα» (δοξαστικό) και «Και νυν» (θεοτοκίο). */
 function doxaKaiNyn(items, from, to) {
@@ -167,19 +169,20 @@ function doxaKaiNyn(items, from, to) {
   let i = from;
   while (i < to) {
     const x = items[i];
-    const h = headOf(x);
+    const h = headOrShort(x);
     if (!h || (!isDoxa(h) && !isKaiNyn(h) && !/^Θεοτοκίον/.test(h))) break;
     const both = isDoxa(h) && /Κα[ιί] ν[υύ]ν/.test(h);
     const k = findFrom(items, i + 1, isHymnText, to);
     if (k < 0) break;
-    const hymn = { text: M(items[k].text), label: L(h + (x.kind === 'text' && x.text.length < 45 ? ` ${x.text}` : '')) };
+    const lab = x.kind === 'text' && x.text.length < 45 ? `${x.red ?? ''} ${x.text}`.trim() : h;
+    const hymn = { text: M(items[k].text), label: L(lab) };
     if (both || isKaiNyn(h) || /^Θεοτοκίον/.test(h)) out.theotokion = hymn;
     else out.doxastikon = hymn;
     i = k + 1;
     // Επόμενο «Και νυν» μετά από δοξαστικό
     if (!both && isDoxa(h)) {
       const n = findFrom(items, i, (y) => headOf(y) !== '', to);
-      if (n >= 0 && (isKaiNyn(headOf(items[n])) || /^Θεοτοκίον/.test(headOf(items[n])))) {
+      if (n >= 0 && (isKaiNyn(headOrShort(items[n])) || /^Θεοτοκίον/.test(headOf(items[n])))) {
         i = n;
         continue;
       }
@@ -196,15 +199,27 @@ function vespers(items, from, to) {
   // Ψαλμός 140: από την αρχή (ή «Κύριε εκέκραξα/Στιχηρά») έως το πρώτο «Δόξα»/σημάδι.
   let s = findFrom(items, from, (x) => /Κύριε εκέκραξα|Στιχηρ|Προσόμοια/.test(headOf(x)), to);
   if (s < 0) s = from;
-  const d = findFrom(items, s + 1, (x) => STOP_VESPERS.test(headOf(x)), to);
+  const d = findFrom(items, s + 1, (x) => STOP_VESPERS.test(headOrShort(x)), to);
   const end = d < 0 ? to : d;
   out.stichera = hymns(items, s, end);
   if (d >= 0) Object.assign(out, prefix('stichera', doxaKaiNyn(items, d, to)));
   // Απόστιχα
   const a = findFrom(items, end, (x) => /^Απόστιχα|^Εις τ[αά] Απόστιχα|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
-  if (a >= 0) {
-    const ad = findFrom(items, a + 1, (x) => isDoxa(headOf(x)) || isKaiNyn(headOf(x)) || /Απολυτίκιον|Νυν απολύεις|Νύν απολύεις/.test(headOf(x)), to);
-    out.aposticha = hymns(items, a + 1, ad < 0 ? to : ad);
+  // Χωρίς επικεφαλίδα (Πεντηκοστάριο): τα απόστιχα αρχίζουν μετά το Προκείμενο και τους στίχους του.
+  let aStart = a >= 0 ? a + 1 : -1;
+  if (a < 0) {
+    const pk = findFrom(items, end, (x) => /^Προκείμενον/.test(headOf(x)), to);
+    if (pk >= 0) {
+      let j = pk + 1;
+      if (items[j]?.kind === 'text' && !items[j].red) j++;
+      while (items[j] && isVerse(items[j])) j++;
+      const next = items[j];
+      if (next && !/^Απολυτ|^Ανάγνωσμα|^ΕΙΣ ΤΟΝ|^Εις την Λιτήν/.test(headOf(next))) aStart = j;
+    }
+  }
+  if (aStart >= 0) {
+    const ad = findFrom(items, aStart, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /Απολυτ[ιί]κ[ιί]ο[νv]|Νυν απολύεις|Νύν απολύεις/.test(headOf(x)), to);
+    out.aposticha = hymns(items, aStart, ad < 0 ? to : ad);
     if (ad >= 0) Object.assign(out, prefix('aposticha', doxaKaiNyn(items, ad, to)));
   }
   // Απολυτίκιο
