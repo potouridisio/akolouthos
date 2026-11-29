@@ -73,7 +73,7 @@ function splitAfterTheotokion(hs) {
   let cur = [];
   for (const h of hs) {
     cur.push(h);
-    if (/Θεοτοκ/.test(h.label ?? '')) {
+    if (/[Θθ]εοτοκ/.test(h.label ?? '')) {
       groups.push(cur);
       cur = [];
     }
