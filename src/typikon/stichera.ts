@@ -11,11 +11,11 @@ export interface StichiraGroup {
   texts?: string[];
 }
 
-const VERSE_COUNTS: Record<string, number> = { δ: 4, ς: 6, στ: 6, η: 8, ι: 10 };
+const VERSE_COUNTS: Record<string, number> = { δ: 4, ς: 6, ϛ: 6, Ϛ: 6, στ: 6, η: 8, ι: 10 };
 
 /** Πόσους στίχους ορίζει το βιβλίο («ιστώμεν Στίχους ς΄…»), από την επικεφαλίδα του πρώτου στιχηρού. */
 export function rubricVerses(label: string | undefined): number | undefined {
-  const m = /Στίχους\s+(στ|[δςηι])΄/.exec(label ?? '');
+  const m = /Στίχους\s+(στ|[δςϛϚηι])΄/.exec(label ?? '');
   return m ? VERSE_COUNTS[m[1]!] : undefined;
 }
 
