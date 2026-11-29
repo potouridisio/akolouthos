@@ -29,6 +29,7 @@ import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
 import { sundayOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { feastTexts, joined, menaionDay, seasonDay, texts } from './sources';
+import { kathismaText } from '../data/imported';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
 export const KEKRAGARION_TITLE = 'Ψαλμοί 140, 141';
@@ -143,7 +144,7 @@ export function buildVespers(ctx: DayContext): Service {
     kathBlocks.push(...smallLitany(EKPH.kratos));
   } else if (kathisma) {
     kathBlocks.push(
-      v('Κάθισμα Ψαλτηρίου', ref('Ψαλτήριο', kathisma), undefined, {
+      v('Κάθισμα Ψαλτηρίου', ref('Ψαλτήριο', kathisma), kathismaText(kathisma), {
         note: 'Στις ενορίες συχνά παραλείπεται ή στιχολογείται το ιη΄ κάθισμα.',
       }),
       ...smallLitany(EKPH.kratos),

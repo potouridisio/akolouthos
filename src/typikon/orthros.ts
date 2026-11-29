@@ -54,7 +54,7 @@ import { apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
 import { expandStichera, interleave } from './stichera';
 import { sundayOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
-import { importedEothinon, joinHymns, menaionTexts, seasonTexts, type DayTexts } from '../data/imported';
+import { importedEothinon, joinHymns, kathismaText, menaionTexts, seasonTexts, type DayTexts } from '../data/imported';
 
 const odeName = (n: OdeNumber) => `Ωδή ${greekNumeral(n)}`;
 
@@ -253,7 +253,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   const kath = ORTHROS_KATHISMATA[ctx.weekday] ?? [];
   const st: Block[] = [];
   kath.forEach((k, i) => {
-    st.push(v(`Στιχολογία · ${k}`, ref('Ψαλτήριο', k), undefined, { note: 'Στις ενορίες συχνά παραλείπεται.' }));
+    st.push(v(`Στιχολογία · ${k}`, ref('Ψαλτήριο', k), kathismaText(k), { note: 'Στις ενορίες συχνά παραλείπεται.' }));
     st.push(...smallLitany(i === 0 ? EKPH.kratos : EKPH.agathos));
     const kSrc = sunday ? seasonRef(ctx, 'Όρθρος', `Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`) : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', `Καθίσματα ${greekNumeral(i + 1)}`);
     const kOct =

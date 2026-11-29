@@ -203,3 +203,36 @@ export const LECTIONARY = lectionaryJson as unknown as {
   /** Προκείμενο και αλληλουιάριο των Κυριακών ανά ήχο («Α΄», «ΠΛ. Δ΄», «ΒΑΡΥΣ»). */
   tones: Record<string, { prokeimenon?: VerseBlock; alleluia?: VerseBlock }>;
 };
+
+// ───────────── Ψαλτήριο (λειτουργικό) ─────────────
+
+import psalterJson from './psalter.json';
+
+interface PsalmText {
+  psalm: number;
+  verses: string[];
+}
+
+export const PSALTER = psalterJson as unknown as { kathismata: Record<string, PsalmText[][]> };
+
+const KATHISMA_NUM: Record<string, number> = {
+  α: 1, β: 2, γ: 3, δ: 4, ε: 5, ς: 6, ζ: 7, η: 8, θ: 9, ι: 10, ια: 11, ιβ: 12, ιγ: 13, ιδ: 14, ιε: 15, ις: 16, ιζ: 17, ιη: 18, ιθ: 19, κ: 20,
+};
+
+/**
+ * Το κείμενο ενός καθίσματος («Κάθισμα ζ΄»), με επικεφαλίδα ανά ψαλμό και το «Δόξα… Και νυν…» στο τέλος
+ * κάθε στάσης· στη μορφή «[[ετικέτα]] κείμενο» που δείχνει το μεταβλητό μπλοκ.
+ */
+export function kathismaText(name: string): string | undefined {
+  const m = /Κάθισμα (\S+?)΄/.exec(name);
+  const stases = m ? PSALTER.kathismata[String(KATHISMA_NUM[m[1]!] ?? '')] : undefined;
+  if (!stases) return undefined;
+  const lines: string[] = [];
+  for (const stasis of stases) {
+    for (const p of stasis) {
+      lines.push(`[[Ψαλμός ${p.psalm}]] ${p.verses[0] ?? ''}`, ...p.verses.slice(1));
+    }
+    lines.push('[[Δόξα… Και νυν…]] Αλληλούια, αλληλούια, αλληλούια. Δόξα σοι, ο Θεός. (τρις)');
+  }
+  return lines.join('\n');
+}
