@@ -323,7 +323,14 @@ function orthros(items, from, to) {
     out.ainoi = hymns(items, ai, ad < 0 ? to : ad).filter((h) => !/^\d+\./.test(h.text));
     if (ad >= 0) Object.assign(out, prefix('ainoi', doxaKaiNyn(items, ad, to)));
   }
-  const ap = findFrom(items, Math.max(ai, ex, c, from), (x) => /^Απόστιχα|^Εις τ[αά] Απόστιχα|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
+  let ap = findFrom(items, Math.max(ai, ex, c, from), (x) => /^Απόστιχα|^Εις τ[αά] Απόστιχα|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
+  // Πεντηκοστάριο: «Στιχηρά Προσόμοια …» αμέσως μετά το «Δόξα… Και νυν…» των Αίνων, πριν από αντίφωνα/Λειτουργία.
+  if (ap < 0 && ai >= 0) {
+    const aiEnd = findFrom(items, ai + 1, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)), to);
+    const lit = findFrom(items, ai + 1, (x) => /^Αντίφωνον|^Εισοδικόν|ΛΕΙΤΟΥΡΓ|Μακαρισμ/.test(headOf(x) || x.text), to);
+    const cand = aiEnd >= 0 ? findFrom(items, aiEnd + 1, (x) => /^Στιχηρά Προσόμοια|^Στιχηρά/.test(headOf(x)), lit < 0 ? to : lit) : -1;
+    if (cand >= 0) ap = cand;
+  }
   if (ap >= 0) {
     const ad = findFrom(items, ap + 1, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)), to);
     out.aposticha = hymns(items, ap + 1, ad < 0 ? to : ad);
