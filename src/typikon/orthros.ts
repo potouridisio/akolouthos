@@ -428,10 +428,10 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   const ainoi: Block[] = [r('Αίνοι (Ψαλμοί 148–150)'), ...AINOI_START.map((s) => t(s, 'X'))];
   if (sunday && tone) {
     const st8 = expandStichera([
-      { label: 'Αναστάσιμα', count: 4, ref: ref('Οκτώηχος', toneName(tone), 'Όρθρος', 'Αίνοι'), texts: sundayOctoechos(ctx)?.orthros.ainoi.slice(0, 4) },
+      { label: 'Αναστάσιμα', count: 4, ref: ref('Οκτώηχος', toneName(tone), 'Όρθρος', 'Αίνοι'), texts: sundayOctoechos(ctx)?.orthros.ainoi.slice(0, 4) ?? texts(seasonDay(ctx)?.orthros?.ainoi, 4) },
       f.saint || f.afterfeast
         ? { label: 'του Μηναίου', count: 4, ref: menaionRef(ctx, 'Όρθρος', 'Αίνοι'), texts: texts(feastTexts(f.afterfeast?.feast ?? f.saint, ctx)?.orthros?.ainoi, 4) }
-        : { label: 'Αναστάσιμα', count: 4, ref: ref('Οκτώηχος', toneName(tone), 'Όρθρος', 'Αίνοι'), texts: sundayOctoechos(ctx)?.orthros.ainoi.slice(4, 8) },
+        : { label: 'Αναστάσιμα', count: 4, ref: ref('Οκτώηχος', toneName(tone), 'Όρθρος', 'Αίνοι'), texts: sundayOctoechos(ctx)?.orthros.ainoi.slice(4, 8) ?? texts(seasonDay(ctx)?.orthros?.ainoi?.slice(4, 8)) },
     ]);
     ainoi.push(r('Εις στίχους η΄.'), ...interleave([...AINOI_VERSES, ...AINOI_SUNDAY_VERSES], st8));
     ainoi.push(t(DOXA, 'X'));
