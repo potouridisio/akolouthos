@@ -162,8 +162,7 @@ function paschalOrthros(ctx: DayContext): Service {
     blocks: [v('Εξαποστειλάριο του Πάσχα', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Εξαποστειλάριο'), SARKI_YPNOSAS, { note: '(τρις)' })],
   });
   const ainoi: Block[] = [r('Αίνοι (Ψαλμοί 148–150)'), ...AINOI_START.map((s) => t(s, 'X'))];
-  ainoi.push(v('Στιχηρά των Αίνων', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Αίνοι'), octoechosSunday(1)?.orthros.ainoi.slice(0, 4).join('
-') || undefined, { note: 'Στιχηρά αναστάσιμα του α΄ ήχου.' }));
+  ainoi.push(v('Στιχηρά των Αίνων', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Αίνοι'), octoechosSunday(1)?.orthros.ainoi.slice(0, 4).join('\n') || undefined, { note: 'Στιχηρά αναστάσιμα του α΄ ήχου.' }));
   PASCHA_VERSES.forEach((s, i) => {
     ainoi.push(t(s, 'St'), t(PASCHA_STICHERA[i] ?? '', 'X'));
   });
