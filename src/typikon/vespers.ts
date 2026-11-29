@@ -27,7 +27,7 @@ import { asTone, formatLong, RANK_ORDER, rankValue, toneName } from '../calendar
 import { eveName, feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
-import { sundayOctoechos, weekdayOctoechos } from './octoechosTexts';
+import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { feastTexts, joined, menaionDay, seasonDay, texts } from './sources';
 import { kathismaText } from '../data/imported';
 
@@ -95,7 +95,7 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
     const n = fromBook ?? 6;
     return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: repeatToFill(texts(st, n), n) }];
   }
-  const seasonLabel = ctx.period === 'ordinary' ? 'της Οκτωήχου' : ctx.period === 'pentecostarion' ? 'του Πεντηκοσταρίου' : 'του Τριωδίου';
+  const seasonLabel = ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : ctx.period === 'pentecostarion' ? 'του Πεντηκοσταρίου' : 'του Τριωδίου';
   return [
     {
       label: seasonLabel,
@@ -287,7 +287,7 @@ export function buildVespers(ctx: DayContext): Service {
   } else {
     const st = expandStichera([
       {
-        label: ctx.period === 'ordinary' ? 'της Οκτωήχου' : 'της περιόδου',
+        label: ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : 'της περιόδου',
         count: 3,
         ref: seasonRef(ctx, eve(ctx), 'Απόστιχα'),
         texts: weekdayOctoechos(ctx)?.vespers.aposticha.slice(0, 3).map((h) => h.text) ?? texts(seasonTexts?.vespers?.aposticha, 3),

@@ -52,7 +52,7 @@ import { lectionRef, orthrosGospel } from './lectionary';
 import { feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
 import { expandStichera, interleave } from './stichera';
-import { sundayOctoechos, weekdayOctoechos } from './octoechosTexts';
+import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
 import { importedEothinon, joinHymns, kathismaText, menaionTexts, seasonTexts, type DayTexts } from '../data/imported';
 
@@ -469,7 +469,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     const wo = weekdayOctoechos(ctx);
     const st3 = expandStichera([
       {
-        label: ctx.period === 'ordinary' ? 'της Οκτωήχου' : 'της περιόδου',
+        label: ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : 'της περιόδου',
         count: 3,
         ref: seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', 'Απόστιχα'),
         texts: wo?.orthros.aposticha.slice(0, 3).map((h) => h.text) ?? texts(seasonDay(ctx)?.orthros?.aposticha, 3),

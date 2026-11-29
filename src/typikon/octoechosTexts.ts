@@ -11,8 +11,17 @@ export function sundayOctoechos(ctx: DayContext): OctoechosSunday | null {
   return octoechosSunday(ctx.tone);
 }
 
-/** Κείμενα Οκτωήχου της καθημερινής: μόνο στην κοινή περίοδο (εκτός Τριωδίου/Πεντηκοσταρίου). */
+/**
+ * Οι καθημερινές των εβδομάδων του Τελώνου και του Ασώτου: το Τριώδιο δεν έχει δική τους ακολουθία,
+ * ψάλλονται Οκτώηχος και Μηναίο όπως στην κοινή περίοδο.
+ */
+export function triodionWithOctoechos(ctx: DayContext): boolean {
+  return ctx.period === 'triodion' && !ctx.isSunday && ctx.offset > -70 && ctx.offset < -56 && ctx.offset !== -57;
+}
+
+/** Κείμενα Οκτωήχου της καθημερινής: στην κοινή περίοδο και στις πρώτες εβδομάδες του Τριωδίου. */
 export function weekdayOctoechos(ctx: DayContext): OctoechosWeekday | null {
-  if (ctx.isSunday || !ctx.tone || ctx.period !== 'ordinary') return null;
+  if (ctx.isSunday || !ctx.tone) return null;
+  if (ctx.period !== 'ordinary' && !triodionWithOctoechos(ctx)) return null;
   return octoechosWeekday(ctx.tone, ctx.weekday);
 }
