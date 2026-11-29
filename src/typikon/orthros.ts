@@ -54,13 +54,32 @@ import { apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
 import { expandStichera, interleave } from './stichera';
 import { sundayOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
-import { importedEothinon, joinHymns } from '../data/imported';
+import { importedEothinon, joinHymns, menaionTexts, seasonTexts, type DayTexts } from '../data/imported';
 
 const odeName = (n: OdeNumber) => `Ωδή ${greekNumeral(n)}`;
 
+// Ο κανόνας της εορτής από τον οποίο είναι οι καταβασίες (οι ειρμοί του).
+const KATAVASIA_SOURCE: Record<string, () => DayTexts | null> = {
+  stavros: () => menaionTexts('09-14'),
+  theofaneia: () => menaionTexts('01-06'),
+  metamorfosi: () => menaionTexts('08-06'),
+  koimisi: () => menaionTexts('08-15'),
+  christougenna: () => menaionTexts('12-25'),
+  analipsi: () => seasonTexts(39),
+  pentikosti: () => seasonTexts(49),
+  triodion: () => seasonTexts(-70),
+};
+
+/** Ο ειρμός μιας ωδής: ο ύμνος σε εισαγωγικά («…») ή με την ετικέτα «Ο Ειρμός». */
+function heirmos(src: DayTexts | null, n: OdeNumber): string | undefined {
+  const h = odeHymns(src?.orthros?.canon, n)?.find((x) => /^«/.test(x.text) || /Ειρμός/.test(x.label ?? ''));
+  return h?.text.replace(/^«\s*/, '').replace(/\s*»\s*/, ' ').trim();
+}
+
 function katavasiaBlock(ctx: DayContext, n: OdeNumber): Block {
   const k = ctx.katavasia;
-  return v(`Καταβασία ${greekNumeral(n)} ωδής · «${k.name}»`, { book: k.book, path: [odeName(n)] }, k.odes[n]);
+  const text = k.odes[n] ?? heirmos(KATAVASIA_SOURCE[k.id]?.() ?? null, n);
+  return v(`Καταβασία ${greekNumeral(n)} ωδής · «${k.name}»`, { book: k.book, path: [odeName(n)] }, text);
 }
 
 function canonsBlock(ctx: DayContext, n: OdeNumber): Block {
