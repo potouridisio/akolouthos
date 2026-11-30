@@ -263,6 +263,8 @@ function vespers(items, from, to) {
   for (let i = from; i < to; i++) {
     const h = headOf(items[i]);
     if (!/Ανάγνωσμα/.test(h) || /Εις τ[ηή]ν Λιτήν/.test(h)) continue;
+    // Σκέτη αρίθμηση («Ανάγνωσμα Β΄») πριν από τον πραγματικό τίτλο: δεν είναι ανάγνωσμα.
+    if (/^Ανάγνωσμα\s*[Α-Ω]{0,2}΄?\.?$/.test(M(h).trim()) && /Ανάγνωσμα/.test(headOf(items[i + 1]))) continue;
     let title = M(h).replace(/\.$/, '');
     let j = i + 1;
     // Η παραπομπή «(Κεφ. …)» μπορεί να είναι κόκκινη ή απλό σύντομο κείμενο.

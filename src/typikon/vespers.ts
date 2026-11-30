@@ -323,17 +323,23 @@ export function buildVespers(ctx: DayContext): Service {
 
   // Εσπερινός της Προηγιασμένης: το Τριώδιο δίνει αναγνώσματα χωρίς Απόστιχα (Τετάρτη, Παρασκευή,
   // Πέμπτη του Μεγάλου Κανόνος). Μετά τα αναγνώσματα συνεχίζει η Λειτουργία των Προηγιασμένων.
-  const presanctified =
-    ctx.period === 'lent' && !f.main && !isSatEve && !!seasonTexts?.vespers?.readings?.length && !seasonTexts?.vespers?.aposticha?.length;
-  if (presanctified) {
+  // Μ. Πέμπτη και Μ. Σάββατο (Κυριακή του Πάσχα): Εσπερινός με τη Λειτουργία του Μεγάλου Βασιλείου.
+  const basil = ctx.offset === -2 || ctx.offset === 0;
+  const bookWithLiturgy = !!seasonTexts?.vespers?.readings?.length && !seasonTexts?.vespers?.aposticha?.length && (!isSatEve || basil);
+  const presanctified = bookWithLiturgy && !basil && ((ctx.period === 'lent' && !f.main) || ctx.period === 'holyweek');
+  if (presanctified || (basil && bookWithLiturgy)) {
     sections.push({
       id: 'presanctified',
-      title: 'Λειτουργία των Προηγιασμένων',
+      title: basil ? 'Λειτουργία του Μεγάλου Βασιλείου' : 'Λειτουργία των Προηγιασμένων',
       blocks: [
-        r('Ο Εσπερινός αυτός τελείται με τη Λειτουργία των Προηγιασμένων Δώρων. Μετά τα αναγνώσματα ψάλλεται το «Κατευθυνθήτω η προσευχή μου» και συνεχίζει η Λειτουργία· δεν ψάλλονται Απόστιχα.'),
+        r(
+          basil
+            ? 'Ο Εσπερινός αυτός τελείται το πρωί, ενωμένος με τη Θεία Λειτουργία του Μεγάλου Βασιλείου. Μετά τα αναγνώσματα συνεχίζει η Λειτουργία (Απόστολος, Ευαγγέλιο)· δεν ψάλλονται Απόστιχα.'
+            : 'Ο Εσπερινός αυτός τελείται με τη Λειτουργία των Προηγιασμένων Δώρων. Μετά τα αναγνώσματα ψάλλεται το «Κατευθυνθήτω η προσευχή μου» και συνεχίζει η Λειτουργία· δεν ψάλλονται Απόστιχα.',
+        ),
       ],
     });
-    return { id: 'vespers', title: 'Εσπερινός (Προηγιασμένη)', fixedBook: 'Ωρολόγιο', sections, notes };
+    return { id: 'vespers', title: basil ? 'Εσπερινός (με Λειτουργία του Μ. Βασιλείου)' : 'Εσπερινός (Προηγιασμένη)', fixedBook: 'Ωρολόγιο', sections, notes };
   }
 
   // 7. Εκτενής, Καταξίωσον, Πληρωθήτω

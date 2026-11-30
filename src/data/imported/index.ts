@@ -156,6 +156,12 @@ export const IMPORTED_MENAION = menaionJson as unknown as DayBook;
 export function seasonTexts(offset: number | '1-george'): DayTexts | null {
   if (offset === '1-george') return IMPORTED_PENTECOSTARION.days[offset] ?? null;
   if (offset >= -70 && offset < 0) return IMPORTED_TRIODION.days[String(offset)] ?? null;
+  // Κυριακή του Πάσχα: ο Εσπερινός της (Μ. Σάββατο πρωί) είναι στο Τριώδιο.
+  if (offset === 0) {
+    const p = IMPORTED_PENTECOSTARION.days['0'] ?? null;
+    const sat = IMPORTED_TRIODION.days['0']?.vespers;
+    return p && sat && !p.vespers?.stichera?.length ? { ...p, vespers: sat } : p;
+  }
   if (offset >= 0 && offset <= 56) return IMPORTED_PENTECOSTARION.days[String(offset)] ?? null;
   return null;
 }

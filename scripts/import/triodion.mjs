@@ -44,6 +44,17 @@ for (const [page, offset] of Object.entries(OFFSETS)) {
       items = items.slice(0, split);
     }
   }
+  // Η σελίδα 58 (Μ. Παρασκευή εσπέρας) περιέχει και τον Εσπερινό του Μ. Σαββάτου πρωί (με τη Λειτουργία
+  // του Μ. Βασιλείου), που ανήκει στην Κυριακή του Πάσχα: τον χωρίζουμε ως ημέρα «0» (μόνο Εσπερινός).
+  if (Number(page) === 58) {
+    const split = items.findIndex((x) => x.kind === 'red' && /^ΤΩ ΑΓΙΩ ΚΑΙ ΜΕΓΑΛΩ ΣΑΒΒΑΤΩ ΕΣΠΕΡΑΣ/.test(x.text));
+    if (split > 0) {
+      const end = items.findIndex((x, i) => i > split && /^Και καθεξής η θεία Λειτουργία/.test(x.text));
+      const sat = parseDay(items.slice(split + 1, end > 0 ? end : items.length), 'ΕΣΠΕΡΙΝΟΝ');
+      days[0] = { title: 'Μέγα Σάββατο πρωί · Εσπερινός', page: 58, vespers: sat.vespers };
+      items = items.slice(0, split);
+    }
+  }
   days[offset] = { title: toMonotonic(title), page: Number(page), ...parseDay(items, title) };
 }
 
