@@ -56,38 +56,36 @@ function png(size, pixel) {
 }
 
 /**
- * Ακόλουθος: Α σαν λόφος (καμπύλη καμπάνας), με σχισμή στη βάση και σταυρό στο ίδιο πάχος (0.07)
- * — ίδια γεωμετρία με το public/icon.svg.
+ * Ακόλουθος: μικρό ελληνικό «α», καλλιγραφικό, ως γραμμή (ίδια καμπύλη με το public/icon.svg και το Logo):
+ * τόξα Bézier και μισή έλλειψη στο πλέγμα 24×24, με μετασχηματισμό translate(12 12.4) scale(.78) translate(-12.5 -12.9).
  */
-const A = [];
-for (let i = 0; i <= 80; i++) {
-  const x = 0.16 + (0.68 * i) / 80;
-  const u = (x - 0.5) / 0.34;
-  A.push([x, 0.8 - 0.58 * Math.pow((1 + Math.cos(Math.PI * u)) / 2, 1 / 1.8)]);
+const cubic = (p0, p1, p2, p3, n = 48) =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n;
+    const u = 1 - t;
+    return [0, 1].map((k) => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]);
+  });
+const PATH = [
+  ...cubic([17.5, 7.2], [16.3, 13.6], [13.6, 18.6], [9.9, 18.6]),
+  ...Array.from({ length: 49 }, (_, i) => {
+    const th = Math.PI / 2 + (Math.PI * i) / 48; // από κάτω, αριστερά, ως πάνω
+    return [9.9 + 4.9 * Math.cos(th), 12.9 + 5.7 * Math.sin(th)];
+  }),
+  ...cubic([9.9, 7.2], [13.6, 7.2], [15.5, 11.8], [16.8, 15.4]),
+  ...cubic([16.8, 15.4], [17.6, 17.6], [18.4, 18.6], [19.7, 18.6]),
+].map(([x, y]) => [(12 + 0.78 * (x - 12.5)) / 24, (12.4 + 0.78 * (y - 12.9)) / 24]);
+const HALF = (1.75 * 0.78) / 2 / 24;
+function segDist(x, y, [x1, y1], [x2, y2]) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const l = dx * dx + dy * dy || 1e-12;
+  const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / l));
+  return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
 }
-function inPoly(x, y, pts) {
-  let inside = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [xi, yi] = pts[i];
-    const [xj, yj] = pts[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-/** Ορθογώνιο με στρογγυλεμένες γωνίες (x0, y0, πλάτος, ύψος, ακτίνα)· με ακτίνα = μισό πλάτος, κάψουλα. */
-function inRound(x, y, x0, y0, w, h, r) {
-  const cx = Math.min(Math.max(x, x0 + r), x0 + w - r);
-  const cy = Math.min(Math.max(y, y0 + r), y0 + h - r);
-  return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
-}
-const W = 0.07;
-/** Σταυρός: κάθετη 0.35–0.54, οριζόντια 0.405–0.595 στο 0.41–0.48. */
-const inCross = (x, y) => inRound(x, y, 0.5 - W / 2, 0.35, W, 0.19, W / 2) || inRound(x, y, 0.405, 0.41, 0.19, W, W / 2);
-/** Σχισμή: από τη βάση ως το 0.60, με στρογγυλή κορυφή. */
-const inSlit = (x, y) => inRound(x, y, 0.5 - W / 2, 0.6, W, 0.3, W / 2);
-/** Ανοιχτόχρωμο το Α, εκτός από τη σχισμή και τον σταυρό. */
+/** Ανοιχτόχρωμη η γραμμή του «α» (απόσταση από την καμπύλη ≤ μισό πάχος· στρογγυλά άκρα). */
 function glyph(x, y) {
-  return inPoly(x, y, A) && !inCross(x, y) && !inSlit(x, y);
+  for (let i = 1; i < PATH.length; i++) if (segDist(x, y, PATH[i - 1], PATH[i]) <= HALF) return true;
+  return false;
 }
 /** `pad` = περιθώριο για maskable· `n` = δείγματα ανά άξονα (εξομάλυνση). */
 function draw(pad, rounded, size) {

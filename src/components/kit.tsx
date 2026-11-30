@@ -183,21 +183,28 @@ export function FieldLabel({ label, children }: { label: string; children: React
   );
 }
 
-/** Λογότυπο: Α σαν λόφος, με σχισμή και σταυρό στο ίδιο πάχος, σε χρυσό/καφέ (όπως το public/icon.svg). */
+/** Γραμμή του λογότυπου: μικρό ελληνικό «α», καλλιγραφικό (ίδιο πάχος και στρογγυλά άκρα με τα εικονίδια). */
+export const LOGO_ALPHA = 'M17.5 7.2C16.3 13.6 13.6 18.6 9.9 18.6a4.9 5.7 0 0 1 0-11.4c3.7 0 5.6 4.6 6.9 8.2.8 2.2 1.6 3.2 2.9 3.2';
+
+/** Λογότυπο: το «α» σε πλακίδιο χρυσού/καφέ (όπως το public/icon.svg). */
 export function Logo({ className = 'size-6' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={`shrink-0 ${className}`} aria-hidden="true">
       <defs>
         <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#b98326" />
           <stop offset="1" stopColor="#6b4212" />
         </linearGradient>
       </defs>
-      <rect width="100" height="100" rx="20" fill="url(#logo-bg)" />
+      <rect width="24" height="24" rx="5.5" fill="url(#logo-bg)" />
       <path
-        fill="#fff8ea"
-        fillRule="evenodd"
-        d="M16 80L16.85 78.41L17.7 76.57L18.55 74.63L19.4 72.62L20.25 70.56L21.1 68.48L21.95 66.38L22.8 64.27L23.65 62.16L24.5 60.05L25.35 57.96L26.2 55.88L27.05 53.83L27.9 51.8L28.75 49.81L29.6 47.86L30.45 45.96L31.3 44.1L32.15 42.29L33 40.54L33.85 38.85L34.7 37.22L35.55 35.66L36.4 34.17L37.25 32.75L38.1 31.42L38.95 30.16L39.8 28.98L40.65 27.89L41.5 26.88L42.35 25.97L43.2 25.15L44.05 24.41L44.9 23.78L45.75 23.24L46.6 22.79L47.45 22.45L48.3 22.2L49.15 22.05L50 22L50.85 22.05L51.7 22.2L52.55 22.45L53.4 22.79L54.25 23.24L55.1 23.78L55.95 24.41L56.8 25.15L57.65 25.97L58.5 26.88L59.35 27.89L60.2 28.98L61.05 30.16L61.9 31.42L62.75 32.75L63.6 34.17L64.45 35.66L65.3 37.22L66.15 38.85L67 40.54L67.85 42.29L68.7 44.1L69.55 45.96L70.4 47.86L71.25 49.81L72.1 51.8L72.95 53.83L73.8 55.88L74.65 57.96L75.5 60.05L76.35 62.16L77.2 64.27L78.05 66.38L78.9 68.48L79.75 70.56L80.6 72.62L81.45 74.63L82.3 76.57L83.15 78.41L84 80L53.5 80V63.5A3.5 3.5 0 0 0 46.5 63.5V80ZM46.5 38.5A3.5 3.5 0 0 1 53.5 38.5V41H56A3.5 3.5 0 0 1 56 48H53.5V50.5A3.5 3.5 0 0 1 46.5 50.5V48H44A3.5 3.5 0 0 1 44 41H46.5Z"
+        d={LOGO_ALPHA}
+        fill="none"
+        stroke="#fff8ea"
+        strokeWidth={1.75}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        transform="translate(12 12.4) scale(.78) translate(-12.5 -12.9)"
       />
     </svg>
   );
