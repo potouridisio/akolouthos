@@ -310,6 +310,11 @@ function orthros(items, from, to) {
   if (idi >= 0) {
     const t = findFrom(items, idi + 1, isHymnText, kEnd);
     if (t >= 0) out.idiomelon50 = { text: M(items[t].text), label: L(shortHead(items[idi])) };
+  } else if (pk >= 0) {
+    // Χωρίς «Ιδιόμελον»: ο ύμνος αμέσως μετά τον στίχο «Ελέησόν με, ο Θεός» (π.χ. Κυριακή των Βαΐων).
+    const v50 = findFrom(items, pk, (x) => isVerse(x) && /^Ελέησόν με,? ο Θεός/.test(M(x.text.trim())), kEnd);
+    const t = v50 >= 0 ? findFrom(items, v50 + 1, isHymnText, kEnd) : -1;
+    if (t >= 0 && t - v50 <= 2) out.idiomelon50 = { text: M(items[t].text) };
   }
   const ks = [];
   let k = findFrom(items, from, (x) => /Κάθισμα|Καθίσματα|Στιχολογ/.test(headOf(x)), kEnd);

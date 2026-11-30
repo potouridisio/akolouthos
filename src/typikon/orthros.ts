@@ -306,13 +306,19 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   } else {
     const feast = f.main ?? (rankValue(f.saint) >= RANK_ORDER.polyeleos ? f.saint : null);
     if (feast) {
+      const pk = feastTexts(feast, ctx)?.orthros?.prokeimenon;
+      // Μ. Εβδομάδα: προκείμενο μόνο όπου το τυπώνει το Τριώδιο (Δευτέρα–Τετάρτη ευθύς το Ευαγγέλιο).
+      const skipPk = holyWeekWeekday(ctx) && !pk;
       const g: Block[] = [
-        (() => {
-          const pk = feastTexts(feast, ctx)?.orthros?.prokeimenon;
-          const text = pk ? [pk.text, ...pk.verses.map((x) => `Στίχ. ${x}`)].join('\n') : undefined;
-          return v('Προκείμενο Όρθρου της εορτής', feastRef(feast, ctx, 'Όρθρος', 'Προκείμενο'), text, pk?.tone ? { tone: pk.tone } : {});
-        })(),
-        t('Πάσα πνοή αινεσάτω τον Κύριον.', 'X'),
+        ...(skipPk
+          ? []
+          : [
+              (() => {
+                const text = pk ? [pk.text, ...pk.verses.map((x) => `Στίχ. ${x}`)].join('\n') : undefined;
+                return v('Προκείμενο Όρθρου της εορτής', feastRef(feast, ctx, 'Όρθρος', 'Προκείμενο'), text, pk?.tone ? { tone: pk.tone } : {});
+              })(),
+              t('Πάσα πνοή αινεσάτω τον Κύριον.', 'X'),
+            ]),
         t('Σοφία· ορθοί· ακούσωμεν του αγίου Ευαγγελίου. Ειρήνη πάσι.', 'D'),
         t('Και τω πνεύματί σου.', 'X'),
         (() => {
@@ -336,7 +342,8 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     // Εορτή ή Άγιος με πολυέλεο: ιδιόμελο μετά τον Ν΄ (από τη βάση).
     const idSrc = f.main ?? (rankValue(f.saint) >= RANK_ORDER.polyeleos ? f.saint : null);
     const idi = idSrc ? feastTexts(idSrc, ctx)?.orthros?.idiomelon50 : menaionDay(ctx)?.orthros?.idiomelon50;
-    if (idSrc || idi) p50.push(v('Ιδιόμελο μετά τον Ν΄', idSrc ? feastRef(idSrc, ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό') : menaionRef(ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό'), idi?.text));
+    // (Μ. Εβδομάδα: μόνο αν το τυπώνει το Τριώδιο.)
+    if (idi || (idSrc && !holyWeekWeekday(ctx))) p50.push(v('Ιδιόμελο μετά τον Ν΄', idSrc ? feastRef(idSrc, ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό') : menaionRef(ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό'), idi?.text));
   }
   sections.push({ id: 'psalmos-50', title: 'Ψαλμός 50', blocks: p50 });
 
@@ -545,4 +552,9 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   sections.push({ id: 'apolysi', title: 'Απόλυση', blocks: [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'orthros')] });
 
   return { id: 'orthros', title: 'Όρθρος', fixedBook: 'Ωρολόγιο', sections, notes };
+}
+
+/** Μ. Δευτέρα έως Μ. Σάββατο: ο Όρθρος ακολουθεί κατά γράμμα το Τριώδιο. */
+function holyWeekWeekday(ctx: DayContext): boolean {
+  return ctx.offset >= -6 && ctx.offset <= -1;
 }
