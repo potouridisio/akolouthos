@@ -373,6 +373,9 @@ export function buildVespers(ctx: DayContext): Service {
 
   // 8. Απόστιχα
   const ap: Block[] = [];
+  // Μεθέορτα/απόδοση (σταθερής εορτής): τα Απόστιχα (προσόμοια της εορτής), το δοξαστικό και το θεοτοκίο
+  // τα τυπώνει το Μηναίο της ημέρας· η Οκτώηχος δεν ψάλλεται.
+  const afterDay = !f.main && doxSource && doxSource === afterfeastOf(ctx) && !/^m-/.test(doxSource.id) ? menaionDay(ctx)?.vespers : undefined;
   if (isBrightEve(ctx)) {
     // Διακαινήσιμος: το αναστάσιμο απόστιχο της Οκτωήχου, τα στιχηρά του Πάσχα με τους στίχους τους,
     // «Δόξα… Και νυν…» «Αναστάσεως ημέρα» και «Χριστός ανέστη».
@@ -413,6 +416,11 @@ export function buildVespers(ctx: DayContext): Service {
       { label: ctx.tone ? 'Αναστάσιμα' : 'του Πεντηκοσταρίου', count: 4, ref: seasonRef(ctx, eve(ctx), 'Απόστιχα'), texts: sundayOctoechos(ctx)?.vespers.aposticha ?? texts(seasonTexts?.vespers?.aposticha, 4) },
     ]);
     ap.push(...interleave(APOSTICHA_VERSES_SUNDAY, st, false));
+  } else if (afterDay?.aposticha?.length) {
+    afterDay.aposticha.forEach((h, i) => {
+      if (h.verse) ap.push(t(h.verse, 'St'));
+      ap.push(v(`Απόστιχο ${i + 1}/${afterDay.aposticha!.length} · της εορτής`, menaionRef(ctx, 'Εσπερινός', 'Απόστιχα', `${i + 1}ο`), h.text));
+    });
   } else if (ctx.festal && (f.main || f.saint)) {
     const src = (f.main ?? f.saint)!;
     const aps = feastTexts(src, ctx)?.vespers?.aposticha;
@@ -440,9 +448,7 @@ export function buildVespers(ctx: DayContext): Service {
     ]);
     ap.push(...interleave(APOSTICHA_VERSES_WEEKDAY, st, false));
   }
-  // Μεθέορτα/απόδοση (σταθερής εορτής): δοξαστικό και θεοτοκίο των Αποστίχων τα τυπώνει το Μηναίο της ημέρας.
-  const afterDay = !f.main && doxSource && doxSource === afterfeastOf(ctx) && !/^m-/.test(doxSource.id) ? menaionDay(ctx)?.vespers : undefined;
-  const apDoxa = afterDay?.apostichaDoxastikon ?? dayTexts?.vespers?.apostichaDoxastikon ?? (!doxSource ? seasonTexts?.vespers?.apostichaDoxastikon : undefined);
+  const apDoxa = (afterDay?.aposticha?.length ? afterDay.apostichaDoxastikon : afterDay?.apostichaDoxastikon) ?? (afterDay?.aposticha?.length ? undefined : dayTexts?.vespers?.apostichaDoxastikon ?? (!doxSource ? seasonTexts?.vespers?.apostichaDoxastikon : undefined));
   const apTheoInBook = afterDay?.apostichaTheotokion ?? dayTexts?.vespers?.apostichaTheotokion;
   const combinedDoxa = !!apDoxa && !apTheoInBook && !isSatEve && ctx.festal && !!(f.main || afterfeastOf(ctx));
   if (combinedDoxa) {

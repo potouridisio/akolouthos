@@ -235,7 +235,7 @@ function vespers(items, from, to) {
     }
   }
   if (aStart >= 0) {
-    const ad = findFrom(items, aStart, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /Απολυτ[ιί]κ[ιί]ο[νv]|Νυν απολύεις|Νύν απολύεις|^Ευχ[ήη]|ΕΥΧΗ|^ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ/.test(headOf(x)), to);
+    const ad = findFrom(items, aStart, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /^Θεοτοκίον|Απολυτ[ιί]κ[ιί]ο[νv]|Νυν απολύεις|Νύν απολύεις|^Ευχ[ήη]|ΕΥΧΗ|^ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ/.test(headOf(x)), to);
     out.aposticha = hymns(items, aStart, ad < 0 ? to : ad);
     if (ad >= 0) Object.assign(out, prefix('aposticha', doxaKaiNyn(items, ad, to)));
   }
@@ -365,7 +365,17 @@ function orthros(items, from, to) {
 }
 
 /** Ανάλυση μίας ημέρας: { vespers, orthros } (το πρώτο τμήμα κάθε είδους). */
-export function parseDay(items, title = '', { preferFirst = false } = {}) {
+export function parseDay(rawItems, title = '', { preferFirst = false } = {}) {
+  // Στίχος σε δύο γραμμές (κόκκινο «Στιχ.» και ο στίχος από κάτω): μία γραμμή στίχου.
+  const items = [];
+  for (let i = 0; i < rawItems.length; i++) {
+    const x = rawItems[i];
+    const n = rawItems[i + 1];
+    if (x.kind === 'red' && /^Στ[ιί]χ(ος|\.)?$/.test(x.text.trim()) && n?.kind === 'text' && !n.red && n.text.length < 160) {
+      items.push({ kind: 'text', red: x.text.trim(), text: n.text });
+      i++;
+    } else items.push(x);
+  }
   const segs = segments(items, title);
   const day = {};
   // Το μεγαλύτερο τμήμα κάθε είδους (π.χ. όχι το κενό πριν από τον Μικρό Εσπερινό).
