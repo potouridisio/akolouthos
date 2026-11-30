@@ -389,6 +389,15 @@ function orthros(items, from, to) {
     if (cn.kathisma3) out.kathisma3 = cn.kathisma3;
     if (cn.synaxarion) out.synaxarion = cn.synaxarion;
   }
+  // Κοντάκιο/Οίκος πριν από τον κανόνα (Μ. Εβδομάδα: «Διώδιο/Τριώδιο» μετά το Ευαγγέλιο).
+  if (!out.kontakion) {
+    const kk = findFrom(items, from, (x) => /^Κοντάκιον/.test(M(headOf(x))), c >= 0 ? c : to);
+    const kt = kk >= 0 ? findFrom(items, kk + 1, isHymnText, to) : -1;
+    if (kt >= 0 && kt - kk <= 3) out.kontakion = { text: M(items[kt].text), label: L(`${headOf(items[kk])} ${items[kk].kind === 'text' ? items[kk].text : ''}`.trim()) };
+    const oi = kk >= 0 ? findFrom(items, kt + 1, (x) => /^Ο Οίκος|^Οίκος/.test(M(headOf(x))), to) : -1;
+    const ot = oi >= 0 ? findFrom(items, oi + 1, isHymnText, to) : -1;
+    if (!out.oikos && ot >= 0 && ot - oi <= 3) out.oikos = { text: M(items[ot].text) };
+  }
   const ex = findFrom(items, from, (x) => /Εξαποστειλάρι|Φωταγωγικ/.test(headOf(x)), to);
   // Αίνοι: «Εις τους Αίνους» ή (Πεντηκοστάριο) κατευθείαν «Στιχηρά Αναστάσιμα» μετά το εξαποστειλάριο.
   const ai = findFrom(items, from, (x) => /Αίνους|^Αίνοι/.test(headOf(x)), to) >= 0 ? findFrom(items, from, (x) => /Αίνους|^Αίνοι/.test(headOf(x)), to) : findFrom(items, Math.max(from, ex), (x) => /^Στιχηρά Αναστάσιμα|^Ιστώμεν Στίχους/.test(headOf(x)), to);
