@@ -29,7 +29,7 @@ import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { apostichaTexts, feastTexts, joined, menaionDay, seasonDay, texts } from './sources';
-import { kathismaText, octoechosWeekday } from '../data/imported';
+import { kathismaText, octoechosSunday, octoechosWeekday } from '../data/imported';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
 export const KEKRAGARION_TITLE = 'Ψαλμοί 140, 141';
@@ -198,7 +198,7 @@ export function buildVespers(ctx: DayContext): Service {
   }
   if (isSatEve && ctx.tone && !ctx.despotic) {
     kekr.push(
-      v('Θεοτοκίο (Δογματικό)', seasonRef(ctx, eve(ctx), KEKRAGARION_TITLE, 'Δογματικό'), sundayOctoechos(ctx)?.vespers.dogmatikon ?? OCTOECHOS[ctx.tone]?.dogmatikon, {
+      v('Θεοτοκίο (Δογματικό)', seasonRef(ctx, eve(ctx), KEKRAGARION_TITLE, 'Δογματικό'), sundayOctoechos(ctx)?.vespers.dogmatikon ?? OCTOECHOS[ctx.tone]?.dogmatikon ?? octoechosSunday(ctx.tone)?.vespers.dogmatikon, {
         tone: toneName(ctx.tone),
       }),
     );

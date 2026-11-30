@@ -260,7 +260,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     const kSrcFeast = f.main ?? f.afterfeast?.feast ?? f.saint;
     const kOwn = ctx.festal ? (kSrcFeast ? feastTexts(kSrcFeast, ctx) : menaionDay(ctx))?.orthros?.kathismata?.[i] : undefined;
     const kOct =
-      (sunday ? sundayOctoechos(ctx)?.orthros.kathismata[i] : !ctx.festal ? weekdayOctoechos(ctx)?.orthros.kathismata[i] : undefined) ??
+      (sunday ? (sundayOctoechos(ctx) ?? (tone ? octoechosSunday(tone) : null))?.orthros.kathismata[i] : !ctx.festal ? weekdayOctoechos(ctx)?.orthros.kathismata[i] : undefined) ??
       kOwn ??
       seasonDay(ctx)?.orthros?.kathismata?.[i] ??
       // Όταν ούτε το Μηναίο ούτε η περίοδος δίνουν: της Οκτωήχου του ήχου της εβδομάδας.
@@ -276,7 +276,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   if (sunday && tone) {
     const ev: Block[] = [r('Ευλογητάρια (ήχος πλ. α΄)'), ...EVLOGITARIA, ...smallLitany(EKPH.eulogitai)];
     const so = sundayOctoechos(ctx);
-    ev.push(v('Υπακοή', ref('Οκτώηχος', toneName(tone), 'Υπακοή'), so?.orthros.hypakoe ?? OCTOECHOS[tone]?.hypakoe, { tone: toneName(tone) }));
+    ev.push(v('Υπακοή', ref('Οκτώηχος', toneName(tone), 'Υπακοή'), so?.orthros.hypakoe ?? OCTOECHOS[tone]?.hypakoe ?? octoechosSunday(tone)?.orthros.hypakoe, { tone: toneName(tone) }));
     ev.push(v('Αναβαθμοί', ref('Οκτώηχος', toneName(tone), 'Αναβαθμοί'), (so ?? octoechosSunday(tone))?.orthros.anavathmoi ? joinHymns((so ?? octoechosSunday(tone))!.orthros.anavathmoi) : undefined, { tone: toneName(tone) }));
     const pk = OCTOECHOS[tone]!.prokeimenonOrthros;
     ev.push(t('Πρόσχωμεν. Σοφία. Πρόσχωμεν.', 'D'));
