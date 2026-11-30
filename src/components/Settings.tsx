@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Slider } from '@/components/ui/slider';
 import { Modal } from './Modal';
-import { Button, Card, Choice, FieldLabel, Hint, Check } from './kit';
+import { Button, Card, Check, Choice, FieldLabel, Hint, IconChurch } from './kit';
 import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText } from '../hooks/useSettings';
@@ -35,8 +35,11 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
   return (
     <Modal title="Ρυθμίσεις" onClose={onClose}>
       <Card title="Ναός">
-        <div className="flex items-center justify-between gap-4">
-          <p className="min-w-0 truncate text-sm font-semibold">{settings.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</p>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={onChurch} className="min-w-0 flex-1 justify-start bg-card font-normal">
+            <IconChurch className="text-muted-foreground" />
+            <span className="truncate">{settings.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</span>
+          </Button>
           <Button onClick={onChurch} className="flex-none">
             {settings.church ? 'Αλλαγή' : 'Επιλογή'}
           </Button>
