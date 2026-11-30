@@ -10,6 +10,13 @@ export type FastLevel =
   | 'oil' // Κατάλυση οίνου και ελαίου
   | 'strict'; // Αυστηρή νηστεία (χωρίς λάδι)
 
+/**
+ * Πρακτική για το ψάρι στη νηστεία των Χριστουγέννων (15/11–17/12):
+ * «typikon»: μόνο Σάββατο και Κυριακή (Δευτέρα, Τρίτη, Πέμπτη λάδι· Τετάρτη, Παρασκευή αυστηρά)·
+ * «lenient»: όλες τις ημέρες εκτός Τετάρτης και Παρασκευής.
+ */
+export type NativityFastPractice = 'typikon' | 'lenient';
+
 export interface FastInfo {
   level: FastLevel;
   label: string;
@@ -32,7 +39,7 @@ function info(level: FastLevel, period?: string): FastInfo {
  * Νηστεία της ημέρας (απλουστευμένο τυπικό· βλ. README).
  * Η ημερομηνία είναι η πολιτική ημέρα της τροφής.
  */
-export function fastFor(d: Date): FastInfo {
+export function fastFor(d: Date, nativity: NativityFastPractice = 'typikon'): FastInfo {
   const year = d.getFullYear();
   const pascha = orthodoxPascha(year);
   const o = diffDays(pascha, d);
@@ -85,13 +92,19 @@ export function fastFor(d: Date): FastInfo {
   }
 
   // Νηστεία των Χριστουγέννων: 15/11–24/12.
-  // Έως 17/12 κατάλυση ιχθύος εκτός Τετάρτης και Παρασκευής· 18–23/12 οίνου και ελαίου.
+  // Έως 17/12: κατά την πρακτική (βλ. NativityFastPractice)· 18–23/12 οίνου και ελαίου.
+  // Μεγάλη εορτή ή Άγιος με πολυέλεο: κατάλυση ιχθύος.
   if (inRangeMMDD(d, '11-15', '12-24')) {
     const name = 'Νηστεία των Χριστουγέννων';
     if (key === '12-24') return info('strict', 'Παραμονή των Χριστουγέννων');
     if (inRangeMMDD(d, '12-18', '12-23')) return info('oil', name);
-    if (wedFri) return info(feastFish ? 'fish' : 'oil', name);
-    return info('fish', name);
+    if (nativity === 'lenient') {
+      if (wedFri) return info(feastFish ? 'fish' : 'oil', name);
+      return info('fish', name);
+    }
+    if (weekend || feastFish) return info('fish', name);
+    if (wedFri) return info('strict', name);
+    return info('oil', name);
   }
 
   // Τετάρτη και Παρασκευή.

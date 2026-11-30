@@ -3,6 +3,7 @@ import { Button, Card, FieldLabel, Hint, Switch } from './ui';
 import type { EpiskoposTitle, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText } from '../hooks/useSettings';
 import { toLocalDateTime } from '../hooks/useNow';
+import type { NativityFastPractice } from '../calendar/fasting';
 
 interface Props {
   settings: S;
@@ -50,6 +51,12 @@ export function Settings({ settings, update, now, onClose }: Props) {
         </FieldLabel>
         <Switch label="Μόνο τα μεταβλητά (για ψάλτες)" checked={settings.variablesOnly} onChange={(v) => update({ variablesOnly: v })} />
         <Switch label="Βασιλικοί ψαλμοί του Όρθρου (19, 20)" checked={settings.royalPsalms} onChange={(v) => update({ royalPsalms: v })} />
+        <FieldLabel label="Ψάρι στη νηστεία των Χριστουγέννων (έως 17/12)">
+          <select className="field" value={settings.nativityFast} onChange={(e) => update({ nativityFast: e.target.value as NativityFastPractice })}>
+            <option value="typikon">Μόνο Σάββατο και Κυριακή (κατά το Τυπικό)</option>
+            <option value="lenient">Όλες τις ημέρες εκτός Τετάρτης και Παρασκευής</option>
+          </select>
+        </FieldLabel>
         <FieldLabel label="Παράκληση">
           <select className="field" value={settings.paraklesis} onChange={(e) => update({ paraklesis: e.target.value as 'small' | 'great' })}>
             <option value="small">Μικρός Παρακλητικός Κανών</option>

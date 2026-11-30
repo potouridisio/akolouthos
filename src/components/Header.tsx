@@ -1,5 +1,6 @@
 import { eothinonName, fastFor, formatLong, startOfDay, toneName } from '../calendar';
 import type { DayContext } from '../typikon';
+import type { NativityFastPractice } from '../calendar/fasting';
 import type { Service } from '../data/types';
 import { formatTime } from '../lib/format';
 import { IconButton, IconChurch, IconSliders, Pill } from './ui';
@@ -13,12 +14,13 @@ interface Props {
   testMode: boolean;
   onSettings: () => void;
   onChurch: () => void;
+  nativityFast?: NativityFastPractice;
 }
 
-export function Header({ service, ctx, now, testMode, onSettings, onChurch }: Props) {
+export function Header({ service, ctx, now, testMode, onSettings, onChurch, nativityFast }: Props) {
   const evening = service.id === 'vespers' || service.id === 'compline';
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
-  const fastToday = fastFor(startOfDay(now));
+  const fastToday = fastFor(startOfDay(now), nativityFast);
   return (
     <header
       data-part="header"

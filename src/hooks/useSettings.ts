@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Church } from '../data/types';
+import type { NativityFastPractice } from '../calendar/fasting';
 
 export type EpiskoposTitle = 'Αρχιεπισκόπου' | 'Μητροπολίτου' | 'Επισκόπου';
 export type Theme = 'auto' | 'light' | 'dark';
@@ -18,6 +19,8 @@ export interface Settings {
   paraklesis: 'small' | 'great';
   church: Church | null;
   customChurches: Church[];
+  /** Ψάρι στη νηστεία των Χριστουγέννων: κατά το Τυπικό (Σ/Κ) ή εκτός Τετ/Παρ. */
+  nativityFast: NativityFastPractice;
   /** Κλειστές ενότητες: «serviceId:sectionId» */
   collapsed: string[];
 }
@@ -34,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   paraklesis: 'small',
   church: null,
   customChurches: [],
+  nativityFast: 'typikon',
   collapsed: [],
 };
 

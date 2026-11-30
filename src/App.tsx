@@ -250,6 +250,7 @@ export default function App() {
         testMode={!!settings.testDateTime}
         onSettings={() => setShowSettings(true)}
         onChurch={() => setShowChurch(true)}
+        nativityFast={settings.nativityFast}
       />
       <div className="sticky top-0 z-10 flex flex-col gap-2 border-b border-line/60 bg-paper/90 px-4 pb-2 backdrop-blur-md">
         <ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />
