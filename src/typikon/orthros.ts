@@ -431,7 +431,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   const exRest = exAll.filter((h) => !isTheotokion(h));
   // Χωρίς σημειωμένο θεοτοκίο αλλά με δύο ή περισσότερα στο βιβλίο: το τελευταίο είναι το «Και νυν»
   // (θεοτοκίο, ή της εορτής, π.χ. 20/12 «Πιστοί τα προεόρτια», 1/8 «Σταυρός ο φύλαξ»).
-  const lastAsKaiNyn = !exMarked && exRest.length >= 2 && !sunday;
+  const lastAsKaiNyn = !exMarked && exRest.length >= 2;
   const exTheotokion = exMarked ?? (lastAsKaiNyn ? exRest[exRest.length - 1] : undefined);
   const exOwn = lastAsKaiNyn ? exRest.slice(0, -1) : exRest;
   // Ένα μόνο εξαποστειλάριο αγίου χωρίς θεοτοκίο: το θεοτοκίο της ημέρας από την Οκτώηχο.
@@ -479,7 +479,14 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
 
   // 10. Αίνοι
   const ainoi: Block[] = [r('Αίνοι (Ψαλμοί 148–150)'), ...AINOI_START.map((s) => t(s, 'X'))];
-  if (sunday && tone) {
+  // Κυριακή του Πεντηκοσταρίου χωρίς Οκτώηχο (Κυριακή του Θωμά): τα στιχηρά του βιβλίου και «Δόξα… Και νυν…».
+  const seasonOnlyAinoi = sunday && ctx.period === 'pentecostarion' && !sundayOctoechos(ctx) ? seasonDay(ctx)?.orthros : undefined;
+  if (seasonOnlyAinoi?.ainoi?.length && seasonOnlyAinoi.ainoi.length <= 4) {
+    const st4 = expandStichera([{ label: 'του Πεντηκοσταρίου', count: 4, ref: seasonRef(ctx, 'Όρθρος', 'Αίνοι'), texts: ainoiTexts(seasonOnlyAinoi.ainoi) }]);
+    ainoi.push(r('Εις στίχους δ΄.'), ...interleave(AINOI_VERSES, st4));
+    const dk = seasonOnlyAinoi.ainoiDoxastikon ?? seasonOnlyAinoi.ainoiTheotokion;
+    ainoi.push(t(DOXA_KAI_NYN, 'X'), v('Δόξα… Και νυν…', seasonRef(ctx, 'Αίνοι', 'Δόξα… Και νυν…'), dk?.text));
+  } else if (sunday && tone) {
     const st8 = expandStichera([
       { label: 'Αναστάσιμα', count: 4, ref: ref('Οκτώηχος', toneName(tone), 'Όρθρος', 'Αίνοι'), texts: sundayOctoechos(ctx)?.orthros.ainoi.slice(0, 4) ?? texts(seasonDay(ctx)?.orthros?.ainoi, 4) },
       f.saint || f.afterfeast

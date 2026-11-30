@@ -484,7 +484,10 @@ export function buildVespers(ctx: DayContext): Service {
     );
   } else if (isSatEve) {
     const st = expandStichera([
-      { label: ctx.tone ? 'Αναστάσιμα' : 'του Πεντηκοσταρίου', count: 4, ref: seasonRef(ctx, eve(ctx), 'Απόστιχα'), texts: sundayOctoechos(ctx)?.vespers.aposticha ?? texts(seasonTexts?.vespers?.aposticha, 4) },
+      // (Χωρίς Οκτώηχο, π.χ. Κυριακή του Θωμά: όσα δίνει το Πεντηκοστάριο.)
+      sundayOctoechos(ctx) || !seasonTexts?.vespers?.aposticha?.length
+        ? { label: ctx.tone ? 'Αναστάσιμα' : 'του Πεντηκοσταρίου', count: 4, ref: seasonRef(ctx, eve(ctx), 'Απόστιχα'), texts: sundayOctoechos(ctx)?.vespers.aposticha ?? texts(seasonTexts?.vespers?.aposticha, 4) }
+        : { label: 'του Πεντηκοσταρίου', count: Math.min(4, seasonTexts.vespers.aposticha.length), ref: seasonRef(ctx, eve(ctx), 'Απόστιχα'), texts: texts(seasonTexts.vespers.aposticha, 4) },
     ]);
     ap.push(...interleave(APOSTICHA_VERSES_SUNDAY, st, false));
   } else if (afterDay?.aposticha?.length) {
