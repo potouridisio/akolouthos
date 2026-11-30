@@ -55,17 +55,15 @@ function png(size, pixel) {
   ]);
 }
 
-/** Ακόλουθος: Α σαν λόφος (καμπύλη καμπάνας)· το άνοιγμα στη βάση είναι μικρότερος λόφος με το ίδιο προφίλ (όπως το public/icon.svg). */
+/**
+ * Ακόλουθος: Α σαν λόφος (καμπύλη καμπάνας), με σχισμή στη βάση και σταυρό στο ίδιο πάχος (0.07)
+ * — ίδια γεωμετρία με το public/icon.svg.
+ */
 const A = [];
-for (let i = 0; i <= 64; i++) {
-  const x = 0.2 + (0.6 * i) / 64;
-  const u = (x - 0.5) / 0.3;
-  A.push([x, 0.78 - 0.56 * Math.pow((1 + Math.cos(Math.PI * u)) / 2, 1 / 1.4)]);
-}
-const bell = (x, c, half) => Math.pow((1 + Math.cos(Math.PI * Math.max(-1, Math.min(1, (x - c) / half)))) / 2, 1 / 1.4);
-for (let i = 64; i >= 0; i--) {
-  const x = 0.37 + (0.26 * i) / 64;
-  A.push([x, 0.78 - 0.15 * bell(x, 0.5, 0.13)]);
+for (let i = 0; i <= 80; i++) {
+  const x = 0.16 + (0.68 * i) / 80;
+  const u = (x - 0.5) / 0.34;
+  A.push([x, 0.8 - 0.58 * Math.pow((1 + Math.cos(Math.PI * u)) / 2, 1 / 1.8)]);
 }
 function inPoly(x, y, pts) {
   let inside = false;
@@ -76,17 +74,20 @@ function inPoly(x, y, pts) {
   }
   return inside;
 }
-/** Ορθογώνιο με στρογγυλεμένες γωνίες (x0, y0, πλάτος, ύψος, ακτίνα). */
+/** Ορθογώνιο με στρογγυλεμένες γωνίες (x0, y0, πλάτος, ύψος, ακτίνα)· με ακτίνα = μισό πλάτος, κάψουλα. */
 function inRound(x, y, x0, y0, w, h, r) {
   const cx = Math.min(Math.max(x, x0 + r), x0 + w - r);
   const cy = Math.min(Math.max(y, y0 + r), y0 + h - r);
   return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
 }
-/** Σταυρός: κάθετη 0.468–0.532 × 0.37–0.59, οριζόντια 0.41–0.59 × 0.435–0.499. */
-const inCross = (x, y) => inRound(x, y, 0.468, 0.37, 0.064, 0.22, 0.014) || inRound(x, y, 0.41, 0.435, 0.18, 0.064, 0.014);
-/** Ανοιχτόχρωμο το Α, εκτός από τον σταυρό. */
+const W = 0.07;
+/** Σταυρός: κάθετη 0.35–0.54, οριζόντια 0.405–0.595 στο 0.41–0.48. */
+const inCross = (x, y) => inRound(x, y, 0.5 - W / 2, 0.35, W, 0.19, W / 2) || inRound(x, y, 0.405, 0.41, 0.19, W, W / 2);
+/** Σχισμή: από τη βάση ως το 0.60, με στρογγυλή κορυφή. */
+const inSlit = (x, y) => inRound(x, y, 0.5 - W / 2, 0.6, W, 0.3, W / 2);
+/** Ανοιχτόχρωμο το Α, εκτός από τη σχισμή και τον σταυρό. */
 function glyph(x, y) {
-  return inPoly(x, y, A) && !inCross(x, y);
+  return inPoly(x, y, A) && !inCross(x, y) && !inSlit(x, y);
 }
 /** `pad` = περιθώριο για maskable· `n` = δείγματα ανά άξονα (εξομάλυνση). */
 function draw(pad, rounded, size) {
