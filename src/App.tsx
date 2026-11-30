@@ -16,7 +16,7 @@ import { DayInfo } from './components/DayInfo';
 import { IconButton, IconSliders } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { TooltipProvider } from './components/ui/tooltip';
-import { copyText, firstWords, refText, substitute } from './lib/format';
+import { copyText, firstWords, substitute } from './lib/format';
 
 interface VarTarget {
   id: string;
@@ -95,15 +95,8 @@ export default function App() {
     [service, settings.variablesOnly],
   );
 
-  const targets: VarTarget[] = useMemo(() => {
-    const out: VarTarget[] = [];
-    for (const { s, si } of visible) {
-      s.blocks.forEach((b, bi) => {
-        if (b.kind === 'var') out.push({ id: `v-${si}-${bi}`, sectionIndex: si, label: b.label, book: refText(b.ref) });
-      });
-    }
-    return out;
-  }, [visible]);
+  // Πλοήγηση (κάτω κουμπιά): ανά ενότητα της ακολουθίας.
+  const targets: VarTarget[] = useMemo(() => visible.map(({ s, si }) => ({ id: `sec-${si}`, sectionIndex: si, label: s.title, book: '' })), [visible]);
 
   const targetElement = useCallback((t: VarTarget): HTMLElement | null => document.getElementById(t.id), []);
 
@@ -128,11 +121,12 @@ export default function App() {
       const el = targetElement(targets[i]!);
       if (!el) continue;
       const top = el.getBoundingClientRect().top;
-      if (top > line + 4) {
+      // (Ανοχή: μετά από μετάβαση η ενότητα κάθεται πάνω στη γραμμή, δεν μετρά ούτε ως προηγούμενη ούτε ως επόμενη.)
+      if (top > line + 12) {
         next = i;
         break;
       }
-      if (top < line - 4) prev = i;
+      if (top < line - 12) prev = i;
     }
     // Scroll-spy: η τελευταία ενότητα που έχει περάσει τη γραμμή ανάγνωσης (για το ενεργό chip).
     let section: string | null = null;
@@ -163,7 +157,8 @@ export default function App() {
 
   const scrollToEl = (el: HTMLElement | null) => {
     if (!el) return;
-    const top = el.getBoundingClientRect().top + (scroller.current?.scrollTop ?? 0) - window.innerHeight * 0.3;
+    // Στη γραμμή ανάγνωσης (ίδια με τη μέτρηση), ώστε το «προηγούμενο» να μη δείχνει την ίδια θέση.
+    const top = el.getBoundingClientRect().top + (scroller.current?.scrollTop ?? 0) - window.innerHeight * READING_LINE;
     scrollPageTo(Math.max(0, top), true);
   };
 
@@ -171,7 +166,6 @@ export default function App() {
     const target = targets[i];
     if (!target) return;
     scrollToEl(document.getElementById(target.id));
-    setHere(`${code}-${target.id}`);
   };
 
   const jumpToSection = (sectionId: string) => {
@@ -220,7 +214,8 @@ export default function App() {
   };
 
   const nextTarget = targets[nav.next];
-  const nextLabel = nextTarget ? `${nextTarget.label} · ${nextTarget.book.split(' · ')[0]}` : null;
+  const nextLabel = nextTarget ? nextTarget.label : null;
+  const prevLabel = targets[nav.prev]?.label ?? null;
 
   const addCustom = (c: Church) => update({ customChurches: [c, ...settings.customChurches] });
 
@@ -251,8 +246,8 @@ export default function App() {
           <div className="mb-2 flex items-center gap-4">
             {/* Ακολουθία και μνήμη: ανοίγουν την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
             <button type="button" onClick={() => setShowDay(true)} aria-label="Σήμερα" className="flex h-10 min-w-0 flex-1 flex-col justify-center text-left">
-              <p className="truncate text-base font-bold leading-tight tracking-tight">
-                {service.title}
+              <p className="truncate text-base font-bold leading-tight">
+                <span className="font-serif text-lg">{service.title}</span>
                 <span className="ml-2 text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
               </p>
               <p className="truncate text-xs font-medium text-ink-soft">{ctx.commemorations.join(' · ')}</p>
@@ -286,7 +281,7 @@ export default function App() {
           </p>
         </main>
 
-        <BottomBar nextLabel={nextLabel} hasPrev={nav.prev >= 0} onPrev={() => goTo(nav.prev)} onNext={() => goTo(nav.next)} />
+        <BottomBar nextLabel={nextLabel} prevLabel={prevLabel} onPrev={() => goTo(nav.prev)} onNext={() => goTo(nav.next)} />
 
         {toast && (
           <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">

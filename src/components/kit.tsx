@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 /**
@@ -60,9 +61,26 @@ export function Button({ variant = 'secondary', ...props }: Omit<ComponentProps<
   return <UIButton type="button" variant={VARIANT[variant]} {...props} />;
 }
 
-/** Κουμπί εικονιδίου 40×40. */
-export function IconButton({ className, ...props }: ComponentProps<'button'>) {
-  return <UIButton type="button" variant="outline" size="icon" className={cn('flex-none bg-card disabled:opacity-100 disabled:text-muted-foreground/40', className)} {...props} />;
+/**
+ * Κουμπί εικονιδίου 40×40, με tooltip (από το `tooltip` ή το `aria-label`) αντί για `title`.
+ * (Δικός του Provider: δουλεύει και σε παράθυρα και σε tests χωρίς εξωτερικό.)
+ */
+export function IconButton({ className, tooltip, ...props }: ComponentProps<'button'> & { tooltip?: string }) {
+  const tip = tooltip ?? props['aria-label'];
+  const button = (
+    <UIButton type="button" variant="outline" size="icon" className={cn('flex-none bg-card disabled:opacity-100 disabled:text-muted-foreground/40', className)} {...props} />
+  );
+  if (!tip) return button;
+  return (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="px-3 py-2 text-left">
+          {tip}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
 }
 
 // ───────────── Ετικέτες ─────────────
