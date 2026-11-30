@@ -1,6 +1,6 @@
 import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
 import { CodeTag } from './Tags';
-import { MOTION } from './ui';
+import { MOTION } from './kit';
 
 interface Props {
   block: TB | RubricBlock;

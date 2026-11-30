@@ -3,7 +3,7 @@ import { eothinonName, fastFor, formatLong, startOfDay, toneName } from '../cale
 import type { NativityFastPractice } from '../calendar/fasting';
 import type { DayContext } from '../typikon';
 import { Modal } from './Modal';
-import { Button } from './ui';
+import { Button } from './kit';
 
 interface Props {
   ctx: DayContext;

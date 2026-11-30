@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Logo } from './ui';
+import { Logo } from './kit';
 import { dayMonth, eothinonName, fastFor, formatLong, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
 import type { NativityFastPractice } from '../calendar/fasting';

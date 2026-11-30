@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
-import { Chip, IconCandle, IconChalice, IconMoon, IconSunrise, IconSunset, MOTION } from './ui';
+import { Chip, IconCandle, IconChalice, IconMoon, IconSunrise, IconSunset, MOTION } from './kit';
 import type { JSX } from 'react';
 
 interface Props {

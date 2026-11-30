@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { fileURLToPath } from 'node:url';
 
 // Σχετικό base ('./'): δουλεύει από οποιονδήποτε φάκελο (GitHub Pages, δικό σας domain, Capacitor).
 // Προαιρετικά BASE_PATH για απόλυτη διαδρομή.
@@ -9,6 +10,7 @@ const base = process.env.BASE_PATH ?? './';
 
 export default defineConfig({
   base,
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // Τα λειτουργικά κείμενα είναι μέρος του κώδικα· το μέγεθος είναι αναμενόμενο.
   build: { chunkSizeWarningLimit: 25000 },
   plugins: [

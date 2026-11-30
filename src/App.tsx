@@ -13,7 +13,7 @@ import { BottomBar } from './components/BottomBar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { DayInfo } from './components/DayInfo';
-import { IconButton, IconSliders } from './components/ui';
+import { IconButton, IconSliders } from './components/kit';
 import { copyText, firstWords, refText, substitute } from './lib/format';
 
 interface VarTarget {

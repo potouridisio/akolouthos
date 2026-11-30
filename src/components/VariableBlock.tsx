@@ -1,7 +1,7 @@
 import { ROLE_LABELS, type VariableBlock as VB } from "../data/types";
 import { refText } from "../lib/format";
 import { CodeTag, RoleTag } from "./Tags";
-import { IconBook, MOTION } from "./ui";
+import { IconBook, MOTION } from "./kit";
 
 interface Props {
   block: VB;

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from './Modal';
-import { Button, Card, Hint, IconChurch, IconPin, MOTION } from './ui';
+import { Input } from '@/components/ui/input';
+import { Button, Card, Choice, Hint, IconChurch, IconPin, MOTION } from './kit';
 import type { Church } from '../data/types';
 import { CHURCHES } from '../data/churches';
 import { feastById, feastHome, matchChurchFeast, normalizeGreek, selectableFeasts } from '../typikon/church';
@@ -29,7 +30,7 @@ const FEAST_OPTIONS = selectableFeasts()
   })
   .sort((a, b) => a.sort.localeCompare(b.sort));
 
-const listCls = 'max-h-80 list-none divide-y divide-line overflow-y-auto rounded-lg border border-line bg-paper p-0';
+const listCls = 'max-h-80 list-none divide-y overflow-y-auto rounded-lg border bg-card p-0';
 
 export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }: Props) {
   const [query, setQuery] = useState('');
@@ -149,20 +150,18 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
       )}
       <div className="mt-4" />
       <Card title="Αναζήτηση στη λίστα">
-        <input type="search" className="field" placeholder="Όνομα ή πόλη…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <Input type="search" className="bg-card" placeholder="Όνομα ή πόλη…" value={query} onChange={(e) => setQuery(e.target.value)} />
         <ul className={listCls}>{list.map(row)}</ul>
       </Card>
 
       <Card title="Δικός μου ναός">
-        <input type="text" className="field" placeholder="Όνομα ναού" value={newName} onChange={(e) => setNewName(e.target.value)} />
-        <select className="field" value={newFeast} onChange={(e) => setNewFeast(e.target.value)}>
-          <option value="">Εορτή: αυτόματα από το όνομα</option>
-          {FEAST_OPTIONS.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+        <Input type="text" className="bg-card" placeholder="Όνομα ναού" value={newName} onChange={(e) => setNewName(e.target.value)} />
+        <Choice
+          aria-label="Εορτή του ναού"
+          value={newFeast || 'auto'}
+          onChange={(v) => setNewFeast(v === 'auto' ? '' : v)}
+          options={[{ value: 'auto', label: 'Εορτή: αυτόματα από το όνομα' }, ...FEAST_OPTIONS.map((o) => ({ value: o.id, label: o.label }))]}
+        />
         <Button className="w-full" onClick={addCustom} disabled={!newName.trim()}>
           Προσθήκη και επιλογή
         </Button>

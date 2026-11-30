@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { IconButton, IconClose } from './ui';
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { IconButton, IconClose } from './kit';
 
 interface Props {
   title: string;
@@ -7,29 +8,26 @@ interface Props {
   children: ReactNode;
 }
 
-/** Bottom sheet στο κινητό, κεντραρισμένο παράθυρο σε μεγάλη οθόνη. */
+/** Παράθυρο shadcn/ui (Radix Dialog): φύλλο από κάτω στο κινητό, κεντραρισμένο σε μεγάλη οθόνη. */
 export function Modal({ title, onClose, children }: Props) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 pt-8 backdrop-blur-sm sm:items-center sm:p-8"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-full w-full max-w-2xl flex-col rounded-t-2xl bg-paper pb-safe shadow-2xl sm:rounded-2xl"
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        showCloseButton={false}
+        className="bottom-0 left-0 top-auto flex max-h-[calc(100dvh-2rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-b-none rounded-t-2xl bg-background p-0 pb-safe data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-4rem)] sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0"
       >
-        <div className="mx-auto mt-2 h-2 w-10 rounded-full bg-line sm:hidden" />
-        <div className="flex items-center justify-between px-4 pb-2 pt-4">
-          <h2 className="text-xl font-bold tracking-tight">{title}</h2>
-          <IconButton onClick={onClose} aria-label="Κλείσιμο">
-            <IconClose />
-          </IconButton>
+        <div className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-border sm:hidden" />
+        <div className="flex flex-none items-center justify-between gap-4 px-4 pb-2 pt-4">
+          <DialogTitle className="text-xl font-bold tracking-tight">{title}</DialogTitle>
+          <DialogDescription className="sr-only">{title}</DialogDescription>
+          <DialogClose asChild>
+            <IconButton aria-label="Κλείσιμο">
+              <IconClose />
+            </IconButton>
+          </DialogClose>
         </div>
-        <div className="overflow-y-auto px-4 pb-6 pt-1">{children}</div>
-      </div>
-    </div>
+        <div className="overflow-y-auto px-4 pb-6 pt-2">{children}</div>
+      </DialogContent>
+    </Dialog>
   );
 }
