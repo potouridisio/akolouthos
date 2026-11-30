@@ -3,6 +3,7 @@ import { eothinonName, fastFor, formatLong, startOfDay, toneName } from '../cale
 import type { NativityFastPractice } from '../calendar/fasting';
 import type { DayContext } from '../typikon';
 import { Modal } from './Modal';
+import { Button } from './ui';
 
 interface Props {
   ctx: DayContext;
@@ -12,11 +13,14 @@ interface Props {
   onChurch: () => void;
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+function Row({ label, children, action }: { label: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="border-b border-line py-4 last:border-b-0">
-      <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">{label}</p>
-      <div className="mt-1 text-sm font-semibold leading-snug">{children}</div>
+    <div className="flex items-center gap-4 border-b border-line py-4 last:border-b-0">
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">{label}</p>
+        <div className="mt-1 text-sm font-semibold leading-snug">{children}</div>
+      </div>
+      {action}
     </div>
   );
 }
@@ -35,13 +39,15 @@ export function DayInfo({ ctx, now, nativityFast, onClose, onChurch }: Props) {
         </Row>
         <Row label="Ανάγνωσμα">{ctx.lection}</Row>
         <Row label="Νηστεία">{fast.label}</Row>
-        <Row label="Ναός">
-          <div className="flex items-center justify-between gap-4">
-            <span className="min-w-0 truncate">{ctx.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</span>
-            <button type="button" onClick={onChurch} className="flex-none text-sm font-semibold text-brand">
+        <Row
+          label="Ναός"
+          action={
+            <Button onClick={onChurch} className="flex-none">
               {ctx.church ? 'Αλλαγή' : 'Επιλογή'}
-            </button>
-          </div>
+            </Button>
+          }
+        >
+          <span className="block truncate">{ctx.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</span>
         </Row>
       </div>
     </Modal>
