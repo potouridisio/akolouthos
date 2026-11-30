@@ -289,6 +289,10 @@ function vespers(items, from, to) {
     if ((items[j]?.kind === 'red' || (items[j]?.kind === 'text' && !items[j].red && items[j].text.length < 60)) && /^\(/.test(items[j].text.trim())) {
       title += ` ${M(items[j].text)}`;
       j++;
+    } else if (items[j]?.kind === 'text' && /^\(/.test((items[j].red ?? '').trim()) && items[j].text.length < 60) {
+      // Σπασμένη παραπομπή: κόκκινο «(Κεφ.» και το υπόλοιπο «ΛΑ΄, 3–16)» ως κείμενο.
+      title += ` ${M(`${items[j].red.trim()} ${items[j].text.trim()}`)}`;
+      j++;
     }
     // Παλιά μορφή: τίτλος (κόκκινο) και κείμενο στο ίδιο κομμάτι.
     const own = items[i].kind === 'text' && items[i].text.length > 80 ? items[i] : null;
