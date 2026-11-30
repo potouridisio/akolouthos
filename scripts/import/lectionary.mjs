@@ -93,8 +93,11 @@ function matchMemory(heading, month, after) {
   for (let d = after + 1; d <= 31; d++) {
     const mem = MEMORIES[`${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`]?.memory;
     if (!mem) continue;
-    const have = tokens(mem);
-    const score = [...want].filter((w) => have.has(w)).length;
+    // Σύγκριση με τη ρίζα (πρώτα 7 γράμματα): «ΜΕΤΑΜΟΡΦΩΣΙΣ» ~ «ΜΕΤΑΜΟΡΦΩΣΕΩΣ».
+    const have = new Set([...tokens(mem)].map((w) => w.slice(0, 7)));
+    // Τα προεόρτια/μεθέορτα αναφέρουν την εορτή, αλλά δεν είναι η εορτή: μικρότερη βαθμολογία.
+    const pre = /ΠΡΟΕΟΡΤ|ΜΕΘΕΟΡΤ/.test(fold(mem)) ? 0.5 : 0;
+    const score = [...want].filter((w) => have.has(w.slice(0, 7))).length - pre;
     if (score > 0 && (!best || score > best.score)) best = { d, score };
   }
   return best?.d;
