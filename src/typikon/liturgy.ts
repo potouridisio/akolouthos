@@ -151,12 +151,23 @@ export function buildLiturgy(ctx: DayContext): Service {
         ),
   );
   // Καθημερινές της Τεσσαρακοστής (Δευτέρα–Παρασκευή): δεν τελείται Θεία Λειτουργία (εκτός από εορτή).
-  const lentWeekday = ctx.period === 'lent' && ctx.weekday >= 1 && ctx.weekday <= 5 && !f.main;
+  // Επίσης: Μ. Δευτέρα–Μ. Τετάρτη (Προηγιασμένη) και Τετάρτη/Παρασκευή της Τυρινής («αλειτούργητοι»).
+  const holyWeekPresanctified = ctx.offset >= -6 && ctx.offset <= -4;
+  const cheesefareWedFri = ctx.offset === -53 || ctx.offset === -51;
+  const lentWeekday = (ctx.period === 'lent' && ctx.weekday >= 1 && ctx.weekday <= 5 && !f.main) || holyWeekPresanctified || cheesefareWedFri;
   if (lentWeekday) {
     sections.push({
       id: 'apostolos',
       title: 'Προκείμενο · Απόστολος',
-      blocks: [r('Τις καθημερινές της Τεσσαρακοστής δεν τελείται Θεία Λειτουργία· Τετάρτη και Παρασκευή η Λειτουργία των Προηγιασμένων (χωρίς Απόστολο και Ευαγγέλιο, εκτός από εορτή).')],
+      blocks: [
+        r(
+          cheesefareWedFri
+            ? 'Τετάρτη και Παρασκευή της Τυρινής δεν τελείται Θεία Λειτουργία· στις Ώρες αναγινώσκονται τα αναγνώσματα της Προφητείας.'
+            : holyWeekPresanctified
+              ? 'Τελείται η Λειτουργία των Προηγιασμένων· μετά τα αναγνώσματα του Εσπερινού αναγινώσκεται το Ευαγγέλιο της ημέρας, χωρίς Απόστολο.'
+              : 'Τις καθημερινές της Τεσσαρακοστής δεν τελείται Θεία Λειτουργία· Τετάρτη και Παρασκευή η Λειτουργία των Προηγιασμένων (χωρίς Απόστολο και Ευαγγέλιο, εκτός από εορτή).',
+        ),
+      ],
     });
   } else sections.push({ id: 'apostolos', title: 'Προκείμενο · Απόστολος', blocks: ap });
 
@@ -169,7 +180,7 @@ export function buildLiturgy(ctx: DayContext): Service {
     gb.push(v('Ευαγγέλιο', ref('Ευαγγέλιο', reads.source, reads.gospel ?? 'κατά το Αποστολοευαγγέλιο')));
   }
   gb.push(t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
-  if (!lentWeekday) sections.push({ id: 'evangelio', title: 'Ευαγγέλιο', blocks: gb });
+  if (!lentWeekday || holyWeekPresanctified) sections.push({ id: 'evangelio', title: 'Ευαγγέλιο', blocks: gb });
 
   // 9. Εκτενής
   sections.push({ id: 'ektenis', title: 'Εκτενής Ικεσία', blocks: ekteni() });
