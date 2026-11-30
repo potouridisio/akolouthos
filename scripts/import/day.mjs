@@ -87,7 +87,9 @@ export function canon(items, from, to) {
     }
     if (/^Κοντάκιον/.test(h) || /^Οίκος|^Ο Οίκος/.test(h)) {
       const k = findFrom(items, i + 1, isHymnText, to);
-      if (k > 0) {
+      // Μόνο παραπομπή («Κοντάκιον της Εορτής.»): το επόμενο κείμενο ανήκει σε άλλη θέση (π.χ. Συναξάριο).
+      const stop = findFrom(items, i + 1, (y) => /^(Συναξάριον|ΣΥΝΑΞΑΡΙΟΝ|Κοντάκιον|Ο Οίκος|Οίκος)/.test(headOf(y).replace(/s+(?=[Α-Ω]s)/g, '')) || /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.test(headOf(y)), to);
+      if (k > 0 && (stop < 0 || k < stop)) {
         extras[/^Κοντάκιον/.test(h) ? 'kontakion' : 'oikos'] = { text: M(items[k].text), ...(x.kind === 'text' && x.red ? { label: L(`${x.red} ${x.text}`) } : {}) };
         i = k;
       }
@@ -289,10 +291,11 @@ function orthros(items, from, to) {
     out.prokeimenon = { tone: M(headOf(items[pk]).replace(/^Προκείμενον\.?\s*/, '').replace(/\.$/, '')), text: M(items[pk + 1].text.trim()), verses };
   }
   // Ιδιόμελο μετά τον Ν΄ ψαλμό.
-  const idi = findFrom(items, pk >= 0 ? pk : from, (x) => /Ιδιόμελον/.test(headOf(x)) && !/Λιτήν/.test(headOf(x)), kEnd);
+  const shortHead = (x) => headOf(x) || (x?.kind === 'text' && !x.red && x.text.length < 50 ? x.text : '');
+  const idi = findFrom(items, pk >= 0 ? pk : from, (x) => /Ιδιόμελον/.test(shortHead(x)) && !/Λιτήν/.test(shortHead(x)), kEnd);
   if (idi >= 0) {
     const t = findFrom(items, idi + 1, isHymnText, kEnd);
-    if (t >= 0) out.idiomelon50 = { text: M(items[t].text), label: L(headOf(items[idi])) };
+    if (t >= 0) out.idiomelon50 = { text: M(items[t].text), label: L(shortHead(items[idi])) };
   }
   const ks = [];
   let k = findFrom(items, from, (x) => /Κάθισμα|Καθίσματα|Στιχολογ/.test(headOf(x)), kEnd);
