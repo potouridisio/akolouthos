@@ -49,6 +49,7 @@ import { ODES, type OdeNumber } from '../data/katavasiai';
 import { EOTHINA, OCTOECHOS } from '../data/octoechos';
 import { eothinonLetter, eothinonName, greekNumeral, RANK_ORDER, rankValue, toneName, WEEKDAYS } from '../calendar';
 import { lectionRef, orthrosGospel } from './lectionary';
+import { LECTIONARY } from '../data/imported';
 import { feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
 import { expandStichera, interleave, rubricVerses } from './stichera';
@@ -269,7 +270,9 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
       seasonDay(ctx)?.orthros?.kathismata?.[i] ??
       // Όταν ούτε το Μηναίο ούτε η περίοδος δίνουν: της Οκτωήχου του ήχου της εβδομάδας.
       (!sunday && tone ? octoechosWeekday(tone, ctx.weekday)?.orthros.kathismata[i] : undefined);
-    st.push(v(`Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`, kSrc, kOct ? joinHymns(kOct) : undefined));
+    // Μ. Εβδομάδα: μόνο όσα καθίσματα τυπώνει το Τριώδιο (π.χ. η Μ. Πέμπτη δεν έχει).
+    const noneInBook = holyWeekWeekday(ctx) && !kOct && Array.isArray(seasonDay(ctx)?.orthros?.kathismata) && !seasonDay(ctx)?.orthros?.kathismata?.length;
+    if (!noneInBook) st.push(v(`Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`, kSrc, kOct ? joinHymns(kOct) : undefined));
   });
   if (rankValue(f.main ?? f.saint) >= RANK_ORDER.polyeleos) {
     st.push(v('Πολυέλεος', ref('Ψαλτήριο', 'Ψαλμοί 134–135 («Δούλοι, Κύριον»)'), psalmsText([134, 135]), { note: 'Στις εορτές με πολυέλεο· σε πολλούς ναούς ψάλλονται επιλεγμένοι στίχοι με το «Αλληλούια».' }));
@@ -313,7 +316,18 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     // στο βιβλίο, η ημέρα δεν έχει (π.χ. Σάββατο του Λαζάρου, Μεσοπεντηκοστή). (Η Μ. Παρασκευή έχει τα δικά της.)
     const movableNoGospel =
       !!feast && /^m-/.test(feast.id) && ctx.offset !== -2 && !feastTexts(feast, ctx)?.orthros?.prokeimenon && !orthrosGospel(ctx);
-    if (feast && !movableNoGospel) {
+    const passion = ctx.offset === -2 ? LECTIONARY.passion : undefined;
+    if (passion?.length) {
+      // Μ. Παρασκευή: τα δώδεκα Ευαγγέλια των Παθών (διαβάζονται ανάμεσα στα αντίφωνα και στον κανόνα).
+      const ORD = ['Α΄', 'Β΄', 'Γ΄', 'Δ΄', 'Ε΄', 'ΣΤ΄', 'Ζ΄', 'Η΄', 'Θ΄', 'Ι΄', 'ΙΑ΄', 'ΙΒ΄'];
+      const g: Block[] = [];
+      passion.forEach((p, i) => {
+        g.push(t('Σοφία· ορθοί· ακούσωμεν του αγίου Ευαγγελίου. Ειρήνη πάσι.', 'D'), t('Και τω πνεύματί σου.', 'X'));
+        g.push(v(`Ευαγγέλιο ${ORD[i] ?? p.n} των Παθών · ${p.book.replace(/^Εκ του κατά /, '')} ${p.ref}`, ref('Ευαγγέλιο', 'Ευαγγέλια των Παθών', ORD[i] ?? String(p.n)), p.text));
+        g.push(t('Δόξα τη μακροθυμία σου, Κύριε, δόξα σοι.', 'X'));
+      });
+      sections.push({ id: 'evangelio', title: 'Τα δώδεκα Ευαγγέλια των Παθών', blocks: g });
+    } else if (feast && !movableNoGospel) {
       const pk = feastTexts(feast, ctx)?.orthros?.prokeimenon;
       // Μ. Εβδομάδα: προκείμενο μόνο όπου το τυπώνει το Τριώδιο (Δευτέρα–Τετάρτη ευθύς το Ευαγγέλιο).
       const skipPk = holyWeekWeekday(ctx) && !pk;
@@ -517,7 +531,10 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     const eight = rubricVerses(ft?.ainoi?.[0]?.label) === 8 && (withRepeats(ft?.ainoi)?.length ?? 0) >= 8;
     const st4 = eight
       ? expandStichera([{ label: shortName(src), count: 8, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι'), texts: texts(withRepeats(ft?.ainoi), 8) }])
-      : expandStichera([{ label: shortName(src), count: 4, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι'), texts: ainoiTexts(ft?.ainoi) }]);
+      : /^m-/.test(src.id) && (withRepeats(ft?.ainoi)?.length ?? 0) > 0 && (withRepeats(ft?.ainoi)?.length ?? 0) < 4
+        ? // Ημέρα του Τριωδίου με λιγότερα στιχηρά (μαζί με τα «δις») από 4: όσα τυπώνει το βιβλίο (π.χ. Μ. Τρίτη).
+          expandStichera([{ label: shortName(src), count: withRepeats(ft?.ainoi)!.length, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι'), texts: texts(withRepeats(ft?.ainoi)) }])
+        : expandStichera([{ label: shortName(src), count: 4, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι'), texts: ainoiTexts(ft?.ainoi) }]);
     ainoi.push(r(eight ? 'Εις στίχους η΄.' : 'Εις στίχους δ΄.'), ...interleave(eight ? [...AINOI_VERSES, ...AINOI_SUNDAY_VERSES] : AINOI_VERSES, st4));
     const single = !ft?.ainoiDoxastikon !== !ft?.ainoiTheotokion ? (ft?.ainoiTheotokion ?? ft?.ainoiDoxastikon) : undefined;
     if (single) {

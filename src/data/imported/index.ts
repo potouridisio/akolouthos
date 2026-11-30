@@ -240,6 +240,8 @@ export const LECTIONARY = lectionaryJson as unknown as {
   tones: Record<string, { prokeimenon?: VerseBlock; alleluia?: VerseBlock }>;
   /** Των καθημερινών (1 = Δευτέρα των Ασωμάτων … 6 = Σάββατο νεκρώσιμον). */
   weekdays: Record<string, { name: string; prokeimenon?: VerseBlock; alleluia?: VerseBlock; koinonikon?: string }>;
+  /** Τα δώδεκα Ευαγγέλια των Παθών (Όρθρος της Μ. Παρασκευής), με τη σειρά τους. */
+  passion?: { n: number; book: string; ref: string; text: string }[];
 };
 
 // ───────────── Ψαλτήριο (λειτουργικό) ─────────────

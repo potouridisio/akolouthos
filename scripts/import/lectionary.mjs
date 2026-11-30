@@ -328,7 +328,12 @@ function parseBook(file, kind) {
       if (kind === 'gospel' && /^ΕΚ ΤΟΥ ΚΑΤΑ/.test(h)) {
         let j = i + 1;
         let ref = '';
-        if (ps[j]?.headOnly && /[0-9]/.test(ps[j].red) && !/^[Α-Ω]{4}/.test(fold(ps[j].red))) ref = ps[j++].red;
+        // Σύνθετη περικοπή σε πολλά κελιά («κστ΄ 2 – 20, Ἰω.» | «ιγ΄ 3 – 17, Ματθ.» | …): όσο η παραπομπή
+        // τελειώνει με όνομα βιβλίου, συνεχίζεται στο επόμενο.
+        while (ps[j]?.headOnly && /[0-9]/.test(ps[j].red) && !/^[Α-Ω]{4}/.test(fold(ps[j].red))) {
+          ref = ref ? `${ref} ${ps[j++].red.trim()}` : ps[j++].red.trim();
+          if (!/,\s*[^\s,]+\.$/.test(ref)) break;
+        }
         const body = ps[j] && !ps[j].headOnly ? M(ps[j].text) : '';
         push({ book: M(p.red.replace(/\.$/, '')), ref: M(ref), text: body });
         i = body ? j : j - 1;
@@ -401,6 +406,40 @@ function parseBook(file, kind) {
 }
 
 const gospel = parseBook(`${CACHE}/bogosluzhebnoe-evangelie-na-grecheskom-jazyke.html`, 'gospel');
+
+/**
+ * Τα δώδεκα Ευαγγέλια των Παθών (Όρθρος της Μ. Παρασκευής), με τη σειρά τους: «ΕΥΑΓΓΕΛΙΟΝ ΠΡΩΤΟΝ» … «ΔΩΔΕΚΑΤΟΝ»,
+ * βιβλίο, παραπομπή και κείμενο (οι αριθμοί στίχων αφαιρούνται· σταματά στην επόμενη κεφαλαία επικεφαλίδα).
+ */
+function passionGospels(file) {
+  const cells = readFileSync(file, 'utf8')
+    .replace(/<script[\s\S]*?<\/script>/g, '')
+    .replace(/<[^>]+>/g, ' | ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .split('|')
+    .map((c) => c.trim())
+    .filter(Boolean);
+  const ORD = ['ΠΡΩΤΟΝ', 'ΔΕΥΤΕΡΟΝ', 'ΤΡΙΤΟΝ', 'ΤΕΤΑΡΤΟΝ', 'ΠΕΜΠΤΟΝ', 'ΕΚΤΟΝ', 'ΕΒΔΟΜΟΝ', 'ΟΓΔΟΟΝ', 'ΕΝΑΤΟΝ', 'ΔΕΚΑΤΟΝ', 'ΕΝΔΕΚΑΤΟΝ', 'ΔΩΔΕΚΑΤΟΝ'];
+  const out = [];
+  for (const w of ORD) {
+    const i = cells.findIndex((c) => c === `ΕΥΑΓΓΕΛΙΟΝ ${w}`);
+    if (i < 0) return [];
+    const book = M(cells[i + 1]);
+    const ref = M(cells[i + 2]);
+    const verses = [];
+    for (let j = i + 3; j < cells.length; j++) {
+      const c = cells[j];
+      if (/^ΕΥΑΓΓΕΛΙΟΝ |^Τ[ῌΗ] [Α-ΩἈ-Ὧ]|^[Α-ΩἈ-Ὧ΄ ]{8,}$/.test(c)) break;
+      if (/^\d+$/.test(c)) continue;
+      verses.push(c);
+    }
+    out.push({ n: out.length + 1, book, ref, text: M(verses.join(' ')) });
+  }
+  return out;
+}
+const passion = passionGospels(`${CACHE}/bogosluzhebnoe-evangelie-na-grecheskom-jazyke.html`);
+console.log(`Ευαγγέλια των Παθών: ${passion.length}`, passion.map((p) => `${p.n}:${p.ref}:${p.text.length}`).join(' '));
 const apostle = parseBook(`${CACHE}/bogosluzhebnyj-apostol-na-grecheskom-jazyke.html`, 'apostle');
 
 writeFileSync(
@@ -416,6 +455,7 @@ writeFileSync(
     tones: apostle.tones,
     weekdays: apostle.weekdays,
     sundayKoinonikon: apostle.sundayKoinonikon,
+    passion,
   }),
 );
 
