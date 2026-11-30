@@ -3,8 +3,9 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const TOP = [139, 108, 255];
-const BOTTOM = [75, 47, 217];
+const TOP = [125, 92, 255];
+const BOTTOM = [61, 32, 196];
+const SHADOW = [30, 14, 110];
 const WHITE = [255, 255, 255];
 
 function crc32(buf) {
@@ -57,12 +58,13 @@ function png(size, pixel) {
 
 /** Ακόλουθος: μονόγραμμα «Α» που η κορυφή του γίνεται σταυρός, σε διαβάθμιση βιολετί (όπως το public/icon.svg). */
 const STROKES = [
-  [0.23, 0.84, 0.5, 0.4],
-  [0.5, 0.4, 0.77, 0.84],
-  [0.34, 0.69, 0.66, 0.69],
-  [0.5, 0.28, 0.5, 0.09],
-  [0.42, 0.165, 0.58, 0.165],
+  [0.23, 0.85, 0.5, 0.43],
+  [0.5, 0.43, 0.77, 0.85],
+  [0.335, 0.7, 0.665, 0.7],
+  [0.5, 0.09, 0.5, 0.29],
+  [0.42, 0.175, 0.58, 0.175],
 ];
+const W = 0.0425; // μισό πάχος γραμμής (8.5 / 100 / 2)
 /** Απόσταση σημείου από ευθύγραμμο τμήμα. */
 function segDist(x, y, [x1, y1, x2, y2]) {
   const dx = x2 - x1;
@@ -83,10 +85,18 @@ function draw(pad, rounded) {
     const s = 1 - 2 * pad;
     const x = (u - pad) / s;
     const y = (v - pad) / s;
-    const d = Math.min(...STROKES.map((seg) => segDist(x, y, seg)));
-    const bg = mix(TOP, BOTTOM, (u + v) / 2);
-    // Ομαλές άκρες (antialiasing) στο πάχος της γραμμής (0.0375).
-    const t = Math.max(0, Math.min(1, (0.0375 - d) / 0.004 + 0.5));
+    const dist = (yy) => Math.min(...STROKES.map((seg) => segDist(x, yy, seg)));
+    const d = dist(y);
+    // Φόντο: διαβάθμιση και φωτεινή ανταύγεια επάνω αριστερά.
+    let bg = mix(TOP, BOTTOM, (u + v) / 2);
+    const shine = Math.max(0, 1 - Math.hypot(u - 0.2, v - 0.12) / 0.75) * 0.22;
+    bg = mix(bg, WHITE, shine);
+    // Απαλή σκιά κάτω από το γράμμα (μετατοπισμένη προς τα κάτω).
+    const ds = dist(y - 0.025);
+    const sh = Math.max(0, Math.min(1, (W + 0.035 - ds) / 0.035)) * 0.35;
+    bg = mix(bg, SHADOW, sh);
+    // Η γραμμή με ομαλές άκρες.
+    const t = Math.max(0, Math.min(1, (W - d) / 0.004 + 0.5));
     return [...mix(bg, WHITE, t), 255];
   };
 }

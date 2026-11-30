@@ -211,22 +211,27 @@ export function FieldLabel({ label, children }: { label: string; children: React
   );
 }
 
-/** Λογότυπο του «Ακολούθου»: μονόγραμμα «Α» που η κορυφή του γίνεται σταυρός (ίδιο με το public/icon.svg). */
+/** Λογότυπο του «Ακολούθου»: μονόγραμμα «Α» με σταυρό από πάνω (ίδιο με το public/icon.svg). */
 export function Logo({ className = 'size-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} aria-hidden="true">
       <defs>
         <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#8b6cff" />
-          <stop offset="1" stopColor="#4b2fd9" />
+          <stop offset="0" stopColor="#7d5cff" />
+          <stop offset="1" stopColor="#3d20c4" />
         </linearGradient>
+        <radialGradient id="logo-shine" cx="0.2" cy="0.12" r="0.75">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.22" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
       </defs>
       <rect width="100" height="100" rx="24" fill="url(#logo-bg)" />
-      <g fill="none" stroke="#ffffff" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M23 84 L50 40 L77 84" />
-        <path d="M34 69 H66" />
-        <path d="M50 28 V9" />
-        <path d="M42 16.5 H58" />
+      <rect width="100" height="100" rx="24" fill="url(#logo-shine)" />
+      <g fill="none" stroke="#ffffff" strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M23 85 L50 43 L77 85" />
+        <path d="M33.5 70 H66.5" />
+        <path d="M50 9 V29" />
+        <path d="M42 17.5 H58" />
       </g>
     </svg>
   );
