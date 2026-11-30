@@ -33,7 +33,16 @@ export const texts = (hs: ImportedHymn[] | undefined, n?: number): string[] | un
   return (n ? hs.slice(0, n) : hs).map((h) => h.text);
 };
 
-export const joined = (hs: ImportedHymn[] | undefined): string | undefined => (hs && hs.length ? joinHymns(hs) : undefined);
+/** Όπου το βιβλίο σημειώνει «(δις)» ή «(τρις)» σε ένα στιχηρό, αυτό ψάλλεται δύο ή τρεις φορές. */
+export function withRepeats(hs: ImportedHymn[] | undefined): ImportedHymn[] | undefined {
+  if (!hs) return hs;
+  return hs.flatMap((h) => {
+    const k = /\(\s*τρ[ιί]ς\s*\)/i.test(h.label ?? '') ? 3 : /\(\s*δ[ιί]ς\s*\)/i.test(h.label ?? '') ? 2 : 1;
+    return Array.from({ length: k }, () => h);
+  });
+}
+
+export const joined =(hs: ImportedHymn[] | undefined): string | undefined => (hs && hs.length ? joinHymns(hs) : undefined);
 
 /** Ωδή n ενός κανόνα (ή undefined). */
 export function odeHymns(canon: ImportedOde[] | undefined, n: number): ImportedHymn[] | undefined {

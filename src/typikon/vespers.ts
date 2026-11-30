@@ -28,8 +28,14 @@ import { eveName, feastRef, menaionRef, ref, seasonRef, shortName, type DayConte
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
-import { apostichaTexts, feastTexts, joined, menaionDay, seasonDay, texts } from './sources';
-import { kathismaText, octoechosSunday, octoechosWeekday } from '../data/imported';
+import { apostichaTexts, feastTexts, joined, menaionDay, seasonDay, texts, withRepeats } from './sources';
+import { kathismaText, octoechosSunday, octoechosWeekday, type ImportedHymn } from '../data/imported';
+
+/** Στιχηρά του βιβλίου σε n θέσεις: με τα «(δις)/(τρις)» του, αλλιώς επανάληψη ώστε να γεμίσουν. */
+function fillSlots(hs: ImportedHymn[] | undefined, n: number): string[] | undefined {
+  const rep = withRepeats(hs);
+  return repeatToFill(texts(rep && rep.length <= n ? rep : hs, n), n);
+}
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
 export const KEKRAGARION_TITLE = 'Ψαλμοί 140, 141';
@@ -77,7 +83,7 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
   if (ctx.despotic && f.main) {
     const fst = feastTexts(f.main, ctx)?.vespers?.stichera;
     const n = rubricVerses(fst?.[0]?.label) ?? 8;
-    return [{ label: 'της εορτής', count: n, ref: feastRef(f.main, ctx, ...place), texts: repeatToFill(texts(fst, n), n) }];
+    return [{ label: 'της εορτής', count: n, ref: feastRef(f.main, ctx, ...place), texts: fillSlots(fst, n) }];
   }
   if (ctx.isSunday) {
     const tone = ctx.tone;
@@ -98,11 +104,11 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
   const fromBook = rubricVerses(st?.[0]?.label);
   if (top >= RANK_ORDER.polyeleos || f.main) {
     const n = fromBook ?? 8;
-    return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: repeatToFill(texts(st, n), n) }];
+    return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: fillSlots(st, n) }];
   }
   if (top >= RANK_ORDER.doxology) {
     const n = fromBook ?? 6;
-    return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: repeatToFill(texts(st, n), n) }];
+    return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: fillSlots(st, n) }];
   }
   const seasonLabel = ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : ctx.period === 'pentecostarion' ? 'του Πεντηκοσταρίου' : 'του Τριωδίου';
   return [
