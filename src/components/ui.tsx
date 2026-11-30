@@ -177,13 +177,13 @@ export function Switch({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-1">
+    <label className="flex min-h-10 cursor-pointer items-center justify-between gap-4 py-1">
       <span className="text-sm">
         {label}
         {hint && <span className="mt-0.5 block text-xs text-ink-soft">{hint}</span>}
       </span>
       <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span className="relative h-8 w-12 flex-none rounded-full bg-line transition duration-200 ease-out peer-checked:bg-byz peer-focus-visible:ring-2 peer-focus-visible:ring-gold-line after:absolute after:left-1 after:top-1 after:size-6 after:rounded-full after:bg-white after:shadow-sm after:transition after:duration-200 after:ease-out peer-checked:after:translate-x-4" />
+      <span className="relative h-6 w-10 flex-none rounded-full bg-line transition duration-200 ease-out peer-checked:bg-byz peer-focus-visible:ring-2 peer-focus-visible:ring-gold-line after:absolute after:left-1 after:top-1 after:size-4 after:rounded-full after:bg-white after:shadow-sm after:transition after:duration-200 after:ease-out peer-checked:after:translate-x-4" />
     </label>
   );
 }

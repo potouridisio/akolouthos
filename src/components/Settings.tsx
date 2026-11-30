@@ -21,7 +21,9 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
       <Card title="Ναός">
         <div className="flex items-center justify-between gap-4">
           <p className="min-w-0 truncate text-sm font-semibold">{settings.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</p>
-          <Button onClick={onChurch}>{settings.church ? 'Αλλαγή' : 'Επιλογή'}</Button>
+          <button type="button" onClick={onChurch} className="flex-none text-sm font-semibold text-brand">
+            {settings.church ? 'Αλλαγή' : 'Επιλογή'}
+          </button>
         </div>
         <Hint>Ο ναός ορίζει το απολυτίκιο και το κοντάκιο του Ναού και την εορτή του.</Hint>
       </Card>

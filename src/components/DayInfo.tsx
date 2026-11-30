@@ -3,7 +3,6 @@ import { eothinonName, fastFor, formatLong, startOfDay, toneName } from '../cale
 import type { NativityFastPractice } from '../calendar/fasting';
 import type { DayContext } from '../typikon';
 import { Modal } from './Modal';
-import { Button } from './ui';
 
 interface Props {
   ctx: DayContext;
@@ -39,7 +38,9 @@ export function DayInfo({ ctx, now, nativityFast, onClose, onChurch }: Props) {
         <Row label="Ναός">
           <div className="flex items-center justify-between gap-4">
             <span className="min-w-0 truncate">{ctx.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</span>
-            <Button onClick={onChurch}>{ctx.church ? 'Αλλαγή' : 'Επιλογή'}</Button>
+            <button type="button" onClick={onChurch} className="flex-none text-sm font-semibold text-brand">
+              {ctx.church ? 'Αλλαγή' : 'Επιλογή'}
+            </button>
           </div>
         </Row>
       </div>
