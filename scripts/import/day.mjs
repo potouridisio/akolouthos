@@ -473,17 +473,42 @@ export function parseDay(rawItems, title = '', { preferFirst = false } = {}) {
  * «Εις το, Εξαιρέτως» (αντί του «Άξιόν εστιν») και κοινωνικό· στη μορφή «[[ετικέτα]] κείμενο».
  */
 function liturgyPart(items, from) {
-  const start = findFrom(items, from, (x) => /^Εις την Λειτουργίαν|^Αντίφωνον Α΄/.test(headOf(x)), items.length);
+  // (Πολυτονικές πηγές, π.χ. Τριώδιο: «ΕΙΣ ΤΗΝ ΛΕΙΤΟΥΡΓΙΑΝ», «Ἀντίφωνον α΄»· και αραιωμένα γράμματα «Ε ι σ ο δ ι κ ο ν».)
+  const H = (x) => M(headOf(x));
+  const compact = (x) => H(x).replace(/\s+/g, '');
+  const isEis = (x) => /Εισοδικόν/i.test(compact(x));
+  const start = findFrom(items, from, (x) => /^Εις την Λειτουργίαν|^Αντίφωνον (Α|α)΄/i.test(H(x)), items.length);
   if (start < 0) return null;
   const out = {};
+  // Συμπτυγμένη μορφή (π.χ. Μεταμόρφωση): όλες οι επικεφαλίδες («Αντίφωνον Α΄ Στίχος α΄ … Εισοδικόν») σε ένα
+  // κόκκινο και όλο το κείμενο σε ένα κομμάτι. Εισοδικό: οι δύο τελευταίες προτάσεις, όταν η τελευταία είναι το
+  // «Σώσον ημάς…»· τα υπόλοιπα, αντίφωνα.
+  const merged = findFrom(items, start, (x) => x.kind === 'text' && /Αντίφωνον/i.test(H(x)) && /Εισοδικόν\s*$/i.test(compact(x)), items.length);
+  if (merged >= 0 && merged - start < 5) {
+    const sentences = M(items[merged].text.trim()).split(/(?<=[.;·])\s*(?=\p{Lu})/u);
+    const last = sentences.length >= 2 && /^Σώσον ημάς/.test(sentences[sentences.length - 1]);
+    out.antiphons = `[[Αντίφωνα]]\n${(last ? sentences.slice(0, -2) : sentences).join(' ')}`;
+    if (last) out.eisodikon = sentences.slice(-2).join('\n');
+  }
   const antiphons = [];
+  let eisAt = -1;
   let i = start;
   for (; i < items.length; i++) {
-    const h = headOf(items[i]);
-    if (/^Εισοδικόν|^Κοινωνικόν|^Εις το,? Εξαιρέτως/.test(h)) break;
-    const a = /^Αντίφωνον (Α|Β|Γ)΄/.exec(h);
+    const h = H(items[i]);
+    if (/^Κοινωνικόν|^Εις το,? Εξαιρέτως/i.test(h)) break;
+    if (isEis(items[i])) {
+      // Ο τελευταίος στίχος του Γ΄ αντιφώνου μπορεί να είναι στο ίδιο κομμάτι με την επικεφαλίδα.
+      if (items[i].kind === 'text' && /^Στ[ιί]χ/.test(h) && antiphons.length) antiphons.push(`Στίχ. ${M(items[i].text.trim())}`);
+      eisAt = i;
+      break;
+    }
+    const a = /Αντίφωνον (Α|Β|Γ)΄/i.exec(h);
     if (a) {
-      antiphons.push(`[[${L(h.replace(/\.$/, ''))}]]`);
+      antiphons.push(`[[Αντίφωνο ${a[1].toUpperCase()}΄]]`);
+      if (items[i].kind === 'text' && /^Στ[ιί]χ/.test(h)) {
+        // «Στίχ. δ΄. Αντίφωνον Γ΄» με κείμενο: ο στίχος ανήκει στο προηγούμενο αντίφωνο.
+        antiphons.splice(antiphons.length - 1, 0, `Στίχ. ${M(items[i].text.trim())}`);
+      }
       continue;
     }
     const x = items[i];
@@ -491,26 +516,30 @@ function liturgyPart(items, from) {
     if (isVerse(x)) antiphons.push(`Στίχ. ${M(x.text.trim())}`);
     else if (x.text.length > 15) antiphons.push(M(x.text.trim()));
   }
-  if (antiphons.length > 1) out.antiphons = antiphons.join('\n');
-  const after = (re) => {
-    const k = findFrom(items, start, (x) => re.test(headOf(x)), items.length);
+  if (antiphons.length > 1 && !out.antiphons) out.antiphons = antiphons.join('\n');
+  // Επικεφαλίδα άλλης ενότητας: πριν από αυτήν δεν βρέθηκε κείμενο της ζητούμενης.
+  const SECTION = /^(Κοινωνικόν|Εις το,? Εξαιρέτως|Αντίφωνον|Εισοδικόν|Απολυτ[ιί]κ|Κοντάκιον|Ο Απόστολος|Αλληλούια|Ευαγγέλιον|Προκείμενον|ΕΙΣ |ΕΝ ΤΩ)/i;
+  const after = (k) => {
     if (k < 0) return null;
     const lines = [];
     for (let j = k + 1; j < items.length && lines.length < 3; j++) {
       const y = items[j];
-      if (y.kind !== 'text' || (y.red && !isVerse(y))) {
+      // (Κείμενο με κόκκινο «Ήχος…» μπροστά: είναι το ίδιο το εισοδικό/κοινωνικό.)
+      if (y.kind !== 'text' || (y.red && !isVerse(y) && !/^Ήχος/.test(M(y.red)))) {
         if (lines.length) break;
+        // Πριν από το κείμενο: ήχος, προσόμοιο κ.λπ. επιτρέπονται· νέα ενότητα όχι.
+        if (SECTION.test(M(headOf(y)))) break;
         continue;
       }
       lines.push(M(y.text.trim()));
     }
     return lines.length ? lines : null;
   };
-  const eis = after(/^Εισοδικόν/);
-  if (eis) out.eisodikon = eis.slice(0, 2).join('\n');
-  const ex = after(/^Εις το,? Εξαιρέτως/);
+  const eis = after(eisAt >= 0 ? eisAt : findFrom(items, start, isEis, items.length));
+  if (eis && !out.eisodikon) out.eisodikon = eis.slice(0, 2).join('\n');
+  const ex = after(findFrom(items, start, (x) => /^Εις το,? Εξαιρέτως/i.test(H(x)), items.length));
   if (ex) out.axion = ex.join('\n');
-  const kn = after(/^Κοινωνικόν/);
+  const kn = after(findFrom(items, start, (x) => /^Κοινωνικόν/i.test(H(x)), items.length));
   if (kn) out.koinonikon = kn[0];
   return Object.keys(out).length ? out : null;
 }
