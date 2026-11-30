@@ -562,10 +562,14 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     const woTh = !ctx.festal ? wo?.orthros.apostichaTheotokion : undefined;
     const apSrc = f.main ?? f.afterfeast?.feast ?? f.saint;
     const menTh = (apSrc ? feastTexts(apSrc, ctx) : (seasonDay(ctx) ?? menaionDay(ctx)))?.orthros?.apostichaTheotokion?.text ?? seasonDay(ctx)?.orthros?.apostichaTheotokion?.text;
+    // Το βιβλίο της ημέρας δεν δίνει θεοτοκίο: της Οκτωήχου (της ημέρας ή «του τυχόντος ήχου»).
+    const octoTh = !woTh && !menTh
+      ? wo?.orthros.apostichaTheotokion ?? (ctx.tone && !ctx.isSunday ? octoechosWeekday(ctx.tone, ctx.weekday)?.orthros.apostichaTheotokion : undefined)
+      : undefined;
     dx.push(
       t(DOXA_KAI_NYN, 'X'),
-      woTh
-        ? v('Θεοτοκίο', seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο'), woTh)
+      woTh || octoTh
+        ? v('Θεοτοκίο', seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο'), woTh ?? octoTh)
         : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο'), menTh),
     );
     }

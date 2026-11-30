@@ -171,10 +171,12 @@ const headOrShort = (x) => (x?.kind === 'text' && x.red && x.text.length < 45 &&
 function doxaKaiNyn(items, from, to) {
   const out = {};
   let i = from;
+  // «Της εορτής» μετά από δοξαστικό (μεθέορτα/προεόρτια): στη θέση του «Και νυν».
+  let feastSlot = false;
   while (i < to) {
     const x = items[i];
     const h = headOrShort(x);
-    if (!h || (!isDoxa(h) && !isKaiNyn(h) && !/^Θεοτοκίον/.test(h))) break;
+    if (!h || (!feastSlot && !isDoxa(h) && !isKaiNyn(h) && !/^Θεοτοκίον/.test(h))) break;
     // «Δόξα…» και αμέσως «Και νυν…» χωρίς ύμνο ανάμεσα: ενωμένο, ο ύμνος είναι το θεοτοκίο.
     const nextHead = findFrom(items, i + 1, (y) => headOf(y) !== '' || isHymnText(y), to);
     const doxaThenKaiNyn = isDoxa(h) && !/Κα[ιί] ν[υύ]ν/.test(h) && nextHead >= 0 && !isHymnText(items[nextHead]) && isKaiNyn(headOrShort(items[nextHead]));
@@ -186,7 +188,7 @@ function doxaKaiNyn(items, from, to) {
     const toneSrc = [x.red ?? '', headOf(x), ...items.slice(i + 1, k).map((y) => headOf(y))].map((s) => M(s)).find((s) => /Ήχος\s+\S/.test(s));
     const tone = toneSrc ? /Ήχος\s+((?:πλ\.?\s*)?[αβγδ]΄|βαρύς|βαρύ)/i.exec(toneSrc)?.[1] : undefined;
     const hymn = { text: M(items[k].text), label: L(lab), ...(tone ? { tone } : {}) };
-    if (both || isKaiNyn(h) || /^Θεοτοκίον/.test(h)) out.theotokion = hymn;
+    if (both || feastSlot || isKaiNyn(h) || /^Θεοτοκίον/.test(h)) out.theotokion = hymn;
     else out.doxastikon = hymn;
     i = k + 1;
     // Επόμενο «Και νυν» μετά από δοξαστικό
@@ -195,6 +197,11 @@ function doxaKaiNyn(items, from, to) {
       // (και «Δόξα… Και νυν…» μετά από «Δοξαστικόν»: το θεοτοκίο/δογματικό που ακολουθεί)
       const hn = n >= 0 ? headOrShort(items[n]) : '';
       if (n >= 0 && (isKaiNyn(hn) || /^Θεοτοκίον/.test(headOf(items[n])) || (/^Δοξαστικ/.test(h) && isDoxa(hn) && /Κα[ιί] ν[υύ]ν/.test(hn)))) {
+        i = n;
+        continue;
+      }
+      if (n >= 0 && /^[Ττ]ης [Εε]ορτής/.test(M(headOf(items[n])))) {
+        feastSlot = true;
         i = n;
         continue;
       }

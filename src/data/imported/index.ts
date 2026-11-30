@@ -168,6 +168,23 @@ export function seasonTexts(offset: number | '1-george'): DayTexts | null {
   return null;
 }
 
+/**
+ * «Και νυν» που στο βιβλίο είναι «Της εορτής» (μεθέορτα/προεόρτια) και όχι θεοτοκίο: τα κείμενά τους,
+ * ώστε η ετικέτα του μέρους να λέει «Της εορτής».
+ */
+export const FEAST_KAI_NYN: ReadonlySet<string> = (() => {
+  const out = new Set<string>();
+  for (const book of [IMPORTED_MENAION, IMPORTED_TRIODION, IMPORTED_PENTECOSTARION])
+    for (const day of Object.values(book.days))
+      for (const svc of Object.values(day ?? {}))
+        if (svc && typeof svc === 'object')
+          for (const [k, h] of Object.entries(svc as Record<string, unknown>)) {
+            const hymn = h as { text?: string; label?: string } | undefined;
+            if (k.endsWith('Theotokion') && hymn?.text && /εορτ/i.test(hymn.label ?? '')) out.add(hymn.text);
+          }
+  return out;
+})();
+
 /** Μηναίο κατά «MM-DD». */
 export function menaionTexts(key: string): DayTexts | null {
   return IMPORTED_MENAION.days[key] ?? null;

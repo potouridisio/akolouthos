@@ -7,6 +7,7 @@ import { buildLiturgy } from './liturgy';
 import { buildCompline } from './compline';
 import { buildParaklesis, type ParaklesisKind } from './paraklesis';
 import { inRangeMMDD } from '../calendar';
+import { FEAST_KAI_NYN } from '../data/imported';
 
 export * from './context';
 export * from './hymns';
@@ -67,6 +68,18 @@ export interface ServiceOptions extends BuildOptions {
 }
 
 export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOptions = {}): Service {
+  return relabelFeastKaiNyn(buildServiceRaw(id, ctx, opts));
+}
+
+/** Το «Και νυν» που το βιβλίο ορίζει «Της εορτής» δεν είναι θεοτοκίο: διορθώνεται η ετικέτα. */
+function relabelFeastKaiNyn(s: Service): Service {
+  for (const sec of s.sections)
+    for (const b of sec.blocks)
+      if (b.kind === 'var' && b.text && b.label.startsWith('Θεοτοκίο') && FEAST_KAI_NYN.has(b.text)) b.label = 'Της εορτής';
+  return s;
+}
+
+function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): Service {
   switch (id) {
     case 'vespers':
       return buildVespers(ctx);
