@@ -440,8 +440,10 @@ export function buildVespers(ctx: DayContext): Service {
     ]);
     ap.push(...interleave(APOSTICHA_VERSES_WEEKDAY, st, false));
   }
-  const apDoxa = dayTexts?.vespers?.apostichaDoxastikon ?? (!doxSource ? seasonTexts?.vespers?.apostichaDoxastikon : undefined);
-  const apTheoInBook = dayTexts?.vespers?.apostichaTheotokion;
+  // Μεθέορτα/απόδοση (σταθερής εορτής): δοξαστικό και θεοτοκίο των Αποστίχων τα τυπώνει το Μηναίο της ημέρας.
+  const afterDay = !f.main && doxSource && doxSource === afterfeastOf(ctx) && !/^m-/.test(doxSource.id) ? menaionDay(ctx)?.vespers : undefined;
+  const apDoxa = afterDay?.apostichaDoxastikon ?? dayTexts?.vespers?.apostichaDoxastikon ?? (!doxSource ? seasonTexts?.vespers?.apostichaDoxastikon : undefined);
+  const apTheoInBook = afterDay?.apostichaTheotokion ?? dayTexts?.vespers?.apostichaTheotokion;
   const combinedDoxa = !!apDoxa && !apTheoInBook && !isSatEve && ctx.festal && !!(f.main || afterfeastOf(ctx));
   if (combinedDoxa) {
     // Εορτή: μόνο δοξαστικό στο βιβλίο → ενωμένο «Δόξα… Και νυν…» με αυτό, χωρίς θεοτοκίο.
@@ -474,7 +476,7 @@ export function buildVespers(ctx: DayContext): Service {
         // Απόστιχα «κατά τον τυχόντα ήχον»: και το θεοτοκίο τους από την Οκτώηχο.
         // (Μόνο χωρίς δοξαστικό στο βιβλίο: αλλιώς το θεοτοκίο ακολουθεί τον ήχο του δοξαστικού.)
         (octoTheotokion ?? undefined)
-      : (dayTexts?.vespers?.apostichaTheotokion?.text ?? undefined);
+      : (apTheoInBook?.text ?? undefined);
   // Το βιβλίο δίνει δοξαστικό χωρίς θεοτοκίο: της Οκτωήχου, στον ήχο του δοξαστικού.
   const apByTone = !combinedDoxa && !apTheotokion && !isSatEve ? octoTheotokionOfTone(apDoxa?.tone, ctx, 'aposticha') : undefined;
   if (apByTone) {

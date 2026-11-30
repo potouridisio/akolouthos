@@ -200,7 +200,7 @@ function doxaKaiNyn(items, from, to) {
   return out;
 }
 
-const STOP_VESPERS = /^(Δόξα|Δοξαστικ|Κα[ιί] ν[υύ]ν|Θεοτοκίον|Είσοδος|Προκείμενον|Απόστι[χκ]α|Εις τ[οό]ν Στίχον|Απολυτ[ιί]κ[ιί]ο[νv]|Εις τ[ηή]ν Λιτήν|.*Ανάγνωσμα)/;
+const STOP_VESPERS = /^(Δόξα|Δοξαστικ|Κα[ιί] ν[υύ]ν|Θεοτοκίον|Είσοδος|Προκείμενον|Απ[οό]στι[χκ]α|Εις τ[οό]ν Στίχον|Απολυτ[ιί]κ[ιί]ο[νv]|Εις τ[ηή]ν Λιτήν|.*Ανάγνωσμα)/;
 
 function vespers(items, from, to) {
   const out = {};
@@ -212,7 +212,7 @@ function vespers(items, from, to) {
   out.stichera = hymns(items, s, end);
   if (d >= 0) Object.assign(out, prefix('stichera', doxaKaiNyn(items, d, to)));
   // Απόστιχα
-  const a = findFrom(items, end, (x) => /^(Τα )?Απόστι[χκ]α|^Εις τ[αά] Απόστι[χκ]α|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
+  const a = findFrom(items, end, (x) => /^(Τα )?Απ[οό]στι[χκ]α|^Εις τ[αά] Απ[οό]στι[χκ]α|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
   // Χωρίς επικεφαλίδα (Πεντηκοστάριο): τα απόστιχα αρχίζουν μετά το Προκείμενο και τους στίχους του.
   let aStart = a >= 0 ? a + 1 : -1;
   if (a < 0) {
@@ -255,7 +255,7 @@ function vespers(items, from, to) {
   // Λιτή: ιδιόμελα έως τα Απόστιχα, με δοξαστικό/θεοτοκίο.
   const l = findFrom(items, from, (x) => /Εις τ[ηή]ν Λιτήν/.test(headOf(x)), to);
   if (l >= 0) {
-    const le = findFrom(items, l + 1, (x) => /^(Τα )?Απόστι[χκ]α|^Εις τ[αά] Απόστι[χκ]α|^Εις τ[οό]ν Στίχον|^Απολυτ[ιί]κ[ιί]ο[νv]/.test(headOf(x)), to);
+    const le = findFrom(items, l + 1, (x) => /^(Τα )?Απ[οό]στι[χκ]α|^Εις τ[αά] Απ[οό]στι[χκ]α|^Εις τ[οό]ν Στίχον|^Απολυτ[ιί]κ[ιί]ο[νv]/.test(headOf(x)), to);
     const ld = findFrom(items, l + 1, (x) => isDoxa(headOf(x)) || isKaiNyn(headOf(x)), le < 0 ? to : le);
     const lity = hymns(items, l, ld < 0 ? (le < 0 ? to : le) : ld);
     if (lity.length) out.lity = lity;
@@ -292,7 +292,7 @@ function prefix(p, o) {
 
 // Αρχή κανόνα: «Κανών» ή οποιαδήποτε ωδή (τα τριώδια της Τεσσαρακοστής δεν αρχίζουν από την α΄).
 const CANON_START = (h) => /^(Ο )?(πρώτος |δεύτερος |τρίτος )?Κανών|^Κανών|^Τριώδιον|^Διώδιον|^Τετραώδιον|Ωδή (?:στ|[αβγδεςϛϚζηθ])΄/.test(h);
-const CANON_END = /Εξαποστειλάρι|Φωταγωγικ|Εις τους Αίνους|Εις τούς Αίνους|^Αίνοι|^(Τα )?Απόστι[χκ]α|Δοξολογία/;
+const CANON_END = /Εξαποστειλάρι|Φωταγωγικ|Εις τους Αίνους|Εις τούς Αίνους|^Αίνοι|^(Τα )?Απ[οό]στι[χκ]α|Δοξολογία/;
 
 function orthros(items, from, to) {
   const out = {};
@@ -340,7 +340,7 @@ function orthros(items, from, to) {
   // Αίνοι: «Εις τους Αίνους» ή (Πεντηκοστάριο) κατευθείαν «Στιχηρά Αναστάσιμα» μετά το εξαποστειλάριο.
   const ai = findFrom(items, from, (x) => /Αίνους|^Αίνοι/.test(headOf(x)), to) >= 0 ? findFrom(items, from, (x) => /Αίνους|^Αίνοι/.test(headOf(x)), to) : findFrom(items, Math.max(from, ex), (x) => /^Στιχηρά Αναστάσιμα|^Ιστώμεν Στίχους/.test(headOf(x)), to);
   if (ex >= 0) {
-    const exEnd = findFrom(items, ex + 1, (x) => /Αίνους|^Αίνοι|^Στιχηρά Αναστάσιμα|^(Τα )?Απόστι[χκ]α|^Εις τ[οό]ν Στίχον|Δοξολογία|ΛΕΙΤΟΥΡΓ|Λειτουργ|^Αντίφωνο|^Μακαρισμ|^Κοινωνικ|^Εις το,? Εξαιρέτως/.test(headOf(x)), to);
+    const exEnd = findFrom(items, ex + 1, (x) => /Αίνους|^Αίνοι|^Στιχηρά Αναστάσιμα|^(Τα )?Απ[οό]στι[χκ]α|^Εις τ[οό]ν Στίχον|Δοξολογία|ΛΕΙΤΟΥΡΓ|Λειτουργ|^Αντίφωνο|^Μακαρισμ|^Κοινωνικ|^Εις το,? Εξαιρέτως/.test(headOf(x)), to);
     out.exaposteilaria = hymns(items, ex, exEnd < 0 ? to : exEnd);
   }
   if (ai >= 0) {
@@ -348,7 +348,7 @@ function orthros(items, from, to) {
     out.ainoi = hymns(items, ai, ad < 0 ? to : ad).filter((h) => !/^\d+\./.test(h.text));
     if (ad >= 0) Object.assign(out, prefix('ainoi', doxaKaiNyn(items, ad, to)));
   }
-  let ap = findFrom(items, Math.max(ai, ex, c, from), (x) => /^(Τα )?Απόστι[χκ]α|^Εις τ[αά] Απόστι[χκ]α|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
+  let ap = findFrom(items, Math.max(ai, ex, c, from), (x) => /^(Τα )?Απ[οό]στι[χκ]α|^Εις τ[αά] Απ[οό]στι[χκ]α|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
   // Πεντηκοστάριο: «Στιχηρά Προσόμοια …» αμέσως μετά το «Δόξα… Και νυν…» των Αίνων, πριν από αντίφωνα/Λειτουργία.
   if (ap < 0 && ai >= 0) {
     const aiEnd = findFrom(items, ai + 1, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)), to);
