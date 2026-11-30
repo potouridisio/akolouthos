@@ -1,10 +1,10 @@
 @import 'tailwindcss';
 
-/* Η κεραία (΄) της Commissioner αφήνει μεγάλο κενό («α ΄»): μόνο αυτό το σύμβολο από τη γραμματοσειρά του συστήματος. */
+/* Η κεραία (΄) και η απόστροφος (᾽) της Commissioner αφήνουν μεγάλο κενό («α ΄», «απ ᾽»): αυτά από τη γραμματοσειρά του συστήματος. */
 @font-face {
   font-family: 'Keraia';
   src: local('Helvetica Neue'), local('Helvetica'), local('Arial'), local('Roboto'), local('Segoe UI');
-  unicode-range: U+0374, U+0384, U+02B9;
+  unicode-range: U+0374, U+0384, U+02B9, U+1FBD, U+2019;
 }
 
 /*

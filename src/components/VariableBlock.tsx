@@ -1,7 +1,7 @@
-import { ROLE_LABELS, type VariableBlock as VB } from '../data/types';
-import { refText } from '../lib/format';
-import { CodeTag, RoleTag } from './Tags';
-import { IconBook, MOTION } from './ui';
+import { ROLE_LABELS, type VariableBlock as VB } from "../data/types";
+import { refText } from "../lib/format";
+import { CodeTag, RoleTag } from "./Tags";
+import { IconBook, MOTION } from "./ui";
 
 interface Props {
   block: VB;
@@ -14,8 +14,16 @@ interface Props {
 }
 
 /** Μεταβλητό μέρος σε χρυσό πλαίσιο, πάντα με την παραπομπή. */
-export function VariableBlock({ block, id, code, here, checkMode, text, onTap }: Props) {
-  const lines = text ? text.split('\n') : [];
+export function VariableBlock({
+  block,
+  id,
+  code,
+  here,
+  checkMode,
+  text,
+  onTap,
+}: Props) {
+  const lines = text ? text.split("\n") : [];
   return (
     <div
       id={id}
@@ -23,14 +31,23 @@ export function VariableBlock({ block, id, code, here, checkMode, text, onTap }:
       data-code={code}
       data-book={refText(block.ref)}
       onClick={onTap}
-      className={`my-4 rounded-2xl px-4 py-3.5 ring-1 ${MOTION} ${here ? 'bg-here ring-brand' : 'bg-card ring-gold-line shadow-sm'}`}
+      className={`my-4 rounded-2xl px-4 py-3.5 ring-1 ${MOTION} ${here ? "bg-here ring-brand" : "bg-card ring-gold-line shadow-sm"}`}
     >
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5 font-sans">
         {checkMode && <CodeTag code={code} />}
-        <span className="rounded-full bg-gold-bg px-2.5 py-0.5 text-xs font-bold text-brand">{block.label}</span>
-        {block.tone && <span className="text-xs font-semibold text-ink-soft">{block.tone}</span>}
+        <span className="rounded-full bg-gold-bg px-2.5 py-0.5 text-xs font-bold text-brand">
+          {block.label}
+        </span>
+        {block.tone && (
+          <span className="text-xs font-semibold text-ink-soft">
+            {block.tone}
+          </span>
+        )}
       </div>
-      <div data-part="var-ref" className="mb-2 mt-1 flex items-start gap-1.5 text-xs text-ink-soft">
+      <div
+        data-part="var-ref"
+        className="mb-2 mt-1 flex items-start gap-1.5 text-xs text-ink-soft"
+      >
         <IconBook className="mt-px size-3.5 flex-none" />
         <span>{refText(block.ref)}</span>
       </div>
@@ -41,13 +58,19 @@ export function VariableBlock({ block, id, code, here, checkMode, text, onTap }:
             const labelled = /^\[\[(.+?)\]\]\s*([\s\S]*)$/.exec(l);
             return (
               <p key={i} data-part="var-text" className="m-0">
-                {i === 0 && block.role && <RoleTag label={ROLE_LABELS[block.role]} />}
+                {i === 0 && block.role && (
+                  <RoleTag label={ROLE_LABELS[block.role]} />
+                )}
                 {labelled ? (
                   <>
-                    <span className="mb-0.5 block text-xs italic text-rubric">{labelled[1]}</span>
+                    <span
+                      className={`mb-1.5 block text-sm font-bold uppercase tracking-wider text-brand ${i > 0 ? "mt-6 border-t border-line pt-4" : "mt-1"}`}
+                    >
+                      {labelled[1]}
+                    </span>
                     {labelled[2]}
                   </>
-                ) : l.startsWith('Στίχ. ') ? (
+                ) : l.startsWith("Στίχ. ") ? (
                   <>
                     <RoleTag label="Στίχ." />
                     {l.slice(6)}
@@ -61,10 +84,13 @@ export function VariableBlock({ block, id, code, here, checkMode, text, onTap }:
         </div>
       ) : (
         <p data-part="var-missing" className="m-0 text-sm italic text-ink-soft">
-          Το κείμενο δεν υπάρχει ακόμη στην εφαρμογή· δείτε το στο βιβλίο, στο σημείο που δείχνει η παραπομπή.
+          Το κείμενο δεν υπάρχει ακόμη στην εφαρμογή· δείτε το στο βιβλίο, στο
+          σημείο που δείχνει η παραπομπή.
         </p>
       )}
-      {block.note && <p className="mb-0 mt-1.5 text-xs italic text-rubric">{block.note}</p>}
+      {block.note && (
+        <p className="mb-0 mt-1.5 text-xs italic text-rubric">{block.note}</p>
+      )}
     </div>
   );
 }

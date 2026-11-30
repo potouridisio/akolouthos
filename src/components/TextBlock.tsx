@@ -26,6 +26,21 @@ const HERE = 'bg-here';
 /** Σταθερό κείμενο (με σήμα ρόλου, σαν γραμμή διαλόγου) ή τυπική διάταξη. */
 export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) {
   if (block.kind === 'rubric') {
+    // Σύντομη επικεφαλίδα χωρίς τελεία («Ψαλμός 39», «Ωδή α΄»): υπότιτλος, όχι οδηγία.
+    const heading = text.length <= 40 && !/[.·;!…]$/.test(text.trim());
+    if (heading) {
+      return (
+        <p
+          data-part="rubric"
+          data-code={code}
+          onClick={onTap}
+          className={`mb-2 mt-6 border-t border-line pt-4 text-sm font-bold uppercase tracking-wider text-brand ${MOTION} ${here ? HERE : ''}`}
+        >
+          {checkMode && <CodeTag code={code} />}
+          {text}
+        </p>
+      );
+    }
     return (
       <p
         data-part="rubric"
