@@ -7,7 +7,8 @@ const ODE_NUM = { α: 1, β: 2, γ: 3, δ: 4, ε: 5, ς: 6, ϛ: 6, Ϛ: 6, στ: 
 
 /** Το κείμενο επικεφαλίδας ενός κομματιού (κόκκινη γραμμή, ήχος ή κόκκινο πρόθεμα). */
 export const headOf = (x) => (x.kind === 'red' || x.kind === 'tone' ? x.text : (x.red ?? ''));
-const isVerse = (x) => x.kind === 'verse' || (x.kind === 'text' && /^Στ[ιί]χ/.test(x.red ?? ''));
+// (Και «ΕΣτιχ.»: τυπογραφικό της πηγής.)
+const isVerse = (x) => x.kind === 'verse' || (x.kind === 'text' && /^Ε?Στ[ιί]χ/.test(x.red ?? ''));
 const isHymnText = (x) => x.kind === 'text' && !isVerse(x) && !(x.red && x.text.length < 45);
 
 function findFrom(items, from, pred, to = items.length) {
@@ -385,6 +386,12 @@ function orthros(items, from, to) {
     const m = findFrom(items, pk, isMerged50, kEnd);
     const tail = !out.idiomelon50 && m >= 0 ? mergedTail(items[m]) : undefined;
     if (tail) out.idiomelon50 = { text: tail };
+    // Ή χωρίς στίχο: «Και νυν… Ταις της Θεοτόκου…», ήχος, και αμέσως το ιδιόμελο (π.χ. 21/5).
+    if (!out.idiomelon50) {
+      const kn = findFrom(items, pk, (x) => /^Κα[ιί] ν[υύ]ν.*Ταις της Θεοτόκου/.test(M(headOrShort(x) || headOf(x))), kEnd);
+      const t = kn >= 0 ? findFrom(items, kn + 1, isHymnText, kEnd) : -1;
+      if (t >= 0 && t - kn <= 3) out.idiomelon50 = { text: M(items[t].text) };
+    }
   }
   const ks = [];
   let k = findFrom(items, from, (x) => /Κάθισμα|Καθίσματα|Στιχολογ/.test(headOf(x)), kEnd);
