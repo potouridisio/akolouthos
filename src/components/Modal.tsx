@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { IconButton, IconClose } from './kit';
 
 interface Props {
@@ -26,7 +27,9 @@ export function Modal({ title, onClose, children }: Props) {
             </IconButton>
           </DialogClose>
         </div>
-        <div className="overflow-y-auto px-4 pb-6 pt-2">{children}</div>
+        <ScrollArea viewportClassName="h-auto max-h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-9rem)]">
+          <div className="px-4 pb-6 pt-2">{children}</div>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );

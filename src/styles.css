@@ -178,12 +178,6 @@
 @utility pb-safe {
   padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
 }
-@utility no-scrollbar {
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
 
 @layer base {
   * {
@@ -198,11 +192,6 @@
     @apply bg-paper text-ink font-sans;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
-  }
-  /* Λεπτή, διακριτική μπάρα κύλισης (σαν overlay), στα χρώματα του θέματος. */
-  html {
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--ink-soft) 45%, transparent) transparent;
   }
   body {
     @apply overflow-x-hidden;

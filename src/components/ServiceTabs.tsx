@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
 import { Chip, IconCandle, IconChalice, IconMoon, IconSunrise, IconSunset, MOTION } from './kit';
+import { ScrollArea } from './ui/scroll-area';
 import type { JSX } from 'react';
 
 interface Props {
@@ -78,17 +79,21 @@ export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
   }, [activeId]);
 
   return (
-    <div
-      ref={bar}
-      className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4"
+    <ScrollArea
+      orientation="horizontal"
+      hideScrollbar
+      viewportRef={bar}
+      className="-mx-4"
       // Σβήνει σταδιακά στις άκρες, αντί να κόβεται απότομα.
       style={{ maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE }}
     >
-      {sections.map((s) => (
-        <Chip key={s.id} gold={s.hasVariable} active={s.id === activeId} onClick={() => onJump(s.id)}>
-          {s.title}
-        </Chip>
-      ))}
-    </div>
+      <div className="flex gap-2 px-4">
+        {sections.map((s) => (
+          <Chip key={s.id} gold={s.hasVariable} active={s.id === activeId} onClick={() => onJump(s.id)}>
+            {s.title}
+          </Chip>
+        ))}
+      </div>
+    </ScrollArea>
   );
 }

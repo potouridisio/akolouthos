@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Modal } from './Modal';
 import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button, Card, Choice, Hint, IconChurch, IconPin, MOTION } from './kit';
 import type { Church } from '../data/types';
 import { CHURCHES } from '../data/churches';
@@ -30,7 +31,14 @@ const FEAST_OPTIONS = selectableFeasts()
   })
   .sort((a, b) => a.sort.localeCompare(b.sort));
 
-const listCls = 'max-h-80 list-none divide-y overflow-y-auto rounded-lg border bg-card p-0';
+/** Λίστα ναών σε ScrollArea (shadcn/ui), με όριο ύψους. */
+function ChurchList({ children }: { children: ReactNode }) {
+  return (
+    <ScrollArea className="rounded-lg border bg-card" viewportClassName="h-auto max-h-80">
+      <ul className="m-0 list-none divide-y p-0">{children}</ul>
+    </ScrollArea>
+  );
+}
 
 export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }: Props) {
   const [query, setQuery] = useState('');
@@ -145,13 +153,13 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
       {error && <p className="mt-2 text-sm text-rubric">{error}</p>}
       {nearby && (
         <Card title="Κοντά σας (OpenStreetMap)">
-          {nearby.length === 0 ? <Hint>Δεν βρέθηκαν ναοί σε ακτίνα 3 χλμ.</Hint> : <ul className={listCls}>{nearby.map(row)}</ul>}
+          {nearby.length === 0 ? <Hint>Δεν βρέθηκαν ναοί σε ακτίνα 3 χλμ.</Hint> : <ChurchList>{nearby.map(row)}</ChurchList>}
         </Card>
       )}
       <div className="mt-4" />
       <Card title="Αναζήτηση στη λίστα">
         <Input type="search" className="bg-card" placeholder="Όνομα ή πόλη…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <ul className={listCls}>{list.map(row)}</ul>
+        <ChurchList>{list.map(row)}</ChurchList>
       </Card>
 
       <Card title="Δικός μου ναός">

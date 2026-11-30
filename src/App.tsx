@@ -14,6 +14,7 @@ import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { DayInfo } from './components/DayInfo';
 import { IconButton, IconSliders } from './components/kit';
+import { ScrollArea } from './components/ui/scroll-area';
 import { copyText, firstWords, refText, substitute } from './lib/format';
 
 interface VarTarget {
@@ -64,9 +65,18 @@ export default function App() {
     root.style.setProperty('--scale', String(Math.min(1.5, Math.max(0.85, settings.fontScale))));
   }, [settings.theme, settings.fontScale]);
 
+  // Η σελίδα κυλά μέσα στο ScrollArea (shadcn/ui), όχι στο παράθυρο.
+  const scroller = useRef<HTMLDivElement>(null);
+  const scrollPageTo = (top: number, smooth = false) => {
+    const el = scroller.current;
+    if (!el) return;
+    if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    else el.scrollTop = top;
+  };
+
   // Νέα ακολουθία: στην αρχή
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    scrollPageTo(0);
     setHere(null);
   }, [service.id, ctx.date.getTime()]);
 
@@ -141,18 +151,19 @@ export default function App() {
       raf.current = requestAnimationFrame(measure);
     };
     measure();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const el = scroller.current;
+    el?.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
-      window.removeEventListener('scroll', onScroll);
+      el?.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
   }, [measure]);
 
   const scrollToEl = (el: HTMLElement | null) => {
     if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3;
-    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    const top = el.getBoundingClientRect().top + (scroller.current?.scrollTop ?? 0) - window.innerHeight * 0.3;
+    scrollPageTo(Math.max(0, top), true);
   };
 
   const goTo = (i: number) => {
@@ -213,105 +224,107 @@ export default function App() {
   const addCustom = (c: Church) => update({ customChurches: [c, ...settings.customChurches] });
 
   return (
-    <div className="mx-auto min-h-dvh max-w-3xl pb-32">
-      <Header
-        service={service}
-        ctx={ctx}
-        now={now}
-        testMode={!!settings.testDateTime}
-        nativityFast={settings.nativityFast}
-        tiles={<ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />}
-      />
-
-      {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
-      <div className="sticky top-0 z-10 px-4 pb-4 pt-4">
-        {/* Γυάλινο φόντο σε όλο το πλάτος της οθόνης, που σβήνει σταδιακά προς τα κάτω (χωρίς σκληρή γραμμή). */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-6 left-1/2 top-0 -z-10 w-screen -translate-x-1/2 bg-paper/75 backdrop-blur-xl"
-          style={{
-            maskImage: 'linear-gradient(to bottom, black 70%, transparent)',
-            WebkitMaskImage: 'linear-gradient(to bottom, black 70%, transparent)',
-          }}
-        />
-        <div className="mb-2 flex items-center gap-4">
-          {/* Ακολουθία και μνήμη: ανοίγουν την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
-          <button type="button" onClick={() => setShowDay(true)} aria-label="Σήμερα" className="flex h-10 min-w-0 flex-1 flex-col justify-center text-left">
-            <p className="truncate text-base font-bold leading-tight tracking-tight">
-              {service.title}
-              <span className="ml-2 text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
-            </p>
-            <p className="truncate text-xs font-medium text-ink-soft">{ctx.commemorations.join(' · ')}</p>
-          </button>
-          <IconButton onClick={() => setShowSettings(true)} aria-label="Ρυθμίσεις">
-            <IconSliders />
-          </IconButton>
-        </div>
-        <SectionChips
-          sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
-          activeId={nav.section}
-          onJump={jumpToSection}
-        />
-      </div>
-
-      <main className="px-4 pb-6 pt-2 text-base leading-relaxed">
-        {service.notes.map((n) => (
-          <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">
-            {n}
-          </p>
-        ))}
-        {visible.map(({ s, si, blocks }, vi) => (
-          <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-section={s.id} data-book={service.fixedBook}>
-            <Section id={`title-${si}`} index={vi + 1} total={visible.length} title={s.title} optional={s.optional}>
-              {blocks.map(({ b, bi }) => renderBlock(b, si, bi))}
-            </Section>
-          </div>
-        ))}
-        <p className="mb-2 mt-10 text-center text-xs text-ink-soft">
-          Τα κείμενα χρειάζονται έλεγχο με τα επίσημα λειτουργικά βιβλία. Όπου λείπει κείμενο, ακολουθήστε την παραπομπή.
-        </p>
-      </main>
-
-      <BottomBar nextLabel={nextLabel} hasPrev={nav.prev >= 0} onPrev={() => goTo(nav.prev)} onNext={() => goTo(nav.next)} />
-
-      {toast && (
-        <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">
-          <div className="rounded-lg bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
-        </div>
-      )}
-      {showDay && (
-        <DayInfo
+    <ScrollArea className="h-dvh" viewportRef={scroller}>
+      <div className="mx-auto min-h-dvh max-w-3xl pb-32">
+        <Header
+          service={service}
           ctx={ctx}
           now={now}
+          testMode={!!settings.testDateTime}
           nativityFast={settings.nativityFast}
-          onClose={() => setShowDay(false)}
-          onChurch={() => {
-            setShowDay(false);
-            setShowChurch(true);
-          }}
+          tiles={<ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />}
         />
-      )}
-      {showSettings && (
-        <Settings
-          settings={settings}
-          update={update}
-          now={now}
-          onClose={() => setShowSettings(false)}
-          onChurch={() => {
-            setShowSettings(false);
-            setShowChurch(true);
-          }}
-        />
-      )}
-      {showChurch && (
-        <ChurchPicker
-          current={settings.church}
-          custom={settings.customChurches}
-          onSelect={(c) => update({ church: c })}
-          onAddCustom={addCustom}
-          onClose={() => setShowChurch(false)}
-        />
-      )}
-    </div>
+
+        {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
+        <div className="sticky top-0 z-10 px-4 pb-4 pt-4">
+          {/* Γυάλινο φόντο σε όλο το πλάτος της οθόνης, που σβήνει σταδιακά προς τα κάτω (χωρίς σκληρή γραμμή). */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-6 left-1/2 top-0 -z-10 w-screen -translate-x-1/2 bg-paper/75 backdrop-blur-xl"
+            style={{
+              maskImage: 'linear-gradient(to bottom, black 70%, transparent)',
+              WebkitMaskImage: 'linear-gradient(to bottom, black 70%, transparent)',
+            }}
+          />
+          <div className="mb-2 flex items-center gap-4">
+            {/* Ακολουθία και μνήμη: ανοίγουν την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
+            <button type="button" onClick={() => setShowDay(true)} aria-label="Σήμερα" className="flex h-10 min-w-0 flex-1 flex-col justify-center text-left">
+              <p className="truncate text-base font-bold leading-tight tracking-tight">
+                {service.title}
+                <span className="ml-2 text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
+              </p>
+              <p className="truncate text-xs font-medium text-ink-soft">{ctx.commemorations.join(' · ')}</p>
+            </button>
+            <IconButton onClick={() => setShowSettings(true)} aria-label="Ρυθμίσεις">
+              <IconSliders />
+            </IconButton>
+          </div>
+          <SectionChips
+            sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
+            activeId={nav.section}
+            onJump={jumpToSection}
+          />
+        </div>
+
+        <main className="px-4 pb-6 pt-2 text-base leading-relaxed">
+          {service.notes.map((n) => (
+            <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">
+              {n}
+            </p>
+          ))}
+          {visible.map(({ s, si, blocks }, vi) => (
+            <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-section={s.id} data-book={service.fixedBook}>
+              <Section id={`title-${si}`} index={vi + 1} total={visible.length} title={s.title} optional={s.optional}>
+                {blocks.map(({ b, bi }) => renderBlock(b, si, bi))}
+              </Section>
+            </div>
+          ))}
+          <p className="mb-2 mt-10 text-center text-xs text-ink-soft">
+            Τα κείμενα χρειάζονται έλεγχο με τα επίσημα λειτουργικά βιβλία. Όπου λείπει κείμενο, ακολουθήστε την παραπομπή.
+          </p>
+        </main>
+
+        <BottomBar nextLabel={nextLabel} hasPrev={nav.prev >= 0} onPrev={() => goTo(nav.prev)} onNext={() => goTo(nav.next)} />
+
+        {toast && (
+          <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">
+            <div className="rounded-lg bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
+          </div>
+        )}
+        {showDay && (
+          <DayInfo
+            ctx={ctx}
+            now={now}
+            nativityFast={settings.nativityFast}
+            onClose={() => setShowDay(false)}
+            onChurch={() => {
+              setShowDay(false);
+              setShowChurch(true);
+            }}
+          />
+        )}
+        {showSettings && (
+          <Settings
+            settings={settings}
+            update={update}
+            now={now}
+            onClose={() => setShowSettings(false)}
+            onChurch={() => {
+              setShowSettings(false);
+              setShowChurch(true);
+            }}
+          />
+        )}
+        {showChurch && (
+          <ChurchPicker
+            current={settings.church}
+            custom={settings.customChurches}
+            onSelect={(c) => update({ church: c })}
+            onAddCustom={addCustom}
+            onClose={() => setShowChurch(false)}
+          />
+        )}
+      </div>
+    </ScrollArea>
   );
 }
