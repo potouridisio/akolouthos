@@ -3,9 +3,9 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const VIOLET = [91, 61, 245];
+const TOP = [139, 108, 255];
+const BOTTOM = [75, 47, 217];
 const WHITE = [255, 255, 255];
-const HALO = [173, 158, 250];
 
 function crc32(buf) {
   let c;
@@ -55,8 +55,24 @@ function png(size, pixel) {
   ]);
 }
 
-/** Ακόλουθος: σταυρός μέσα σε φωτοστέφανο, σε βιολετί (όπως το public/icon.svg). `pad` = περιθώριο για maskable. */
+/** Ακόλουθος: μονόγραμμα «Α» που η κορυφή του γίνεται σταυρός, σε διαβάθμιση βιολετί (όπως το public/icon.svg). */
+const STROKES = [
+  [0.23, 0.84, 0.5, 0.4],
+  [0.5, 0.4, 0.77, 0.84],
+  [0.34, 0.69, 0.66, 0.69],
+  [0.5, 0.28, 0.5, 0.09],
+  [0.42, 0.165, 0.58, 0.165],
+];
+/** Απόσταση σημείου από ευθύγραμμο τμήμα. */
+function segDist(x, y, [x1, y1, x2, y2]) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
+}
+/** `pad` = περιθώριο για maskable. */
 function draw(pad, rounded) {
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v * (1 - t) + b[i] * t));
   return (u, v) => {
     if (rounded) {
       const r = 0.24;
@@ -67,12 +83,11 @@ function draw(pad, rounded) {
     const s = 1 - 2 * pad;
     const x = (u - pad) / s;
     const y = (v - pad) / s;
-    const vert = Math.abs(x - 0.5) < 0.045 && y > 0.26 && y < 0.74;
-    const horiz = Math.abs(y - 0.445) < 0.045 && Math.abs(x - 0.5) < 0.17;
-    if (vert || horiz) return [...WHITE, 255];
-    const d = Math.hypot(x - 0.5, y - 0.5);
-    if (Math.abs(d - 0.27) < 0.025) return [...HALO, 255];
-    return [...VIOLET, 255];
+    const d = Math.min(...STROKES.map((seg) => segDist(x, y, seg)));
+    const bg = mix(TOP, BOTTOM, (u + v) / 2);
+    // Ομαλές άκρες (antialiasing) στο πάχος της γραμμής (0.0375).
+    const t = Math.max(0, Math.min(1, (0.0375 - d) / 0.004 + 0.5));
+    return [...mix(bg, WHITE, t), 255];
   };
 }
 

@@ -54,6 +54,9 @@ export function ServiceTabs({ active, current, onSelect }: Props) {
   );
 }
 
+/** Μάσκα για σταδιακό σβήσιμο στις δύο άκρες μιας οριζόντιας λωρίδας. */
+const EDGE_FADE = 'linear-gradient(to right, transparent, black 16px, black calc(100% - 32px), transparent)';
+
 interface ChipsProps {
   sections: { id: string; title: string; hasVariable: boolean }[];
   activeId: string | null;
@@ -75,7 +78,12 @@ export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
   }, [activeId]);
 
   return (
-    <div ref={bar} className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
+    <div
+      ref={bar}
+      className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4"
+      // Σβήνει σταδιακά στις άκρες, αντί να κόβεται απότομα.
+      style={{ maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE }}
+    >
       {sections.map((s) => (
         <Chip key={s.id} gold={s.hasVariable} active={s.id === activeId} onClick={() => onJump(s.id)}>
           {s.title}

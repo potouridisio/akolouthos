@@ -211,14 +211,23 @@ export function FieldLabel({ label, children }: { label: string; children: React
   );
 }
 
-/** Λογότυπο του «Ακολούθου»: σταυρός μέσα σε φωτοστέφανο (ίδιο με το public/icon.svg). */
+/** Λογότυπο του «Ακολούθου»: μονόγραμμα «Α» που η κορυφή του γίνεται σταυρός (ίδιο με το public/icon.svg). */
 export function Logo({ className = 'size-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} aria-hidden="true">
-      <rect width="100" height="100" rx="24" fill="#5b3df5" />
-      <circle cx="50" cy="50" r="27" fill="none" stroke="#ffffff" strokeWidth="5" opacity="0.45" />
-      <rect x="45.5" y="26" width="9" height="48" rx="3" fill="#ffffff" />
-      <rect x="33" y="40" width="34" height="9" rx="3" fill="#ffffff" />
+      <defs>
+        <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#8b6cff" />
+          <stop offset="1" stopColor="#4b2fd9" />
+        </linearGradient>
+      </defs>
+      <rect width="100" height="100" rx="24" fill="url(#logo-bg)" />
+      <g fill="none" stroke="#ffffff" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M23 84 L50 40 L77 84" />
+        <path d="M34 69 H66" />
+        <path d="M50 28 V9" />
+        <path d="M42 16.5 H58" />
+      </g>
     </svg>
   );
 }

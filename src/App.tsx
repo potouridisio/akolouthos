@@ -226,7 +226,16 @@ export default function App() {
       />
 
       {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
-      <div className="sticky top-0 z-10 border-b border-line bg-paper/90 px-4 pb-2 pt-3 backdrop-blur-xl">
+      <div className="sticky top-0 z-10 px-4 pb-3 pt-3">
+        {/* Γυάλινο φόντο σε όλο το πλάτος της οθόνης, που σβήνει σταδιακά προς τα κάτω (χωρίς σκληρή γραμμή). */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-6 left-1/2 top-0 -z-10 w-screen -translate-x-1/2 bg-paper/75 backdrop-blur-xl"
+          style={{
+            maskImage: 'linear-gradient(to bottom, black 70%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black 70%, transparent)',
+          }}
+        />
         <div className="mb-2 flex items-baseline justify-between gap-3">
           <p className="truncate text-base font-extrabold tracking-tight">{service.title}</p>
           <p className="truncate text-xs font-medium text-ink-soft">
