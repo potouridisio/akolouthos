@@ -45,8 +45,9 @@ function RoleBadge({ role }: { role: Role }) {
           {sp.letter}
         </button>
       </TooltipTrigger>
-      <TooltipContent side="right" sideOffset={6} className="max-w-56 text-left">
-        <span className="font-semibold">{sp.name}</span> · {sp.hint}
+      <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="flex max-w-64 flex-col gap-0.5 px-3 py-2 text-left text-wrap">
+        <span className="text-sm font-semibold">{sp.name}</span>
+        <span className="opacity-80">{sp.hint}</span>
       </TooltipContent>
     </Tooltip>
   );
@@ -61,12 +62,9 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
     const heading = text.length <= 40 && !/[.·;!…]$/.test(text.trim());
     if (heading) {
       return (
-        <p
-          data-part="rubric"
-          data-code={code}
-          onClick={onTap}
-          className={`mb-2 mt-6 border-t border-line pt-4 text-sm font-bold uppercase tracking-wider text-brand ${MOTION} ${here ? HERE : ''}`}
-        >
+        // Τίτλος (όχι κείμενο που λέγεται): δεν παίρνει το «είμαι εδώ».
+        <p data-part="rubric" data-code={code} className="mb-2 mt-6 border-t border-line pt-4 text-sm font-bold uppercase tracking-wider text-brand">
+
           {checkMode && <CodeTag code={code} />}
           {text}
         </p>
