@@ -217,7 +217,7 @@ function vespers(items, from, to) {
       if (items[j]?.kind === 'text' && !items[j].red) j++;
       while (items[j] && isVerse(items[j])) j++;
       const next = items[j];
-      if (next && (next.kind === 'red' || next.kind === 'tone') && !/^Απολυτ|^Ανάγνωσμα|^ΕΙΣ ΤΟΝ|^Εις την Λιτήν|Διάκονος|Ευχ/.test(headOf(next))) aStart = j;
+      if (next && (next.kind === 'red' || next.kind === 'tone') && !/^Απολυτ|Ανάγνωσμα|^\(Κεφ|^ΤΗ |^ΕΙΣ ΤΟ|^Εις την Λιτήν|Διάκονος|Ευχ/.test(headOf(next))) aStart = j;
     }
     // Ή κατευθείαν με «Αναστάσιμον» (καθημερινές του Πεντηκοσταρίου χωρίς προκείμενο στο βιβλίο).
     if (aStart < 0) {

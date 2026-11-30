@@ -256,6 +256,21 @@ export function buildVespers(ctx: DayContext): Service {
     sections.push({ id: 'anagnosmata', title: 'Αναγνώσματα', blocks: rb });
   }
 
+  // Εσπερινός της Προηγιασμένης: το Τριώδιο δίνει αναγνώσματα χωρίς Απόστιχα (Τετάρτη, Παρασκευή,
+  // Πέμπτη του Μεγάλου Κανόνος). Μετά τα αναγνώσματα συνεχίζει η Λειτουργία των Προηγιασμένων.
+  const presanctified =
+    ctx.period === 'lent' && !f.main && !isSatEve && !!seasonTexts?.vespers?.readings?.length && !seasonTexts?.vespers?.aposticha?.length;
+  if (presanctified) {
+    sections.push({
+      id: 'presanctified',
+      title: 'Λειτουργία των Προηγιασμένων',
+      blocks: [
+        r('Ο Εσπερινός αυτός τελείται με τη Λειτουργία των Προηγιασμένων Δώρων. Μετά τα αναγνώσματα ψάλλεται το «Κατευθυνθήτω η προσευχή μου» και συνεχίζει η Λειτουργία· δεν ψάλλονται Απόστιχα.'),
+      ],
+    });
+    return { id: 'vespers', title: 'Εσπερινός (Προηγιασμένη)', fixedBook: 'Ωρολόγιο', sections, notes };
+  }
+
   // 7. Εκτενής, Καταξίωσον, Πληρωθήτω
   const ek: Block[] = [];
   if (great) ek.push(...ekteni());
@@ -339,16 +354,25 @@ export function buildVespers(ctx: DayContext): Service {
     );
     ap.push(t(KAI_NYN, 'X'));
   }
+  const octoTheotokion =
+    !apDoxa && !weekdayOctoechos(ctx) && ctx.tone && !ctx.isSunday && !seasonTexts?.vespers?.aposticha?.length
+      ? octoechosWeekday(ctx.tone, ctx.weekday)?.vespers.apostichaTheotokion
+      : undefined;
   const apTheotokion = isSatEve
     ? sundayOctoechos(ctx)?.vespers.apostichaTheotokion ?? seasonTexts?.vespers?.apostichaTheotokion?.text
     : !ctx.festal
-      ? weekdayOctoechos(ctx)?.vespers.apostichaTheotokion ?? dayTexts?.vespers?.apostichaTheotokion?.text ?? seasonTexts?.vespers?.apostichaTheotokion?.text
+      ? weekdayOctoechos(ctx)?.vespers.apostichaTheotokion ??
+        dayTexts?.vespers?.apostichaTheotokion?.text ??
+        seasonTexts?.vespers?.apostichaTheotokion?.text ??
+        // Απόστιχα «κατά τον τυχόντα ήχον»: και το θεοτοκίο τους από την Οκτώηχο.
+        // (Μόνο χωρίς δοξαστικό στο βιβλίο: αλλιώς το θεοτοκίο ακολουθεί τον ήχο του δοξαστικού.)
+        (octoTheotokion ?? undefined)
       : (dayTexts?.vespers?.apostichaTheotokion?.text ?? undefined);
   if (!combinedDoxa) ap.push(
     v(
       'Θεοτοκίο',
       // Η παραπομπή ακολουθεί το βιβλίο από το οποίο ήρθε το κείμενο.
-      isSatEve || (!ctx.festal && weekdayOctoechos(ctx)?.vespers.apostichaTheotokion)
+      isSatEve || (!ctx.festal && (weekdayOctoechos(ctx)?.vespers.apostichaTheotokion || (!dayTexts?.vespers?.apostichaTheotokion && octoTheotokion)))
         ? seasonRef(ctx, eve(ctx), 'Απόστιχα', 'Θεοτοκίο')
         : dayRef('Απόστιχα', 'Θεοτοκίο'),
       apTheotokion,

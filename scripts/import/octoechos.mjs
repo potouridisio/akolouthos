@@ -202,7 +202,8 @@ function parseWeekday(items, from, to) {
   const lit = findFrom(items, d3, (x) => isRed(x, /ΛΕΙΤΟΥΡΓΙΑΝ|Μακαρισμοί/), to);
   const end = (i) => (i < 0 ? from : i);
   const next = (i, end = to) => {
-    const k = findFrom(items, i + 1, (x) => x.kind === 'text' && !x.red && x.text.length > 30, end);
+    // Το κείμενο μπορεί να έχει μπροστά κόκκινη παρένθεση (π.χ. «(η Παρθένος έλεγεν…)»).
+    const k = findFrom(items, i + 1, (x) => x.kind === 'text' && (!x.red || /^\(/.test(x.red)) && x.text.length > 30, end);
     return k > 0 ? M(items[k].text) : undefined;
   };
   const extras = {};
