@@ -17,7 +17,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="border-b border-line py-4 last:border-b-0">
       <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">{label}</p>
-      <div className="mt-1 text-base font-semibold leading-snug">{children}</div>
+      <div className="mt-1 text-sm font-semibold leading-snug">{children}</div>
     </div>
   );
 }

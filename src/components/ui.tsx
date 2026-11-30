@@ -22,7 +22,7 @@ function Svg({ children, ...props }: IconProps & { children: ReactNode }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="size-6"
+      className="size-4"
       {...props}
     >
       {children}
@@ -98,7 +98,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex h-12 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold ${MOTION} disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold ${MOTION} disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );
@@ -114,7 +114,7 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={`inline-flex size-12 flex-none items-center justify-center rounded-lg ${MOTION} ${t} ${className}`}
+      className={`inline-flex size-10 flex-none items-center justify-center rounded-lg ${MOTION} ${t} ${className}`}
       {...props}
     />
   );
@@ -192,7 +192,7 @@ export function Switch({
 export function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line">
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand">{title}</h3>
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-soft">{title}</h3>
       <div className="flex flex-col gap-2">{children}</div>
     </section>
   );
