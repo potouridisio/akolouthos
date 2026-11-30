@@ -233,7 +233,8 @@ export function buildVespers(ctx: DayContext): Service {
   // Τα αναγνώσματα της ίδιας της ημέρας (όχι της εορτής στα μεθέορτα): Μηναίο της ημέρας, εορτή, ή περίοδος.
   const ownDay = f.main || f.saint ? dayTexts : menaionDay(ctx);
   const impReadings = (ownDay?.vespers?.readings?.length ? ownDay : seasonTexts)?.vespers?.readings?.filter((rd) => rd.label);
-  const readSrc = [f.main, f.saint, f.afterfeast?.apodosis ? f.afterfeast.feast : null].find((x) => x?.readings?.vespers?.length);
+  // Στην απόδοση ψάλλονται «τα πάντα της εορτής, πλην των αναγνωσμάτων».
+  const readSrc = [f.main, f.saint].find((x) => x?.readings?.vespers?.length);
   if (impReadings?.length) {
     const rb: Block[] = [];
     impReadings.forEach((rd, i) => {

@@ -9,7 +9,7 @@ interface Props {
   onSelect: (id: ServiceId) => void;
 }
 
-/** Καρτέλες ακολουθιών: υπογραμμισμένη η ενεργή, κουκκίδα στην ακολουθία που τελείται «τώρα». Κυλούν οριζόντια στο κινητό. */
+/** Καρτέλες ακολουθιών: υπογραμμισμένη η ενεργή· η ακολουθία που τελείται «τώρα» με κόκκινο κείμενο. Κυλούν οριζόντια στο κινητό. */
 export function ServiceTabs({ active, current, onSelect }: Props) {
   return (
     <nav className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto border-b border-line px-4" role="tablist">
@@ -23,10 +23,9 @@ export function ServiceTabs({ active, current, onSelect }: Props) {
             aria-selected={on}
             onClick={() => onSelect(id)}
             className={`relative flex h-11 flex-none items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-semibold ${MOTION} ${
-              on ? 'border-tab-active text-tab-active' : 'border-transparent text-ink-soft hover:text-ink'
+              on ? 'border-tab-active text-tab-active' : id === current ? 'border-transparent text-rubric' : 'border-transparent text-ink-soft hover:text-ink'
             }`}
           >
-            {id === current && <span className="size-1.5 flex-none rounded-full bg-rubric" aria-hidden="true" />}
             {SERVICE_NAMES[id]}
             {id === current && <span className="sr-only">(τώρα)</span>}
           </button>

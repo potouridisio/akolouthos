@@ -271,7 +271,6 @@ export default function App() {
             <Section
               id={`title-${si}`}
               title={s.title}
-              hasVariable={s.blocks.some((b) => b.kind === 'var')}
               collapsed={isCollapsed(s.id, s.optional)}
               onToggle={() => toggle(s.id)}
             >
