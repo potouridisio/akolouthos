@@ -3,9 +3,9 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const TOP = [76, 134, 240];
-const BOTTOM = [30, 63, 158];
-const WHITE = [255, 255, 255];
+const TOP = [185, 131, 38];
+const BOTTOM = [107, 66, 18];
+const WHITE = [255, 248, 234];
 
 function crc32(buf) {
   let c;
@@ -55,9 +55,8 @@ function png(size, pixel) {
   ]);
 }
 
-/** Ακόλουθος: γεμάτο τρίγωνο με σταυρό που υψώνεται από τη βάση του, σε διαβάθμιση μπλε (όπως το public/icon.svg). */
-const TRI = [[0.5, 0.14], [0.83, 0.84], [0.17, 0.84]];
-const ROUND = 0.03; // στρογγύλεμα γωνιών (μισό πάχος του περιγράμματος 6/100)
+/** Ακόλουθος: γεμάτο Α με σκαμμένο σταυρό, σε διαβάθμιση χρυσού/καφέ (όπως το public/icon.svg). */
+const A = [[0.5, 0.222], [0.764, 0.778], [0.625, 0.778], [0.581, 0.678], [0.419, 0.678], [0.375, 0.778], [0.236, 0.778]];
 const inRect = (x, y, x0, y0, w, h) => x >= x0 && x <= x0 + w && y >= y0 && y <= y0 + h;
 function inPoly(x, y, pts) {
   let inside = false;
@@ -68,17 +67,10 @@ function inPoly(x, y, pts) {
   }
   return inside;
 }
-function segDist(x, y, [x1, y1], [x2, y2]) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
-  return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
-}
-/** Λευκό το τρίγωνο (με στρογγυλεμένες γωνίες), εκτός από τον σταυρό. */
+/** Ανοιχτό το Α, εκτός από τον σταυρό. */
 function glyph(x, y) {
-  const near = Math.min(segDist(x, y, TRI[0], TRI[1]), segDist(x, y, TRI[1], TRI[2]), segDist(x, y, TRI[2], TRI[0])) <= ROUND;
-  if (!(inPoly(x, y, TRI) || near)) return false;
-  if (inRect(x, y, 0.455, 0.36, 0.09, 0.42) || inRect(x, y, 0.38, 0.48, 0.24, 0.09)) return false;
+  if (!inPoly(x, y, A)) return false;
+  if (inRect(x, y, 0.4695, 0.417, 0.061, 0.25) || inRect(x, y, 0.417, 0.4695, 0.166, 0.061)) return false;
   return true;
 }
 /** `pad` = περιθώριο για maskable· `n` = δείγματα ανά άξονα (εξομάλυνση). */
@@ -99,9 +91,8 @@ function draw(pad, rounded, size) {
         const uu = u + (i + 0.5) / n / size;
         const vv = v + (j + 0.5) / n / size;
         const s = 1 - 2 * pad;
-        // Το τρίγωνο στο 86% γύρω από το κέντρο (όπως στο SVG).
-        const x = 0.5 + ((uu - pad) / s - 0.5) / 0.86;
-        const y = 0.51 + ((vv - pad) / s - 0.52) / 0.86;
+        const x = (uu - pad) / s;
+        const y = (vv - pad) / s;
         if (glyph(x, y)) hits++;
       }
     return [...mix(bg, WHITE, hits / (n * n)), 255];

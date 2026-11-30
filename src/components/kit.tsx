@@ -165,25 +165,22 @@ export function FieldLabel({ label, children }: { label: string; children: React
   );
 }
 
-/** Λογότυπο του «Ακολούθου»: γεμάτο τρίγωνο με σταυρό που υψώνεται από τη βάση του (ίδιο με το public/icon.svg). */
+/** Λογότυπο: γεμάτο Α με σκαμμένο σταυρό, σε χρυσό/καφέ (όπως το public/icon.svg). */
 export function Logo({ className = 'size-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} aria-hidden="true">
       <defs>
         <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#4c86f0" />
-          <stop offset="1" stopColor="#1e3f9e" />
+          <stop offset="0" stopColor="#b98326" />
+          <stop offset="1" stopColor="#6b4212" />
         </linearGradient>
-        <mask id="logo-cut">
-          <rect width="100" height="100" fill="#fff" />
-          <rect x="45.5" y="36" width="9" height="42" rx="2" fill="#000" />
-          <rect x="38" y="48" width="24" height="9" rx="2" fill="#000" />
-        </mask>
       </defs>
       <rect width="100" height="100" rx="20" fill="url(#logo-bg)" />
-      <g transform="translate(50 52) scale(0.86) translate(-50 -51)">
-        <path d="M50 14 L83 84 H17 Z" fill="#fff" stroke="#fff" strokeWidth="6" strokeLinejoin="round" mask="url(#logo-cut)" />
-      </g>
+      <path
+        fill="#fff8ea"
+        fillRule="evenodd"
+        d="M50 22.2 76.4 77.8H62.5L58.1 67.8H41.9L37.5 77.8H23.6ZM46.95 41.7V46.95H41.7V53.05H46.95V66.7H53.05V53.05H58.3V46.95H53.05V41.7Z"
+      />
     </svg>
   );
 }
