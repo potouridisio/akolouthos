@@ -250,6 +250,14 @@ function vespers(items, from, to) {
       const apolIdx = findFrom(items, end, (x) => /^Απολυτ[ιί]κ[ιί]ο[νv]|^ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ/.test(headOf(x)), to);
       if (an >= 0 && (apolIdx < 0 || an < apolIdx)) aStart = an;
     }
+    // Ή «Στιχηρά ιδιόμελα» μετά τα αναγνώσματα, με στίχο ανάμεσα (Μεσοπεντηκοστή): απόστιχα χωρίς επικεφαλίδα.
+    if (aStart < 0) {
+      let lastReading = -1;
+      for (let i = end; i < to; i++) if (/Ανάγνωσμα/.test(headOf(items[i])) && !/Λιτήν/.test(headOf(items[i]))) lastReading = i;
+      const st = lastReading >= 0 ? findFrom(items, lastReading + 1, (x) => /^Στιχηρ/.test(M(headOf(x))), to) : -1;
+      const apolIdx = findFrom(items, end, (x) => /^Απολυτ[ιί]κ[ιί]ο[νv]|^ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ/.test(headOf(x)), to);
+      if (st >= 0 && (apolIdx < 0 || st < apolIdx) && items.slice(st + 1, st + 5).some((y) => isVerse(y))) aStart = st;
+    }
   }
   if (aStart >= 0) {
     const ad = findFrom(items, aStart, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /^Θεοτοκίον|Απολυτ[ιί]κ[ιί]ο[νv]|Νυν απολύεις|Νύν απολύεις|^Ευχ[ήη]|ΕΥΧΗ|^ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ/.test(headOf(x)), to);

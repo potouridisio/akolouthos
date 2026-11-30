@@ -366,7 +366,8 @@ export function buildVespers(ctx: DayContext): Service {
   // Μ. Πέμπτη και Μ. Σάββατο (Κυριακή του Πάσχα): Εσπερινός με τη Λειτουργία του Μεγάλου Βασιλείου.
   const basil = ctx.offset === -2 || ctx.offset === 0;
   const bookWithLiturgy = !!seasonTexts?.vespers?.readings?.length && !seasonTexts?.vespers?.aposticha?.length && (!isSatEve || basil);
-  const presanctified = bookWithLiturgy && !basil && ((ctx.period === 'lent' && !f.main) || ctx.period === 'holyweek');
+  // (Και η Παρασκευή πριν από τον Λάζαρο: κινητή «εορτή» του Τριωδίου, με Προηγιασμένη.)
+  const presanctified = bookWithLiturgy && !basil && ((ctx.period === 'lent' && (!f.main || /^m-/.test(f.main.id))) || ctx.period === 'holyweek');
   if (presanctified || (basil && bookWithLiturgy)) {
     sections.push({
       id: 'presanctified',
@@ -442,6 +443,22 @@ export function buildVespers(ctx: DayContext): Service {
     sections.push({ id: 'apolysi', title: 'Απόλυση', blocks: [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'vespers')] });
     return { id: 'vespers', title: 'Μέγας Εσπερινός', fixedBook: 'Ωρολόγιο', sections, notes };
   }
+  /** Απόστιχα της Οκτωήχου (ή της περιόδου), με τους στίχους της καθημερινής. */
+  const octoechosAposticha = (): Block[] => {
+    const st = expandStichera([
+      {
+        label: ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : 'της περιόδου',
+        count: 3,
+        ref: seasonRef(ctx, eve(ctx), 'Απόστιχα'),
+        texts:
+          weekdayOctoechos(ctx)?.vespers.aposticha.slice(0, 3).map((h) => h.text) ??
+          apostichaTexts(seasonTexts?.vespers?.aposticha) ??
+          // «τα κατά τον τυχόντα ήχον»: της Οκτωήχου του ήχου της εβδομάδας.
+          (ctx.tone && !ctx.isSunday ? octoechosWeekday(ctx.tone, ctx.weekday)?.vespers.aposticha.slice(0, 3).map((h) => h.text) : undefined),
+      },
+    ]);
+    return interleave(APOSTICHA_VERSES_WEEKDAY, st, false);
+  };
   if (ctx.despotic && f.main) {
     ap.push(
       v('Απόστιχα της εορτής', feastRef(f.main, ctx, 'Εσπερινός', 'Απόστιχα'), joined(dayTexts?.vespers?.aposticha), { note: 'Με τους στίχους της εορτής.' }),
@@ -466,22 +483,11 @@ export function buildVespers(ctx: DayContext): Service {
         ap.push(v(`Απόστιχο ${i + 1}/${aps.length}`, feastRef(src, ctx, 'Εσπερινός', 'Απόστιχα', `${i + 1}ο`), h.text));
       });
     } else {
-      ap.push(v('Απόστιχα', feastRef(src, ctx, 'Εσπερινός', 'Απόστιχα'), undefined, { note: 'Με τους στίχους του Μηναίου.' }));
+      // Το Μηναίο δεν δίνει στιχηρά (μόνο δοξαστικό): της Οκτωήχου, όπως ορίζει το βιβλίο.
+      ap.push(...octoechosAposticha());
     }
   } else {
-    const st = expandStichera([
-      {
-        label: ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : 'της περιόδου',
-        count: 3,
-        ref: seasonRef(ctx, eve(ctx), 'Απόστιχα'),
-        texts:
-          weekdayOctoechos(ctx)?.vespers.aposticha.slice(0, 3).map((h) => h.text) ??
-          apostichaTexts(seasonTexts?.vespers?.aposticha) ??
-          // «τα κατά τον τυχόντα ήχον»: της Οκτωήχου του ήχου της εβδομάδας.
-          (ctx.tone && !ctx.isSunday ? octoechosWeekday(ctx.tone, ctx.weekday)?.vespers.aposticha.slice(0, 3).map((h) => h.text) : undefined),
-      },
-    ]);
-    ap.push(...interleave(APOSTICHA_VERSES_WEEKDAY, st, false));
+    ap.push(...octoechosAposticha());
   }
   const apDoxa = (afterDay?.aposticha?.length ? afterDay.apostichaDoxastikon : afterDay?.apostichaDoxastikon) ?? (afterDay?.aposticha?.length ? undefined : dayTexts?.vespers?.apostichaDoxastikon ?? (!doxSource ? seasonTexts?.vespers?.apostichaDoxastikon : undefined));
   const apTheoInBook = afterDay?.apostichaTheotokion ?? dayTexts?.vespers?.apostichaTheotokion;
