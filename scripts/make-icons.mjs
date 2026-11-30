@@ -55,7 +55,7 @@ function png(size, pixel) {
   ]);
 }
 
-/** Ακόλουθος: συμπαγές «Α» με σταυρό στο εσωτερικό του, σε διαβάθμιση μπλε (όπως το public/icon.svg). */
+/** Ακόλουθος: γεμάτο τρίγωνο με σταυρό που υψώνεται από τη βάση του, σε διαβάθμιση μπλε (όπως το public/icon.svg). */
 const TRI = [[0.5, 0.14], [0.83, 0.84], [0.17, 0.84]];
 const ROUND = 0.03; // στρογγύλεμα γωνιών (μισό πάχος του περιγράμματος 6/100)
 const inRect = (x, y, x0, y0, w, h) => x >= x0 && x <= x0 + w && y >= y0 && y <= y0 + h;
@@ -74,12 +74,11 @@ function segDist(x, y, [x1, y1], [x2, y2]) {
   const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
   return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
 }
-/** Λευκό το Α (με στρογγυλεμένες γωνίες), εκτός από τον σταυρό και το κενό ανάμεσα στα σκέλη. */
+/** Λευκό το τρίγωνο (με στρογγυλεμένες γωνίες), εκτός από τον σταυρό. */
 function glyph(x, y) {
   const near = Math.min(segDist(x, y, TRI[0], TRI[1]), segDist(x, y, TRI[1], TRI[2]), segDist(x, y, TRI[2], TRI[0])) <= ROUND;
   if (!(inPoly(x, y, TRI) || near)) return false;
-  if (inRect(x, y, 0.455, 0.33, 0.09, 0.31) || inRect(x, y, 0.39, 0.42, 0.22, 0.085)) return false;
-  if (inPoly(x, y, [[0.41, 0.88], [0.45, 0.75], [0.55, 0.75], [0.59, 0.88]])) return false;
+  if (inRect(x, y, 0.455, 0.36, 0.09, 0.42) || inRect(x, y, 0.38, 0.48, 0.24, 0.09)) return false;
   return true;
 }
 /** `pad` = περιθώριο για maskable· `n` = δείγματα ανά άξονα (εξομάλυνση). */
@@ -100,7 +99,7 @@ function draw(pad, rounded, size) {
         const uu = u + (i + 0.5) / n / size;
         const vv = v + (j + 0.5) / n / size;
         const s = 1 - 2 * pad;
-        // Το Α στο 86% γύρω από το κέντρο (όπως στο SVG).
+        // Το τρίγωνο στο 86% γύρω από το κέντρο (όπως στο SVG).
         const x = 0.5 + ((uu - pad) / s - 0.5) / 0.86;
         const y = 0.51 + ((vv - pad) / s - 0.52) / 0.86;
         if (glyph(x, y)) hits++;

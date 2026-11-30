@@ -211,7 +211,7 @@ export function FieldLabel({ label, children }: { label: string; children: React
   );
 }
 
-/** Λογότυπο του «Ακολούθου»: συμπαγές «Α» με σταυρό στο εσωτερικό του (ίδιο με το public/icon.svg). */
+/** Λογότυπο του «Ακολούθου»: γεμάτο τρίγωνο με σταυρό που υψώνεται από τη βάση του (ίδιο με το public/icon.svg). */
 export function Logo({ className = 'size-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} aria-hidden="true">
@@ -222,9 +222,8 @@ export function Logo({ className = 'size-6' }: { className?: string }) {
         </linearGradient>
         <mask id="logo-cut">
           <rect width="100" height="100" fill="#fff" />
-          <rect x="45.5" y="33" width="9" height="31" rx="2" fill="#000" />
-          <rect x="39" y="42" width="22" height="8.5" rx="2" fill="#000" />
-          <path d="M41 88 L45 75 H55 L59 88 Z" fill="#000" />
+          <rect x="45.5" y="36" width="9" height="42" rx="2" fill="#000" />
+          <rect x="38" y="48" width="24" height="9" rx="2" fill="#000" />
         </mask>
       </defs>
       <rect width="100" height="100" rx="20" fill="url(#logo-bg)" />
