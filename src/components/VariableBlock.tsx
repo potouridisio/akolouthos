@@ -23,13 +23,13 @@ export function VariableBlock({ block, id, code, here, checkMode, text, onTap }:
       data-code={code}
       data-book={refText(block.ref)}
       onClick={onTap}
-      className={`my-3 rounded-2xl border border-gold-line px-4 py-3 shadow-sm outline-2 outline-transparent ${MOTION} ${
+      className={`my-3 rounded-r-2xl rounded-l-md border-l-4 border-gold-line px-4 py-3 outline-2 outline-transparent ${MOTION} ${
         here ? 'bg-here outline-gold-line' : 'bg-gold-bg'
       }`}
     >
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5 font-sans">
         {checkMode && <CodeTag code={code} />}
-        <span className="text-sm font-semibold text-gold">{block.label}</span>
+        <span className="text-xs font-bold uppercase tracking-wider text-gold">{block.label}</span>
         {block.tone && <span className="text-xs font-semibold text-rubric">{block.tone}</span>}
       </div>
       <div data-part="var-ref" className="mb-2 mt-1 flex items-start gap-1.5 font-sans text-xs text-ink-soft">

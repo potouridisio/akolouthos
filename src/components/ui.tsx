@@ -123,9 +123,10 @@ export function IconButton({
 // ───────────── Ετικέτες ─────────────
 
 /** Ετικέτα πληροφορίας (κεφαλίδα). */
-export function Pill({ children, ...rest }: { children: ReactNode; 'data-part'?: string }) {
+export function Pill({ children, tone = 'default', ...rest }: { children: ReactNode; tone?: 'default' | 'onDark'; 'data-part'?: string }) {
+  const t = tone === 'onDark' ? 'bg-white/10 text-byz-ink ring-white/15' : 'bg-paper-2 text-ink-soft ring-line';
   return (
-    <span {...rest} className="inline-flex min-h-6 max-w-full items-center rounded-full bg-paper-2 px-2.5 py-0.5 text-xs text-ink-soft ring-1 ring-line">
+    <span {...rest} className={`inline-flex min-h-7 max-w-full items-center rounded-full px-3 py-1 text-xs font-medium ring-1 ${t}`}>
       {children}
     </span>
   );
@@ -144,10 +145,10 @@ export function Chip({
   onClick: () => void;
 }) {
   const tone = active
-    ? 'border-byz bg-byz text-byz-ink shadow-sm'
+    ? 'border-transparent bg-ink text-paper shadow-sm'
     : gold
-      ? 'border-gold-line bg-gold-bg text-gold'
-      : 'border-line bg-paper-2 text-ink-soft hover:text-ink';
+      ? 'border-gold-line/60 bg-card text-gold'
+      : 'border-line bg-card text-ink-soft hover:text-ink';
   return (
     <button
       type="button"
@@ -190,7 +191,7 @@ export function Switch({
 /** Κάρτα ομάδας ρυθμίσεων. */
 export function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mb-3 rounded-2xl border border-line bg-paper-2/50 p-4 shadow-sm">
+    <section className="mb-3 rounded-3xl bg-card p-4 shadow-sm ring-1 ring-line">
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand">{title}</h3>
       <div className="flex flex-col gap-2">{children}</div>
     </section>

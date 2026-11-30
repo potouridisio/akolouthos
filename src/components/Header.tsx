@@ -17,46 +17,44 @@ interface Props {
   nativityFast?: NativityFastPractice;
 }
 
+/** Κεφαλίδα: λουλακί «εξώφυλλο» με το λογότυπο, την ακολουθία, τη μνήμη και τα στοιχεία της ημέρας. */
 export function Header({ service, ctx, now, testMode, onSettings, onChurch, nativityFast }: Props) {
   const evening = service.id === 'vespers' || service.id === 'compline';
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const fastToday = fastFor(startOfDay(now), nativityFast);
   return (
-    <header
-      data-part="header"
-      className="bg-paper px-4 pb-3 pt-safe text-ink"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="mb-1.5 flex items-center gap-2 text-sm font-semibold tracking-wide text-brand">
-            <Logo className="size-6" />
-            Ακόλουθος
-          </p>
-          <p className="text-xs font-medium uppercase tracking-wide text-ink-soft">
-            {formatLong(now)} · {formatTime(now)}
-            {testMode && <span className="ml-2 rounded-full bg-gold-bg px-2 py-0.5 normal-case text-gold ring-1 ring-gold-line/50">δοκιμή</span>}
-          </p>
-          <h1 className="mt-0.5 font-serif text-2xl font-semibold leading-tight tracking-tight text-brand sm:text-3xl">{service.title}</h1>
-        </div>
-        <div className="flex gap-2 pt-1">
-          <IconButton onClick={onChurch} aria-label="Ναός">
+    <header data-part="header" className="rounded-b-3xl bg-byz px-4 pb-5 pt-safe text-byz-ink shadow-lg">
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2.5 text-base font-semibold tracking-wide">
+          <Logo className="size-8 rounded-lg ring-1 ring-white/15" />
+          Ακόλουθος
+        </p>
+        <div className="flex gap-2">
+          <IconButton tone="onDark" onClick={onChurch} aria-label="Ναός">
             <IconChurch />
           </IconButton>
-          <IconButton onClick={onSettings} aria-label="Ρυθμίσεις">
+          <IconButton tone="onDark" onClick={onSettings} aria-label="Ρυθμίσεις">
             <IconSliders />
           </IconButton>
         </div>
       </div>
-      {evening && <p className="mt-1 text-sm font-medium text-gold">Λειτουργική ημέρα: {formatLong(ctx.date)}</p>}
-      <p className="mt-1.5 font-serif text-base leading-snug text-ink sm:text-lg">{ctx.commemorations.join(' · ')}</p>
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
-        <Pill>{ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο της Οκτωήχου'}</Pill>
-        {ctx.eothinon && <Pill>{eothinonName(ctx.eothinon)}</Pill>}
-        <Pill data-part="fast">
+
+      <p className="mt-5 text-xs font-semibold uppercase tracking-widest text-flame">
+        {formatLong(now)} · {formatTime(now)}
+        {testMode && <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 normal-case tracking-normal">δοκιμή</span>}
+      </p>
+      <h1 className="mt-1.5 font-serif text-3xl font-semibold leading-tight sm:text-4xl">{service.title}</h1>
+      {evening && <p className="mt-1 text-sm font-medium text-flame">Λειτουργική ημέρα: {formatLong(ctx.date)}</p>}
+      <p className="mt-2 font-serif text-base leading-snug opacity-90 sm:text-lg">{ctx.commemorations.join(' · ')}</p>
+
+      <div className="mt-4 flex flex-wrap gap-1.5">
+        <Pill tone="onDark">{ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο της Οκτωήχου'}</Pill>
+        {ctx.eothinon && <Pill tone="onDark">{eothinonName(ctx.eothinon)}</Pill>}
+        <Pill tone="onDark" data-part="fast">
           {testMode ? `Νηστεία ${WEEKDAYS_SHORT[now.getDay()]} ${now.getDate()}/${now.getMonth() + 1}` : 'Σήμερα'}: {fastToday.label}
         </Pill>
-        <Pill>{ctx.lection}</Pill>
-        {ctx.church && <Pill>{ctx.church.name}</Pill>}
+        <Pill tone="onDark">{ctx.lection}</Pill>
+        {ctx.church && <Pill tone="onDark">{ctx.church.name}</Pill>}
       </div>
     </header>
   );

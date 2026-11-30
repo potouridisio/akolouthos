@@ -9,12 +9,16 @@ interface Props {
   onSelect: (id: ServiceId) => void;
 }
 
-/** Καρτέλες ακολουθιών: υπογραμμισμένη η ενεργή· η ακολουθία που τελείται «τώρα» με κόκκινο κείμενο. Κυλούν οριζόντια στο κινητό. */
+/**
+ * Επιλογέας ακολουθιών: «ράγα» με την ενεργή ακολουθία ως ανασηκωμένη κάρτα.
+ * Η ακολουθία που τελείται «τώρα» έχει χρυσό κείμενο και τη λέξη «τώρα». Κυλά οριζόντια στο κινητό.
+ */
 export function ServiceTabs({ active, current, onSelect }: Props) {
   return (
-    <nav className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto border-b border-line px-4" role="tablist">
+    <nav className="no-scrollbar flex gap-1 overflow-x-auto rounded-2xl bg-paper-2 p-1 ring-1 ring-line" role="tablist">
       {SERVICE_ORDER.map((id) => {
         const on = id === active;
+        const now = id === current;
         return (
           <button
             key={id}
@@ -22,12 +26,12 @@ export function ServiceTabs({ active, current, onSelect }: Props) {
             role="tab"
             aria-selected={on}
             onClick={() => onSelect(id)}
-            className={`relative flex h-11 flex-none items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-semibold ${MOTION} ${
-              on ? 'border-tab-active text-tab-active' : id === current ? 'border-transparent text-gold' : 'border-transparent text-ink-soft hover:text-ink'
+            className={`flex h-11 flex-none flex-col items-center justify-center whitespace-nowrap rounded-xl px-4 text-sm font-semibold leading-none ${MOTION} ${
+              on ? 'bg-card text-ink shadow-sm ring-1 ring-line' : now ? 'text-gold' : 'text-ink-soft hover:text-ink'
             }`}
           >
             {SERVICE_NAMES[id]}
-            {id === current && <span className="sr-only">(τώρα)</span>}
+            {now && <span className="mt-1 text-xs font-medium uppercase tracking-wider text-gold">τώρα</span>}
           </button>
         );
       })}

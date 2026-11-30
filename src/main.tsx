@@ -1,9 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-// Literata (κείμενα) και Inter (UI): μεταβλητές, με πλήρες πολυτονικό (greek-ext).
-import '@fontsource-variable/literata/wght.css';
-import '@fontsource-variable/literata/wght-italic.css';
-import '@fontsource-variable/inter/wght.css';
+// Noto Serif (κείμενα) και Commissioner (περιβάλλον): μεταβλητές, με ελληνικά.
+import '@fontsource-variable/noto-serif/wght.css';
+import '@fontsource-variable/noto-serif/wght-italic.css';
+import '@fontsource-variable/commissioner/wght.css';
 import './styles.css';
 import App from './App';
 

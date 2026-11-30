@@ -39,7 +39,7 @@ export function Settings({ settings, update, now, onClose }: Props) {
             step={0.05}
             value={settings.fontScale}
             onChange={(e) => update({ fontScale: Number(e.target.value) })}
-            className="h-11 w-full accent-rubric"
+            className="h-11 w-full accent-brand"
           />
         </FieldLabel>
         <FieldLabel label="Θέμα">

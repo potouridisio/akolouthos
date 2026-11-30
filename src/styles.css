@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/* Η κεραία (΄) της Commissioner αφήνει μεγάλο κενό («α ΄»): μόνο αυτό το σύμβολο από τη γραμματοσειρά του συστήματος. */
+@font-face {
+  font-family: 'Keraia';
+  src: local('Helvetica Neue'), local('Helvetica'), local('Arial'), local('Roboto'), local('Segoe UI');
+  unicode-range: U+0374, U+0384, U+02B9;
+}
+
 /*
  * Ακόλουθος: λουλακί και χρυσό του κεριού· το κόκκινο μόνο για τα τυπικά, όπως στα λειτουργικά βιβλία.
  * Τα χρώματα ορίζονται ως μεταβλητές (φωτεινό/σκοτεινό θέμα) και εκτίθενται
@@ -23,6 +30,7 @@
   --tab-active: #1e2a4a;
   --brand: #1e2a4a;
   --flame: #e0a526;
+  --card: #ffffff;
   color-scheme: light;
 }
 
@@ -43,6 +51,7 @@
     --tab-active: #e3b866;
     --brand: #e3b866;
     --flame: #f0c060;
+    --card: #161b25;
     color-scheme: dark;
   }
 }
@@ -63,6 +72,7 @@
   --tab-active: #e3b866;
   --brand: #e3b866;
   --flame: #f0c060;
+  --card: #161b25;
   color-scheme: dark;
 }
 
@@ -82,11 +92,12 @@
   --color-tab-active: var(--tab-active);
   --color-brand: var(--brand);
   --color-flame: var(--flame);
+  --color-card: var(--card);
 }
 
 @theme {
-  --font-serif: 'Literata Variable', Georgia, serif;
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-serif: 'Noto Serif Variable', Georgia, serif;
+  --font-sans: 'Keraia', 'Commissioner Variable', system-ui, sans-serif;
   --animate-book-in: book-in 0.2s ease-out;
 
   @keyframes book-in {

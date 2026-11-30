@@ -252,7 +252,7 @@ export default function App() {
         onChurch={() => setShowChurch(true)}
         nativityFast={settings.nativityFast}
       />
-      <div className="sticky top-0 z-10 flex flex-col gap-2 border-b border-line/60 bg-paper/90 px-4 pb-2 backdrop-blur-md">
+      <div className="sticky top-0 z-10 flex flex-col gap-2 bg-paper/90 px-4 pb-2 pt-3 backdrop-blur-md">
         <ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />
         <SectionChips
           sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
@@ -263,7 +263,7 @@ export default function App() {
 
       <main className="px-4 pb-6 pt-2 font-serif text-lg leading-relaxed">
         {service.notes.map((n) => (
-          <p key={n} className="mt-3 rounded-xl bg-paper-2 px-3 py-2 font-sans text-sm italic text-rubric ring-1 ring-line">
+          <p key={n} className="mt-3 rounded-r-2xl rounded-l-md border-l-4 border-rubric bg-card px-4 py-2.5 font-sans text-sm text-ink-soft shadow-sm ring-1 ring-line">
             {n}
           </p>
         ))}
@@ -271,6 +271,7 @@ export default function App() {
           <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-section={s.id} data-book={service.fixedBook}>
             <Section
               id={`title-${si}`}
+              index={si + 1}
               title={s.title}
               collapsed={isCollapsed(s.id, s.optional)}
               onToggle={() => toggle(s.id)}
