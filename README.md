@@ -171,6 +171,7 @@ Tailwind CSS v4 (μόνο κλάσεις της κλίμακας του Tailwind
    node scripts/import/theotokia.mjs
    node scripts/import/octoechos-appendix.mjs
    node scripts/import/katavasiai-triodion.mjs   # Ειρμολόγιο
+   node scripts/import/accents.mjs   # ΤΕΛΕΥΤΑΙΟ: τόνοι που λείπουν από τις πηγές (από τη δική μας βάση)
    ```
 
    Κάθε script τυπώνει αναφορά κάλυψης. Κοινά εργαλεία:

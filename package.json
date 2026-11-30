@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "icons": "node scripts/make-icons.mjs",
-    "audit": "vitest run src/audit.test.ts"
+    "audit": "vitest run src/audit.test.ts",
+    "import:all": "node scripts/import/octoechos.mjs && node scripts/import/octoechos-patch.mjs && node scripts/import/triodion.mjs && node scripts/import/pentecostarion.mjs && node scripts/import/menaion.mjs && node scripts/import/paraklesis.mjs && node scripts/import/lectionary.mjs && node scripts/import/psalter.mjs && node scripts/import/theotokia.mjs && node scripts/import/octoechos-appendix.mjs && node scripts/import/katavasiai-triodion.mjs && node scripts/import/accents.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
