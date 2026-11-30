@@ -365,7 +365,7 @@ function orthros(items, from, to) {
     if (cand >= 0) ap = cand;
   }
   if (ap >= 0) {
-    const ad = findFrom(items, ap + 1, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /^Θεοτοκίον|^Απολυτ[ιί]κ[ιί]ο[νv]|Δοξολογία/.test(headOf(x)), to);
+    const ad = findFrom(items, ap + 1, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /^Θεοτοκίον|^Απολυτ[ιί]κ[ιί]ο[νv]|Δοξολογία|Αντίφωνα|^Αντίφωνον|Εξαιρέτως|^Κοινωνικόν|^Μακαρισμ|ΛΕΙΤΟΥΡΓ/.test(headOf(x)), to);
     // (Η επικεφαλίδα μπορεί να έχει τον πρώτο ύμνο στην ίδια γραμμή.)
     const apFirst = items[ap].kind === 'text' && items[ap].red && items[ap].text.length > 60 ? ap : ap + 1;
     out.aposticha = hymns(items, apFirst, ad < 0 ? to : ad);
