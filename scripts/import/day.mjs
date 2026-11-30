@@ -61,11 +61,14 @@ export function canon(items, from, to) {
   for (let i = from; i < to; i++) {
     const x = items[i];
     // Και σύντομη γραμμή κειμένου («Κανών α΄, Ωδή θ΄, της Εορτής») ως επικεφαλίδα ωδής.
-    const h = headOf(x) || (x?.kind === "text" && !x.red && x.text.length < 60 && /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.test(x.text) ? x.text : "");
-    const ode = /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.exec(h);
+    // (Και «Συναξάριον» ως απλό κείμενο, όπως σε μερικές σελίδες του Ιουλίου.)
+    const h =
+      headOf(x) ||
+      (x?.kind === "text" && !x.red && x.text.length < 60 && (/Ωδή (στ|[αβγδεςϛϚζηθ]) ?΄/.test(x.text) || /^Συναξάριον\.?$/.test(M(x.text.trim()))) ? x.text : "");
+    const ode = /Ωδή (στ|[αβγδεςϛϚζηθ]) ?΄/.exec(h);
     if (ode) {
       current = ODE_NUM[ode[1]] ?? current;
-      label = x.kind === 'text' && x.text.length < 45 ? x.text : h.replace(/^.*?Ωδή (?:στ|[αβγδεςϛϚζηθ])΄[\s,·]*/, '') || null;
+      label = x.kind === 'text' && x.text.length < 45 ? x.text : h.replace(/^.*?Ωδή (?:στ|[αβγδεςϛϚζηθ]) ?΄[\s,·]*/, '') || null;
       if (x.kind === 'text' && x.text.length >= 45) {
         (odes.get(current) ?? odes.set(current, []).get(current)).push({ text: M(x.text) });
         label = null;
@@ -74,7 +77,7 @@ export function canon(items, from, to) {
     }
     // Κάθισμα μετά την γ΄ ωδή και Συναξάριο μετά την ς΄: έως την επόμενη ωδή.
     const nextOde = () => {
-      const j = findFrom(items, i + 1, (y) => /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.test(headOf(y)), to);
+      const j = findFrom(items, i + 1, (y) => /Ωδή (στ|[αβγδεςϛϚζηθ]) ?΄/.test(headOf(y)), to);
       return j < 0 ? to : j;
     };
     // Κάθισμα (και άτονο «Καθισμα») ή, στις μεγάλες εορτές, «Η Υπακοή» στη θέση του.
@@ -95,7 +98,7 @@ export function canon(items, from, to) {
     if (/^Κοντάκιον/.test(h) || /^Οίκος|^Ο Οίκος/.test(h)) {
       const k = findFrom(items, i + 1, isHymnText, to);
       // Μόνο παραπομπή («Κοντάκιον της Εορτής.»): το επόμενο κείμενο ανήκει σε άλλη θέση (π.χ. Συναξάριο).
-      const stop = findFrom(items, i + 1, (y) => /^(Συναξάριον|ΣΥΝΑΞΑΡΙΟΝ|Κοντάκιον|Ο Οίκος|Οίκος)/.test(headOf(y).replace(/\s+(?=[Α-Ω]\s)/g, '')) || /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.test(headOf(y)), to);
+      const stop = findFrom(items, i + 1, (y) => /^(Συναξάριον|ΣΥΝΑΞΑΡΙΟΝ|Κοντάκιον|Ο Οίκος|Οίκος)/.test(headOf(y).replace(/\s+(?=[Α-Ω]\s)/g, '')) || /Ωδή (στ|[αβγδεςϛϚζηθ]) ?΄/.test(headOf(y)), to);
       if (k > 0 && (stop < 0 || k < stop)) {
         extras[/^Κοντάκιον/.test(h) ? 'kontakion' : 'oikos'] = { text: M(items[k].text), ...(x.kind === 'text' && x.red ? { label: L(`${x.red} ${x.text}`) } : {}) };
         i = k;
@@ -340,7 +343,7 @@ function prefix(p, o) {
 }
 
 // Αρχή κανόνα: «Κανών» ή οποιαδήποτε ωδή (τα τριώδια της Τεσσαρακοστής δεν αρχίζουν από την α΄).
-const CANON_START = (h) => /^(Ο )?(πρώτος |δεύτερος |τρίτος )?Κανών|^Κανών|^Τριώδιον|^Διώδιον|^Τετραώδιον|Ωδή (?:στ|[αβγδεςϛϚζηθ])΄/.test(h);
+const CANON_START = (h) => /^(Ο )?(πρώτος |δεύτερος |τρίτος )?Κανών|^Κανών|^Τριώδιον|^Διώδιον|^Τετραώδιον|Ωδή (?:στ|[αβγδεςϛϚζηθ]) ?΄/.test(h);
 const CANON_END = /Εξαποστειλάρι|Φωταγωγικ|Εις τους Αίνους|Εις τούς Αίνους|^Αίνοι|^(Τα )?Απ[οό]στι[χκ]α|Δοξολογία/;
 
 function orthros(items, from, to) {
@@ -365,7 +368,7 @@ function orthros(items, from, to) {
   }
   // Ιδιόμελο μετά τον Ν΄ ψαλμό.
   // Συμπτυγμένη μορφή (Μηναίο Αυγούστου): «Δόξα… Και νυν… Ελέησόν με… ανόμημά μου» και το ιδιόμελο στο ίδιο κομμάτι.
-  const isMerged50 = (x) => x.kind === 'text' && !isVerse(x) && /Ελέησόν με,? ο Θεός/.test(M(x.text)) && /ανόμημά μου\.?\s*\S/.test(M(x.text));
+  const isMerged50 = (x) => x.kind === 'text' && !isVerse(x) && /Ελέησ[οό]ν με,? ο Θεός/.test(M(x.text)) && /ανόμημά μου\.?\s*\S/.test(M(x.text));
   const shortHead = (x) => headOf(x) || (x?.kind === 'text' && !x.red && x.text.length < 50 ? x.text : '');
   const idi = findFrom(items, pk >= 0 ? pk : from, (x) => /[Ιι]διόμελον/.test(shortHead(x)) && !/Λιτήν/.test(shortHead(x)), kEnd);
   const mergedTail = (x) => {
@@ -380,7 +383,7 @@ function orthros(items, from, to) {
     else if (t >= 0) out.idiomelon50 = { text: M(items[t].text), label: L(shortHead(items[idi])) };
   } else if (pk >= 0) {
     // Χωρίς «Ιδιόμελον»: ο ύμνος αμέσως μετά τον στίχο «Ελέησόν με, ο Θεός» (π.χ. Κυριακή των Βαΐων).
-    const v50 = findFrom(items, pk, (x) => isVerse(x) && /^Ελέησόν με,? ο Θεός/i.test(M(x.text.trim())), kEnd);
+    const v50 = findFrom(items, pk, (x) => isVerse(x) && /^Ελέησ[οό]ν με,? ο Θεός/i.test(M(x.text.trim())), kEnd);
     const t = v50 >= 0 ? findFrom(items, v50 + 1, isHymnText, kEnd) : -1;
     if (t >= 0 && t - v50 <= 2) out.idiomelon50 = { text: M(items[t].text) };
     const m = findFrom(items, pk, isMerged50, kEnd);
