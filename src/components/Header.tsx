@@ -28,7 +28,7 @@ export function Header({ service, ctx, now, testMode, nativityFast, tiles }: Pro
   return (
     <header data-part="header" className="px-4 pb-4 pt-safe">
       {/* Λογότυπο: μόνο στην κορυφή (κυλά μαζί με τη σελίδα). */}
-      <p className="flex items-center gap-2 text-base font-bold tracking-tight">
+      <p className="flex items-center gap-2 font-serif text-xl font-bold">
         <Logo className="size-10" />
         Ακόλουθος
       </p>
@@ -37,7 +37,7 @@ export function Header({ service, ctx, now, testMode, nativityFast, tiles }: Pro
         {weekdayName(now)}
         {testMode && <span className="ml-2 rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal">δοκιμή</span>}
       </p>
-      <h1 className="mt-0.5 text-3xl font-bold leading-tight tracking-tight">{dayMonth(now)}</h1>
+      <h1 className="mt-0.5 font-serif text-4xl font-bold leading-tight">{dayMonth(now)}</h1>
       <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>
 
       {/* Με μια ματιά: ήχος, νηστεία, ανάγνωσμα, ναός (όλα και στην καρτέλα «Σήμερα» από τη σταθερή μπάρα). */}
@@ -60,7 +60,7 @@ export function Header({ service, ctx, now, testMode, nativityFast, tiles }: Pro
         )}
       </p>
 
-      <p className="mb-2 mt-6 text-sm font-bold">Ακολουθίες</p>
+      <p className="mb-2 mt-6 font-serif text-lg font-bold">Ακολουθίες</p>
       {tiles}
       {evening && <p className="mt-4 text-sm font-semibold text-brand">Λειτουργική ημέρα: {formatLong(ctx.date)}</p>}
     </header>

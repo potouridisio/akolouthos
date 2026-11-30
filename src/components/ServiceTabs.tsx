@@ -47,7 +47,7 @@ export function ServiceTabs({ active, current, onSelect }: Props) {
                 <span className={`rounded-lg px-2 py-0.5 text-xs font-bold ${on ? 'bg-white/20' : 'bg-gold-bg text-brand'}`}>Τώρα</span>
               )}
             </span>
-            <span className="text-base font-bold leading-tight">{SERVICE_NAMES[id]}</span>
+            <span className="font-serif text-xl font-bold leading-tight">{SERVICE_NAMES[id]}</span>
           </button>
         );
       })}

@@ -155,7 +155,8 @@
 }
 
 @theme {
-  --font-serif: 'Keraia', 'Inter Variable', system-ui, sans-serif;
+  /* Τίτλοι: EB Garamond (σαν τυπωμένο λειτουργικό βιβλίο, με πολυτονικά)· κείμενο: Inter. */
+  --font-serif: 'EB Garamond Variable', Georgia, serif;
   --font-sans: 'Keraia', 'Inter Variable', system-ui, sans-serif;
   --animate-book-in: book-in 0.2s ease-out;
 
