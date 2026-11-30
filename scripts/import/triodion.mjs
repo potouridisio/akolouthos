@@ -43,6 +43,20 @@ for (const [page, offset] of Object.entries(OFFSETS)) {
       days[-14] = { title: 'Κυριακή Ε΄ των Νηστειών', page: 45, ...parseDay(sunday, 'ΕΣΠΕΡΙΝΟΝ') };
       items = items.slice(0, split);
     }
+    // Ο Όρθρος του Σαββάτου του Ακαθίστου αρχίζει με «ΤΩ ΣΑΒΒΑΤΩ ΤΗΣ Ε΄ ΕΒΔΟΜΑΔΟΣ…» χωρίς «ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ».
+    const sat = items.findIndex((x) => x.kind === 'red' && /^ΤΩ ΣΑΒΒΑΤΩ ΤΗΣ Ε΄ ΕΒΔΟΜΑΔΟΣ/.test(x.text));
+    if (sat > 0 && !items.slice(sat + 1, sat + 4).some((x) => x.kind === 'red' && /ΟΡΘΡΟΝ/.test(x.text))) {
+      items = [...items.slice(0, sat + 1), { kind: 'red', text: 'ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ' }, ...items.slice(sat + 1)];
+    }
+    // Οι κεφαλαίες επικεφαλίδες του Ακαθίστου μέσα στον Όρθρο δεν είναι άλλη ακολουθία: σε πεζά.
+    if (sat > 0) {
+      items = items.map((x, i) => {
+        if (i <= sat + 1 || x.kind !== 'red' || x.text !== x.text.toUpperCase() || /ΛΕΙΤΟΥΡΓ/.test(x.text)) return x;
+        // («ΕΙΣ ΤΟΝ ΑΚΑΘΙΣΤΟΝ ΥΜΝΟΝ» θα διαβαζόταν ως αρχή ακολουθίας και με πεζά.)
+        if (/ΑΚΑΘΙΣΤ/.test(x.text)) return { ...x, text: 'Ακάθιστος Ύμνος' };
+        return { ...x, text: x.text.charAt(0) + x.text.slice(1).toLowerCase() };
+      });
+    }
   }
   // Η σελίδα 58 (Μ. Παρασκευή εσπέρας) περιέχει και τον Εσπερινό του Μ. Σαββάτου πρωί (με τη Λειτουργία
   // του Μ. Βασιλείου), που ανήκει στην Κυριακή του Πάσχα: τον χωρίζουμε ως ημέρα «0» (μόνο Εσπερινός).

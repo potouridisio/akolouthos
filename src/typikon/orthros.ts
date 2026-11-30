@@ -96,7 +96,10 @@ function canonsBlock(ctx: DayContext, n: OdeNumber): Block {
   // Τα κείμενα της ωδής από κάθε βιβλίο της ημέρας: Οκτώηχος, Τριώδιο/Πεντηκοστάριο, εορτή/Μηναίο.
   const season = seasonDay(ctx);
   const own = src ? feastTexts(src, ctx) : menaionDay(ctx);
-  const parts2 = [odeHymns(oct, n), own !== season ? odeHymns(season?.orthros?.canon, n) : undefined, odeHymns(own?.orthros?.canon, n)];
+  // Ημέρα του Τριωδίου/Πεντηκοσταρίου ως «εορτή» (π.χ. Καθαρά Δευτέρα): και ο κανόνας του Μηναίου της ημέρας
+  // (τα διώδια/τριώδια του Τριωδίου έχουν μόνο λίγες ωδές).
+  const withMenaion = own === season && !f.main && !!src && /^m-/.test(src.id) ? menaionDay(ctx) : null;
+  const parts2 = [odeHymns(oct, n), own !== season ? odeHymns(season?.orthros?.canon, n) : undefined, odeHymns(withMenaion?.orthros?.canon, n), odeHymns(own?.orthros?.canon, n)];
   const all = parts2.flatMap((p) => p ?? []);
   const extra: Partial<Omit<VariableBlock, 'kind' | 'label' | 'ref' | 'text'>> = { note: parts.join(' · ') };
   return v(`${odeName(n)} · Κανόνες`, odeHymns(oct, n) ? seasonRef(ctx, 'Όρθρος', 'Κανόνες', odeName(n)) : refBase, all.length ? joinHymns(all) : undefined, extra);
