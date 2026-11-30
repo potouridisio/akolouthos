@@ -476,7 +476,8 @@ export function buildVespers(ctx: DayContext): Service {
   const apTheotokion = isSatEve
     ? sundayOctoechos(ctx)?.vespers.apostichaTheotokion ?? seasonTexts?.vespers?.apostichaTheotokion?.text
     : !ctx.festal
-      ? weekdayOctoechos(ctx)?.vespers.apostichaTheotokion ??
+      ? (afterDay?.aposticha?.length ? afterDay.apostichaTheotokion?.text : undefined) ??
+        weekdayOctoechos(ctx)?.vespers.apostichaTheotokion ??
         dayTexts?.vespers?.apostichaTheotokion?.text ??
         seasonTexts?.vespers?.apostichaTheotokion?.text ??
         // Απόστιχα «κατά τον τυχόντα ήχον»: και το θεοτοκίο τους από την Οκτώηχο.
@@ -491,7 +492,9 @@ export function buildVespers(ctx: DayContext): Service {
     v(
       'Θεοτοκίο',
       // Η παραπομπή ακολουθεί το βιβλίο από το οποίο ήρθε το κείμενο.
-      isSatEve || (!ctx.festal && (weekdayOctoechos(ctx)?.vespers.apostichaTheotokion || (!dayTexts?.vespers?.apostichaTheotokion && octoTheotokion)))
+      afterDay?.aposticha?.length && afterDay.apostichaTheotokion
+        ? menaionRef(ctx, 'Εσπερινός', 'Απόστιχα', 'Θεοτοκίο')
+        : isSatEve || (!ctx.festal && (weekdayOctoechos(ctx)?.vespers.apostichaTheotokion || (!dayTexts?.vespers?.apostichaTheotokion && octoTheotokion)))
         ? seasonRef(ctx, eve(ctx), 'Απόστιχα', 'Θεοτοκίο')
         : dayRef('Απόστιχα', 'Θεοτοκίο'),
       apTheotokion,

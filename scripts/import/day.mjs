@@ -214,7 +214,8 @@ function vespers(items, from, to) {
   // Απόστιχα
   const a = findFrom(items, end, (x) => /^(Τα )?Απ[οό]στι[χκ]α|^Εις τ[αά] Απ[οό]στι[χκ]α|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
   // Χωρίς επικεφαλίδα (Πεντηκοστάριο): τα απόστιχα αρχίζουν μετά το Προκείμενο και τους στίχους του.
-  let aStart = a >= 0 ? a + 1 : -1;
+  // (Η επικεφαλίδα μπορεί να έχει τον πρώτο ύμνο στην ίδια γραμμή: κόκκινη αρχή και κείμενο.)
+  let aStart = a >= 0 ? (items[a].kind === 'text' && items[a].red && items[a].text.length > 60 ? a : a + 1) : -1;
   if (a < 0) {
     const pk = findFrom(items, end, (x) => /^Προκείμενον/.test(headOf(x)), to);
     if (pk >= 0) {
