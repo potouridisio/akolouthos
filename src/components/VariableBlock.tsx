@@ -46,10 +46,11 @@ export function VariableBlock({
       </div>
       <div
         data-part="var-ref"
-        className="mb-2 mt-1 flex items-start gap-2 text-xs text-ink-soft"
+        className="mb-2 mt-2 flex items-start gap-2 text-xs leading-4 text-ink-soft"
       >
-        <IconBook className="mt-px size-4 flex-none" />
-        <span>{refText(block.ref)}</span>
+        {/* Εικονίδιο ίσο με το ύψος γραμμής (16px): στοιχίζεται με την πρώτη γραμμή και όταν η παραπομπή αναδιπλώνεται. */}
+        <IconBook className="size-4 flex-none" />
+        <span className="min-w-0">{refText(block.ref)}</span>
       </div>
       {lines.length > 0 ? (
         <div className="space-y-2">
@@ -64,7 +65,7 @@ export function VariableBlock({
                 {labelled ? (
                   <>
                     <span
-                      className={`mb-2 block text-sm font-bold uppercase tracking-wider text-brand ${i > 0 ? "mt-6 border-t border-line pt-4" : "mt-1"}`}
+                      className={`mb-2 block font-serif text-lg font-bold text-brand ${i > 0 ? "mt-6 border-t border-line pt-4" : "mt-1"}`}
                     >
                       {labelled[1]}
                     </span>
