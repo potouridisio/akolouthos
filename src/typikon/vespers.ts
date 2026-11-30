@@ -82,7 +82,7 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
 
   if (ctx.despotic && f.main) {
     const fst = feastTexts(f.main, ctx)?.vespers?.stichera;
-    const n = rubricVerses(fst?.[0]?.label) ?? 8;
+    const n = rubricVerses(fst?.[0]?.label) ?? (fst?.length === 3 ? 6 : 8);
     return [{ label: 'της εορτής', count: n, ref: feastRef(f.main, ctx, ...place), texts: fillSlots(fst, n) }];
   }
   if (ctx.isSunday) {
@@ -103,7 +103,8 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
   // Ο αριθμός των στίχων από το ίδιο το βιβλίο, αν τον ορίζει· αλλιώς κατά την τάξη της εορτής.
   const fromBook = rubricVerses(st?.[0]?.label);
   if (top >= RANK_ORDER.polyeleos || f.main) {
-    const n = fromBook ?? 8;
+    // Τρία προσόμοια χωρίς αριθμό στίχων στο βιβλίο: «δευτερούντες» σε στίχους ς΄ (οι η΄ δεν γεμίζουν).
+    const n = fromBook ?? (st?.length === 3 && withRepeats(st)!.length === 3 ? 6 : 8);
     return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: fillSlots(st, n) }];
   }
   if (top >= RANK_ORDER.doxology) {
