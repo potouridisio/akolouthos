@@ -182,7 +182,12 @@ export function buildVespers(ctx: DayContext): Service {
   const doxa = dayTexts?.vespers?.sticheraDoxastikon ?? (!doxSource ? seasonTexts?.vespers?.sticheraDoxastikon : undefined);
   // Το βιβλίο της ημέρας υπάρχει στη βάση αλλά δεν έχει δοξαστικό: ενωμένο «Δόξα… Και νυν…» και το θεοτοκίο.
   const noDoxa = !doxa && !!dayTexts?.vespers?.stichera?.length;
-  if (noDoxa) {
+  // Δεσποτική εορτή με ένα μόνο δοξαστικό στο βιβλίο: ψάλλεται ενωμένο «Δόξα… Και νυν…».
+  const despoticSingle = !!(ctx.despotic && f.main && doxa && !dayTexts?.vespers?.sticheraTheotokion);
+  if (despoticSingle) {
+    kekr.pop();
+    kekr.push(t(DOXA_KAI_NYN, 'X'), v('Δόξα… Και νυν…', feastRef(f.main!, ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Δόξα… Και νυν…'), doxa!.text));
+  } else if (noDoxa) {
     kekr.pop();
     kekr.push(t(DOXA_KAI_NYN, 'X'));
   } else {
@@ -202,6 +207,8 @@ export function buildVespers(ctx: DayContext): Service {
         tone: toneName(ctx.tone),
       }),
     );
+  } else if (despoticSingle) {
+    // ήδη ως «Δόξα… Και νυν…»
   } else if (ctx.despotic && f.main) {
     kekr.push(v('Και νυν · της εορτής', feastRef(f.main, ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Και νυν'), dayTexts?.vespers?.sticheraTheotokion?.text));
   } else if (weekdayOctoechos(ctx)?.vespers.kekragarionTheotokion && !ctx.festal) {
