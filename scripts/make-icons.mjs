@@ -55,16 +55,17 @@ function png(size, pixel) {
   ]);
 }
 
-/** Ακόλουθος: Α σαν λόφος (καμπύλη καμπάνας) με καμάρα στη βάση και σκαμμένο σταυρό (όπως το public/icon.svg). */
+/** Ακόλουθος: Α σαν λόφος (καμπύλη καμπάνας)· το άνοιγμα στη βάση είναι μικρότερος λόφος με το ίδιο προφίλ (όπως το public/icon.svg). */
 const A = [];
 for (let i = 0; i <= 64; i++) {
   const x = 0.2 + (0.6 * i) / 64;
   const u = (x - 0.5) / 0.3;
   A.push([x, 0.78 - 0.56 * Math.pow((1 + Math.cos(Math.PI * u)) / 2, 1 / 1.4)]);
 }
-for (let i = 0; i <= 32; i++) {
-  const t = (Math.PI * i) / 32;
-  A.push([0.5 + 0.09 * Math.cos(t), 0.78 - 0.11 * Math.sin(t)]);
+const bell = (x, c, half) => Math.pow((1 + Math.cos(Math.PI * Math.max(-1, Math.min(1, (x - c) / half)))) / 2, 1 / 1.4);
+for (let i = 64; i >= 0; i--) {
+  const x = 0.37 + (0.26 * i) / 64;
+  A.push([x, 0.78 - 0.15 * bell(x, 0.5, 0.13)]);
 }
 function inPoly(x, y, pts) {
   let inside = false;
@@ -81,8 +82,8 @@ function inRound(x, y, x0, y0, w, h, r) {
   const cy = Math.min(Math.max(y, y0 + r), y0 + h - r);
   return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
 }
-/** Σταυρός: κάθετη 0.47–0.53 × 0.33–0.60, οριζόντια 0.415–0.585 × 0.405–0.465. */
-const inCross = (x, y) => inRound(x, y, 0.47, 0.33, 0.06, 0.27, 0.012) || inRound(x, y, 0.415, 0.405, 0.17, 0.06, 0.012);
+/** Σταυρός: κάθετη 0.468–0.532 × 0.37–0.59, οριζόντια 0.41–0.59 × 0.435–0.499. */
+const inCross = (x, y) => inRound(x, y, 0.468, 0.37, 0.064, 0.22, 0.014) || inRound(x, y, 0.41, 0.435, 0.18, 0.064, 0.014);
 /** Ανοιχτόχρωμο το Α, εκτός από τον σταυρό. */
 function glyph(x, y) {
   return inPoly(x, y, A) && !inCross(x, y);
