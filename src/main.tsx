@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-// Source Sans 3: μία γραμματοσειρά για όλα (μεταβλητή, με ελληνικά).
-import '@fontsource-variable/source-sans-3/wght.css';
-import '@fontsource-variable/source-sans-3/wght-italic.css';
+// Inter: μία γραμματοσειρά για όλα (μεταβλητή, με ελληνικά).
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/inter/wght-italic.css';
 import './styles.css';
 import App from './App';
 
