@@ -141,8 +141,9 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
             <p className="truncate text-sm font-semibold">{current.name}</p>
             <p className="truncate text-xs text-ink-soft">{feastLabel(current)}</p>
           </div>
-          <Button variant="ghost" onClick={() => onSelect(null)}>
-            Χωρίς ναό
+          {/* Καταργεί την επιλογή: χωρίς απολυτίκιο/κοντάκιο Ναού και θρονική εορτή. */}
+          <Button variant="ghost" aria-label="Αφαίρεση ναού" onClick={() => onSelect(null)}>
+            Αφαίρεση
           </Button>
         </div>
       )}
