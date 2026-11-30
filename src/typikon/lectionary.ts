@@ -103,7 +103,9 @@ export function liturgyLections(ctx: DayContext): Readings {
   const dG = first(LECTIONARY.gospel, cyc.gospel, 'liturgy');
   const greatFeast = !!ctx.feasts.main && (ctx.feasts.main.rank === 'despotic' || ctx.feasts.main.rank === 'theometoric');
   const movable = ctx.offset >= -70 && ctx.offset <= 55;
-  if ((greatFeast && !movable) || (!ctx.isSunday && !movable && (fA || fG))) {
+  // Μεγάλη σταθερή εορτή: τα δικά της αναγνώσματα και μέσα στο Τριώδιο/Πεντηκοστάριο (π.χ. Ευαγγελισμός στη Σαρακοστή).
+  const fixedGreat = greatFeast && !/^m-/.test(ctx.feasts.main!.id);
+  if ((greatFeast && !movable) || (fixedGreat && (fA || fG)) || (!ctx.isSunday && !movable && (fA || fG))) {
     return {
       apostle: fA ?? dA,
       gospel: fG ?? dG,
