@@ -346,8 +346,8 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   for (const n of ODES) {
     if (n === 9) {
       if (greatFeast) {
-        canon.push(r('Δεν στιχολογείται η Τιμιωτέρα· ψάλλονται τα μεγαλυνάρια της εορτής.'));
-        canon.push(v('Μεγαλυνάρια της θ΄ ωδής', feastRef(f.main!, ctx, 'Όρθρος', 'Ωδή θ΄', 'Μεγαλυνάρια')));
+        // Όπως το Μηναίο: «Η Τιμιωτέρα ου στιχολογείται»· ψάλλεται η θ΄ ωδή της εορτής (τα τροπάριά της ακολουθούν).
+        canon.push(r('Η Τιμιωτέρα ου στιχολογείται· ψάλλεται η θ΄ ωδή της εορτής.'));
       } else {
         canon.push(t('Την Θεοτόκον και Μητέρα του Φωτός εν ύμνοις τιμώντες μεγαλύνομεν.', 'I'));
         for (const verse of MEGALYNEI.verses) canon.push(t(verse, 'St'), t(MEGALYNEI.refrain, 'X'));
