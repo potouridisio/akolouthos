@@ -304,7 +304,7 @@ function orthros(items, from, to) {
   }
   // Ιδιόμελο μετά τον Ν΄ ψαλμό.
   const shortHead = (x) => headOf(x) || (x?.kind === 'text' && !x.red && x.text.length < 50 ? x.text : '');
-  const idi = findFrom(items, pk >= 0 ? pk : from, (x) => /Ιδιόμελον/.test(shortHead(x)) && !/Λιτήν/.test(shortHead(x)), kEnd);
+  const idi = findFrom(items, pk >= 0 ? pk : from, (x) => /[Ιι]διόμελον/.test(shortHead(x)) && !/Λιτήν/.test(shortHead(x)), kEnd);
   if (idi >= 0) {
     const t = findFrom(items, idi + 1, isHymnText, kEnd);
     if (t >= 0) out.idiomelon50 = { text: M(items[t].text), label: L(shortHead(items[idi])) };
