@@ -333,7 +333,7 @@ export function buildVespers(ctx: DayContext): Service {
     ap.push(t(KAI_NYN, 'X'));
   }
   const apTheotokion = isSatEve
-    ? sundayOctoechos(ctx)?.vespers.apostichaTheotokion
+    ? sundayOctoechos(ctx)?.vespers.apostichaTheotokion ?? seasonTexts?.vespers?.apostichaTheotokion?.text
     : !ctx.festal
       ? weekdayOctoechos(ctx)?.vespers.apostichaTheotokion ?? dayTexts?.vespers?.apostichaTheotokion?.text ?? seasonTexts?.vespers?.apostichaTheotokion?.text
       : (dayTexts?.vespers?.apostichaTheotokion?.text ?? undefined);

@@ -459,7 +459,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
       v(
         ctx.eothinon ? `Δοξαστικό εωθινό ${eothinonLetter(ctx.eothinon)}` : 'Δοξαστικό',
         ctx.eothinon ? ref('Οκτώηχος', 'Δοξαστικά εωθινά', eothinonName(ctx.eothinon)) : seasonRef(ctx, 'Αίνοι', 'Δόξα'),
-        eo?.doxastikon,
+        eo?.doxastikon ?? seasonDay(ctx)?.orthros?.ainoiDoxastikon?.text,
         eo ? { tone: eo.doxastikonTone } : {},
       ),
     );
