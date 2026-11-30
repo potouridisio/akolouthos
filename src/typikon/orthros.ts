@@ -297,7 +297,8 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
       ev.push(t(`Εκ του κατά ${e.evangelist} αγίου Ευαγγελίου το ανάγνωσμα.`, 'I'), t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
       ev.push(v(`Εωθινό Ευαγγέλιο ${eothinonLetter(ctx.eothinon)}`, ref('Ευαγγέλιο', eothinonName(ctx.eothinon), e.perikope), e.text ?? importedEothinon(ctx.eothinon)?.gospel));
     } else {
-      ev.push(v('Εωθινό Ευαγγέλιο', ref('Πεντηκοστάριο', ctx.lection, 'Ευαγγέλιο Όρθρου')));
+      const og = orthrosGospel(ctx);
+      ev.push(v(og ? `Ευαγγέλιο Όρθρου · ${lectionRef(og)}` : 'Εωθινό Ευαγγέλιο', ref('Πεντηκοστάριο', ctx.lection, 'Ευαγγέλιο Όρθρου', ...(og ? [lectionRef(og)] : [])), og?.text || undefined));
     }
     ev.push(t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
     ev.push(t(ANASTASIN_CHRISTOU, 'An'));

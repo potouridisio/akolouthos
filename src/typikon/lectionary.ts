@@ -117,7 +117,8 @@ export function liturgyLections(ctx: DayContext): Readings {
 
 /** Ευαγγέλιο του Όρθρου μιας εορτής από το Μηνολόγιο. */
 export function orthrosGospel(ctx: DayContext): LectionEntry | undefined {
-  return first(LECTIONARY.gospel, [`F:${mmdd(ctx.date)}`], 'orthros');
+  // Μηνολόγιο, αλλιώς η ημέρα του κινητού κύκλου (Κυριακές του Πεντηκοσταρίου, Μεγάλη Εβδομάδα).
+  return first(LECTIONARY.gospel, [`F:${mmdd(ctx.date)}`, ...cycleKeys(ctx.date).gospel], 'orthros');
 }
 
 const TONE_KEYS = ['', 'Α΄', 'Β΄', 'Γ΄', 'Δ΄', 'ΠΛ. Α΄', 'ΠΛ. Β΄', 'ΒΑΡΥΣ', 'ΠΛ. Δ΄'];
