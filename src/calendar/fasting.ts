@@ -31,9 +31,13 @@ const LEVEL_TEXT: Record<FastLevel, string> = {
   strict: 'Αυστηρή νηστεία',
 };
 
-function info(level: FastLevel, period?: string): FastInfo {
-  return { level, label: period ? `${period} · ${LEVEL_TEXT[level]}` : LEVEL_TEXT[level] };
+function info(level: FastLevel, period?: string, why?: string): FastInfo {
+  const text = why ? `${LEVEL_TEXT[level]} (${why})` : LEVEL_TEXT[level];
+  return { level, label: period ? `${period} · ${text}` : text };
 }
+
+/** Η αιτία της κατάλυσης όταν δεν προκύπτει από την ημέρα της εβδομάδας. */
+const FEAST_WHY = 'λόγω εορτής';
 
 /**
  * Νηστεία της ημέρας (απλουστευμένο τυπικό· βλ. README).
@@ -80,7 +84,7 @@ export function fastFor(d: Date, nativity: NativityFastPractice = 'typikon'): Fa
   const apostlesStart = addDays(pascha, P.agionPanton + 1);
   const apostlesEnd = ymd(year, 6, 28);
   if (diffDays(apostlesStart, d) >= 0 && diffDays(d, apostlesEnd) >= 0) {
-    if (wedFri) return info(feastFish ? 'fish' : 'oil', 'Νηστεία των Αγίων Αποστόλων');
+    if (wedFri) return feastFish ? info('fish', 'Νηστεία των Αγίων Αποστόλων', FEAST_WHY) : info('oil', 'Νηστεία των Αγίων Αποστόλων');
     return info('fish', 'Νηστεία των Αγίων Αποστόλων');
   }
 
@@ -99,10 +103,11 @@ export function fastFor(d: Date, nativity: NativityFastPractice = 'typikon'): Fa
     if (key === '12-24') return info('strict', 'Παραμονή των Χριστουγέννων');
     if (inRangeMMDD(d, '12-18', '12-23')) return info('oil', name);
     if (nativity === 'lenient') {
-      if (wedFri) return info(feastFish ? 'fish' : 'oil', name);
+      if (wedFri) return feastFish ? info('fish', name, FEAST_WHY) : info('oil', name);
       return info('fish', name);
     }
-    if (weekend || feastFish) return info('fish', name);
+    if (weekend) return info('fish', name);
+    if (feastFish) return info('fish', name, FEAST_WHY);
     if (wedFri) return info('strict', name);
     return info('oil', name);
   }
@@ -110,7 +115,7 @@ export function fastFor(d: Date, nativity: NativityFastPractice = 'typikon'): Fa
   // Τετάρτη και Παρασκευή.
   if (wedFri) {
     const name = wd === 3 ? 'Τετάρτη' : 'Παρασκευή';
-    if (greatFeast) return info('fish', name);
+    if (greatFeast) return info('fish', name, FEAST_WHY);
     if (o > 0 && o <= P.agionPanton) return info('fish', name);
     return info('strict', name);
   }
