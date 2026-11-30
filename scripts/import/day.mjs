@@ -358,8 +358,10 @@ function orthros(items, from, to) {
     if (cand >= 0) ap = cand;
   }
   if (ap >= 0) {
-    const ad = findFrom(items, ap + 1, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)), to);
-    out.aposticha = hymns(items, ap + 1, ad < 0 ? to : ad);
+    const ad = findFrom(items, ap + 1, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /^Θεοτοκίον|^Απολυτ[ιί]κ[ιί]ο[νv]|Δοξολογία/.test(headOf(x)), to);
+    // (Η επικεφαλίδα μπορεί να έχει τον πρώτο ύμνο στην ίδια γραμμή.)
+    const apFirst = items[ap].kind === 'text' && items[ap].red && items[ap].text.length > 60 ? ap : ap + 1;
+    out.aposticha = hymns(items, apFirst, ad < 0 ? to : ad);
     if (ad >= 0) Object.assign(out, prefix('aposticha', doxaKaiNyn(items, ad, to)));
   }
   return out;

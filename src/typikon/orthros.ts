@@ -521,6 +521,21 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
       ...readDoxology('ημέρα').map((s) => t(s, 'An')),
       ...plirothito('εωθινήν', EKPH.eleous, ORTHROS_FINAL_EKPH),
     ];
+    // Μεθέορτα (σταθερής εορτής): τα Απόστιχα του Όρθρου όπως τα τυπώνει το Μηναίο της ημέρας (όχι Οκτώηχος).
+    const afterOr = !f.main && f.afterfeast && !/^m-/.test(f.afterfeast.feast.id) ? menaionDay(ctx)?.orthros : undefined;
+    if (afterOr?.aposticha?.length) {
+      dx.push(r('Απόστιχα του Όρθρου'));
+      afterOr.aposticha.forEach((h, i) => {
+        if (h.verse) dx.push(t(h.verse, 'St'));
+        dx.push(v(`Απόστιχο ${i + 1}/${afterOr.aposticha!.length} · της εορτής`, menaionRef(ctx, 'Όρθρος', 'Απόστιχα', `${i + 1}ο`), h.text));
+      });
+      if (afterOr.apostichaDoxastikon) {
+        dx.push(t(DOXA, 'X'), v('Δοξαστικό', menaionRef(ctx, 'Όρθρος', 'Απόστιχα', 'Δόξα'), afterOr.apostichaDoxastikon.text));
+        dx.push(t(KAI_NYN, 'X'), v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο'), afterOr.apostichaTheotokion?.text));
+      } else {
+        dx.push(t(DOXA_KAI_NYN, 'X'), v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο'), afterOr.apostichaTheotokion?.text));
+      }
+    } else {
     const wo = weekdayOctoechos(ctx);
     const st3 = expandStichera([
       {
@@ -544,6 +559,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
         ? v('Θεοτοκίο', seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο'), woTh)
         : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Απόστιχα', 'Θεοτοκίο'), menTh),
     );
+    }
     dx.push(t(AGATHON, 'An'), ...trisagionPrayers(), ...apolytikiaBlocks(ctx, 'orthros', true), ...ekteni());
     sections.push({ id: 'doxologia', title: 'Δοξολογία · Απόστιχα', blocks: dx });
   }
