@@ -19,8 +19,8 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Αναλόγιον',
-        short_name: 'Αναλόγιον',
+        name: 'Ακόλουθος',
+        short_name: 'Ακόλουθος',
         description: 'Παρακολούθηση των ορθοδόξων ακολουθιών στον ναό',
         lang: 'el',
         dir: 'ltr',
@@ -28,8 +28,8 @@ export default defineConfig({
         scope: './',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#fbf8f1',
-        theme_color: '#7a1414',
+        background_color: '#f8f6f1',
+        theme_color: '#1e2a4a',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },

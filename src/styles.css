@@ -1,62 +1,68 @@
 @import 'tailwindcss';
 
 /*
- * Αναλόγιον: σαν λειτουργικό βιβλίο ανοιχτό στο αναλόγιο.
+ * Ακόλουθος: λουλακί και χρυσό του κεριού· το κόκκινο μόνο για τα τυπικά, όπως στα λειτουργικά βιβλία.
  * Τα χρώματα ορίζονται ως μεταβλητές (φωτεινό/σκοτεινό θέμα) και εκτίθενται
  * στο Tailwind ως tokens: bg-paper, text-ink, text-rubric, border-gold-line κ.λπ.
  */
 
 :root {
   --scale: 1;
-  --paper: #fbf8f1;
-  --paper-2: #f3eee2;
-  --ink: #1b1712;
-  --ink-soft: #5b5348;
-  --rubric: #a3161a;
-  --byz: #7a1414;
-  --byz-ink: #fff7ea;
-  --gold: #a87b12;
-  --gold-line: #c9a23f;
-  --gold-bg: #fbf2d8;
-  --here: #fff1a8;
-  --line: #e2d9c6;
-  --tab-active: #7a1414;
+  --paper: #f8f6f1;
+  --paper-2: #efece4;
+  --ink: #171a21;
+  --ink-soft: #5a5f6b;
+  --rubric: #b42318;
+  --byz: #1e2a4a;
+  --byz-ink: #f5f0e6;
+  --gold: #9a6a14;
+  --gold-line: #d4aa52;
+  --gold-bg: #fbf3df;
+  --here: #fdeeb0;
+  --line: #e3dfd5;
+  --tab-active: #1e2a4a;
+  --brand: #1e2a4a;
+  --flame: #e0a526;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #15120e;
-    --paper-2: #1f1a14;
-    --ink: #ece4d4;
-    --ink-soft: #a99f8e;
-    --rubric: #e46a5e;
-    --byz: #4a0f0f;
-    --byz-ink: #fbeedd;
-    --gold: #e0b75a;
-    --gold-line: #8d6d24;
-    --gold-bg: #241d10;
-    --here: #3d3510;
-    --line: #2e271e;
-    --tab-active: #e46a5e;
+    --paper: #0e1117;
+    --paper-2: #161b24;
+    --ink: #e9e5dc;
+    --ink-soft: #9aa0ab;
+    --rubric: #f2806f;
+    --byz: #1b2540;
+    --byz-ink: #f1ead9;
+    --gold: #e3b866;
+    --gold-line: #8a6a2c;
+    --gold-bg: #231d11;
+    --here: #3a3212;
+    --line: #252b36;
+    --tab-active: #e3b866;
+    --brand: #e3b866;
+    --flame: #f0c060;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --paper: #15120e;
-  --paper-2: #1f1a14;
-  --ink: #ece4d4;
-  --ink-soft: #a99f8e;
-  --rubric: #e46a5e;
-  --byz: #4a0f0f;
-  --byz-ink: #fbeedd;
-  --gold: #e0b75a;
-  --gold-line: #8d6d24;
-  --gold-bg: #241d10;
-  --here: #3d3510;
-  --line: #2e271e;
-  --tab-active: #e46a5e;
+  --paper: #0e1117;
+  --paper-2: #161b24;
+  --ink: #e9e5dc;
+  --ink-soft: #9aa0ab;
+  --rubric: #f2806f;
+  --byz: #1b2540;
+  --byz-ink: #f1ead9;
+  --gold: #e3b866;
+  --gold-line: #8a6a2c;
+  --gold-bg: #231d11;
+  --here: #3a3212;
+  --line: #252b36;
+  --tab-active: #e3b866;
+  --brand: #e3b866;
+  --flame: #f0c060;
   color-scheme: dark;
 }
 
@@ -74,6 +80,8 @@
   --color-here: var(--here);
   --color-line: var(--line);
   --color-tab-active: var(--tab-active);
+  --color-brand: var(--brand);
+  --color-flame: var(--flame);
 }
 
 @theme {

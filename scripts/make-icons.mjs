@@ -3,9 +3,12 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const RED = [122, 20, 20];
-const GOLD = [217, 177, 90];
-const PAPER = [251, 248, 241];
+const INDIGO = [30, 42, 74];
+const FLAME = [224, 165, 38];
+const FLAME_IN = [255, 243, 207];
+const WAX = [245, 240, 230];
+const GOLD = [212, 170, 82];
+const GLOW = [68, 86, 132];
 
 function crc32(buf) {
   let c;
@@ -55,12 +58,18 @@ function png(size, pixel) {
   ]);
 }
 
-/** Σταυρός και ανοιχτό βιβλίο (αναλόγιο) σε βυζαντινό κόκκινο. `pad` = περιθώριο για maskable. */
+/** Ακόλουθος: αναμμένο κερί σε λουλακί (όπως το public/icon.svg). `pad` = περιθώριο για maskable. */
 function draw(pad, rounded) {
+  const mix = (a, b, t) => a.map((x, i) => Math.round(x * (1 - t) + b[i] * t));
+  /** Μισό πλάτος της φλόγας στο ύψος y (σταγόνα: μυτερή πάνω, στρογγυλή κάτω). */
+  const flame = (y, top, mid, bottom, w) => {
+    if (y < top || y > bottom) return -1;
+    if (y < mid) return w * Math.pow((y - top) / (mid - top), 0.8);
+    return w * Math.sqrt(Math.max(0, 1 - ((y - mid) / (bottom - mid)) ** 2));
+  };
   return (u, v) => {
-    // στρογγυλεμένο τετράγωνο
     if (rounded) {
-      const r = 0.2;
+      const r = 0.22;
       const cx = Math.min(Math.max(u, r), 1 - r);
       const cy = Math.min(Math.max(v, r), 1 - r);
       if ((u - cx) ** 2 + (v - cy) ** 2 > r * r) return [0, 0, 0, 0];
@@ -68,22 +77,15 @@ function draw(pad, rounded) {
     const s = 1 - 2 * pad;
     const x = (u - pad) / s;
     const y = (v - pad) / s;
-    // σταυρός
-    const vert = Math.abs(x - 0.5) < 0.055 && y > 0.12 && y < 0.6;
-    const horiz = Math.abs(y - 0.27) < 0.05 && Math.abs(x - 0.5) < 0.2;
-    if (vert || horiz) return [...GOLD, 255];
-    // βιβλίο: δύο σελίδες σε σχήμα V
-    const dy = y - 0.62;
-    const left = x < 0.5 && x > 0.16 && dy > -(0.5 - x) * 0.25 && dy < 0.16 - (0.5 - x) * 0.25;
-    const right = x >= 0.5 && x < 0.84 && dy > -(x - 0.5) * 0.25 && dy < 0.16 - (x - 0.5) * 0.25;
-    if (left || right) {
-      const edge = Math.abs(x - 0.5) < 0.012;
-      return edge ? [...GOLD, 255] : [...PAPER, 255];
-    }
-    // βάση αναλογίου
-    if (Math.abs(x - 0.5) < 0.03 && y > 0.78 && y < 0.9) return [...GOLD, 255];
-    if (Math.abs(x - 0.5) < 0.14 && y >= 0.9 && y < 0.93) return [...GOLD, 255];
-    return [...RED, 255];
+    const dx = Math.abs(x - 0.5);
+    if (dx <= flame(y, 0.29, 0.42, 0.485, 0.045)) return [...FLAME_IN, 255];
+    if (dx <= flame(y, 0.13, 0.4, 0.52, 0.115)) return [...FLAME, 255];
+    if (dx < 0.07 && y > 0.56 && y < 0.82) return [...WAX, 255];
+    if (dx < 0.18 && y >= 0.82 && y < 0.88) return [...GOLD, 255];
+    // Απαλή λάμψη: διαβάθμιση προς ανοιχτότερο λουλακί γύρω από τη φλόγα.
+    const glow = Math.hypot(x - 0.5, (y - 0.37) * 0.9);
+    if (glow < 0.34) return [...mix(INDIGO, GLOW, Math.pow(1 - glow / 0.34, 1.6)), 255];
+    return [...INDIGO, 255];
   };
 }
 

@@ -23,7 +23,7 @@ export function ServiceTabs({ active, current, onSelect }: Props) {
             aria-selected={on}
             onClick={() => onSelect(id)}
             className={`relative flex h-11 flex-none items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-semibold ${MOTION} ${
-              on ? 'border-tab-active text-tab-active' : id === current ? 'border-transparent text-rubric' : 'border-transparent text-ink-soft hover:text-ink'
+              on ? 'border-tab-active text-tab-active' : id === current ? 'border-transparent text-gold' : 'border-transparent text-ink-soft hover:text-ink'
             }`}
           >
             {SERVICE_NAMES[id]}

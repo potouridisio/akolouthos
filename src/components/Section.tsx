@@ -18,7 +18,7 @@ export function Section({ id, title, collapsed, onToggle, children }: Props) {
           type="button"
           onClick={onToggle}
           aria-expanded={!collapsed}
-          className="flex h-12 w-full items-center gap-2 border-b border-line text-left font-serif text-xl text-rubric"
+          className="flex h-12 w-full items-center gap-2 border-b border-line text-left font-serif text-xl text-brand"
         >
           <IconChevron className={`size-4 flex-none text-ink-soft transition-transform duration-200 ease-out ${collapsed ? '' : 'rotate-90'}`} />
           <span className="flex-1 truncate">{title}</span>

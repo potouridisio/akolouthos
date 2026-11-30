@@ -3,7 +3,7 @@ import type { DayContext } from '../typikon';
 import type { NativityFastPractice } from '../calendar/fasting';
 import type { Service } from '../data/types';
 import { formatTime } from '../lib/format';
-import { IconButton, IconChurch, IconSliders, Pill } from './ui';
+import { IconButton, IconChurch, IconSliders, Logo, Pill } from './ui';
 
 const WEEKDAYS_SHORT = ['Κυρ', 'Δευ', 'Τρ', 'Τετ', 'Πεμ', 'Παρ', 'Σαβ'];
 
@@ -28,11 +28,15 @@ export function Header({ service, ctx, now, testMode, onSettings, onChurch, nati
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
+          <p className="mb-1.5 flex items-center gap-2 text-sm font-semibold tracking-wide text-brand">
+            <Logo className="size-6" />
+            Ακόλουθος
+          </p>
           <p className="text-xs font-medium uppercase tracking-wide text-ink-soft">
             {formatLong(now)} · {formatTime(now)}
             {testMode && <span className="ml-2 rounded-full bg-gold-bg px-2 py-0.5 normal-case text-gold ring-1 ring-gold-line/50">δοκιμή</span>}
           </p>
-          <h1 className="mt-0.5 font-serif text-2xl font-semibold leading-tight tracking-tight text-rubric sm:text-3xl">{service.title}</h1>
+          <h1 className="mt-0.5 font-serif text-2xl font-semibold leading-tight tracking-tight text-brand sm:text-3xl">{service.title}</h1>
         </div>
         <div className="flex gap-2 pt-1">
           <IconButton onClick={onChurch} aria-label="Ναός">
