@@ -15,6 +15,7 @@ import { ChurchPicker } from './components/ChurchPicker';
 import { DayInfo } from './components/DayInfo';
 import { IconButton, IconSliders } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
+import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, refText, substitute } from './lib/format';
 
 interface VarTarget {
@@ -224,6 +225,7 @@ export default function App() {
   const addCustom = (c: Church) => update({ customChurches: [c, ...settings.customChurches] });
 
   return (
+    <TooltipProvider delayDuration={300}>
     <ScrollArea className="h-dvh" viewportRef={scroller}>
       <div className="mx-auto min-h-dvh max-w-3xl pb-32">
         <Header
@@ -326,5 +328,6 @@ export default function App() {
         )}
       </div>
     </ScrollArea>
+    </TooltipProvider>
   );
 }

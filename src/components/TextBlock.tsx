@@ -1,6 +1,8 @@
 import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
 import { CodeTag } from './Tags';
 import { MOTION } from './kit';
+import { useState } from 'react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface Props {
   block: TB | RubricBlock;
@@ -12,14 +14,43 @@ interface Props {
 }
 
 /** Ποιος λέει τι: κυκλικό σήμα με χρώμα ανά ρόλο (σαν συνομιλία). */
-const SPEAKER: Record<Role, { letter: string; name: string; cls: string }> = {
-  I: { letter: 'Ι', name: 'Ιερεύς', cls: 'bg-brand text-byz-ink' },
-  D: { letter: 'Δ', name: 'Διάκονος', cls: 'bg-role-d text-card' },
-  X: { letter: 'Χ', name: 'Χορός', cls: 'bg-ink text-card' },
-  An: { letter: 'Α', name: 'Αναγνώστης', cls: 'bg-ink-soft text-card' },
-  L: { letter: 'Λ', name: 'Λαός', cls: 'bg-role-l text-card' },
-  St: { letter: 'Σ', name: 'Στίχος', cls: 'bg-paper-2 text-ink-soft ring-1 ring-line' },
+const SPEAKER: Record<Role, { letter: string; name: string; hint: string; cls: string }> = {
+  I: { letter: 'Ι', name: 'Ιερεύς', hint: 'Το λέει ο ιερέας.', cls: 'bg-brand text-byz-ink' },
+  D: { letter: 'Δ', name: 'Διάκονος', hint: 'Το λέει ο διάκονος· όπου δεν υπάρχει, ο ιερέας.', cls: 'bg-role-d text-card' },
+  X: { letter: 'Χ', name: 'Χορός', hint: 'Το ψάλλουν οι ψάλτες (ο χορός).', cls: 'bg-ink text-card' },
+  An: { letter: 'Α', name: 'Αναγνώστης', hint: 'Το διαβάζει ο αναγνώστης.', cls: 'bg-ink-soft text-card' },
+  L: { letter: 'Λ', name: 'Λαός', hint: 'Το λέει όλο το εκκλησίασμα.', cls: 'bg-role-l text-card' },
+  St: { letter: 'Σ', name: 'Στίχος', hint: 'Στίχος ψαλμού· λέγεται πριν από το τροπάριο που ακολουθεί.', cls: 'bg-paper-2 text-ink-soft ring-1 ring-line' },
 };
+
+/** Σήμα ρόλου με εξήγηση: με hover στον υπολογιστή, με πάτημα στο κινητό (όπου το tooltip δεν ανοίγει μόνο του). */
+function RoleBadge({ role }: { role: Role }) {
+  const sp = SPEAKER[role];
+  const [open, setOpen] = useState(false);
+  return (
+    <Tooltip open={open} onOpenChange={setOpen}>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-label={sp.name}
+          // Το Radix κλείνει το tooltip στο πάτημα· με preventDefault το πάτημα το ανοιγοκλείνει (κινητό).
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setOpen((o) => !o);
+          }}
+          className={`mt-px flex size-6 flex-none items-center justify-center rounded-md font-normal leading-none text-base ${sp.cls}`}
+        >
+          {sp.letter}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="right" sideOffset={6} className="max-w-56 text-left">
+        <span className="font-semibold">{sp.name}</span> · {sp.hint}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
 const HERE = 'bg-here';
 
@@ -56,13 +87,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
   const sp = block.role ? SPEAKER[block.role] : null;
   return (
     <div data-part="piece" data-code={code} onClick={onTap} className={`-mx-2 flex gap-4 rounded-lg px-2 py-2 ${MOTION} ${here ? HERE : ''}`}>
-      <span
-        title={sp?.name}
-        aria-label={sp?.name}
-        className={`mt-px flex size-6 flex-none items-center justify-center rounded-md font-normal leading-none text-base ${sp ? sp.cls : 'invisible'}`}
-      >
-        {sp?.letter}
-      </span>
+      {block.role && sp ? <RoleBadge role={block.role} /> : <span className="size-6 flex-none" aria-hidden="true" />}
       <p className="m-0 min-w-0 flex-1">
         {checkMode && <CodeTag code={code} />}
         {text}
