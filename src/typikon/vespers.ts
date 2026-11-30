@@ -117,7 +117,7 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
         texts: sundayOctoechos(ctx)?.vespers.kekragarion ?? texts(season?.vespers?.stichera, 7) ?? (tone ? OCTOECHOS[tone]?.vespersStichera : undefined),
       },
       // Αν η πηγή είναι το ίδιο το Πεντηκοστάριο/Τριώδιο, τα επόμενα 3 στιχηρά του.
-      { label: menLabel.replace(/^· /, ''), count: 3, ref: menaion, texts: src === season && !sundayOctoechos(ctx) ? texts(st?.slice(7, 10)) : texts(st, 3) },
+      { label: menLabel.replace(/^· /, ''), count: 3, ref: menaion, texts: src === season && !sundayOctoechos(ctx) ? texts(st?.slice(7, 10)) : texts(withRepeats(st), 3) },
     ];
   }
   // Απόδοση κινητής εορτής με δική της ημέρα στο Πεντηκοστάριο/Τριώδιο: τα στιχηρά όπως τα τυπώνει το βιβλίο.
@@ -143,6 +143,28 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
     ctx.period === 'triodion' && !ctx.isSunday && ctx.offset >= -55 && ctx.offset <= -50 && !season?.vespers?.stichera?.length && !!ctx.tone;
   const seasonLabel =
     ctx.period === 'ordinary' || triodionWithOctoechos(ctx) || cheesefareOcto ? 'της Οκτωήχου' : ctx.period === 'pentecostarion' ? 'του Πεντηκοσταρίου' : 'του Τριωδίου';
+  // Η «εορτή» είναι η ίδια η ημέρα του Τριωδίου/Πεντηκοσταρίου (Ψυχοσάββατα, Καθαρά Δευτέρα, Ακάθιστος):
+  // τα δικά της στιχηρά στη δεύτερη τριάδα· στην πρώτη, τα προηγούμενα του βιβλίου (π.χ. «Μαρτυρικά της
+  // Οκτωήχου γ΄… και των κεκοιμημένων γ΄») ή, αν το βιβλίο δίνει μόνο τρία, της Οκτωήχου του ήχου.
+  if (src === season && season?.vespers?.stichera?.length) {
+    const all = withRepeats(season.vespers.stichera)!;
+    const own = all.length >= 6 ? all.slice(-3) : all.slice(0, 3);
+    const before =
+      all.length >= 6
+        ? all.slice(0, 3).map((h) => h.text)
+        : ctx.tone && !ctx.isSunday
+          ? octoechosWeekday(ctx.tone, ctx.weekday)?.vespers.kekragarion.slice(0, 3).map((h) => h.text)
+          : undefined;
+    return [
+      {
+        label: all.length >= 6 ? seasonLabel : 'της Οκτωήχου',
+        count: 3,
+        ref: all.length >= 6 || !ctx.tone ? seasonPlace : ref('Οκτώηχος', toneName(ctx.tone), eveName(ctx), KEKRAGARION_TITLE),
+        texts: before,
+      },
+      { label: menLabel.replace(/^· /, ''), count: 3, ref: menaion, texts: own.map((h) => h.text) },
+    ];
+  }
   return [
     {
       label: seasonLabel,
@@ -151,9 +173,9 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
       texts:
         weekdayOctoechos(ctx)?.vespers.kekragarion.slice(0, 3).map((h) => h.text) ??
         (cheesefareOcto ? octoechosWeekday(ctx.tone!, ctx.weekday)?.vespers.kekragarion.slice(0, 3).map((h) => h.text) : undefined) ??
-        texts(season?.vespers?.stichera, 3),
+        texts(withRepeats(season?.vespers?.stichera), 3),
     },
-    { label: menLabel.replace(/^· /, ''), count: 3, ref: menaion, texts: src === season ? undefined : texts(st, 3) },
+    { label: menLabel.replace(/^· /, ''), count: 3, ref: menaion, texts: texts(withRepeats(st), 3) },
   ];
 }
 
