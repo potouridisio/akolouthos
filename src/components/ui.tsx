@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode, SVGProps } from 'react';
 
 /**
  * Κοινά δομικά στοιχεία UI, ώστε όλα να έχουν ίδια ύψη, γωνίες και αποστάσεις:
- * χειριστήρια h-11 rounded-xl · ετικέτες h-8 rounded-full · κάρτες rounded-2xl.
+ * Σχήματα (ένα σύστημα, όπως το λογότυπο): μικρά στοιχεία rounded-lg/xl (κουμπιά, ετικέτες, σήματα) · μεγάλα rounded-2xl (κάρτες, πλακίδια).
  */
 
 /** Ενιαία κίνηση για κάθε αλλαγή κατάστασης (χρώμα, σκιά, μετακίνηση). */
@@ -114,7 +114,7 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={`inline-flex size-11 flex-none items-center justify-center rounded-full ${MOTION} ${t} ${className}`}
+      className={`inline-flex size-11 flex-none items-center justify-center rounded-xl ${MOTION} ${t} ${className}`}
       {...props}
     />
   );
@@ -126,7 +126,7 @@ export function IconButton({
 export function Pill({ children, tone = 'default', ...rest }: { children: ReactNode; tone?: 'default' | 'onDark'; 'data-part'?: string }) {
   const t = tone === 'onDark' ? 'bg-white/10 text-byz-ink ring-white/15' : 'bg-card text-ink-soft ring-line';
   return (
-    <span {...rest} className={`inline-flex min-h-7 flex-none items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ring-1 ${t}`}>
+    <span {...rest} className={`inline-flex min-h-7 flex-none items-center whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium ring-1 ${t}`}>
       {children}
     </span>
   );
@@ -155,7 +155,7 @@ export function Chip({
       onClick={onClick}
       aria-current={active ? 'location' : undefined}
       data-active={active ? 'true' : undefined}
-      className={`inline-flex h-8 flex-none items-center whitespace-nowrap rounded-full border px-3 text-xs font-medium ${MOTION} ${tone}`}
+      className={`inline-flex h-8 flex-none items-center whitespace-nowrap rounded-lg border px-3 text-xs font-medium ${MOTION} ${tone}`}
     >
       {children}
     </button>
@@ -191,7 +191,7 @@ export function Switch({
 /** Κάρτα ομάδας ρυθμίσεων. */
 export function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mb-3 rounded-3xl bg-card p-4 shadow-sm ring-1 ring-line">
+    <section className="mb-3 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line">
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand">{title}</h3>
       <div className="flex flex-col gap-2">{children}</div>
     </section>
@@ -227,7 +227,7 @@ export function Logo({ className = 'size-6' }: { className?: string }) {
       </defs>
       <rect width="100" height="100" rx="24" fill="url(#logo-bg)" />
       <rect width="100" height="100" rx="24" fill="url(#logo-shine)" />
-      <g fill="none" stroke="#ffffff" strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round">
+      <g transform="translate(50 50) scale(0.8) translate(-50 -50)" fill="none" stroke="#ffffff" strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M23 85 L50 43 L77 85" />
         <path d="M33.5 70 H66.5" />
         <path d="M50 9 V29" />

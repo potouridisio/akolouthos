@@ -19,11 +19,11 @@ export function Modal({ title, onClose, children }: Props) {
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-full w-full max-w-2xl flex-col rounded-t-3xl bg-paper pb-safe shadow-2xl sm:rounded-3xl"
+        className="flex max-h-full w-full max-w-2xl flex-col rounded-t-2xl bg-paper pb-safe shadow-2xl sm:rounded-2xl"
       >
         <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-line sm:hidden" />
         <div className="flex items-center justify-between px-4 pb-2 pt-3">
-          <h2 className="text-2xl font-extrabold tracking-tight">{title}</h2>
+          <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
           <IconButton onClick={onClose} aria-label="Κλείσιμο">
             <IconClose />
           </IconButton>

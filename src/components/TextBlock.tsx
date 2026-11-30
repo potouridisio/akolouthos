@@ -59,7 +59,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
       <span
         title={sp?.name}
         aria-label={sp?.name}
-        className={`mt-0.5 flex size-7 flex-none items-center justify-center rounded-full text-xs font-bold ${sp ? sp.cls : 'invisible'}`}
+        className={`mt-0.5 flex size-7 flex-none items-center justify-center rounded-lg text-xs font-bold ${sp ? sp.cls : 'invisible'}`}
       >
         {sp?.letter}
       </span>

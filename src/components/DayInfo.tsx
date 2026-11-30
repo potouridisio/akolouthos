@@ -27,7 +27,7 @@ export function DayInfo({ ctx, now, nativityFast, onClose, onChurch }: Props) {
   const fast = fastFor(startOfDay(now), nativityFast);
   return (
     <Modal title="Σήμερα" onClose={onClose}>
-      <div className="rounded-3xl bg-card px-4 py-1 ring-1 ring-line">
+      <div className="rounded-2xl bg-card px-4 py-1 ring-1 ring-line">
         <Row label="Ημερομηνία">{formatLong(now)}</Row>
         <Row label="Μνήμη">{ctx.commemorations.join(' · ')}</Row>
         <Row label="Οκτώηχος">

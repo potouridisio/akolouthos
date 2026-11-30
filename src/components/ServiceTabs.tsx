@@ -43,7 +43,7 @@ export function ServiceTabs({ active, current, onSelect }: Props) {
             <span className="flex items-center justify-between">
               <Icon className="size-6" />
               {now && (
-                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${on ? 'bg-white/20' : 'bg-gold-bg text-brand'}`}>Τώρα</span>
+                <span className={`rounded-lg px-2 py-0.5 text-xs font-bold ${on ? 'bg-white/20' : 'bg-gold-bg text-brand'}`}>Τώρα</span>
               )}
             </span>
             <span className="text-base font-bold leading-tight">{SERVICE_NAMES[id]}</span>

@@ -83,8 +83,9 @@ function draw(pad, rounded) {
       if ((u - cx) ** 2 + (v - cy) ** 2 > r * r) return [0, 0, 0, 0];
     }
     const s = 1 - 2 * pad;
-    const x = (u - pad) / s;
-    const y = (v - pad) / s;
+    // Το Α στο 80% γύρω από το κέντρο (περιθώριο όπως στο public/icon.svg).
+    const x = 0.5 + ((u - pad) / s - 0.5) / 0.8;
+    const y = 0.5 + ((v - pad) / s - 0.5) / 0.8;
     const dist = (yy) => Math.min(...STROKES.map((seg) => segDist(x, yy, seg)));
     const d = dist(y);
     // Φόντο: διαβάθμιση και φωτεινή ανταύγεια επάνω αριστερά.

@@ -114,7 +114,7 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
             </span>
           </span>
           {c.distance !== undefined && (
-            <span className="flex-none rounded-full bg-paper-2 px-2 py-0.5 text-xs text-ink-soft ring-1 ring-line">
+            <span className="flex-none rounded-lg bg-paper-2 px-2 py-0.5 text-xs text-ink-soft ring-1 ring-line">
               {formatDistance(c.distance)}
             </span>
           )}

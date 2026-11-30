@@ -13,7 +13,7 @@ import { BottomBar } from './components/BottomBar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { DayInfo } from './components/DayInfo';
-import { IconButton, IconSliders, Logo } from './components/ui';
+import { IconButton, IconSliders } from './components/ui';
 import { copyText, firstWords, refText, substitute } from './lib/format';
 
 interface VarTarget {
@@ -235,12 +235,9 @@ export default function App() {
           }}
         />
         <div className="mb-2.5 flex items-center gap-3">
-          {/* Λογότυπο: ανοίγει την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
-          <button type="button" onClick={() => setShowDay(true)} aria-label="Σήμερα" className="flex-none rounded-xl transition duration-200 ease-out active:scale-95">
-            <Logo className="size-10" />
-          </button>
-          <button type="button" onClick={() => setShowDay(true)} className="min-w-0 flex-1 text-left">
-            <p className="truncate text-base font-extrabold leading-tight tracking-tight">
+          {/* Ακολουθία και μνήμη: ανοίγουν την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
+          <button type="button" onClick={() => setShowDay(true)} aria-label="Σήμερα" className="min-w-0 flex-1 text-left">
+            <p className="truncate text-base font-bold leading-tight tracking-tight">
               {service.title}
               <span className="ml-2 text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
             </p>
@@ -279,7 +276,7 @@ export default function App() {
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">
-          <div className="rounded-full bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
+          <div className="rounded-xl bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
         </div>
       )}
       {showDay && (

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Logo } from './ui';
 import { dayMonth, eothinonName, fastFor, formatLong, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
 import type { NativityFastPractice } from '../calendar/fasting';
@@ -26,11 +27,17 @@ export function Header({ service, ctx, now, testMode, nativityFast, tiles }: Pro
   const fastToday = fastFor(startOfDay(now), nativityFast);
   return (
     <header data-part="header" className="px-4 pb-4 pt-safe">
-      <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-brand">
-        {weekdayName(now)}
-        {testMode && <span className="ml-2 rounded-full bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal">δοκιμή</span>}
+      {/* Λογότυπο: μόνο στην κορυφή (κυλά μαζί με τη σελίδα). */}
+      <p className="flex items-center gap-2.5 text-base font-bold tracking-tight">
+        <Logo className="size-9" />
+        Ακόλουθος
       </p>
-      <h1 className="mt-0.5 text-3xl font-extrabold leading-tight tracking-tight">{dayMonth(now)}</h1>
+
+      <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-brand">
+        {weekdayName(now)}
+        {testMode && <span className="ml-2 rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal">δοκιμή</span>}
+      </p>
+      <h1 className="mt-0.5 text-3xl font-bold leading-tight tracking-tight">{dayMonth(now)}</h1>
       <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>
 
       {/* Με μια ματιά: ήχος, νηστεία, ανάγνωσμα, ναός (όλα και στην καρτέλα «Σήμερα» από τη σταθερή μπάρα). */}

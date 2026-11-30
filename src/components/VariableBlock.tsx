@@ -35,7 +35,7 @@ export function VariableBlock({
     >
       <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5 font-sans">
         {checkMode && <CodeTag code={code} />}
-        <span className="rounded-full bg-gold-bg px-2.5 py-0.5 text-xs font-bold text-brand">
+        <span className="rounded-lg bg-gold-bg px-2.5 py-0.5 text-xs font-bold text-brand">
           {block.label}
         </span>
         {block.tone && (
