@@ -213,10 +213,10 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
       ...trisagionPrayers(),
     ],
   });
-  sections.push({
+  // Βασιλικοί ψαλμοί: μόνο όταν το ζητά η ρύθμιση (στις ενορίες συνήθως παραλείπονται).
+  if (opts.royalPsalms) sections.push({
     id: 'vasilikoi',
     title: 'Βασιλικοί ψαλμοί (19, 20)',
-    optional: !opts.royalPsalms,
     blocks: [
       r('Ψαλμός 19'),
       ...PSALM_19.map((s) => t(s, 'An')),

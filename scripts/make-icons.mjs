@@ -3,12 +3,12 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const INDIGO = [30, 42, 74];
+const INDIGO = [42, 76, 184];
 const FLAME = [224, 165, 38];
 const FLAME_IN = [255, 243, 207];
 const WAX = [245, 240, 230];
 const GOLD = [212, 170, 82];
-const GLOW = [68, 86, 132];
+const GLOW = [92, 124, 222];
 
 function crc32(buf) {
   let c;

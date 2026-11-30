@@ -8,71 +8,72 @@
 }
 
 /*
- * Ακόλουθος: λουλακί και χρυσό του κεριού· το κόκκινο μόνο για τα τυπικά, όπως στα λειτουργικά βιβλία.
+ * Ακόλουθος: λάπις λάζουλι (το μπλε των βυζαντινών εικόνων) και χρυσό, σε δροσερό λευκό·
+ * το κόκκινο μόνο για τις λειτουργικές ενδείξεις μέσα στο κείμενο.
  * Τα χρώματα ορίζονται ως μεταβλητές (φωτεινό/σκοτεινό θέμα) και εκτίθενται
  * στο Tailwind ως tokens: bg-paper, text-ink, text-rubric, border-gold-line κ.λπ.
  */
 
 :root {
   --scale: 1;
-  --paper: #f8f6f1;
-  --paper-2: #efece4;
-  --ink: #171a21;
-  --ink-soft: #5a5f6b;
-  --rubric: #b42318;
-  --byz: #1e2a4a;
-  --byz-ink: #f5f0e6;
-  --gold: #9a6a14;
-  --gold-line: #d4aa52;
-  --gold-bg: #fbf3df;
-  --here: #fdeeb0;
-  --line: #e3dfd5;
-  --tab-active: #1e2a4a;
-  --brand: #1e2a4a;
-  --flame: #e0a526;
+  --paper: #f4f5f9;
+  --paper-2: #e9ecf3;
+  --ink: #11141b;
+  --ink-soft: #636a79;
+  --rubric: #c0283a;
+  --byz: #2a4cb8;
+  --byz-ink: #ffffff;
+  --gold: #a8740e;
+  --gold-line: #e2b75a;
+  --gold-bg: #fdf7e9;
+  --here: #fff2b8;
+  --line: #e0e4ec;
+  --tab-active: #2a4cb8;
+  --brand: #2a4cb8;
+  --flame: #e9a628;
   --card: #ffffff;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #0e1117;
-    --paper-2: #161b24;
-    --ink: #e9e5dc;
-    --ink-soft: #9aa0ab;
-    --rubric: #f2806f;
-    --byz: #1b2540;
-    --byz-ink: #f1ead9;
-    --gold: #e3b866;
-    --gold-line: #8a6a2c;
-    --gold-bg: #231d11;
-    --here: #3a3212;
-    --line: #252b36;
-    --tab-active: #e3b866;
-    --brand: #e3b866;
-    --flame: #f0c060;
-    --card: #161b25;
+    --paper: #0a0d14;
+    --paper-2: #151a26;
+    --ink: #eceff6;
+    --ink-soft: #99a1b3;
+    --rubric: #ff7b86;
+    --byz: #8ea8ff;
+    --byz-ink: #0a0d14;
+    --gold: #f0c46a;
+    --gold-line: #8f6d2a;
+    --gold-bg: #1f1a10;
+    --here: #3a3313;
+    --line: #232a3a;
+    --tab-active: #8ea8ff;
+    --brand: #8ea8ff;
+    --flame: #f2c04f;
+    --card: #141926;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --paper: #0e1117;
-  --paper-2: #161b24;
-  --ink: #e9e5dc;
-  --ink-soft: #9aa0ab;
-  --rubric: #f2806f;
-  --byz: #1b2540;
-  --byz-ink: #f1ead9;
-  --gold: #e3b866;
-  --gold-line: #8a6a2c;
-  --gold-bg: #231d11;
-  --here: #3a3212;
-  --line: #252b36;
-  --tab-active: #e3b866;
-  --brand: #e3b866;
-  --flame: #f0c060;
-  --card: #161b25;
+  --paper: #0a0d14;
+  --paper-2: #151a26;
+  --ink: #eceff6;
+  --ink-soft: #99a1b3;
+  --rubric: #ff7b86;
+  --byz: #8ea8ff;
+  --byz-ink: #0a0d14;
+  --gold: #f0c46a;
+  --gold-line: #8f6d2a;
+  --gold-bg: #1f1a10;
+  --here: #3a3313;
+  --line: #232a3a;
+  --tab-active: #8ea8ff;
+  --brand: #8ea8ff;
+  --flame: #f2c04f;
+  --card: #141926;
   color-scheme: dark;
 }
 

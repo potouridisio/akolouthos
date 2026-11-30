@@ -110,7 +110,7 @@ export function IconButton({
   className = '',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'default' | 'onDark' }) {
-  const t = tone === 'onDark' ? 'bg-white/10 text-byz-ink hover:bg-white/20' : 'bg-paper-2 text-ink hover:bg-line/60';
+  const t = tone === 'onDark' ? 'bg-white/10 text-byz-ink hover:bg-white/20' : 'bg-card text-ink ring-1 ring-line hover:bg-paper-2';
   return (
     <button
       type="button"
@@ -124,9 +124,9 @@ export function IconButton({
 
 /** Ετικέτα πληροφορίας (κεφαλίδα). */
 export function Pill({ children, tone = 'default', ...rest }: { children: ReactNode; tone?: 'default' | 'onDark'; 'data-part'?: string }) {
-  const t = tone === 'onDark' ? 'bg-white/10 text-byz-ink ring-white/15' : 'bg-paper-2 text-ink-soft ring-line';
+  const t = tone === 'onDark' ? 'bg-white/10 text-byz-ink ring-white/15' : 'bg-card text-ink-soft ring-line';
   return (
-    <span {...rest} className={`inline-flex min-h-7 max-w-full items-center rounded-full px-3 py-1 text-xs font-medium ring-1 ${t}`}>
+    <span {...rest} className={`inline-flex min-h-7 flex-none items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ring-1 ${t}`}>
       {children}
     </span>
   );
@@ -215,7 +215,7 @@ export function FieldLabel({ label, children }: { label: string; children: React
 export function Logo({ className = 'size-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} aria-hidden="true">
-      <rect width="100" height="100" rx="22" fill="#1e2a4a" />
+      <rect width="100" height="100" rx="22" fill="#2a4cb8" />
       <path d="M50 13 C61 27 64 37 59 45 C56.5 49.5 53.5 52 50 52 C46.5 52 43.5 49.5 41 45 C36 37 39 27 50 13 Z" fill="#e0a526" />
       <path d="M50 29 C55 36 56 41.5 53.5 45.5 C52.6 47.2 51.4 48.5 50 48.5 C48.6 48.5 47.4 47.2 46.5 45.5 C44 41.5 45 36 50 29 Z" fill="#fff3cf" />
       <rect x="43" y="56" width="14" height="26" rx="2" fill="#f5f0e6" />
@@ -223,3 +223,44 @@ export function Logo({ className = 'size-6' }: { className?: string }) {
     </svg>
   );
 }
+
+// ───────────── Εικονίδια ακολουθιών (κάτω μπάρα) ─────────────
+
+/** Όρθρος: ήλιος που ανατέλλει. */
+export const IconSunrise = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3v3M4.9 8.9l1.4 1.4M19.1 8.9l-1.4 1.4M2 17h20M5 21h14" />
+    <path d="M7 17a5 5 0 0 1 10 0" />
+  </Svg>
+);
+
+/** Θεία Λειτουργία: δισκοπότηρο. */
+export const IconChalice = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6 3h12c0 5-2.7 8-6 8S6 8 6 3Z" />
+    <path d="M12 11v7M8 21h8M10 18h4" />
+  </Svg>
+);
+
+/** Εσπερινός: δύση και φως του λύχνου. */
+export const IconSunset = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2 17h20M5 21h14M7 17a5 5 0 0 1 10 0" />
+    <path d="M12 4v5m-2.5-2.5L12 9l2.5-2.5" />
+  </Svg>
+);
+
+/** Απόδειπνο: σελήνη. */
+export const IconMoon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+  </Svg>
+);
+
+/** Παράκληση: κερί. */
+export const IconCandle = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 2c1.8 2 2.2 3.4 1.4 4.6a1.7 1.7 0 0 1-2.8 0C9.8 5.4 10.2 4 12 2Z" />
+    <path d="M9.5 10h5v10h-5zM7 22h10" />
+  </Svg>
+);

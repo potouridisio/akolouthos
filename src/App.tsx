@@ -67,25 +67,6 @@ export default function App() {
     setHere(null);
   }, [service.id, ctx.date.getTime()]);
 
-  const isCollapsed = useCallback(
-    (sectionId: string, optional?: boolean) => {
-      const inList = settings.collapsed.includes(`${service.id}:${sectionId}`);
-      return optional ? !inList : inList;
-    },
-    [settings.collapsed, service.id],
-  );
-
-  const toggle = useCallback(
-    (sectionId: string) => {
-      const key = `${service.id}:${sectionId}`;
-      const list = settings.collapsed.includes(key)
-        ? settings.collapsed.filter((k) => k !== key)
-        : [...settings.collapsed, key];
-      update({ collapsed: list });
-    },
-    [settings.collapsed, service.id, update],
-  );
-
   const visible = useMemo(
     () =>
       service.sections
@@ -110,14 +91,7 @@ export default function App() {
     return out;
   }, [visible]);
 
-  const targetElement = useCallback(
-    (t: VarTarget): HTMLElement | null => {
-      const sec = service.sections[t.sectionIndex];
-      if (sec && isCollapsed(sec.id, sec.optional)) return document.getElementById(`sec-${t.sectionIndex}`);
-      return document.getElementById(t.id);
-    },
-    [service.sections, isCollapsed],
-  );
+  const targetElement = useCallback((t: VarTarget): HTMLElement | null => document.getElementById(t.id), []);
 
   // Μέτρηση θέσης: «Βιβλίο τώρα», επόμενο/προηγούμενο μεταβλητό
   const measure = useCallback(() => {
@@ -181,19 +155,13 @@ export default function App() {
   const goTo = (i: number) => {
     const target = targets[i];
     if (!target) return;
-    const sec = service.sections[target.sectionIndex];
-    if (sec && isCollapsed(sec.id, sec.optional)) {
-      toggle(sec.id);
-      setTimeout(() => scrollToEl(document.getElementById(target.id)), 60);
-    } else scrollToEl(document.getElementById(target.id));
+    scrollToEl(document.getElementById(target.id));
     setHere(`${code}-${target.id}`);
   };
 
   const jumpToSection = (sectionId: string) => {
     const si = service.sections.findIndex((s) => s.id === sectionId);
-    const sec = service.sections[si];
-    if (sec && isCollapsed(sec.id, sec.optional)) toggle(sec.id);
-    setTimeout(() => scrollToEl(document.getElementById(`sec-${si}`)), 30);
+    scrollToEl(document.getElementById(`sec-${si}`));
   };
 
   const showToast = (msg: string) => {
@@ -242,7 +210,7 @@ export default function App() {
   const addCustom = (c: Church) => update({ customChurches: [c, ...settings.customChurches] });
 
   return (
-    <div className="mx-auto min-h-dvh max-w-3xl pb-44">
+    <div className="mx-auto min-h-dvh max-w-3xl pb-56">
       <Header
         service={service}
         ctx={ctx}
@@ -252,8 +220,7 @@ export default function App() {
         onChurch={() => setShowChurch(true)}
         nativityFast={settings.nativityFast}
       />
-      <div className="sticky top-0 z-10 flex flex-col gap-2 bg-paper/90 px-4 pb-2 pt-3 backdrop-blur-md">
-        <ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />
+      <div className="sticky top-0 z-10 bg-paper/85 px-4 pb-2 pt-2 backdrop-blur-xl">
         <SectionChips
           sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
           activeId={nav.section}
@@ -261,7 +228,7 @@ export default function App() {
         />
       </div>
 
-      <main className="px-4 pb-6 pt-2 font-serif text-lg leading-relaxed">
+      <main className="px-4 pb-6 pt-1 font-serif text-lg leading-relaxed">
         {service.notes.map((n) => (
           <p key={n} className="mt-3 rounded-r-2xl rounded-l-md border-l-4 border-rubric bg-card px-4 py-2.5 font-sans text-sm text-ink-soft shadow-sm ring-1 ring-line">
             {n}
@@ -273,8 +240,7 @@ export default function App() {
               id={`title-${si}`}
               index={si + 1}
               title={s.title}
-              collapsed={isCollapsed(s.id, s.optional)}
-              onToggle={() => toggle(s.id)}
+              optional={s.optional}
             >
               {blocks.map(({ b, bi }) => renderBlock(b, si, bi))}
             </Section>
@@ -291,6 +257,7 @@ export default function App() {
         hasPrev={nav.prev >= 0}
         onPrev={() => goTo(nav.prev)}
         onNext={() => goTo(nav.next)}
+        tabs={<ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />}
       />
 
       {toast && (
