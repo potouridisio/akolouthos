@@ -90,7 +90,7 @@ function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): 
     case 'compline':
       return buildCompline(ctx);
     case 'paraklisi':
-      return buildParaklesis(ctx, opts.paraklesis ?? 'small');
+      return buildParaklesis(ctx, opts.paraklesis);
   }
 }
 

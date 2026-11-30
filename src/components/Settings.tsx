@@ -11,7 +11,6 @@ import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText } from '../hooks/useSettings';
 import { toLocalDateTime } from '../hooks/useNow';
-import type { NativityFastPractice } from '../calendar/fasting';
 
 interface Props {
   settings: S;
@@ -117,26 +116,6 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
         </FieldLabel>
         <Check label="Μόνο τα μεταβλητά (για ψάλτες)" checked={settings.variablesOnly} onChange={(v) => update({ variablesOnly: v })} />
         <Check label="Βασιλικοί ψαλμοί του Όρθρου (19, 20)" checked={settings.royalPsalms} onChange={(v) => update({ royalPsalms: v })} />
-        <FieldLabel label="Ψάρι στη νηστεία των Χριστουγέννων (έως 17/12)">
-          <Choice<NativityFastPractice>
-            value={settings.nativityFast}
-            onChange={(nativityFast) => update({ nativityFast })}
-            options={[
-              { value: 'typikon', label: 'Σάββατο και Κυριακή (Τυπικό)' },
-              { value: 'lenient', label: 'Εκτός Τετάρτης και Παρασκευής' },
-            ]}
-          />
-        </FieldLabel>
-        <FieldLabel label="Παράκληση">
-          <Choice<'small' | 'great'>
-            value={settings.paraklesis}
-            onChange={(paraklesis) => update({ paraklesis })}
-            options={[
-              { value: 'small', label: 'Μικρός Παρακλητικός Κανών' },
-              { value: 'great', label: 'Μέγας Παρακλητικός Κανών' },
-            ]}
-          />
-        </FieldLabel>
       </Card>
 
       <Card title="Επίσκοπος (στις δεήσεις)">

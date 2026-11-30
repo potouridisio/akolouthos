@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { eothinonName, fastFor, formatLong, startOfDay, toneName } from '../calendar';
-import type { NativityFastPractice } from '../calendar/fasting';
 import type { DayContext } from '../typikon';
 import { Modal } from './Modal';
 import { Button } from './kit';
@@ -8,7 +7,6 @@ import { Button } from './kit';
 interface Props {
   ctx: DayContext;
   now: Date;
-  nativityFast?: NativityFastPractice;
   onClose: () => void;
   onChurch: () => void;
   /** Ανοίγει το ημερολόγιο νηστείας. */
@@ -28,8 +26,8 @@ function Row({ label, children, action }: { label: string; children: ReactNode; 
 }
 
 /** Καρτέλα «Σήμερα»: όλες οι πληροφορίες της ημέρας, διαθέσιμες από τη σταθερή μπάρα σε κάθε σημείο της ανάγνωσης. */
-export function DayInfo({ ctx, now, nativityFast, onClose, onChurch, onFast }: Props) {
-  const fast = fastFor(startOfDay(now), nativityFast);
+export function DayInfo({ ctx, now, onClose, onChurch, onFast }: Props) {
+  const fast = fastFor(startOfDay(now));
   return (
     <Modal title="Σήμερα" onClose={onClose}>
       <div className="rounded-2xl bg-card px-4 py-1 ring-1 ring-line">

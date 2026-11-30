@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { paraklesisKind } from '../typikon/paraklesis';
 import {
   addDays,
   afterfeastFor,
@@ -202,13 +203,20 @@ describe('Νηστείες', () => {
     expect(fastFor(ymd(2026, 12, 2)).level).toBe('strict'); // Τετάρτη
     expect(fastFor(ymd(2026, 12, 5)).level).toBe('fish'); // Σάββατο
   });
-  it('νηστεία Χριστουγέννων, επιεικέστερη πρακτική: ιχθύς εκτός Τετάρτης/Παρασκευής, και σε μεγάλη εορτή', () => {
-    expect(fastFor(ymd(2026, 11, 30), 'lenient').level).toBe('fish'); // Δευτέρα, Αγ. Ανδρέας
-    expect(fastFor(ymd(2026, 12, 7), 'lenient').level).toBe('fish'); // Δευτέρα
-    expect(fastFor(ymd(2026, 12, 2), 'lenient').level).toBe('oil'); // Τετάρτη
-    expect(fastFor(ymd(2027, 12, 6)).level).toBe('oil'); // Δευτέρα, Αγ. Νικόλαος (Τυπικό: όχι ψάρι)
-    expect(fastFor(ymd(2028, 12, 6), 'lenient').level).toBe('fish'); // Τετάρτη, Αγ. Νικόλαος (επιεικέστερη)
+  it('νηστεία Χριστουγέννων: εορτές αγίων χωρίς ψάρι σε καθημερινή, 18–23/12 λάδι', () => {
+    expect(fastFor(ymd(2027, 12, 6)).level).toBe('oil'); // Δευτέρα, Αγ. Νικόλαος
     expect(fastFor(ymd(2026, 12, 20)).level).toBe('oil'); // 18–23/12
+  });
+  it('Παράκληση: Μικρός/Μέγας εναλλάξ 1–13/8, Μέγας Κυριακή και 6/8, χωρίς Σάββατο και 5/8', () => {
+    // Αύγουστος 2027: 1/8 Κυριακή → αρχή από τον Μέγα.
+    const k = (d: number) => paraklesisKind(ymd(2027, 8, d));
+    expect([1, 2, 3, 4].map(k)).toEqual(['great', 'small', 'great', 'small']);
+    expect(k(6)).toBe('great'); // Μεταμόρφωση
+    expect(k(8)).toBe('great'); // Κυριακή
+    expect(k(20)).toBe('small'); // εκτός Δεκαπενταυγούστου
+    // Αύγουστος 2026: 1/8 Σάββατο (όχι Παράκληση) → 2/8 Κυριακή ο Μέγας, 3/8 ο Μικρός.
+    expect(paraklesisKind(ymd(2026, 8, 2))).toBe('great');
+    expect(paraklesisKind(ymd(2026, 8, 3))).toBe('small');
   });
   it('Τετάρτη/Παρασκευή εκτός περιόδων', () => {
     expect(fastFor(ymd(2026, 10, 7)).label).toContain('Τετάρτη');

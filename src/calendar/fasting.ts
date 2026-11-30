@@ -10,13 +10,6 @@ export type FastLevel =
   | 'oil' // Κατάλυση οίνου και ελαίου
   | 'strict'; // Αυστηρή νηστεία (χωρίς λάδι)
 
-/**
- * Πρακτική για το ψάρι στη νηστεία των Χριστουγέννων (15/11–17/12):
- * «typikon»: μόνο Σάββατο και Κυριακή (Δευτέρα, Τρίτη, Πέμπτη λάδι· Τετάρτη, Παρασκευή αυστηρά)·
- * «lenient»: όλες τις ημέρες εκτός Τετάρτης και Παρασκευής.
- */
-export type NativityFastPractice = 'typikon' | 'lenient';
-
 export interface FastInfo {
   level: FastLevel;
   label: string;
@@ -43,7 +36,7 @@ const FEAST_WHY = 'λόγω εορτής';
  * Νηστεία της ημέρας (απλουστευμένο τυπικό· βλ. README).
  * Η ημερομηνία είναι η πολιτική ημέρα της τροφής.
  */
-export function fastFor(d: Date, nativity: NativityFastPractice = 'typikon'): FastInfo {
+export function fastFor(d: Date): FastInfo {
   const year = d.getFullYear();
   const pascha = orthodoxPascha(year);
   const o = diffDays(pascha, d);
@@ -96,7 +89,7 @@ export function fastFor(d: Date, nativity: NativityFastPractice = 'typikon'): Fa
   }
 
   // Νηστεία των Χριστουγέννων: 15/11–24/12.
-  // Έως 17/12: κατά την πρακτική (βλ. NativityFastPractice)· 18–23/12 οίνου και ελαίου.
+  // Κατά το Τυπικό: έως 17/12 ψάρι μόνο Σάββατο και Κυριακή (και στα Εισόδια)· 18–23/12 οίνου και ελαίου.
   // Μεγάλη εορτή ή Άγιος με πολυέλεο: κατάλυση ιχθύος.
   if (inRangeMMDD(d, '11-15', '12-24')) {
     const name = 'Νηστεία των Χριστουγέννων';
@@ -105,10 +98,6 @@ export function fastFor(d: Date, nativity: NativityFastPractice = 'typikon'): Fa
     if (key === '11-15') return info(weekend ? 'oil' : 'strict', name);
     // 18–23/12: οίνου και ελαίου, εκτός Τετάρτης και Παρασκευής (αυστηρά).
     if (inRangeMMDD(d, '12-18', '12-23')) return info(wedFri ? 'strict' : 'oil', name);
-    if (nativity === 'lenient') {
-      if (wedFri) return feastFish ? info('fish', name, FEAST_WHY) : info('oil', name);
-      return info('fish', name);
-    }
     // Τυπικό: ψάρι μόνο Σάββατο και Κυριακή, και στα Εισόδια (21/11) όποια ημέρα κι αν πέσουν.
     if (weekend) return info('fish', name);
     if (key === '11-21') return info('fish', name, FEAST_WHY);

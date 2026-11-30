@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Modal } from './Modal';
 import { IconButton, IconChevron, IconChevronLeft } from './kit';
 import { cn } from '@/lib/utils';
-import { fastFor, formatLong, startOfDay, type FastLevel, type NativityFastPractice } from '../calendar';
+import { fastFor, formatLong, startOfDay, type FastLevel } from '../calendar';
 
 const MONTHS = ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'];
 const WEEK = ['Δε', 'Τρ', 'Τε', 'Πε', 'Πα', 'Σα', 'Κυ'];
@@ -19,12 +19,11 @@ const LEVEL: Record<FastLevel, { cls: string; legend: string } | null> = {
 
 interface Props {
   now: Date;
-  nativityFast?: NativityFastPractice;
   onClose: () => void;
 }
 
 /** Ημερολόγιο νηστείας: ο μήνας με χρώμα ανά ημέρα· με πάτημα σε ημέρα φαίνεται τι ισχύει. */
-export function FastCalendar({ now, nativityFast, onClose }: Props) {
+export function FastCalendar({ now, onClose }: Props) {
   const today = startOfDay(now);
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [picked, setPicked] = useState<Date>(today);
@@ -36,7 +35,7 @@ export function FastCalendar({ now, nativityFast, onClose }: Props) {
   ];
   const shift = (n: number) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + n, 1));
   const same = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  const pickedFast = fastFor(picked, nativityFast);
+  const pickedFast = fastFor(picked);
 
   return (
     <Modal title="Νηστεία" onClose={onClose}>
@@ -60,7 +59,7 @@ export function FastCalendar({ now, nativityFast, onClose }: Props) {
           ))}
           {cells.map((d, i) => {
             if (!d) return <span key={`e${i}`} />;
-            const lv = LEVEL[fastFor(d, nativityFast).level];
+            const lv = LEVEL[fastFor(d).level];
             return (
               <button
                 key={d.getDate()}

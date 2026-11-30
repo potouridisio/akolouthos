@@ -50,9 +50,9 @@ export default function App() {
 
   const minuteKey = Math.floor(now.getTime() / 60_000);
   const { ctx, service } = useMemo(
-    () => composeAt(serviceId, now, { church: settings.church, royalPsalms: settings.royalPsalms, paraklesis: settings.paraklesis }),
+    () => composeAt(serviceId, now, { church: settings.church, royalPsalms: settings.royalPsalms }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [serviceId, minuteKey, settings.church, settings.royalPsalms, settings.paraklesis],
+    [serviceId, minuteKey, settings.church, settings.royalPsalms],
   );
   const episkopos = episkoposText(settings);
   const code = SERVICE_CODES[service.id];
@@ -230,7 +230,6 @@ export default function App() {
           ctx={ctx}
           now={now}
           testMode={!!settings.testDateTime}
-          nativityFast={settings.nativityFast}
           onFast={() => setShowFast(true)}
           tiles={<ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />}
         />
@@ -295,7 +294,6 @@ export default function App() {
           <DayInfo
             ctx={ctx}
             now={now}
-            nativityFast={settings.nativityFast}
             onClose={() => setShowDay(false)}
             onChurch={() => {
               setShowDay(false);
@@ -307,7 +305,7 @@ export default function App() {
             }}
           />
         )}
-        {showFast && <FastCalendar now={now} nativityFast={settings.nativityFast} onClose={() => setShowFast(false)} />}
+        {showFast && <FastCalendar now={now} onClose={() => setShowFast(false)} />}
         {showSettings && (
           <Settings
             settings={settings}

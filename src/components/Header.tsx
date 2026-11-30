@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Logo } from './kit';
 import { dayMonth, eothinonName, fastFor, formatLong, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
-import type { NativityFastPractice } from '../calendar/fasting';
 import type { Service } from '../data/types';
 
 const WEEKDAYS_SHORT = ['Κυρ', 'Δευ', 'Τρ', 'Τετ', 'Πεμ', 'Παρ', 'Σαβ'];
@@ -12,7 +11,6 @@ interface Props {
   ctx: DayContext;
   now: Date;
   testMode: boolean;
-  nativityFast?: NativityFastPractice;
   /** Τα πλακίδια των ακολουθιών. */
   tiles: ReactNode;
   /** Ανοίγει το ημερολόγιο νηστείας. */
@@ -23,10 +21,10 @@ interface Props {
  * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία) και οι ακολουθίες της ως πλακίδια.
  * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
  */
-export function Header({ service, ctx, now, testMode, nativityFast, tiles, onFast }: Props) {
+export function Header({ service, ctx, now, testMode, tiles, onFast }: Props) {
   const evening = service.id === 'vespers' || service.id === 'compline';
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
-  const fastToday = fastFor(startOfDay(now), nativityFast);
+  const fastToday = fastFor(startOfDay(now));
   return (
     <header data-part="header" className="px-4 pb-4 pt-safe">
       {/* Λογότυπο: μόνο στην κορυφή (κυλά μαζί με τη σελίδα). */}
