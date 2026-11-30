@@ -59,7 +59,7 @@ export function canon(items, from, to) {
     const ode = /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.exec(h);
     if (ode) {
       current = ODE_NUM[ode[1]] ?? current;
-      label = x.kind === 'text' && x.text.length < 45 ? x.text : h.replace(/^.*?Ωδή (?:στ|[αβγδεςϛϚζηθ])΄\s*/, '') || null;
+      label = x.kind === 'text' && x.text.length < 45 ? x.text : h.replace(/^.*?Ωδή (?:στ|[αβγδεςϛϚζηθ])΄[\s,·]*/, '') || null;
       if (x.kind === 'text' && x.text.length >= 45) {
         (odes.get(current) ?? odes.set(current, []).get(current)).push({ text: M(x.text) });
         label = null;
@@ -89,7 +89,7 @@ export function canon(items, from, to) {
     if (/^Κοντάκιον/.test(h) || /^Οίκος|^Ο Οίκος/.test(h)) {
       const k = findFrom(items, i + 1, isHymnText, to);
       // Μόνο παραπομπή («Κοντάκιον της Εορτής.»): το επόμενο κείμενο ανήκει σε άλλη θέση (π.χ. Συναξάριο).
-      const stop = findFrom(items, i + 1, (y) => /^(Συναξάριον|ΣΥΝΑΞΑΡΙΟΝ|Κοντάκιον|Ο Οίκος|Οίκος)/.test(headOf(y).replace(/s+(?=[Α-Ω]s)/g, '')) || /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.test(headOf(y)), to);
+      const stop = findFrom(items, i + 1, (y) => /^(Συναξάριον|ΣΥΝΑΞΑΡΙΟΝ|Κοντάκιον|Ο Οίκος|Οίκος)/.test(headOf(y).replace(/\s+(?=[Α-Ω]\s)/g, '')) || /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.test(headOf(y)), to);
       if (k > 0 && (stop < 0 || k < stop)) {
         extras[/^Κοντάκιον/.test(h) ? 'kontakion' : 'oikos'] = { text: M(items[k].text), ...(x.kind === 'text' && x.red ? { label: L(`${x.red} ${x.text}`) } : {}) };
         i = k;
