@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { el } from 'date-fns/locale';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, RotateCcw } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -78,10 +78,18 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
             options={Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `${String(h).padStart(2, '0')}:00` }))}
           />
         </div>
-        <Button className="self-start" onClick={() => update({ testDateTime: null })} disabled={!settings.testDateTime}>
-          Επιστροφή στο τώρα
-        </Button>
-        <Hint>Για δοκιμή άλλης ημέρας και ώρας.</Hint>
+        {/* Επιστροφή στην τρέχουσα στιγμή: μόνο όταν έχει επιλεγεί άλλη, στην ίδια γραμμή με την εξήγηση. */}
+        {settings.testDateTime ? (
+          <div className="flex items-center justify-between gap-4">
+            <Hint>Δείχνει άλλη ημέρα ή ώρα από την τρέχουσα.</Hint>
+            <Button variant="ghost" className="-my-2 flex-none text-primary" onClick={() => update({ testDateTime: null })}>
+              <RotateCcw className="size-4" strokeWidth={1.75} />
+              Τρέχουσα ώρα
+            </Button>
+          </div>
+        ) : (
+          <Hint>Ακολουθεί την τρέχουσα ημέρα και ώρα· αλλάξτε τες για δοκιμή.</Hint>
+        )}
       </Card>
 
       <Card title="Ανάγνωση">
