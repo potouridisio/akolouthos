@@ -186,9 +186,17 @@ describe('Νηστείες', () => {
     expect(fastFor(addDays(p, 2)).level).toBe('free');
     expect(fastFor(addDays(p, 58)).label).toContain('Αποστόλων');
   });
-  it('νηστεία Χριστουγέννων κατά το Τυπικό: ιχθύς μόνο Σ/Κ και σε εορτή', () => {
+  it('νηστεία Χριστουγέννων κατά το Τυπικό: ιχθύς μόνο Σ/Κ και στα Εισόδια', () => {
     expect(fastFor(ymd(2026, 11, 29)).level).toBe('fish'); // Κυριακή
-    expect(fastFor(ymd(2026, 11, 30)).level).toBe('fish'); // Δευτέρα, Αγ. Ανδρέας
+    expect(fastFor(ymd(2026, 11, 30)).level).toBe('oil'); // Δευτέρα, Αγ. Ανδρέας
+    expect(fastFor(ymd(2026, 11, 15)).level).toBe('oil'); // Κυριακή, πρώτη ημέρα
+    expect(fastFor(ymd(2027, 11, 15)).level).toBe('strict'); // Δευτέρα, πρώτη ημέρα
+    expect(fastFor(ymd(2027, 11, 24)).level).toBe('strict'); // Τετάρτη
+    expect(fastFor(ymd(2027, 11, 21)).level).toBe('fish'); // Κυριακή, Εισόδια
+    expect(fastFor(ymd(2028, 11, 21)).level).toBe('fish'); // Τρίτη, Εισόδια
+    expect(fastFor(ymd(2026, 12, 18)).level).toBe('strict'); // Παρασκευή 18/12
+    expect(fastFor(ymd(2026, 12, 23)).level).toBe('strict'); // Τετάρτη 23/12
+    expect(fastFor(ymd(2026, 12, 19)).level).toBe('oil'); // Σάββατο 19/12
     expect(fastFor(ymd(2026, 12, 7)).level).toBe('oil'); // Δευτέρα
     expect(fastFor(ymd(2026, 12, 8)).level).toBe('oil'); // Τρίτη
     expect(fastFor(ymd(2026, 12, 2)).level).toBe('strict'); // Τετάρτη
@@ -198,8 +206,8 @@ describe('Νηστείες', () => {
     expect(fastFor(ymd(2026, 11, 30), 'lenient').level).toBe('fish'); // Δευτέρα, Αγ. Ανδρέας
     expect(fastFor(ymd(2026, 12, 7), 'lenient').level).toBe('fish'); // Δευτέρα
     expect(fastFor(ymd(2026, 12, 2), 'lenient').level).toBe('oil'); // Τετάρτη
-    expect(fastFor(ymd(2027, 12, 6)).level).toBe('fish'); // Δευτέρα, Αγ. Νικόλαος
-    expect(fastFor(ymd(2028, 12, 6)).level).toBe('fish'); // Τετάρτη, Αγ. Νικόλαος
+    expect(fastFor(ymd(2027, 12, 6)).level).toBe('oil'); // Δευτέρα, Αγ. Νικόλαος (Τυπικό: όχι ψάρι)
+    expect(fastFor(ymd(2028, 12, 6), 'lenient').level).toBe('fish'); // Τετάρτη, Αγ. Νικόλαος (επιεικέστερη)
     expect(fastFor(ymd(2026, 12, 20)).level).toBe('oil'); // 18–23/12
   });
   it('Τετάρτη/Παρασκευή εκτός περιόδων', () => {
