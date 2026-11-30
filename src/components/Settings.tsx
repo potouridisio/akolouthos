@@ -10,11 +10,21 @@ interface Props {
   update: (patch: Partial<S>) => void;
   now: Date;
   onClose: () => void;
+  /** Ανοίγει την επιλογή ναού. */
+  onChurch: () => void;
 }
 
-export function Settings({ settings, update, now, onClose }: Props) {
+export function Settings({ settings, update, now, onClose, onChurch }: Props) {
   return (
     <Modal title="Ρυθμίσεις" onClose={onClose}>
+      <Card title="Ναός">
+        <div className="flex items-center justify-between gap-3">
+          <p className="min-w-0 truncate text-base font-semibold">{settings.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</p>
+          <Button onClick={onChurch}>{settings.church ? 'Αλλαγή' : 'Επιλογή'}</Button>
+        </div>
+        <Hint>Ο ναός ορίζει το απολυτίκιο και το κοντάκιο του Ναού και την εορτή του.</Hint>
+      </Card>
+
       <Card title="Ημερομηνία και ώρα">
         <div className="flex gap-2">
           <input

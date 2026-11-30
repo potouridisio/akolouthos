@@ -220,7 +220,6 @@ export default function App() {
         now={now}
         testMode={!!settings.testDateTime}
         onSettings={() => setShowSettings(true)}
-        onChurch={() => setShowChurch(true)}
         nativityFast={settings.nativityFast}
         tiles={<ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />}
       />
@@ -237,8 +236,8 @@ export default function App() {
           }}
         />
         <div className="mb-2 flex items-baseline justify-between gap-3">
-          <p className="truncate text-base font-extrabold tracking-tight">{service.title}</p>
-          <p className="truncate text-xs font-medium text-ink-soft">
+          <p className="flex-none text-base font-extrabold tracking-tight">{service.title}</p>
+          <p className="min-w-0 truncate text-xs font-medium text-ink-soft">
             {currentTitle} · <span className="text-brand">{nav.book || service.fixedBook}</span>
           </p>
         </div>
@@ -274,7 +273,18 @@ export default function App() {
           <div className="rounded-full bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
         </div>
       )}
-      {showSettings && <Settings settings={settings} update={update} now={now} onClose={() => setShowSettings(false)} />}
+      {showSettings && (
+        <Settings
+          settings={settings}
+          update={update}
+          now={now}
+          onClose={() => setShowSettings(false)}
+          onChurch={() => {
+            setShowSettings(false);
+            setShowChurch(true);
+          }}
+        />
+      )}
       {showChurch && (
         <ChurchPicker
           current={settings.church}
