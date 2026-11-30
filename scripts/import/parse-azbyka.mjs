@@ -11,6 +11,8 @@ function decode(s) {
 function clean(s) {
   return decode(s.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]*>/g, ''))
     .replace(/\s+/g, ' ')
+    // Αραιογραμμένες λέξεις («Α ί ν ο υ ς»): τουλάχιστον 4 μεμονωμένα γράμματα στη σειρά → μία λέξη.
+    .replace(/(?<![\p{L}\p{M}])(?:[\p{L}][\p{M}]* ){3,}[\p{L}][\p{M}]*(?![\p{L}\p{M}])/gu, (m) => m.replace(/ /g, ''))
     .trim();
 }
 
