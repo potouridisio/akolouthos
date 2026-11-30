@@ -316,23 +316,42 @@ function orthros(items, from, to) {
   // Καθίσματα: από την αρχή του Όρθρου έως τον κανόνα, σε ομάδες ανά «Κάθισμα/Στιχολογία».
   const kEnd = c < 0 ? (ce < 0 ? to : ce) : c;
   // Προκείμενο του Όρθρου (εορτές): ήχος, κείμενο, στίχοι.
-  const pk = findFrom(items, from, (x) => /^Προκείμενον/.test(headOf(x)), kEnd);
-  if (pk >= 0 && items[pk + 1]?.kind === 'text' && !items[pk + 1].red) {
+  const pk = findFrom(items, from, (x) => /^Προκείμενον/.test(M(headOf(x))), kEnd);
+  // Συμπτυγμένη μορφή (Μηναίο Αυγούστου): «Προκείμενον Ήχος δ΄ Στίχ.» με το προκείμενο και τον στίχο
+  // στο ίδιο κομμάτι, χωρισμένα με τελεία.
+  const pkMerged = pk >= 0 && items[pk].kind === 'text' && /Στ[ιί]χ/.test(M(items[pk].red ?? ''));
+  if (pkMerged) {
+    const [text, ...verses] = items[pk].text.trim().split(/(?<=\.)\s+(?=\p{Lu})/u).map((x) => M(x.trim()));
+    const tone = M(items[pk].red ?? '').replace(/^Προκείμενον\.?\s*/, '').replace(/(\s*Στ[ιί]χ\.?)+\s*$/, '');
+    if (text) out.prokeimenon = { tone, text, verses };
+  } else if (pk >= 0 && items[pk + 1]?.kind === 'text' && !items[pk + 1].red) {
     const verses = [];
     for (let j = pk + 2; items[j] && isVerse(items[j]); j++) verses.push(M(items[j].text.trim()));
     out.prokeimenon = { tone: M(headOf(items[pk]).replace(/^Προκείμενον\.?\s*/, '').replace(/\.$/, '')), text: M(items[pk + 1].text.trim()), verses };
   }
   // Ιδιόμελο μετά τον Ν΄ ψαλμό.
+  // Συμπτυγμένη μορφή (Μηναίο Αυγούστου): «Δόξα… Και νυν… Ελέησόν με… ανόμημά μου» και το ιδιόμελο στο ίδιο κομμάτι.
+  const isMerged50 = (x) => x.kind === 'text' && !isVerse(x) && /Ελέησόν με,? ο Θεός/.test(M(x.text)) && /ανόμημά μου\.?\s*\S/.test(M(x.text));
   const shortHead = (x) => headOf(x) || (x?.kind === 'text' && !x.red && x.text.length < 50 ? x.text : '');
   const idi = findFrom(items, pk >= 0 ? pk : from, (x) => /[Ιι]διόμελον/.test(shortHead(x)) && !/Λιτήν/.test(shortHead(x)), kEnd);
+  const mergedTail = (x) => {
+    const tail = M(x.text).split(/ανόμημά μου\.?\s*/).pop()?.trim();
+    return tail && tail.length > 40 ? tail : undefined;
+  };
   if (idi >= 0) {
-    const t = findFrom(items, idi + 1, isHymnText, kEnd);
-    if (t >= 0) out.idiomelon50 = { text: M(items[t].text), label: L(shortHead(items[idi])) };
+    // (Η επικεφαλίδα «Ιδιόμελον» μπορεί να συνοδεύει το συμπτυγμένο κομμάτι με τον ύμνο στο τέλος του.)
+    const own = isMerged50(items[idi]) ? mergedTail(items[idi]) : undefined;
+    const t = own ? -1 : findFrom(items, idi + 1, isHymnText, kEnd);
+    if (own) out.idiomelon50 = { text: own };
+    else if (t >= 0) out.idiomelon50 = { text: M(items[t].text), label: L(shortHead(items[idi])) };
   } else if (pk >= 0) {
     // Χωρίς «Ιδιόμελον»: ο ύμνος αμέσως μετά τον στίχο «Ελέησόν με, ο Θεός» (π.χ. Κυριακή των Βαΐων).
     const v50 = findFrom(items, pk, (x) => isVerse(x) && /^Ελέησόν με,? ο Θεός/.test(M(x.text.trim())), kEnd);
     const t = v50 >= 0 ? findFrom(items, v50 + 1, isHymnText, kEnd) : -1;
     if (t >= 0 && t - v50 <= 2) out.idiomelon50 = { text: M(items[t].text) };
+    const m = findFrom(items, pk, isMerged50, kEnd);
+    const tail = !out.idiomelon50 && m >= 0 ? mergedTail(items[m]) : undefined;
+    if (tail) out.idiomelon50 = { text: tail };
   }
   const ks = [];
   let k = findFrom(items, from, (x) => /Κάθισμα|Καθίσματα|Στιχολογ/.test(headOf(x)), kEnd);
