@@ -99,6 +99,12 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
       { label: menLabel.replace(/^· /, ''), count: 3, ref: menaion, texts: src === season && !sundayOctoechos(ctx) ? texts(st?.slice(7, 10)) : texts(st, 3) },
     ];
   }
+  // Απόδοση κινητής εορτής με δική της ημέρα στο Πεντηκοστάριο/Τριώδιο: τα στιχηρά όπως τα τυπώνει το βιβλίο.
+  const apodosis = !f.main && f.afterfeast?.apodosis && /^m-/.test(f.afterfeast.feast.id) ? season?.vespers?.stichera : undefined;
+  if (apodosis?.length) {
+    const n = rubricVerses(apodosis[0]?.label) ?? Math.min(apodosis.length, 10);
+    return [{ label: `της εορτής (απόδοση)`, count: n, ref: seasonPlace, texts: fillSlots(apodosis, n) }];
+  }
   const top = Math.max(rankValue(f.main), rankValue(f.saint));
   // Ο αριθμός των στίχων από το ίδιο το βιβλίο, αν τον ορίζει· αλλιώς κατά την τάξη της εορτής.
   const fromBook = rubricVerses(st?.[0]?.label);

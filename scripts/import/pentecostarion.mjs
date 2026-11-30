@@ -33,6 +33,14 @@ for (let page = 1; page <= PAGES; page++) {
     // «ΤΗ ΔΕΥΤΕΡΑ ΓΕΩ…» = εναλλακτική όταν πέφτει ο Άγιος Γεώργιος· την παραλείπουμε.
     if (m && !/ΓΕΩ/.test(t)) heads.push({ i, day: DAY_INDEX[m[1]], title: t });
   });
+  // «Αποδίδοται η … εορτή» χωρίς επικεφαλίδα ημέρας (π.χ. Παρασκευή της Ζ΄ εβδομάδος, απόδοση της Αναλήψεως):
+  // αρχίζει η επόμενη ημέρα.
+  items.forEach((x, i) => {
+    if (x.kind !== 'text' || x.red || !/^Αποδίδοται /.test(x.text)) return;
+    const prev = heads.filter((h) => h.i < i).at(-1);
+    if (prev && !heads.some((h) => h.day === prev.day + 1)) heads.push({ i, day: prev.day + 1, title: x.text.trim() });
+  });
+  heads.sort((a, b) => a.i - b.i);
   const firstDay = heads[0]?.i ?? items.length;
   const base = sundayOffset(page);
   if (page !== 2) {
