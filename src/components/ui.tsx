@@ -217,8 +217,8 @@ export function Logo({ className = 'size-6' }: { className?: string }) {
     <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} aria-hidden="true">
       <defs>
         <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7d5cff" />
-          <stop offset="1" stopColor="#3d20c4" />
+          <stop offset="0" stopColor="#4c86f0" />
+          <stop offset="1" stopColor="#1e3f9e" />
         </linearGradient>
         <radialGradient id="logo-shine" cx="0.2" cy="0.12" r="0.75">
           <stop offset="0" stopColor="#ffffff" stopOpacity="0.22" />

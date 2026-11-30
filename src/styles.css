@@ -8,77 +8,77 @@
 }
 
 /*
- * Ακόλουθος: ουδέτερο λευκό/μαύρο και ένα μόνο χρώμα έμφασης (βιολετί).
+ * Ακόλουθος: μία οικογένεια αποχρώσεων του μπλε (γκρι-μπλε ουδέτερα και ένα βαθύ μπλε έμφασης).
  * Τα χρώματα ορίζονται ως μεταβλητές (φωτεινό/σκοτεινό θέμα) και εκτίθενται
  * στο Tailwind ως tokens: bg-paper, text-ink, text-rubric, border-gold-line κ.λπ.
  */
 
 :root {
   --scale: 1;
-  --paper: #f7f7fa;
-  --paper-2: #eeeef4;
-  --ink: #121218;
-  --ink-soft: #6b6b7b;
-  --rubric: #5b3df5;
-  --byz: #5b3df5;
+  --paper: #f6f8fb;
+  --paper-2: #eaeef5;
+  --ink: #0f172a;
+  --ink-soft: #64748b;
+  --rubric: #1f5fbf;
+  --byz: #1f5fbf;
   --byz-ink: #ffffff;
-  --gold: #5b3df5;
-  --gold-line: #c9bfff;
-  --gold-bg: #f3f0ff;
-  --here: #e6efff;
-  --line: #e6e6ee;
-  --tab-active: #5b3df5;
-  --brand: #5b3df5;
-  --flame: #5b3df5;
+  --gold: #1f5fbf;
+  --gold-line: #c4d5f2;
+  --gold-bg: #eaf1fc;
+  --here: #dfeaff;
+  --line: #e2e8f0;
+  --tab-active: #1f5fbf;
+  --brand: #1f5fbf;
+  --flame: #1f5fbf;
   --card: #ffffff;
-  --role-d: #0e9f8e;
-  --role-l: #16a34a;
+  --role-d: #0284c7;
+  --role-l: #0d9488;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #0c0c10;
-    --paper-2: #17171e;
-    --ink: #ededf3;
-    --ink-soft: #9b9bab;
-    --rubric: #a594ff;
-    --byz: #a594ff;
-    --byz-ink: #0c0c10;
-    --gold: #a594ff;
-    --gold-line: #4b3fa0;
-    --gold-bg: #1c1830;
-    --here: #1b2740;
-    --line: #26262f;
-    --tab-active: #a594ff;
-    --brand: #a594ff;
-    --flame: #a594ff;
-    --card: #15151c;
-    --role-d: #2dd4bf;
-    --role-l: #4ade80;
+    --paper: #0b1120;
+    --paper-2: #131c2e;
+    --ink: #e2e8f0;
+    --ink-soft: #94a3b8;
+    --rubric: #7aa7ff;
+    --byz: #7aa7ff;
+    --byz-ink: #0b1120;
+    --gold: #7aa7ff;
+    --gold-line: #26406e;
+    --gold-bg: #13223d;
+    --here: #1c2c4a;
+    --line: #1f2a3d;
+    --tab-active: #7aa7ff;
+    --brand: #7aa7ff;
+    --flame: #7aa7ff;
+    --card: #111a2b;
+    --role-d: #38bdf8;
+    --role-l: #2dd4bf;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --paper: #0c0c10;
-  --paper-2: #17171e;
-  --ink: #ededf3;
-  --ink-soft: #9b9bab;
-  --rubric: #a594ff;
-  --byz: #a594ff;
-  --byz-ink: #0c0c10;
-  --gold: #a594ff;
-  --gold-line: #4b3fa0;
-  --gold-bg: #1c1830;
-  --here: #1b2740;
-  --line: #26262f;
-  --tab-active: #a594ff;
-  --brand: #a594ff;
-  --flame: #a594ff;
-  --card: #15151c;
-  --role-d: #2dd4bf;
-  --role-l: #4ade80;
+  --paper: #0b1120;
+  --paper-2: #131c2e;
+  --ink: #e2e8f0;
+  --ink-soft: #94a3b8;
+  --rubric: #7aa7ff;
+  --byz: #7aa7ff;
+  --byz-ink: #0b1120;
+  --gold: #7aa7ff;
+  --gold-line: #26406e;
+  --gold-bg: #13223d;
+  --here: #1c2c4a;
+  --line: #1f2a3d;
+  --tab-active: #7aa7ff;
+  --brand: #7aa7ff;
+  --flame: #7aa7ff;
+  --card: #111a2b;
+  --role-d: #38bdf8;
+  --role-l: #2dd4bf;
   color-scheme: dark;
 }
 

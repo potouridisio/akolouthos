@@ -3,9 +3,9 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const TOP = [125, 92, 255];
-const BOTTOM = [61, 32, 196];
-const SHADOW = [30, 14, 110];
+const TOP = [76, 134, 240];
+const BOTTOM = [30, 63, 158];
+const SHADOW = [11, 31, 92];
 const WHITE = [255, 255, 255];
 
 function crc32(buf) {
@@ -56,7 +56,7 @@ function png(size, pixel) {
   ]);
 }
 
-/** Ακόλουθος: μονόγραμμα «Α» που η κορυφή του γίνεται σταυρός, σε διαβάθμιση βιολετί (όπως το public/icon.svg). */
+/** Ακόλουθος: μονόγραμμα «Α» που η κορυφή του γίνεται σταυρός, σε διαβάθμιση μπλε (όπως το public/icon.svg). */
 const STROKES = [
   [0.23, 0.85, 0.5, 0.43],
   [0.5, 0.43, 0.77, 0.85],

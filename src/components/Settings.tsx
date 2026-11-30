@@ -15,6 +15,7 @@ interface Props {
 }
 
 export function Settings({ settings, update, now, onClose, onChurch }: Props) {
+  const selectedHour = Number((settings.testDateTime ?? toLocalDateTime(now)).slice(11, 13)) || 0;
   return (
     <Modal title="Ρυθμίσεις" onClose={onClose}>
       <Card title="Ναός">
@@ -27,17 +28,31 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
 
       <Card title="Ημερομηνία και ώρα">
         <div className="flex gap-2">
+          {/* Ημερομηνία και ώρα (χωρίς λεπτά). */}
           <input
-            type="datetime-local"
-            className="field"
-            value={settings.testDateTime ?? toLocalDateTime(now)}
-            onChange={(e) => update({ testDateTime: e.target.value || null })}
+            type="date"
+            className="field min-w-0 flex-1"
+            value={(settings.testDateTime ?? toLocalDateTime(now)).slice(0, 10)}
+            onChange={(e) => e.target.value && update({ testDateTime: `${e.target.value}T${String(selectedHour).padStart(2, '0')}:00` })}
           />
-          <Button onClick={() => update({ testDateTime: null })} disabled={!settings.testDateTime}>
-            Τώρα
-          </Button>
+          <select
+            className="field w-28 flex-none"
+            value={selectedHour}
+            onChange={(e) =>
+              update({ testDateTime: `${(settings.testDateTime ?? toLocalDateTime(now)).slice(0, 10)}T${e.target.value.padStart(2, '0')}:00` })
+            }
+          >
+            {Array.from({ length: 24 }, (_, h) => (
+              <option key={h} value={h}>
+                {String(h).padStart(2, '0')}:00
+              </option>
+            ))}
+          </select>
         </div>
-        <Hint>Για δοκιμή άλλης ημέρας· το «Τώρα» επιστρέφει στην πραγματική ώρα.</Hint>
+        <Button className="self-start" onClick={() => update({ testDateTime: null })} disabled={!settings.testDateTime}>
+          Επιστροφή στο τώρα
+        </Button>
+        <Hint>Για δοκιμή άλλης ημέρας και ώρας.</Hint>
       </Card>
 
       <Card title="Ανάγνωση">

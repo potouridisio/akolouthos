@@ -12,6 +12,8 @@ import { VariableBlock } from './components/VariableBlock';
 import { BottomBar } from './components/BottomBar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
+import { DayInfo } from './components/DayInfo';
+import { IconButton, IconSliders, Logo } from './components/ui';
 import { copyText, firstWords, refText, substitute } from './lib/format';
 
 interface VarTarget {
@@ -32,6 +34,7 @@ export default function App() {
 
   const [showSettings, setShowSettings] = useState(false);
   const [showChurch, setShowChurch] = useState(false);
+  const [showDay, setShowDay] = useState(false);
   const [here, setHere] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [nav, setNav] = useState<{ book: string; next: number; prev: number; section: string | null }>({
@@ -209,9 +212,6 @@ export default function App() {
 
   const addCustom = (c: Church) => update({ customChurches: [c, ...settings.customChurches] });
 
-  // Η ενότητα όπου βρίσκεται τώρα η ανάγνωση (για τη σταθερή μπάρα).
-  const currentTitle = visible.find(({ s }) => s.id === nav.section)?.s.title ?? visible[0]?.s.title ?? '';
-
   return (
     <div className="mx-auto min-h-dvh max-w-3xl pb-32">
       <Header
@@ -219,7 +219,6 @@ export default function App() {
         ctx={ctx}
         now={now}
         testMode={!!settings.testDateTime}
-        onSettings={() => setShowSettings(true)}
         nativityFast={settings.nativityFast}
         tiles={<ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />}
       />
@@ -235,11 +234,21 @@ export default function App() {
             WebkitMaskImage: 'linear-gradient(to bottom, black 70%, transparent)',
           }}
         />
-        <div className="mb-2 flex items-baseline justify-between gap-3">
-          <p className="flex-none text-base font-extrabold tracking-tight">{service.title}</p>
-          <p className="min-w-0 truncate text-xs font-medium text-ink-soft">
-            {currentTitle} · <span className="text-brand">{nav.book || service.fixedBook}</span>
-          </p>
+        <div className="mb-2.5 flex items-center gap-3">
+          {/* Λογότυπο: ανοίγει την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
+          <button type="button" onClick={() => setShowDay(true)} aria-label="Σήμερα" className="flex-none rounded-xl transition duration-200 ease-out active:scale-95">
+            <Logo className="size-10" />
+          </button>
+          <button type="button" onClick={() => setShowDay(true)} className="min-w-0 flex-1 text-left">
+            <p className="truncate text-base font-extrabold leading-tight tracking-tight">
+              {service.title}
+              <span className="ml-2 text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
+            </p>
+            <p className="truncate text-xs font-medium text-ink-soft">{ctx.commemorations.join(' · ')}</p>
+          </button>
+          <IconButton onClick={() => setShowSettings(true)} aria-label="Ρυθμίσεις">
+            <IconSliders />
+          </IconButton>
         </div>
         <SectionChips
           sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
@@ -248,7 +257,7 @@ export default function App() {
         />
       </div>
 
-      <main className="px-4 pb-6 pt-2 text-lg leading-relaxed">
+      <main className="px-4 pb-6 pt-2 text-base leading-relaxed">
         {service.notes.map((n) => (
           <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-3 text-sm font-medium text-ink">
             {n}
@@ -272,6 +281,18 @@ export default function App() {
         <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">
           <div className="rounded-full bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
         </div>
+      )}
+      {showDay && (
+        <DayInfo
+          ctx={ctx}
+          now={now}
+          nativityFast={settings.nativityFast}
+          onClose={() => setShowDay(false)}
+          onChurch={() => {
+            setShowDay(false);
+            setShowChurch(true);
+          }}
+        />
       )}
       {showSettings && (
         <Settings
