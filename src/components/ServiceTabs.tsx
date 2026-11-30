@@ -19,12 +19,12 @@ const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
 };
 
 /**
- * Κάτω μπάρα ακολουθιών (όπως στις εφαρμογές του κινητού): εικονίδιο και όνομα.
- * Η ενεργή με το χρώμα της εφαρμογής· η ακολουθία που τελείται «τώρα» με χρυσό δαχτυλίδι γύρω από το εικονίδιο.
+ * Πλακίδια ακολουθιών (πίνακας «Σήμερα»): εικονίδιο και όνομα. Η επιλεγμένη γεμάτη με το χρώμα έμφασης·
+ * αυτή που τελείται τώρα με την ετικέτα «Τώρα».
  */
 export function ServiceTabs({ active, current, onSelect }: Props) {
   return (
-    <nav className="grid grid-cols-5" role="tablist">
+    <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="tablist">
       {SERVICE_ORDER.map((id) => {
         const on = id === active;
         const now = id === current;
@@ -36,15 +36,17 @@ export function ServiceTabs({ active, current, onSelect }: Props) {
             role="tab"
             aria-selected={on}
             onClick={() => onSelect(id)}
-            className={`relative flex h-14 flex-col items-center justify-center gap-1 text-xs font-semibold ${MOTION} ${on ? 'text-brand' : 'text-ink-soft hover:text-ink'}`}
+            className={`flex min-h-20 flex-col justify-between gap-3 rounded-2xl p-3.5 text-left ${MOTION} ${
+              on ? 'bg-brand text-byz-ink shadow-md' : 'bg-card text-ink ring-1 ring-line hover:ring-brand'
+            }`}
           >
-            <span
-              className={`flex h-7 w-12 items-center justify-center rounded-full ${MOTION} ${on ? 'bg-brand/12' : ''} ${now ? 'text-gold ring-2 ring-flame' : ''}`}
-            >
-              <Icon className="size-5" />
+            <span className="flex items-center justify-between">
+              <Icon className="size-6" />
+              {now && (
+                <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${on ? 'bg-white/20' : 'bg-gold-bg text-brand'}`}>Τώρα</span>
+              )}
             </span>
-            <span className="truncate">{SERVICE_NAMES[id]}</span>
-            {now && <span className="sr-only">(τώρα)</span>}
+            <span className="text-base font-bold leading-tight">{SERVICE_NAMES[id]}</span>
           </button>
         );
       })}

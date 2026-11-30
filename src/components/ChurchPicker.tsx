@@ -107,7 +107,7 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
           className={`flex w-full items-center gap-3 px-3 py-2.5 text-left ${MOTION} ${selected ? 'bg-gold-bg' : 'hover:bg-paper-2'}`}
         >
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate font-serif text-base">{c.name}</span>
+            <span className="truncate text-base font-semibold">{c.name}</span>
             <span className="truncate text-xs text-ink-soft">
               {feastLabel(c)}
               {c.city ? ` · ${c.city}` : ''}
@@ -129,7 +129,7 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
         <div className="mb-3 flex items-center gap-3 rounded-2xl border border-gold-line bg-gold-bg p-3 shadow-sm">
           <IconChurch className="size-5 flex-none text-gold" />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-serif text-base">{current.name}</p>
+            <p className="truncate text-base font-semibold">{current.name}</p>
             <p className="truncate text-xs text-ink-soft">{feastLabel(current)}</p>
           </div>
           <Button variant="ghost" onClick={() => onSelect(null)}>

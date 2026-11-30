@@ -3,12 +3,9 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const INDIGO = [42, 76, 184];
-const FLAME = [224, 165, 38];
-const FLAME_IN = [255, 243, 207];
-const WAX = [245, 240, 230];
-const GOLD = [212, 170, 82];
-const GLOW = [92, 124, 222];
+const VIOLET = [91, 61, 245];
+const WHITE = [255, 255, 255];
+const HALO = [173, 158, 250];
 
 function crc32(buf) {
   let c;
@@ -58,18 +55,11 @@ function png(size, pixel) {
   ]);
 }
 
-/** Ακόλουθος: αναμμένο κερί σε λουλακί (όπως το public/icon.svg). `pad` = περιθώριο για maskable. */
+/** Ακόλουθος: σταυρός μέσα σε φωτοστέφανο, σε βιολετί (όπως το public/icon.svg). `pad` = περιθώριο για maskable. */
 function draw(pad, rounded) {
-  const mix = (a, b, t) => a.map((x, i) => Math.round(x * (1 - t) + b[i] * t));
-  /** Μισό πλάτος της φλόγας στο ύψος y (σταγόνα: μυτερή πάνω, στρογγυλή κάτω). */
-  const flame = (y, top, mid, bottom, w) => {
-    if (y < top || y > bottom) return -1;
-    if (y < mid) return w * Math.pow((y - top) / (mid - top), 0.8);
-    return w * Math.sqrt(Math.max(0, 1 - ((y - mid) / (bottom - mid)) ** 2));
-  };
   return (u, v) => {
     if (rounded) {
-      const r = 0.22;
+      const r = 0.24;
       const cx = Math.min(Math.max(u, r), 1 - r);
       const cy = Math.min(Math.max(v, r), 1 - r);
       if ((u - cx) ** 2 + (v - cy) ** 2 > r * r) return [0, 0, 0, 0];
@@ -77,15 +67,12 @@ function draw(pad, rounded) {
     const s = 1 - 2 * pad;
     const x = (u - pad) / s;
     const y = (v - pad) / s;
-    const dx = Math.abs(x - 0.5);
-    if (dx <= flame(y, 0.29, 0.42, 0.485, 0.045)) return [...FLAME_IN, 255];
-    if (dx <= flame(y, 0.13, 0.4, 0.52, 0.115)) return [...FLAME, 255];
-    if (dx < 0.07 && y > 0.56 && y < 0.82) return [...WAX, 255];
-    if (dx < 0.18 && y >= 0.82 && y < 0.88) return [...GOLD, 255];
-    // Απαλή λάμψη: διαβάθμιση προς ανοιχτότερο λουλακί γύρω από τη φλόγα.
-    const glow = Math.hypot(x - 0.5, (y - 0.37) * 0.9);
-    if (glow < 0.34) return [...mix(INDIGO, GLOW, Math.pow(1 - glow / 0.34, 1.6)), 255];
-    return [...INDIGO, 255];
+    const vert = Math.abs(x - 0.5) < 0.045 && y > 0.26 && y < 0.74;
+    const horiz = Math.abs(y - 0.445) < 0.045 && Math.abs(x - 0.5) < 0.17;
+    if (vert || horiz) return [...WHITE, 255];
+    const d = Math.hypot(x - 0.5, y - 0.5);
+    if (Math.abs(d - 0.27) < 0.025) return [...HALO, 255];
+    return [...VIOLET, 255];
   };
 }
 

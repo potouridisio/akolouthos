@@ -8,72 +8,77 @@
 }
 
 /*
- * Ακόλουθος: λάπις λάζουλι (το μπλε των βυζαντινών εικόνων) και χρυσό, σε δροσερό λευκό·
- * το κόκκινο μόνο για τις λειτουργικές ενδείξεις μέσα στο κείμενο.
+ * Ακόλουθος: ουδέτερο λευκό/μαύρο και ένα μόνο χρώμα έμφασης (βιολετί).
  * Τα χρώματα ορίζονται ως μεταβλητές (φωτεινό/σκοτεινό θέμα) και εκτίθενται
  * στο Tailwind ως tokens: bg-paper, text-ink, text-rubric, border-gold-line κ.λπ.
  */
 
 :root {
   --scale: 1;
-  --paper: #f4f5f9;
-  --paper-2: #e9ecf3;
-  --ink: #11141b;
-  --ink-soft: #636a79;
-  --rubric: #c0283a;
-  --byz: #2a4cb8;
+  --paper: #f7f7fa;
+  --paper-2: #eeeef4;
+  --ink: #121218;
+  --ink-soft: #6b6b7b;
+  --rubric: #5b3df5;
+  --byz: #5b3df5;
   --byz-ink: #ffffff;
-  --gold: #a8740e;
-  --gold-line: #e2b75a;
-  --gold-bg: #fdf7e9;
-  --here: #fff2b8;
-  --line: #e0e4ec;
-  --tab-active: #2a4cb8;
-  --brand: #2a4cb8;
-  --flame: #e9a628;
+  --gold: #5b3df5;
+  --gold-line: #c9bfff;
+  --gold-bg: #f3f0ff;
+  --here: #e6efff;
+  --line: #e6e6ee;
+  --tab-active: #5b3df5;
+  --brand: #5b3df5;
+  --flame: #5b3df5;
   --card: #ffffff;
+  --role-d: #0e9f8e;
+  --role-l: #16a34a;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #0a0d14;
-    --paper-2: #151a26;
-    --ink: #eceff6;
-    --ink-soft: #99a1b3;
-    --rubric: #ff7b86;
-    --byz: #8ea8ff;
-    --byz-ink: #0a0d14;
-    --gold: #f0c46a;
-    --gold-line: #8f6d2a;
-    --gold-bg: #1f1a10;
-    --here: #3a3313;
-    --line: #232a3a;
-    --tab-active: #8ea8ff;
-    --brand: #8ea8ff;
-    --flame: #f2c04f;
-    --card: #141926;
+    --paper: #0c0c10;
+    --paper-2: #17171e;
+    --ink: #ededf3;
+    --ink-soft: #9b9bab;
+    --rubric: #a594ff;
+    --byz: #a594ff;
+    --byz-ink: #0c0c10;
+    --gold: #a594ff;
+    --gold-line: #4b3fa0;
+    --gold-bg: #1c1830;
+    --here: #1b2740;
+    --line: #26262f;
+    --tab-active: #a594ff;
+    --brand: #a594ff;
+    --flame: #a594ff;
+    --card: #15151c;
+    --role-d: #2dd4bf;
+    --role-l: #4ade80;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --paper: #0a0d14;
-  --paper-2: #151a26;
-  --ink: #eceff6;
-  --ink-soft: #99a1b3;
-  --rubric: #ff7b86;
-  --byz: #8ea8ff;
-  --byz-ink: #0a0d14;
-  --gold: #f0c46a;
-  --gold-line: #8f6d2a;
-  --gold-bg: #1f1a10;
-  --here: #3a3313;
-  --line: #232a3a;
-  --tab-active: #8ea8ff;
-  --brand: #8ea8ff;
-  --flame: #f2c04f;
-  --card: #141926;
+  --paper: #0c0c10;
+  --paper-2: #17171e;
+  --ink: #ededf3;
+  --ink-soft: #9b9bab;
+  --rubric: #a594ff;
+  --byz: #a594ff;
+  --byz-ink: #0c0c10;
+  --gold: #a594ff;
+  --gold-line: #4b3fa0;
+  --gold-bg: #1c1830;
+  --here: #1b2740;
+  --line: #26262f;
+  --tab-active: #a594ff;
+  --brand: #a594ff;
+  --flame: #a594ff;
+  --card: #15151c;
+  --role-d: #2dd4bf;
+  --role-l: #4ade80;
   color-scheme: dark;
 }
 
@@ -94,10 +99,12 @@
   --color-brand: var(--brand);
   --color-flame: var(--flame);
   --color-card: var(--card);
+  --color-role-d: var(--role-d);
+  --color-role-l: var(--role-l);
 }
 
 @theme {
-  --font-serif: 'Noto Serif Variable', Georgia, serif;
+  --font-serif: 'Keraia', 'Commissioner Variable', system-ui, sans-serif;
   --font-sans: 'Keraia', 'Commissioner Variable', system-ui, sans-serif;
   --animate-book-in: book-in 0.2s ease-out;
 

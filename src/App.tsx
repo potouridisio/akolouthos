@@ -209,8 +209,11 @@ export default function App() {
 
   const addCustom = (c: Church) => update({ customChurches: [c, ...settings.customChurches] });
 
+  // Η ενότητα όπου βρίσκεται τώρα η ανάγνωση (για τη σταθερή μπάρα).
+  const currentTitle = visible.find(({ s }) => s.id === nav.section)?.s.title ?? visible[0]?.s.title ?? '';
+
   return (
-    <div className="mx-auto min-h-dvh max-w-3xl pb-56">
+    <div className="mx-auto min-h-dvh max-w-3xl pb-32">
       <Header
         service={service}
         ctx={ctx}
@@ -219,8 +222,17 @@ export default function App() {
         onSettings={() => setShowSettings(true)}
         onChurch={() => setShowChurch(true)}
         nativityFast={settings.nativityFast}
+        tiles={<ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />}
       />
-      <div className="sticky top-0 z-10 bg-paper/85 px-4 pb-2 pt-2 backdrop-blur-xl">
+
+      {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
+      <div className="sticky top-0 z-10 border-b border-line bg-paper/90 px-4 pb-2 pt-3 backdrop-blur-xl">
+        <div className="mb-2 flex items-baseline justify-between gap-3">
+          <p className="truncate text-base font-extrabold tracking-tight">{service.title}</p>
+          <p className="truncate text-xs font-medium text-ink-soft">
+            {currentTitle} · <span className="text-brand">{nav.book || service.fixedBook}</span>
+          </p>
+        </div>
         <SectionChips
           sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
           activeId={nav.section}
@@ -228,40 +240,28 @@ export default function App() {
         />
       </div>
 
-      <main className="px-4 pb-6 pt-1 font-serif text-lg leading-relaxed">
+      <main className="px-4 pb-6 pt-2 text-lg leading-relaxed">
         {service.notes.map((n) => (
-          <p key={n} className="mt-3 rounded-r-2xl rounded-l-md border-l-4 border-rubric bg-card px-4 py-2.5 font-sans text-sm text-ink-soft shadow-sm ring-1 ring-line">
+          <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-3 text-sm font-medium text-ink">
             {n}
           </p>
         ))}
-        {visible.map(({ s, si, blocks }) => (
+        {visible.map(({ s, si, blocks }, vi) => (
           <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-section={s.id} data-book={service.fixedBook}>
-            <Section
-              id={`title-${si}`}
-              index={si + 1}
-              title={s.title}
-              optional={s.optional}
-            >
+            <Section id={`title-${si}`} index={vi + 1} total={visible.length} title={s.title} optional={s.optional}>
               {blocks.map(({ b, bi }) => renderBlock(b, si, bi))}
             </Section>
           </div>
         ))}
-        <p className="mb-2 mt-8 text-center font-sans text-xs text-ink-soft">
+        <p className="mb-2 mt-10 text-center text-xs text-ink-soft">
           Τα κείμενα χρειάζονται έλεγχο με τα επίσημα λειτουργικά βιβλία. Όπου λείπει κείμενο, ακολουθήστε την παραπομπή.
         </p>
       </main>
 
-      <BottomBar
-        book={nav.book || service.fixedBook}
-        nextLabel={nextLabel}
-        hasPrev={nav.prev >= 0}
-        onPrev={() => goTo(nav.prev)}
-        onNext={() => goTo(nav.next)}
-        tabs={<ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />}
-      />
+      <BottomBar nextLabel={nextLabel} hasPrev={nav.prev >= 0} onPrev={() => goTo(nav.prev)} onNext={() => goTo(nav.next)} />
 
       {toast && (
-        <div className="pointer-events-none fixed inset-x-4 bottom-44 z-50 flex justify-center">
+        <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">
           <div className="rounded-full bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
         </div>
       )}

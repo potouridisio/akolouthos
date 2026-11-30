@@ -2,24 +2,29 @@ import type { ReactNode } from 'react';
 
 interface Props {
   id: string;
-  /** Αύξων αριθμός της ενότητας μέσα στην ακολουθία (1, 2, …). */
+  /** Αύξων αριθμός της ενότητας και πλήθος ενοτήτων της ακολουθίας. */
   index: number;
+  total: number;
   title: string;
   /** Ενότητα που συχνά παραλείπεται στις ενορίες (π.χ. ο Κανών του Αποδείπνου). */
   optional?: boolean;
   children: ReactNode;
 }
 
-/** Ενότητα (ομαδοποιημένη λίστα, όπως στο iPhone): μικρός τίτλος πάνω από λευκή κάρτα, πάντα ανοιχτή. */
-export function Section({ id, index, title, optional, children }: Props) {
+/** Ενότητα της ανάγνωσης: διαχωριστικό με αρίθμηση («3 / 12») και τίτλο, και από κάτω η ροή του διαλόγου. */
+export function Section({ id, index, total, title, optional, children }: Props) {
   return (
-    <section data-part="section" className="mt-7">
-      <h2 id={id} className="mb-2 flex items-baseline gap-2 px-1 font-sans text-xs font-semibold uppercase tracking-wider text-ink-soft">
-        <span className="text-brand">{index}</span>
-        <span className="flex-1">{title}</span>
-        {optional && <span className="normal-case tracking-normal">συχνά παραλείπεται</span>}
-      </h2>
-      <div className="rounded-2xl bg-card px-4 py-3 ring-1 ring-line">{children}</div>
+    <section data-part="section" className="mt-10">
+      <div className="mb-4 flex items-center gap-3">
+        <span className="flex-none rounded-full bg-gold-bg px-2.5 py-1 text-xs font-bold text-brand">
+          {index} / {total}
+        </span>
+        <h2 id={id} className="min-w-0 flex-1 text-lg font-bold leading-snug">
+          {title}
+        </h2>
+      </div>
+      {optional && <p className="-mt-2 mb-3 text-xs font-medium text-ink-soft">Συχνά παραλείπεται στις ενορίες.</p>}
+      <div className="space-y-0.5">{children}</div>
     </section>
   );
 }

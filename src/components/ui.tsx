@@ -211,15 +211,14 @@ export function FieldLabel({ label, children }: { label: string; children: React
   );
 }
 
-/** Λογότυπο του «Ακολούθου»: αναμμένο κερί (ίδιο με το public/icon.svg). */
+/** Λογότυπο του «Ακολούθου»: σταυρός μέσα σε φωτοστέφανο (ίδιο με το public/icon.svg). */
 export function Logo({ className = 'size-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} aria-hidden="true">
-      <rect width="100" height="100" rx="22" fill="#2a4cb8" />
-      <path d="M50 13 C61 27 64 37 59 45 C56.5 49.5 53.5 52 50 52 C46.5 52 43.5 49.5 41 45 C36 37 39 27 50 13 Z" fill="#e0a526" />
-      <path d="M50 29 C55 36 56 41.5 53.5 45.5 C52.6 47.2 51.4 48.5 50 48.5 C48.6 48.5 47.4 47.2 46.5 45.5 C44 41.5 45 36 50 29 Z" fill="#fff3cf" />
-      <rect x="43" y="56" width="14" height="26" rx="2" fill="#f5f0e6" />
-      <rect x="32" y="82" width="36" height="6" rx="3" fill="#d4aa52" />
+      <rect width="100" height="100" rx="24" fill="#5b3df5" />
+      <circle cx="50" cy="50" r="27" fill="none" stroke="#ffffff" strokeWidth="5" opacity="0.45" />
+      <rect x="45.5" y="26" width="9" height="48" rx="3" fill="#ffffff" />
+      <rect x="33" y="40" width="34" height="9" rx="3" fill="#ffffff" />
     </svg>
   );
 }
