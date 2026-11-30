@@ -368,6 +368,14 @@ export function parseDay(items, title = '', { preferFirst = false } = {}) {
   let v = largest('vespers');
   let o = largest('orthros');
   if (v && !o) {
+    // Μ. Πέμπτη εσπέρας: ο Όρθρος της Μ. Παρασκευής αρχίζει με «ΑΚΟΛΟΥΘΙΑ ΤΩΝ … ΠΑΘΩΝ».
+    const pathi = findFrom(items, v.from, (x) => x.kind === 'red' && /^ΑΚΟΛΟΥΘΙΑ ΤΩΝ .*ΠΑΘΩΝ/.test(x.text), v.to);
+    if (pathi >= 0) {
+      o = { kind: 'orthros', from: pathi, to: v.to };
+      v = { ...v, to: pathi };
+    }
+  }
+  if (v && !o) {
     // Σελίδα χωρίς «ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ»: ο Όρθρος αρχίζει με το πρώτο κάθισμα ή τον κανόνα μετά το απολυτίκιο.
     const ap = findFrom(items, v.from, (x) => /^Απολυτ[ιί]κ[ιί]ο[νv]/.test(headOf(x)), v.to);
     if (ap >= 0) {
