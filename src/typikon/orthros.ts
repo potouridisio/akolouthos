@@ -372,9 +372,11 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
       // Από τη βάση: της εορτής/του Αγίου, αλλιώς του Μηναίου της ημέρας ή της περιόδου.
       // Στα μεθέορτα: της ημέρας (Μηναίο ή Πεντηκοστάριο) πριν από της εορτής.
       const k3 = (ks && ks === f.main ? feastTexts(ks, ctx) : null)?.orthros?.kathisma3 ?? (f.saint ? feastTexts(f.saint, ctx) : null)?.orthros?.kathisma3 ?? menaionDay(ctx)?.orthros?.kathisma3 ?? seasonDay(ctx)?.orthros?.kathisma3 ?? (ks ? feastTexts(ks, ctx) : null)?.orthros?.kathisma3;
+      // Στις μεγάλες εορτές και στο Πεντηκοστάριο το βιβλίο έχει «Υπακοή» στη θέση του καθίσματος.
+      const hypakoe = /Υπακοή/.test(k3?.[0]?.label ?? '');
       canon.push(
         v(
-          'Κάθισμα μετά την γ΄ ωδή',
+          hypakoe ? 'Υπακοή μετά την γ΄ ωδή' : 'Κάθισμα μετά την γ΄ ωδή',
           ks ? feastRef(ks, ctx, 'Όρθρος', 'Κάθισμα μετά την γ΄ ωδή') : menaionRef(ctx, 'Όρθρος', 'Κάθισμα μετά την γ΄ ωδή'),
           joined(k3),
         ),

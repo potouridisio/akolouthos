@@ -71,7 +71,8 @@ export function canon(items, from, to) {
       const j = findFrom(items, i + 1, (y) => /Ωδή (στ|[αβγδεςϛϚζηθ])΄/.test(headOf(y)), to);
       return j < 0 ? to : j;
     };
-    if (current === 3 && /^Κάθισμα/.test(h) && !extras.kathisma3) {
+    // Κάθισμα (και άτονο «Καθισμα») ή, στις μεγάλες εορτές, «Η Υπακοή» στη θέση του.
+    if (current === 3 && /^Κ[αά]θισμα|^(Η )?Υπακοή/.test(h) && !extras.kathisma3) {
       const end = nextOde();
       const ks = hymns(items, i, end);
       if (ks.length) extras.kathisma3 = ks;
