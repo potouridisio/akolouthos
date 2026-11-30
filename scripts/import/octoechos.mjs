@@ -210,7 +210,8 @@ function parseWeekday(items, from, to) {
   return {
     vespers: {
       kekragarion: d1 < 0 ? [] : hymns(items, from, d1),
-      kekragarionTheotokion: d1 < 0 ? undefined : next(d1, end(ap)),
+      // (Χωρίς «Απόστιχα»: το `ap` δείχνει το ίδιο το θεοτοκίο, οπότε η αναζήτηση το περιλαμβάνει.)
+      kekragarionTheotokion: d1 < 0 ? undefined : next(d1, apHead >= 0 ? apHead : end(ap) + 1),
       aposticha: ap < 0 || d2 < 0 ? [] : hymns(items, ap + 1, d2),
       apostichaTheotokion: d2 < 0 ? undefined : next(d2, end(k1)),
     },

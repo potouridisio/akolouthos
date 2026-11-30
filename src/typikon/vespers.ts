@@ -258,7 +258,12 @@ export function buildVespers(ctx: DayContext): Service {
     kekr.push(v('Θεοτοκίο', seasonRef(ctx, eve(ctx), KEKRAGARION_TITLE, 'Θεοτοκίο'), weekdayOctoechos(ctx)!.vespers.kekragarionTheotokion));
   } else {
     const th = dayTexts?.vespers?.sticheraTheotokion ?? seasonTexts?.vespers?.sticheraTheotokion;
-    kekr.push(v('Θεοτοκίο', menaionRef(ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Θεοτοκίο'), th?.text));
+    const byTone = !th && !noDoxa ? octoTheotokionOfTone(doxa?.tone, ctx, 'kekragarion') : undefined;
+    kekr.push(
+      byTone
+        ? v('Θεοτοκίο του ήχου', byTone.ref, byTone.text, { note: 'Το Μηναίο δεν δίνει θεοτοκίο: της Οκτωήχου, στον ήχο του δοξαστικού.' })
+        : v('Θεοτοκίο', menaionRef(ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Θεοτοκίο'), th?.text),
+    );
   }
   sections.push({ id: 'kekragarion', title: KEKRAGARION_TITLE, blocks: kekr });
 
@@ -470,7 +475,11 @@ export function buildVespers(ctx: DayContext): Service {
         // (Μόνο χωρίς δοξαστικό στο βιβλίο: αλλιώς το θεοτοκίο ακολουθεί τον ήχο του δοξαστικού.)
         (octoTheotokion ?? undefined)
       : (dayTexts?.vespers?.apostichaTheotokion?.text ?? undefined);
-  if (!combinedDoxa) ap.push(
+  // Το βιβλίο δίνει δοξαστικό χωρίς θεοτοκίο: της Οκτωήχου, στον ήχο του δοξαστικού.
+  const apByTone = !combinedDoxa && !apTheotokion && !isSatEve ? octoTheotokionOfTone(apDoxa?.tone, ctx, 'aposticha') : undefined;
+  if (apByTone) {
+    ap.push(v('Θεοτοκίο του ήχου', apByTone.ref, apByTone.text, { note: 'Το Μηναίο δεν δίνει θεοτοκίο: της Οκτωήχου, στον ήχο του δοξαστικού.' }));
+  } else if (!combinedDoxa) ap.push(
     v(
       'Θεοτοκίο',
       // Η παραπομπή ακολουθεί το βιβλίο από το οποίο ήρθε το κείμενο.
@@ -502,3 +511,27 @@ export function buildVespers(ctx: DayContext): Service {
 function eve(ctx: DayContext): string {
   return eveName(ctx);
 }
+
+/** «πλ. β΄» → 6. */
+export function toneNumberOf(s: string | undefined): number | null {
+  if (!s) return null;
+  const t = s.replace(/\s+/g, ' ').trim().toLowerCase();
+  if (/^βαρ/.test(t)) return 7;
+  const m = /^(πλ\.? ?)?([αβγδ])΄?/.exec(t);
+  if (!m) return null;
+  const n = 'αβγδ'.indexOf(m[2]!) + 1;
+  return m[1] ? n + 4 : n;
+}
+
+/**
+ * Θεοτοκίο όταν το Μηναίο δεν δίνει: της Οκτωήχου, της ίδιας ημέρας, στον ήχο του δοξαστικού.
+ */
+function octoTheotokionOfTone(tone: string | undefined, ctx: DayContext, place: 'kekragarion' | 'aposticha') {
+  const n = toneNumberOf(tone);
+  if (!n || ctx.isSunday) return undefined;
+  const w = octoechosWeekday(n, ctx.weekday)?.vespers;
+  const text = place === 'kekragarion' ? w?.kekragarionTheotokion : w?.apostichaTheotokion;
+  return text ? { text, ref: ref('Οκτώηχος', toneName(asTone(n)), WEEKDAY_EVE[ctx.weekday] ?? '', place === 'kekragarion' ? KEKRAGARION_TITLE : 'Απόστιχα', 'Θεοτοκίο') } : undefined;
+}
+
+const WEEKDAY_EVE = ['', 'Κυριακή εσπέρας', 'Δευτέρα εσπέρας', 'Τρίτη εσπέρας', 'Τετάρτη εσπέρας', 'Πέμπτη εσπέρας', 'Παρασκευή εσπέρας'];

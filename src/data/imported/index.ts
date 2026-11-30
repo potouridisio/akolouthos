@@ -10,6 +10,8 @@ export interface ImportedHymn {
   label?: string;
   /** Στίχος που προηγείται (π.χ. στα Απόστιχα: «Εις πάσαν την γην εξήλθεν…»). */
   verse?: string;
+  /** Ήχος του ύμνου, όπως τον τυπώνει το βιβλίο (π.χ. «πλ. β΄»). */
+  tone?: string;
 }
 
 export interface ImportedOde {

@@ -178,7 +178,10 @@ function doxaKaiNyn(items, from, to) {
     const k = findFrom(items, i + 1, isHymnText, to);
     if (k < 0) break;
     const lab = x.kind === 'text' && x.text.length < 45 ? `${x.red ?? ''} ${x.text}`.trim() : h;
-    const hymn = { text: M(items[k].text), label: L(lab) };
+    // Ήχος: στην ίδια γραμμή («[Ήχος β΄] Δόξα…»), στην επικεφαλίδα ή σε κόκκινη γραμμή πριν από τον ύμνο.
+    const toneSrc = [x.red ?? '', headOf(x), ...items.slice(i + 1, k).map((y) => headOf(y))].map((s) => M(s)).find((s) => /Ήχος\s+\S/.test(s));
+    const tone = toneSrc ? /Ήχος\s+((?:πλ\.?\s*)?[αβγδ]΄|βαρύς|βαρύ)/i.exec(toneSrc)?.[1] : undefined;
+    const hymn = { text: M(items[k].text), label: L(lab), ...(tone ? { tone } : {}) };
     if (both || isKaiNyn(h) || /^Θεοτοκίον/.test(h)) out.theotokion = hymn;
     else out.doxastikon = hymn;
     i = k + 1;
