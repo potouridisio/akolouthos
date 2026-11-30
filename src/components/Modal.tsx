@@ -15,11 +15,18 @@ export function Modal({ title, onClose, children }: Props) {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
+        // Εστίαση στο ίδιο το παράθυρο (όχι στο «Κλείσιμο», που θα άνοιγε το tooltip του).
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement | null)?.focus();
+        }}
+        // Ούτε στο κλείσιμο: η επιστροφή εστίασης στο κουμπί που το άνοιξε θα άνοιγε το tooltip του.
+        onCloseAutoFocus={(e) => e.preventDefault()}
         className="bottom-0 left-0 top-auto flex max-h-[calc(100dvh-2rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-b-none rounded-t-2xl bg-background p-0 pb-safe data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-4rem)] sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0"
       >
         <div className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-border sm:hidden" />
         <div className="flex flex-none items-center justify-between gap-4 px-4 pb-2 pt-4">
-          <DialogTitle className="text-xl font-bold tracking-tight">{title}</DialogTitle>
+          <DialogTitle className="font-serif text-2xl font-bold">{title}</DialogTitle>
           <DialogDescription className="sr-only">{title}</DialogDescription>
           <DialogClose asChild>
             <IconButton aria-label="Κλείσιμο">
