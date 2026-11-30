@@ -3,7 +3,7 @@ import { BookOpen, ChevronLeft, ChevronRight, Church, MapPin, SlidersHorizontal,
 import { Button as UIButton } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch as UISwitch } from '@/components/ui/switch';
+import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 
 
@@ -95,16 +95,16 @@ export function Chip({ gold, active, children, onClick }: { gold?: boolean; acti
 
 // ───────────── Φόρμες ─────────────
 
-/** Διακόπτης με ετικέτα και προαιρετική επεξήγηση. */
-export function Switch({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+/** Επιλογή ναι/όχι: checkbox (shadcn/ui) με ετικέτα και προαιρετική επεξήγηση. */
+export function Check({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   const id = useId();
   return (
-    <div className="flex min-h-10 items-center justify-between gap-4">
+    <div className="flex items-start gap-3 py-2">
+      <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} className="mt-0.5" />
       <Label htmlFor={id} className="flex-col items-start gap-1 font-normal leading-snug">
         <span>{label}</span>
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
       </Label>
-      <UISwitch id={id} checked={checked} onCheckedChange={onChange} />
     </div>
   );
 }

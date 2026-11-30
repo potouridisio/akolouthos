@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Slider } from '@/components/ui/slider';
 import { Modal } from './Modal';
-import { Button, Card, Choice, FieldLabel, Hint, Switch } from './kit';
+import { Button, Card, Choice, FieldLabel, Hint, Check } from './kit';
 import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText } from '../hooks/useSettings';
@@ -104,8 +104,8 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
             ]}
           />
         </FieldLabel>
-        <Switch label="Μόνο τα μεταβλητά (για ψάλτες)" checked={settings.variablesOnly} onChange={(v) => update({ variablesOnly: v })} />
-        <Switch label="Βασιλικοί ψαλμοί του Όρθρου (19, 20)" checked={settings.royalPsalms} onChange={(v) => update({ royalPsalms: v })} />
+        <Check label="Μόνο τα μεταβλητά (για ψάλτες)" checked={settings.variablesOnly} onChange={(v) => update({ variablesOnly: v })} />
+        <Check label="Βασιλικοί ψαλμοί του Όρθρου (19, 20)" checked={settings.royalPsalms} onChange={(v) => update({ royalPsalms: v })} />
         <FieldLabel label="Ψάρι στη νηστεία των Χριστουγέννων (έως 17/12)">
           <Choice<NativityFastPractice>
             value={settings.nativityFast}
@@ -151,7 +151,7 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
       </Card>
 
       <Card title="Διορθώσεις">
-        <Switch
+        <Check
           label="Λειτουργία ελέγχου"
           hint="Κάθε κομμάτι παίρνει κωδικό (π.χ. ΟΡΘ-4.12)· με πάτημα αντιγράφεται μαζί με τις πρώτες λέξεις."
           checked={settings.checkMode}
