@@ -15,13 +15,15 @@ interface Props {
   nativityFast?: NativityFastPractice;
   /** Τα πλακίδια των ακολουθιών. */
   tiles: ReactNode;
+  /** Ανοίγει το ημερολόγιο νηστείας. */
+  onFast: () => void;
 }
 
 /**
  * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία) και οι ακολουθίες της ως πλακίδια.
  * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
  */
-export function Header({ service, ctx, now, testMode, nativityFast, tiles }: Props) {
+export function Header({ service, ctx, now, testMode, nativityFast, tiles, onFast }: Props) {
   const evening = service.id === 'vespers' || service.id === 'compline';
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const fastToday = fastFor(startOfDay(now), nativityFast);
@@ -47,9 +49,10 @@ export function Header({ service, ctx, now, testMode, nativityFast, tiles }: Pro
           {ctx.eothinon && ` · ${eothinonName(ctx.eothinon)}`}
         </span>
         <span className="mx-2 text-line">|</span>
-        <span data-part="fast">
+        {/* Με πάτημα: ημερολόγιο νηστείας. */}
+        <button type="button" data-part="fast" onClick={onFast} className="cursor-pointer text-left underline decoration-line decoration-dotted underline-offset-4 hover:text-ink">
           {testMode ? `Νηστεία ${WEEKDAYS_SHORT[now.getDay()]} ${now.getDate()}/${now.getMonth() + 1}` : 'Σήμερα'}: {fastToday.label}
-        </span>
+        </button>
         <span className="mx-2 text-line">|</span>
         {ctx.lection}
         {ctx.church && (

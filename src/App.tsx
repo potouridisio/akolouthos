@@ -10,6 +10,7 @@ import { Section } from './components/Section';
 import { TextBlock } from './components/TextBlock';
 import { VariableBlock } from './components/VariableBlock';
 import { BottomBar } from './components/BottomBar';
+import { FastCalendar } from './components/FastCalendar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { DayInfo } from './components/DayInfo';
@@ -37,6 +38,7 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showChurch, setShowChurch] = useState(false);
   const [showDay, setShowDay] = useState(false);
+  const [showFast, setShowFast] = useState(false);
   const [here, setHere] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [nav, setNav] = useState<{ book: string; next: number; prev: number; section: string | null }>({
@@ -229,6 +231,7 @@ export default function App() {
           now={now}
           testMode={!!settings.testDateTime}
           nativityFast={settings.nativityFast}
+          onFast={() => setShowFast(true)}
           tiles={<ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />}
         />
 
@@ -298,8 +301,13 @@ export default function App() {
               setShowDay(false);
               setShowChurch(true);
             }}
+            onFast={() => {
+              setShowDay(false);
+              setShowFast(true);
+            }}
           />
         )}
+        {showFast && <FastCalendar now={now} nativityFast={settings.nativityFast} onClose={() => setShowFast(false)} />}
         {showSettings && (
           <Settings
             settings={settings}

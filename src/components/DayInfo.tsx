@@ -11,6 +11,8 @@ interface Props {
   nativityFast?: NativityFastPractice;
   onClose: () => void;
   onChurch: () => void;
+  /** Ανοίγει το ημερολόγιο νηστείας. */
+  onFast: () => void;
 }
 
 function Row({ label, children, action }: { label: string; children: ReactNode; action?: ReactNode }) {
@@ -26,7 +28,7 @@ function Row({ label, children, action }: { label: string; children: ReactNode; 
 }
 
 /** Καρτέλα «Σήμερα»: όλες οι πληροφορίες της ημέρας, διαθέσιμες από τη σταθερή μπάρα σε κάθε σημείο της ανάγνωσης. */
-export function DayInfo({ ctx, now, nativityFast, onClose, onChurch }: Props) {
+export function DayInfo({ ctx, now, nativityFast, onClose, onChurch, onFast }: Props) {
   const fast = fastFor(startOfDay(now), nativityFast);
   return (
     <Modal title="Σήμερα" onClose={onClose}>
@@ -38,7 +40,16 @@ export function DayInfo({ ctx, now, nativityFast, onClose, onChurch }: Props) {
           {ctx.eothinon && ` · ${eothinonName(ctx.eothinon)}`}
         </Row>
         <Row label="Ανάγνωσμα">{ctx.lection}</Row>
-        <Row label="Νηστεία">{fast.label}</Row>
+        <Row
+          label="Νηστεία"
+          action={
+            <Button variant="secondary" onClick={onFast} className="flex-none">
+              Ημερολόγιο
+            </Button>
+          }
+        >
+          {fast.label}
+        </Row>
         <Row
           label="Ναός"
           action={

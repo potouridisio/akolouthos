@@ -95,6 +95,31 @@
   color-scheme: dark;
 }
 
+/* Ημερολόγιο νηστείας: τα χρώματα των νηστειολογίων (κόκκινο, κίτρινο, μπλε, ροζ, πράσινο). */
+:root {
+  --fast-strict: #d64535;
+  --fast-oil: #f2c94c;
+  --fast-fish: #3a86d4;
+  --fast-dairy: #f2aaa6;
+  --fast-free: #93d38f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --fast-strict: #b8433a;
+    --fast-oil: #d4ad3c;
+    --fast-fish: #3474b8;
+    --fast-dairy: #d48f8b;
+    --fast-free: #74b56f;
+  }
+}
+:root[data-theme='dark'] {
+  --fast-strict: #b8433a;
+  --fast-oil: #d4ad3c;
+  --fast-fish: #3474b8;
+  --fast-dairy: #d48f8b;
+  --fast-free: #74b56f;
+}
+
 /* shadcn/ui: τα tokens του αντιστοιχίζονται στην παλέτα παραπάνω (ίδια χρώματα παντού). */
 :root {
   --background: var(--paper);
@@ -152,6 +177,11 @@
   --color-card: var(--card);
   --color-role-d: var(--role-d);
   --color-role-l: var(--role-l);
+  --color-fast-strict: var(--fast-strict);
+  --color-fast-oil: var(--fast-oil);
+  --color-fast-fish: var(--fast-fish);
+  --color-fast-dairy: var(--fast-dairy);
+  --color-fast-free: var(--fast-free);
 }
 
 @theme {
