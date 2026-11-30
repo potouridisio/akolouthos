@@ -29,7 +29,7 @@ const FEAST_OPTIONS = selectableFeasts()
   })
   .sort((a, b) => a.sort.localeCompare(b.sort));
 
-const listCls = 'max-h-80 list-none divide-y divide-line overflow-y-auto rounded-xl border border-line bg-paper p-0';
+const listCls = 'max-h-80 list-none divide-y divide-line overflow-y-auto rounded-lg border border-line bg-paper p-0';
 
 export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }: Props) {
   const [query, setQuery] = useState('');
@@ -104,7 +104,7 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
             onSelect(c);
             onClose();
           }}
-          className={`flex w-full items-center gap-3 px-3 py-2.5 text-left ${MOTION} ${selected ? 'bg-gold-bg' : 'hover:bg-paper-2'}`}
+          className={`flex w-full items-center gap-4 px-4 py-2 text-left ${MOTION} ${selected ? 'bg-gold-bg' : 'hover:bg-paper-2'}`}
         >
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-base font-semibold">{c.name}</span>
@@ -126,8 +126,8 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
   return (
     <Modal title="Ναός" onClose={onClose}>
       {current && (
-        <div className="mb-3 flex items-center gap-3 rounded-2xl border border-gold-line bg-gold-bg p-3 shadow-sm">
-          <IconChurch className="size-5 flex-none text-gold" />
+        <div className="mb-4 flex items-center gap-4 rounded-2xl border border-gold-line bg-gold-bg p-4 shadow-sm">
+          <IconChurch className="size-6 flex-none text-gold" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold">{current.name}</p>
             <p className="truncate text-xs text-ink-soft">{feastLabel(current)}</p>
@@ -147,7 +147,7 @@ export function ChurchPicker({ current, custom, onSelect, onAddCustom, onClose }
           {nearby.length === 0 ? <Hint>Δεν βρέθηκαν ναοί σε ακτίνα 3 χλμ.</Hint> : <ul className={listCls}>{nearby.map(row)}</ul>}
         </Card>
       )}
-      <div className="mt-3" />
+      <div className="mt-4" />
       <Card title="Αναζήτηση στη λίστα">
         <input type="search" className="field" placeholder="Όνομα ή πόλη…" value={query} onChange={(e) => setQuery(e.target.value)} />
         <ul className={listCls}>{list.map(row)}</ul>

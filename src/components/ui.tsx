@@ -22,7 +22,7 @@ function Svg({ children, ...props }: IconProps & { children: ReactNode }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="size-5"
+      className="size-6"
       {...props}
     >
       {children}
@@ -98,7 +98,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`inline-flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold ${MOTION} disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex h-12 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold ${MOTION} disabled:opacity-40 ${VARIANTS[variant]} ${className}`}
       {...props}
     />
   );
@@ -114,7 +114,7 @@ export function IconButton({
   return (
     <button
       type="button"
-      className={`inline-flex size-11 flex-none items-center justify-center rounded-xl ${MOTION} ${t} ${className}`}
+      className={`inline-flex size-12 flex-none items-center justify-center rounded-lg ${MOTION} ${t} ${className}`}
       {...props}
     />
   );
@@ -126,7 +126,7 @@ export function IconButton({
 export function Pill({ children, tone = 'default', ...rest }: { children: ReactNode; tone?: 'default' | 'onDark'; 'data-part'?: string }) {
   const t = tone === 'onDark' ? 'bg-white/10 text-byz-ink ring-white/15' : 'bg-card text-ink-soft ring-line';
   return (
-    <span {...rest} className={`inline-flex min-h-7 flex-none items-center whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium ring-1 ${t}`}>
+    <span {...rest} className={`inline-flex min-h-8 flex-none items-center whitespace-nowrap rounded-lg px-4 py-1 text-xs font-medium ring-1 ${t}`}>
       {children}
     </span>
   );
@@ -155,7 +155,7 @@ export function Chip({
       onClick={onClick}
       aria-current={active ? 'location' : undefined}
       data-active={active ? 'true' : undefined}
-      className={`inline-flex h-8 flex-none items-center whitespace-nowrap rounded-lg border px-3 text-xs font-medium ${MOTION} ${tone}`}
+      className={`inline-flex h-8 flex-none items-center whitespace-nowrap rounded-lg border px-4 text-xs font-medium ${MOTION} ${tone}`}
     >
       {children}
     </button>
@@ -177,13 +177,13 @@ export function Switch({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center justify-between gap-4 py-1">
+    <label className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-1">
       <span className="text-sm">
         {label}
         {hint && <span className="mt-0.5 block text-xs text-ink-soft">{hint}</span>}
       </span>
       <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span className="relative h-7 w-12 flex-none rounded-full bg-line transition duration-200 ease-out peer-checked:bg-byz peer-focus-visible:ring-2 peer-focus-visible:ring-gold-line after:absolute after:left-1 after:top-1 after:size-5 after:rounded-full after:bg-white after:shadow-sm after:transition after:duration-200 after:ease-out peer-checked:after:translate-x-5" />
+      <span className="relative h-8 w-12 flex-none rounded-full bg-line transition duration-200 ease-out peer-checked:bg-byz peer-focus-visible:ring-2 peer-focus-visible:ring-gold-line after:absolute after:left-1 after:top-1 after:size-6 after:rounded-full after:bg-white after:shadow-sm after:transition after:duration-200 after:ease-out peer-checked:after:translate-x-4" />
     </label>
   );
 }
@@ -191,7 +191,7 @@ export function Switch({
 /** Κάρτα ομάδας ρυθμίσεων. */
 export function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mb-3 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line">
+    <section className="mb-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-line">
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand">{title}</h3>
       <div className="flex flex-col gap-2">{children}</div>
     </section>
@@ -204,14 +204,14 @@ export function Hint({ children }: { children: ReactNode }) {
 
 export function FieldLabel({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="flex flex-col gap-1.5 text-sm">
+    <label className="flex flex-col gap-2 text-sm">
       <span className="text-xs font-medium text-ink-soft">{label}</span>
       {children}
     </label>
   );
 }
 
-/** Λογότυπο του «Ακολούθου»: μονόγραμμα «Α» με σταυρό από πάνω (ίδιο με το public/icon.svg). */
+/** Λογότυπο του «Ακολούθου»: συμπαγές «Α» με σταυρό στο εσωτερικό του (ίδιο με το public/icon.svg). */
 export function Logo({ className = 'size-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={`shrink-0 ${className}`} aria-hidden="true">
@@ -220,18 +220,16 @@ export function Logo({ className = 'size-6' }: { className?: string }) {
           <stop offset="0" stopColor="#4c86f0" />
           <stop offset="1" stopColor="#1e3f9e" />
         </linearGradient>
-        <radialGradient id="logo-shine" cx="0.2" cy="0.12" r="0.75">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.22" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-        </radialGradient>
+        <mask id="logo-cut">
+          <rect width="100" height="100" fill="#fff" />
+          <rect x="45.5" y="33" width="9" height="31" rx="2" fill="#000" />
+          <rect x="39" y="42" width="22" height="8.5" rx="2" fill="#000" />
+          <path d="M41 88 L45 75 H55 L59 88 Z" fill="#000" />
+        </mask>
       </defs>
-      <rect width="100" height="100" rx="24" fill="url(#logo-bg)" />
-      <rect width="100" height="100" rx="24" fill="url(#logo-shine)" />
-      <g transform="translate(50 50) scale(0.8) translate(-50 -50)" fill="none" stroke="#ffffff" strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M23 85 L50 43 L77 85" />
-        <path d="M33.5 70 H66.5" />
-        <path d="M50 9 V29" />
-        <path d="M42 17.5 H58" />
+      <rect width="100" height="100" rx="20" fill="url(#logo-bg)" />
+      <g transform="translate(50 52) scale(0.86) translate(-50 -51)">
+        <path d="M50 14 L83 84 H17 Z" fill="#fff" stroke="#fff" strokeWidth="6" strokeLinejoin="round" mask="url(#logo-cut)" />
       </g>
     </svg>
   );

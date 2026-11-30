@@ -15,7 +15,7 @@ interface Props {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="border-b border-line py-3 last:border-b-0">
+    <div className="border-b border-line py-4 last:border-b-0">
       <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">{label}</p>
       <div className="mt-1 text-base font-semibold leading-snug">{children}</div>
     </div>
@@ -37,7 +37,7 @@ export function DayInfo({ ctx, now, nativityFast, onClose, onChurch }: Props) {
         <Row label="Ανάγνωσμα">{ctx.lection}</Row>
         <Row label="Νηστεία">{fast.label}</Row>
         <Row label="Ναός">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-4">
             <span className="min-w-0 truncate">{ctx.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</span>
             <Button onClick={onChurch}>{ctx.church ? 'Αλλαγή' : 'Επιλογή'}</Button>
           </div>

@@ -19,7 +19,7 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
   return (
     <Modal title="Ρυθμίσεις" onClose={onClose}>
       <Card title="Ναός">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-4">
           <p className="min-w-0 truncate text-base font-semibold">{settings.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</p>
           <Button onClick={onChurch}>{settings.church ? 'Αλλαγή' : 'Επιλογή'}</Button>
         </div>
@@ -64,7 +64,7 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
             step={0.05}
             value={settings.fontScale}
             onChange={(e) => update({ fontScale: Number(e.target.value) })}
-            className="h-11 w-full accent-brand"
+            className="h-12 w-full accent-brand"
           />
         </FieldLabel>
         <FieldLabel label="Θέμα">

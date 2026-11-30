@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Η κεραία (΄) και η απόστροφος (᾽) της Commissioner αφήνουν μεγάλο κενό («α ΄», «απ ᾽»): αυτά από τη γραμματοσειρά του συστήματος. */
+/* Η κεραία (΄) και η απόστροφος (᾽) της γραμματοσειράς αφήνουν μεγάλο κενό («α ΄», «απ ᾽»): αυτά από τη γραμματοσειρά του συστήματος. */
 @font-face {
   font-family: 'Keraia';
   src: local('Helvetica Neue'), local('Helvetica'), local('Arial'), local('Roboto'), local('Segoe UI');
@@ -104,8 +104,8 @@
 }
 
 @theme {
-  --font-serif: 'Keraia', 'Commissioner Variable', system-ui, sans-serif;
-  --font-sans: 'Keraia', 'Commissioner Variable', system-ui, sans-serif;
+  --font-serif: 'Keraia', 'Manrope Variable', system-ui, sans-serif;
+  --font-sans: 'Keraia', 'Manrope Variable', system-ui, sans-serif;
   --animate-book-in: book-in 0.2s ease-out;
 
   @keyframes book-in {
@@ -122,7 +122,7 @@
 
 /* Περιθώρια για την «εγκοπή» και τη γραμμή αρχικής του iPhone (δεν υπάρχουν στο Tailwind). */
 @utility pt-safe {
-  padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  padding-top: calc(1rem + env(safe-area-inset-top, 0px));
 }
 @utility pb-safe {
   padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
@@ -166,6 +166,6 @@
   /* Κοινά πεδία φορμών στα παράθυρα. */
   /* Πεδία φορμών: ίδιο ύψος και γωνίες με τα κουμπιά (h-11 rounded-xl). */
   .field {
-    @apply h-11 w-full rounded-xl border border-line bg-paper px-3 text-sm outline-none transition focus:border-gold-line focus:ring-2 focus:ring-gold-line/30;
+    @apply h-12 w-full rounded-lg border border-line bg-paper px-4 text-sm outline-none transition focus:border-gold-line focus:ring-2 focus:ring-gold-line/30;
   }
 }

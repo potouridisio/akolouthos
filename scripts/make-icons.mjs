@@ -5,7 +5,6 @@ import { deflateSync } from 'node:zlib';
 
 const TOP = [76, 134, 240];
 const BOTTOM = [30, 63, 158];
-const SHADOW = [11, 31, 92];
 const WHITE = [255, 255, 255];
 
 function crc32(buf) {
@@ -56,25 +55,37 @@ function png(size, pixel) {
   ]);
 }
 
-/** Ακόλουθος: μονόγραμμα «Α» που η κορυφή του γίνεται σταυρός, σε διαβάθμιση μπλε (όπως το public/icon.svg). */
-const STROKES = [
-  [0.23, 0.85, 0.5, 0.43],
-  [0.5, 0.43, 0.77, 0.85],
-  [0.335, 0.7, 0.665, 0.7],
-  [0.5, 0.09, 0.5, 0.29],
-  [0.42, 0.175, 0.58, 0.175],
-];
-const W = 0.0425; // μισό πάχος γραμμής (8.5 / 100 / 2)
-/** Απόσταση σημείου από ευθύγραμμο τμήμα. */
-function segDist(x, y, [x1, y1, x2, y2]) {
+/** Ακόλουθος: συμπαγές «Α» με σταυρό στο εσωτερικό του, σε διαβάθμιση μπλε (όπως το public/icon.svg). */
+const TRI = [[0.5, 0.14], [0.83, 0.84], [0.17, 0.84]];
+const ROUND = 0.03; // στρογγύλεμα γωνιών (μισό πάχος του περιγράμματος 6/100)
+const inRect = (x, y, x0, y0, w, h) => x >= x0 && x <= x0 + w && y >= y0 && y <= y0 + h;
+function inPoly(x, y, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i];
+    const [xj, yj] = pts[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function segDist(x, y, [x1, y1], [x2, y2]) {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
   return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
 }
-/** `pad` = περιθώριο για maskable. */
-function draw(pad, rounded) {
+/** Λευκό το Α (με στρογγυλεμένες γωνίες), εκτός από τον σταυρό και το κενό ανάμεσα στα σκέλη. */
+function glyph(x, y) {
+  const near = Math.min(segDist(x, y, TRI[0], TRI[1]), segDist(x, y, TRI[1], TRI[2]), segDist(x, y, TRI[2], TRI[0])) <= ROUND;
+  if (!(inPoly(x, y, TRI) || near)) return false;
+  if (inRect(x, y, 0.455, 0.33, 0.09, 0.31) || inRect(x, y, 0.39, 0.42, 0.22, 0.085)) return false;
+  if (inPoly(x, y, [[0.41, 0.88], [0.45, 0.75], [0.55, 0.75], [0.59, 0.88]])) return false;
+  return true;
+}
+/** `pad` = περιθώριο για maskable· `n` = δείγματα ανά άξονα (εξομάλυνση). */
+function draw(pad, rounded, size) {
   const mix = (a, b, t) => a.map((v, i) => Math.round(v * (1 - t) + b[i] * t));
+  const n = 4;
   return (u, v) => {
     if (rounded) {
       const r = 0.24;
@@ -82,28 +93,24 @@ function draw(pad, rounded) {
       const cy = Math.min(Math.max(v, r), 1 - r);
       if ((u - cx) ** 2 + (v - cy) ** 2 > r * r) return [0, 0, 0, 0];
     }
-    const s = 1 - 2 * pad;
-    // Το Α στο 80% γύρω από το κέντρο (περιθώριο όπως στο public/icon.svg).
-    const x = 0.5 + ((u - pad) / s - 0.5) / 0.8;
-    const y = 0.5 + ((v - pad) / s - 0.5) / 0.8;
-    const dist = (yy) => Math.min(...STROKES.map((seg) => segDist(x, yy, seg)));
-    const d = dist(y);
-    // Φόντο: διαβάθμιση και φωτεινή ανταύγεια επάνω αριστερά.
-    let bg = mix(TOP, BOTTOM, (u + v) / 2);
-    const shine = Math.max(0, 1 - Math.hypot(u - 0.2, v - 0.12) / 0.75) * 0.22;
-    bg = mix(bg, WHITE, shine);
-    // Απαλή σκιά κάτω από το γράμμα (μετατοπισμένη προς τα κάτω).
-    const ds = dist(y - 0.025);
-    const sh = Math.max(0, Math.min(1, (W + 0.035 - ds) / 0.035)) * 0.35;
-    bg = mix(bg, SHADOW, sh);
-    // Η γραμμή με ομαλές άκρες.
-    const t = Math.max(0, Math.min(1, (W - d) / 0.004 + 0.5));
-    return [...mix(bg, WHITE, t), 255];
+    const bg = mix(TOP, BOTTOM, (u + v) / 2);
+    let hits = 0;
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++) {
+        const uu = u + (i + 0.5) / n / size;
+        const vv = v + (j + 0.5) / n / size;
+        const s = 1 - 2 * pad;
+        // Το Α στο 86% γύρω από το κέντρο (όπως στο SVG).
+        const x = 0.5 + ((uu - pad) / s - 0.5) / 0.86;
+        const y = 0.51 + ((vv - pad) / s - 0.52) / 0.86;
+        if (glyph(x, y)) hits++;
+      }
+    return [...mix(bg, WHITE, hits / (n * n)), 255];
   };
 }
 
-writeFileSync('public/icon-192.png', png(192, draw(0.06, true)));
-writeFileSync('public/icon-512.png', png(512, draw(0.06, true)));
-writeFileSync('public/icon-512-maskable.png', png(512, draw(0.16, false)));
-writeFileSync('public/apple-touch-icon.png', png(180, draw(0.1, false)));
+writeFileSync('public/icon-192.png', png(192, draw(0.06, true, 192)));
+writeFileSync('public/icon-512.png', png(512, draw(0.06, true, 512)));
+writeFileSync('public/icon-512-maskable.png', png(512, draw(0.16, false, 512)));
+writeFileSync('public/apple-touch-icon.png', png(180, draw(0.1, false, 180)));
 console.log('Εικονίδια: public/icon-192.png, icon-512.png, icon-512-maskable.png, apple-touch-icon.png');

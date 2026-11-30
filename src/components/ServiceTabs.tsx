@@ -36,7 +36,7 @@ export function ServiceTabs({ active, current, onSelect }: Props) {
             role="tab"
             aria-selected={on}
             onClick={() => onSelect(id)}
-            className={`flex min-h-20 flex-col justify-between gap-3 rounded-2xl p-3.5 text-left ${MOTION} ${
+            className={`flex h-24 flex-col justify-between gap-4 rounded-2xl p-4 text-left ${MOTION} ${
               on ? 'bg-brand text-byz-ink shadow-md' : 'bg-card text-ink ring-1 ring-line hover:ring-brand'
             }`}
           >
@@ -80,7 +80,7 @@ export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
   return (
     <div
       ref={bar}
-      className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4"
+      className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4"
       // Σβήνει σταδιακά στις άκρες, αντί να κόβεται απότομα.
       style={{ maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE }}
     >

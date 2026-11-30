@@ -224,7 +224,7 @@ export default function App() {
       />
 
       {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
-      <div className="sticky top-0 z-10 px-4 pb-3 pt-3">
+      <div className="sticky top-0 z-10 px-4 pb-4 pt-4">
         {/* Γυάλινο φόντο σε όλο το πλάτος της οθόνης, που σβήνει σταδιακά προς τα κάτω (χωρίς σκληρή γραμμή). */}
         <div
           aria-hidden="true"
@@ -234,9 +234,9 @@ export default function App() {
             WebkitMaskImage: 'linear-gradient(to bottom, black 70%, transparent)',
           }}
         />
-        <div className="mb-2.5 flex items-center gap-3">
+        <div className="mb-2 flex items-center gap-4">
           {/* Ακολουθία και μνήμη: ανοίγουν την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
-          <button type="button" onClick={() => setShowDay(true)} aria-label="Σήμερα" className="min-w-0 flex-1 text-left">
+          <button type="button" onClick={() => setShowDay(true)} aria-label="Σήμερα" className="flex h-10 min-w-0 flex-1 flex-col justify-center text-left">
             <p className="truncate text-base font-bold leading-tight tracking-tight">
               {service.title}
               <span className="ml-2 text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
@@ -256,7 +256,7 @@ export default function App() {
 
       <main className="px-4 pb-6 pt-2 text-base leading-relaxed">
         {service.notes.map((n) => (
-          <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-3 text-sm font-medium text-ink">
+          <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">
             {n}
           </p>
         ))}
@@ -276,7 +276,7 @@ export default function App() {
 
       {toast && (
         <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">
-          <div className="rounded-xl bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
+          <div className="rounded-lg bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
         </div>
       )}
       {showDay && (

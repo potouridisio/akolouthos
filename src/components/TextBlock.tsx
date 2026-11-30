@@ -18,7 +18,7 @@ const SPEAKER: Record<Role, { letter: string; name: string; cls: string }> = {
   X: { letter: 'Χ', name: 'Χορός', cls: 'bg-ink text-card' },
   An: { letter: 'Α', name: 'Αναγνώστης', cls: 'bg-ink-soft text-card' },
   L: { letter: 'Λ', name: 'Λαός', cls: 'bg-role-l text-card' },
-  St: { letter: 'Στ', name: 'Στίχος', cls: 'bg-paper-2 text-ink-soft ring-1 ring-line' },
+  St: { letter: 'Σ', name: 'Στίχος', cls: 'bg-paper-2 text-ink-soft ring-1 ring-line' },
 };
 
 const HERE = 'bg-here';
@@ -46,7 +46,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
         data-part="rubric"
         data-code={code}
         onClick={onTap}
-        className={`my-3 rounded-xl px-3 py-2 text-sm font-medium italic text-rubric ${MOTION} ${here ? HERE : 'bg-paper-2'}`}
+        className={`my-4 rounded-lg px-4 py-2 text-sm font-medium italic text-rubric ${MOTION} ${here ? HERE : 'bg-paper-2'}`}
       >
         {checkMode && <CodeTag code={code} />}
         {text}
@@ -55,11 +55,11 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
   }
   const sp = block.role ? SPEAKER[block.role] : null;
   return (
-    <div data-part="piece" data-code={code} onClick={onTap} className={`-mx-2 flex gap-3 rounded-xl px-2 py-1.5 ${MOTION} ${here ? HERE : ''}`}>
+    <div data-part="piece" data-code={code} onClick={onTap} className={`-mx-2 flex gap-4 rounded-lg px-2 py-2 ${MOTION} ${here ? HERE : ''}`}>
       <span
         title={sp?.name}
         aria-label={sp?.name}
-        className={`mt-px flex size-6 flex-none items-center justify-center rounded-md text-xs font-bold leading-none ${sp ? sp.cls : 'invisible'}`}
+        className={`mt-px flex size-6 flex-none items-center justify-center rounded-md font-normal leading-none text-lg ${sp ? sp.cls : 'invisible'}`}
       >
         {sp?.letter}
       </span>

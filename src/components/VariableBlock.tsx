@@ -31,11 +31,11 @@ export function VariableBlock({
       data-code={code}
       data-book={refText(block.ref)}
       onClick={onTap}
-      className={`my-4 rounded-2xl px-4 py-3.5 ring-1 ${MOTION} ${here ? "bg-here ring-brand" : "bg-card ring-gold-line shadow-sm"}`}
+      className={`my-4 rounded-2xl px-4 py-4 ring-1 ${MOTION} ${here ? "bg-here ring-brand" : "bg-card ring-gold-line shadow-sm"}`}
     >
-      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1.5 font-sans">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-2 font-sans">
         {checkMode && <CodeTag code={code} />}
-        <span className="rounded-lg bg-gold-bg px-2.5 py-0.5 text-xs font-bold text-brand">
+        <span className="rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-bold text-brand">
           {block.label}
         </span>
         {block.tone && (
@@ -46,9 +46,9 @@ export function VariableBlock({
       </div>
       <div
         data-part="var-ref"
-        className="mb-2 mt-1 flex items-start gap-1.5 text-xs text-ink-soft"
+        className="mb-2 mt-1 flex items-start gap-2 text-xs text-ink-soft"
       >
-        <IconBook className="mt-px size-3.5 flex-none" />
+        <IconBook className="mt-px size-4 flex-none" />
         <span>{refText(block.ref)}</span>
       </div>
       {lines.length > 0 ? (
@@ -64,7 +64,7 @@ export function VariableBlock({
                 {labelled ? (
                   <>
                     <span
-                      className={`mb-1.5 block text-sm font-bold uppercase tracking-wider text-brand ${i > 0 ? "mt-6 border-t border-line pt-4" : "mt-1"}`}
+                      className={`mb-2 block text-sm font-bold uppercase tracking-wider text-brand ${i > 0 ? "mt-6 border-t border-line pt-4" : "mt-1"}`}
                     >
                       {labelled[1]}
                     </span>
@@ -89,7 +89,7 @@ export function VariableBlock({
         </p>
       )}
       {block.note && (
-        <p className="mb-0 mt-1.5 text-xs italic text-rubric">{block.note}</p>
+        <p className="mb-0 mt-2 text-xs italic text-rubric">{block.note}</p>
       )}
     </div>
   );
