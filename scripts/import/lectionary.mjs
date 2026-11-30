@@ -150,13 +150,15 @@ function parseBook(file, kind) {
   let month = 0;
   let lastDay = 0;
   let service = 'liturgy';
+  // Ρητή επικεφαλίδα ακολουθίας («Εις την Λειτουργίαν» κ.λπ.) για την τρέχουσα ημέρα.
+  let explicit = false;
   let label = null;
   let pending = {}; // προκείμενο/αλληλουιάριο που περιμένουν το ανάγνωσμα
   let lastSundayHead = null;
 
   const push = (entry) => {
     if (!key) return;
-    (days[key] ??= []).push({ service, ...(label ? { label: M(label) } : {}), ...entry });
+    (days[key] ??= []).push({ service, ...(explicit ? {} : { implicit: true }), ...(label ? { label: M(label) } : {}), ...entry });
   };
 
   const setDay = (k) => {
@@ -164,6 +166,7 @@ function parseBook(file, kind) {
     if (process.env.LDEBUG && kind === process.env.LDEBUG) console.log("  setDay", k, "←", ps[cur]?.red.slice(0, 60));
     key = k;
     service = 'liturgy';
+    explicit = false;
     label = null;
     pending = {};
   };
@@ -276,15 +279,18 @@ function parseBook(file, kind) {
       // Ακολουθία
       if (/^ΕΙΣ ΤΗΝ ΛΕΙΤΟΥΡΓΙΑΝ/.test(h)) {
         service = 'liturgy';
+        explicit = true;
         continue;
       }
       if (/^ΕΙΣ ΤΟΝ ΕΣΠΕΡΙΝΟΝ/.test(h)) {
         service = 'vespers';
+        explicit = true;
         continue;
       }
       if (kind === 'apostle' && /^ΕΩΘΙΝΟΝ/.test(h)) continue;
       if (/^ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ|^ΕΩΘΙΝΟΝ|ΕΩΘΙΝΟΝ ΕΥΑΓΓΕΛΙΟΝ$/.test(h) && !/^ΚΥΡΙΑΚΗ/.test(h)) {
         service = 'orthros';
+        explicit = true;
         continue;
       }
       // Προκείμενο / Αλληλουιάριο
@@ -374,6 +380,22 @@ function parseBook(file, kind) {
       // Μόνο γραμμές με πεζά (όχι επικεφαλίδες σε κεφαλαία, π.χ. ειδικές Κυριακές μέσα στο Μηνολόγιο).
       if (key && p.red.length < 120 && /[α-ωάέήίόύώϊϋΐΰἀ-ῷ]/.test(p.red)) label = p.red.replace(/\.$/, '');
     }
+  }
+  // Εορτή με ρητό «Εις την Λειτουργίαν»: το ευαγγέλιο που προηγείται χωρίς επικεφαλίδα είναι του Όρθρου
+  // (π.χ. Ιεράρχες: «Ιω. ι΄ 1–9», και «Εις την Λειτουργίαν· Ιω. ι΄ 9–16»).
+  // (Μόνο όσα προηγούνται αμέσως, χωρίς σημείωση «Λειτουργίας»: σε μερικές ημέρες η πηγή ενώνει περικοπές πολλών ημερών.)
+  for (const list of Object.values(days)) {
+    if (kind === 'gospel') {
+      list.forEach((e, j) => {
+        if (e.service !== 'liturgy' || e.implicit) return;
+        for (let i = j - 1; i >= 0; i--) {
+          const p = list[i];
+          if (!p.implicit || p.service !== 'liturgy' || /Λειτουργ/.test(p.label ?? '')) break;
+          p.service = 'orthros';
+        }
+      });
+    }
+    for (const e of list) delete e.implicit;
   }
   return { days, tones, weekdays, sundayKoinonikon };
 }
