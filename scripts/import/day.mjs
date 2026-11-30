@@ -322,7 +322,8 @@ function vespers(items, from, to) {
     }
     // Παλιά μορφή: τίτλος (κόκκινο) και κείμενο στο ίδιο κομμάτι.
     const own = items[i].kind === 'text' && items[i].text.length > 80 ? items[i] : null;
-    const body = own ?? (items[j]?.kind === 'text' && items[j].text.length > 80 ? items[j] : null);
+    // (Και κομμάτι που η πηγή σημειώνει λάθος ως «ήχο», όταν είναι μακρύ κείμενο, π.χ. 17/5.)
+    const body = own ?? ((items[j]?.kind === 'text' || items[j]?.kind === 'tone') && items[j].text.length > 80 ? items[j] : null);
     out.readings.push({ label: title, ...(body ? { text: M(body.text) } : { text: '' }) });
   }
   return out;

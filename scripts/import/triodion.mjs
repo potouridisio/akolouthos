@@ -65,6 +65,8 @@ for (const [page, offset] of Object.entries(OFFSETS)) {
     if (split > 0) {
       const end = items.findIndex((x, i) => i > split && /^Και καθεξής η θεία Λειτουργία/.test(x.text));
       const sat = parseDay(items.slice(split + 1, end > 0 ? end : items.length), 'ΕΣΠΕΡΙΝΟΝ');
+      // (Οι «Πράξεις» μετά τον Εσπερινό είναι η ανάγνωση του βιβλίου των Πράξεων τη νύχτα πριν από το Πάσχα, όχι ανάγνωσμα του Εσπερινού.)
+      if (sat.vespers?.readings) sat.vespers.readings = sat.vespers.readings.filter((r) => !/^Πραξεων/.test(r.label.normalize('NFD').replace(/[̀-ͯ]/g, '')));
       days[0] = { title: 'Μέγα Σάββατο πρωί · Εσπερινός', page: 58, vespers: sat.vespers };
       items = items.slice(0, split);
     }
