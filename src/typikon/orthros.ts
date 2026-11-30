@@ -427,8 +427,17 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   // Τα εξαποστειλάρια της βάσης· το θεοτοκίο (με την ετικέτα του) χωριστά.
   const exAll = (exSrc ? feastTexts(exSrc, ctx) : (seasonDay(ctx) ?? menaionDay(ctx)))?.orthros?.exaposteilaria ?? [];
   const isTheotokion = (h: { label?: string }) => /[Θθ]εοτοκ/.test(h.label ?? '');
-  const exTheotokion = exAll.find(isTheotokion) ?? (exSrc ? seasonDay(ctx)?.orthros?.exaposteilaria?.find(isTheotokion) : undefined);
-  const exOwn = exAll.filter((h) => !isTheotokion(h));
+  const exMarked = exAll.find(isTheotokion) ?? (exSrc ? seasonDay(ctx)?.orthros?.exaposteilaria?.find(isTheotokion) : undefined);
+  const exRest = exAll.filter((h) => !isTheotokion(h));
+  // Χωρίς σημειωμένο θεοτοκίο αλλά με δύο ή περισσότερα στο βιβλίο: το τελευταίο είναι το «Και νυν»
+  // (θεοτοκίο, ή της εορτής, π.χ. 20/12 «Πιστοί τα προεόρτια», 1/8 «Σταυρός ο φύλαξ»).
+  const lastAsKaiNyn = !exMarked && exRest.length >= 2 && !sunday;
+  const exTheotokion = exMarked ?? (lastAsKaiNyn ? exRest[exRest.length - 1] : undefined);
+  const exOwn = lastAsKaiNyn ? exRest.slice(0, -1) : exRest;
+  // Ένα μόνο εξαποστειλάριο αγίου χωρίς θεοτοκίο: το θεοτοκίο της ημέρας από την Οκτώηχο.
+  const dayExTheotokion = !exTheotokion && exOwn.length === 1 && !sunday && !f.main && !f.afterfeast && ctx.weekday >= 1
+    ? OCTOECHOS_APPENDIX.exaposteilaria[String(ctx.weekday)]?.theotokion
+    : undefined;
   // Καθημερινή: το εξαποστειλάριο «της όλης εβδομάδος» (Οκτώηχος)· στη Σαρακοστή το Φωταγωγικό του ήχου (εκ γ΄).
   // Εβδομάδα της Τυρινής: Τετάρτη και Παρασκευή όπως στη Σαρακοστή (Αλληλούια, φωταγωγικό)· τις άλλες ημέρες της Οκτωήχου.
   const cheesefare = ctx.period === 'triodion' && !sunday && ctx.offset >= -55 && ctx.offset <= -50;
@@ -456,15 +465,15 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   }
   const eoTheotokion = sunday && ctx.eothinon && !f.saint && !f.afterfeast ? importedEothinon(ctx.eothinon)?.exaposteilarionTheotokion : undefined;
   // Σαρακοστή: το Φωταγωγικό ψάλλεται εκ γ΄ (και ως «Δόξα… Και νυν…»)· χωριστό θεοτοκίο μόνο αν το δίνει το βιβλίο.
-  const feastExNoTheotokion = !exTheotokion && !eoTheotokion && !weekdayEx?.theotokion && !!(f.main || f.afterfeast) && exOwn.length > 0;
+  const feastExNoTheotokion = !exTheotokion && !eoTheotokion && !weekdayEx?.theotokion && !dayExTheotokion && !!(f.main || f.afterfeast) && exOwn.length > 0;
   if ((lentPhotagogikon && !exTheotokion) || feastExNoTheotokion) {
     sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
   } else ex.push(
     eoTheotokion && ctx.eothinon
       ? v('Θεοτοκίο', ref('Οκτώηχος', 'Εξαποστειλάρια εωθινά', eothinonName(ctx.eothinon), 'Θεοτοκίο'), eoTheotokion)
-      : !exTheotokion && weekdayEx?.theotokion
-        ? v('Θεοτοκίο', ref('Οκτώηχος', 'Εξαποστειλάρια της εβδομάδος', WEEKDAYS[ctx.weekday] ?? '', 'Θεοτοκίο'), weekdayEx.theotokion)
-        : v('Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Εξαποστειλάριο', 'Θεοτοκίο'), exTheotokion?.text),
+      : !exTheotokion && (weekdayEx?.theotokion || dayExTheotokion)
+        ? v('Θεοτοκίο', ref('Οκτώηχος', 'Εξαποστειλάρια της εβδομάδος', WEEKDAYS[ctx.weekday] ?? '', 'Θεοτοκίο'), weekdayEx?.theotokion ?? dayExTheotokion)
+        : v(lastAsKaiNyn && /εορτ|Σταυρ/i.test(exTheotokion?.label ?? '') ? 'Της εορτής' : 'Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Εξαποστειλάριο', 'Και νυν'), exTheotokion?.text),
   );
   if (!((lentPhotagogikon && !exTheotokion) || feastExNoTheotokion)) sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
 

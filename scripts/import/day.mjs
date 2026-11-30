@@ -268,6 +268,7 @@ function vespers(items, from, to) {
     const ad = findFrom(items, aStart, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /^Θεοτοκίον|Απολυτ[ιί]κ[ιί]ο[νv]|Νυν απολύεις|Νύν απολύεις|^Ευχ[ήη]|ΕΥΧΗ|^ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ/.test(headOf(x)), to);
     out.aposticha = hymns(items, aStart, ad < 0 ? to : ad);
     if (ad >= 0) Object.assign(out, prefix('aposticha', doxaKaiNyn(items, ad, to)));
+    lastAsTheotokion(out);
   }
   // Προκείμενο του Εσπερινού (μέγα προκείμενο, π.χ. Διακαινήσιμος): ήχος, κείμενο, στίχοι.
   const vpk = findFrom(items, end, (x) => /^Προκείμενον/.test(headOf(x)) && x.kind === 'red', to);
@@ -315,6 +316,19 @@ function vespers(items, from, to) {
     out.readings.push({ label: title, ...(body ? { text: M(body.text) } : { text: '' }) });
   }
   return out;
+}
+
+/**
+ * Απόστιχα χωρίς «Δόξα… Και νυν…» στην πηγή (που παραλείπει την επικεφαλίδα): αν από το δεύτερο και μετά
+ * έχουν στίχο και το τελευταίο όχι, το τελευταίο είναι το «Και νυν» (π.χ. 19/8 «Πάντες οι γηγενείς»).
+ */
+function lastAsTheotokion(out) {
+  const ap = out.aposticha;
+  if (!ap || ap.length < 4 || out.apostichaDoxastikon || out.apostichaTheotokion) return;
+  const last = ap[ap.length - 1];
+  if (last.verse || !ap.slice(1, -1).every((h) => h.verse)) return;
+  out.aposticha = ap.slice(0, -1);
+  out.apostichaTheotokion = last;
 }
 
 function prefix(p, o) {
@@ -424,6 +438,7 @@ function orthros(items, from, to) {
     const apFirst = items[ap].kind === 'text' && items[ap].red && items[ap].text.length > 60 ? ap : ap + 1;
     out.aposticha = hymns(items, apFirst, ad < 0 ? to : ad);
     if (ad >= 0) Object.assign(out, prefix('aposticha', doxaKaiNyn(items, ad, to)));
+    lastAsTheotokion(out);
   }
   return out;
 }

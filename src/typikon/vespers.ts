@@ -546,8 +546,19 @@ export function buildVespers(ctx: DayContext): Service {
       : (apTheoInBook?.text ?? undefined);
   // Το βιβλίο δίνει δοξαστικό χωρίς θεοτοκίο: της Οκτωήχου, στον ήχο του δοξαστικού.
   const apByTone = !combinedDoxa && !apTheotokion && !isSatEve ? octoTheotokionOfTone(apDoxa?.tone, ctx, 'aposticha') : undefined;
+  // Ούτε θεοτοκίο ούτε ήχος δοξαστικού στο βιβλίο: το θεοτοκίο των Αποστίχων της Οκτωήχου (ήχος της εβδομάδας).
+  const apWeekTone =
+    !apByTone && !combinedDoxa && !apTheotokion && !isSatEve && ctx.tone && !ctx.isSunday
+      ? octoechosWeekday(ctx.tone, ctx.weekday)?.vespers.apostichaTheotokion
+      : undefined;
   if (apByTone) {
     ap.push(v('Θεοτοκίο του ήχου', apByTone.ref, apByTone.text, { note: 'Το Μηναίο δεν δίνει θεοτοκίο: της Οκτωήχου, στον ήχο του δοξαστικού.' }));
+  } else if (apWeekTone) {
+    ap.push(
+      v('Θεοτοκίο της Οκτωήχου', ref('Οκτώηχος', toneName(ctx.tone!), WEEKDAY_EVE[ctx.weekday] ?? '', 'Απόστιχα', 'Θεοτοκίο'), apWeekTone, {
+        note: 'Το Μηναίο δεν δίνει θεοτοκίο: της Οκτωήχου, του ήχου της εβδομάδας.',
+      }),
+    );
   } else if (!combinedDoxa) ap.push(
     v(
       'Θεοτοκίο',
