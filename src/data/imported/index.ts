@@ -97,6 +97,8 @@ import menaionJson from './menaion.json';
 
 export interface DayTexts {
   title: string;
+  /** Λειτουργία της εορτής: αντίφωνα, εισοδικό, «Εξαιρέτως», κοινωνικό. */
+  liturgy?: { antiphons?: string; eisodikon?: string; axion?: string; koinonikon?: string };
   /** Μνήμη της ημέρας (Μηναίο), π.χ. «Μνήμη του Αγίου Αποστόλου Ακύλα». */
   memory?: string;
   vespers?: {

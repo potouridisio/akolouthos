@@ -330,6 +330,9 @@ export function megalynarionBlock(ctx: DayContext): Block {
     }
   }
   if (feast?.megalynarion) return v('Αντί του «Άξιόν εστιν»', feastRef(feast, ctx, 'Ειρμός θ΄ ωδής'), feast.megalynarion);
+  // «Εις το, Εξαιρέτως» όπως το τυπώνει το βιβλίο της εορτής (μεγαλυνάριο και ειρμός).
+  const bookAxion = feast ? feastTexts(feast, ctx)?.liturgy?.axion : undefined;
+  if (feast && bookAxion) return v('Αντί του «Άξιόν εστιν»', feastRef(feast, ctx, 'Θεία Λειτουργία', 'Εις το, Εξαιρέτως'), bookAxion);
   if (feast && (feast.rank === 'despotic' || feast.rank === 'theometoric')) {
     // Ο ειρμός της θ΄ ωδής του κανόνα της εορτής (σε εισαγωγικά «…» ή με την ετικέτα «Ο Ειρμός»).
     const h = feastTexts(feast, ctx)

@@ -368,7 +368,56 @@ export function parseDay(items, title = '', { preferFirst = false } = {}) {
   }
   if (v) day.vespers = vespers(items, v.from, v.to);
   if (o) day.orthros = orthros(items, o.from, o.to);
+  const lit = liturgyPart(items, o ? o.from : 0);
+  if (lit) day.liturgy = lit;
   return day;
+}
+
+/**
+ * Η Λειτουργία της εορτής (Δεσποτικές/Θεομητορικές): αντίφωνα με στίχους και εφύμνια, εισοδικό,
+ * «Εις το, Εξαιρέτως» (αντί του «Άξιόν εστιν») και κοινωνικό· στη μορφή «[[ετικέτα]] κείμενο».
+ */
+function liturgyPart(items, from) {
+  const start = findFrom(items, from, (x) => /^Εις την Λειτουργίαν|^Αντίφωνον Α΄/.test(headOf(x)), items.length);
+  if (start < 0) return null;
+  const out = {};
+  const antiphons = [];
+  let i = start;
+  for (; i < items.length; i++) {
+    const h = headOf(items[i]);
+    if (/^Εισοδικόν|^Κοινωνικόν|^Εις το,? Εξαιρέτως/.test(h)) break;
+    const a = /^Αντίφωνον (Α|Β|Γ)΄/.exec(h);
+    if (a) {
+      antiphons.push(`[[${L(h.replace(/\.$/, ''))}]]`);
+      continue;
+    }
+    const x = items[i];
+    if (!antiphons.length || x.kind !== 'text') continue;
+    if (isVerse(x)) antiphons.push(`Στίχ. ${M(x.text.trim())}`);
+    else if (x.text.length > 15) antiphons.push(M(x.text.trim()));
+  }
+  if (antiphons.length > 1) out.antiphons = antiphons.join('\n');
+  const after = (re) => {
+    const k = findFrom(items, start, (x) => re.test(headOf(x)), items.length);
+    if (k < 0) return null;
+    const lines = [];
+    for (let j = k + 1; j < items.length && lines.length < 3; j++) {
+      const y = items[j];
+      if (y.kind !== 'text' || (y.red && !isVerse(y))) {
+        if (lines.length) break;
+        continue;
+      }
+      lines.push(M(y.text.trim()));
+    }
+    return lines.length ? lines : null;
+  };
+  const eis = after(/^Εισοδικόν/);
+  if (eis) out.eisodikon = eis.slice(0, 2).join('\n');
+  const ex = after(/^Εις το,? Εξαιρέτως/);
+  if (ex) out.axion = ex.join('\n');
+  const kn = after(/^Κοινωνικόν/);
+  if (kn) out.koinonikon = kn[0];
+  return Object.keys(out).length ? out : null;
 }
 
 /** Σύντομη αναφορά πληρότητας ημέρας. */

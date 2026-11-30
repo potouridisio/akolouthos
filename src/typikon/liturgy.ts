@@ -27,6 +27,7 @@ import { CHRISTOS_ANESTI } from '../data/movable';
 import { asTone, toneName } from '../calendar';
 import { feastRef, ref, shortName, type DayContext } from './context';
 import { cycleKeys, lectionRef, liturgyLections, sundayToneVerses, weekdayVerses } from './lectionary';
+import { feastTexts } from './sources';
 import type { VerseBlock } from '../data/imported';
 import {
   apolytikiaBlocks,
@@ -68,7 +69,7 @@ export function buildLiturgy(ctx: DayContext): Service {
       id: 'antifona',
       title: 'Αντίφωνα της εορτής',
       blocks: [
-        v('Α΄, Β΄ και Γ΄ αντίφωνο της εορτής', feastRef(f.main!, ctx, 'Θεία Λειτουργία', 'Αντίφωνα')),
+        v('Α΄, Β΄ και Γ΄ αντίφωνο της εορτής', feastRef(f.main!, ctx, 'Θεία Λειτουργία', 'Αντίφωνα'), feastTexts(f.main!, ctx)?.liturgy?.antiphons),
         ...smallLitany(EKPH.kratos),
         t(MONOGENIS, 'X'),
         ...smallLitany(EKPH.agathos),
@@ -99,7 +100,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   // 5. Είσοδος
   const eis: Block[] = [r('Μικρά Είσοδος.'), t('Σοφία. Ορθοί.', 'D')];
   if (bright) eis.push(t(EISODIKON_PASCHA, 'X'));
-  else if (feastAntiphons) eis.push(v('Εισοδικό της εορτής', feastRef(f.main!, ctx, 'Θεία Λειτουργία', 'Εισοδικό')));
+  else if (feastAntiphons) eis.push(v('Εισοδικό της εορτής', feastRef(f.main!, ctx, 'Θεία Λειτουργία', 'Εισοδικό'), feastTexts(f.main!, ctx)?.liturgy?.eisodikon));
   else eis.push(t(ctx.isSunday ? EISODIKON_SUNDAY : EISODIKON_WEEKDAY, 'X'));
   eis.push(...apolytikiaBlocks(ctx, 'liturgy'));
   eis.push(kontakionBlock(ctx));
