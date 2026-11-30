@@ -185,7 +185,9 @@ function doxaKaiNyn(items, from, to) {
     // Επόμενο «Και νυν» μετά από δοξαστικό
     if (!both && isDoxa(h)) {
       const n = findFrom(items, i, (y) => headOf(y) !== '', to);
-      if (n >= 0 && (isKaiNyn(headOrShort(items[n])) || /^Θεοτοκίον/.test(headOf(items[n])))) {
+      // (και «Δόξα… Και νυν…» μετά από «Δοξαστικόν»: το θεοτοκίο/δογματικό που ακολουθεί)
+      const hn = n >= 0 ? headOrShort(items[n]) : '';
+      if (n >= 0 && (isKaiNyn(hn) || /^Θεοτοκίον/.test(headOf(items[n])) || (/^Δοξαστικ/.test(h) && isDoxa(hn) && /Κα[ιί] ν[υύ]ν/.test(hn)))) {
         i = n;
         continue;
       }
@@ -217,7 +219,10 @@ function vespers(items, from, to) {
       if (items[j]?.kind === 'text' && !items[j].red) j++;
       while (items[j] && isVerse(items[j])) j++;
       const next = items[j];
-      if (next && (next.kind === 'red' || next.kind === 'tone') && !/^Απολυτ|Ανάγνωσμα|^\(Κεφ|^ΤΗ |^ΕΙΣ ΤΟ|^Εις την Λιτήν|Διάκονος|Ευχ/.test(headOf(next))) aStart = j;
+      // (ή κατευθείαν ύμνος με στίχο μετά, π.χ. Διακαινήσιμος «ΓΕΩ»)
+      const hymnWithVerse = next && next.kind === 'text' && !next.red && next.text.length > 60 && items[j + 1] && isVerse(items[j + 1]);
+      if (hymnWithVerse) aStart = j;
+      else if (next && (next.kind === 'red' || next.kind === 'tone') && !/^Απολυτ|Ανάγνωσμα|^\(Κεφ|^ΤΗ |^ΕΙΣ ΤΟ|^Εις την Λιτήν|Διάκονος|Ευχ/.test(headOf(next))) aStart = j;
     }
     // Ή κατευθείαν με «Αναστάσιμον» (καθημερινές του Πεντηκοσταρίου χωρίς προκείμενο στο βιβλίο).
     if (aStart < 0) {
@@ -230,6 +235,13 @@ function vespers(items, from, to) {
     const ad = findFrom(items, aStart, (x) => isDoxa(headOrShort(x)) || isKaiNyn(headOrShort(x)) || /Απολυτ[ιί]κ[ιί]ο[νv]|Νυν απολύεις|Νύν απολύεις|^Ευχ[ήη]|ΕΥΧΗ|^ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ/.test(headOf(x)), to);
     out.aposticha = hymns(items, aStart, ad < 0 ? to : ad);
     if (ad >= 0) Object.assign(out, prefix('aposticha', doxaKaiNyn(items, ad, to)));
+  }
+  // Προκείμενο του Εσπερινού (μέγα προκείμενο, π.χ. Διακαινήσιμος): ήχος, κείμενο, στίχοι.
+  const vpk = findFrom(items, end, (x) => /^Προκείμενον/.test(headOf(x)) && x.kind === 'red', to);
+  if (vpk >= 0 && items[vpk + 1]?.kind === 'text' && !items[vpk + 1].red) {
+    const verses = [];
+    for (let j = vpk + 2; items[j] && isVerse(items[j]); j++) verses.push(M(items[j].text.trim()));
+    out.prokeimenon = { tone: M(headOf(items[vpk]).replace(/^Προκείμενον\.?\s*/, '').replace(/\.$/, '')), text: M(items[vpk + 1].text.trim()), verses };
   }
   // Απολυτίκιο
   const ap = findFrom(items, from, (x) => /^Απολυτ[ιί]κ[ιί]ο[νv]/.test(headOf(x)), to);

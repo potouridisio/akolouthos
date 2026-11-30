@@ -109,6 +109,8 @@ export interface DayTexts {
     apostichaDoxastikon?: ImportedHymn;
     apostichaTheotokion?: ImportedHymn;
     apolytikion?: ImportedHymn;
+    /** Μέγα προκείμενο του Εσπερινού, όπου το τυπώνει το βιβλίο (π.χ. Διακαινήσιμος). */
+    prokeimenon?: { tone: string; text: string; verses: string[] };
     /** Λιτή: ιδιόμελα, δοξαστικό, θεοτοκίο. */
     lity?: ImportedHymn[];
     lityDoxastikon?: ImportedHymn;
@@ -151,7 +153,8 @@ export const IMPORTED_PENTECOSTARION = pentecostarionJson as unknown as DayBook;
 export const IMPORTED_MENAION = menaionJson as unknown as DayBook;
 
 /** Τριώδιο (Πάσχα −70 … −1) ή Πεντηκοστάριο (Πάσχα 0 … +56), κατά την απόσταση από το Πάσχα. */
-export function seasonTexts(offset: number): DayTexts | null {
+export function seasonTexts(offset: number | '1-george'): DayTexts | null {
+  if (offset === '1-george') return IMPORTED_PENTECOSTARION.days[offset] ?? null;
   if (offset >= -70 && offset < 0) return IMPORTED_TRIODION.days[String(offset)] ?? null;
   if (offset >= 0 && offset <= 56) return IMPORTED_PENTECOSTARION.days[String(offset)] ?? null;
   return null;

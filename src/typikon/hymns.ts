@@ -55,7 +55,10 @@ export function apolytikiaPicks(ctx: DayContext, service: 'vespers' | 'orthros' 
   const f = ctx.feasts;
 
   if (inBright(ctx)) {
+    // Ο Άγιος Γεώργιος στη Διακαινήσιμο: το Πεντηκοστάριο τυπώνει πρώτα το απολυτίκιο του Αγίου, μετά του Πάσχα.
+    const george = f.saint?.id === '04-23-georgios' ? f.saint : null;
     return [
+      ...(george ? [{ label: 'Απολυτίκιο του Αγίου', hymn: apolOf(george, ctx), ref: feastRef(george, ctx, 'Απολυτίκιο'), source: 'saint' as const }] : []),
       {
         label: 'Απολυτίκιο του Πάσχα',
         hymn: { tone: 5, text: CHRISTOS_ANESTI },
@@ -156,6 +159,8 @@ export function theotokionPick(ctx: DayContext, picks: HymnPick[], end = false):
   if (picks.length === 0) return null;
   const only = picks[0];
   if (picks.length === 1 && only && (only.source === 'theotokos' || only.source === 'feast' || only.source === 'pascha')) return null;
+  // Με το «Χριστός ανέστη» δεν λέγεται θεοτοκίο.
+  if (picks.some((p) => p.source === 'pascha')) return null;
   const hasSaint = picks.some((p) => p.source !== 'resurrection');
   const last = picks[picks.length - 1];
   const tone = ctx.isSunday && ctx.tone && !hasSaint ? ctx.tone : asTone(last?.hymn.tone ?? ctx.tone ?? 1);

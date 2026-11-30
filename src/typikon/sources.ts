@@ -11,6 +11,8 @@ import type { DayContext } from './context';
 
 /** Τα κείμενα της περιόδου (Τριώδιο ή Πεντηκοστάριο) για τη λειτουργική ημέρα. */
 export function seasonDay(ctx: DayContext): DayTexts | null {
+  // Ο Άγιος Γεώργιος (μετατεθειμένος) τη Δευτέρα της Διακαινησίμου: η εναλλακτική ακολουθία του Πεντηκοσταρίου.
+  if (ctx.offset === 1 && ctx.feasts.saint?.id === '04-23-georgios') return seasonTexts('1-george') ?? seasonTexts(1);
   return seasonTexts(ctx.offset);
 }
 

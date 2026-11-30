@@ -1,6 +1,7 @@
 import type { Block, Section, Service } from '../data/types';
 import { DOXA, DOXA_KAI_NYN, KAI_NYN, r, t, v } from '../data/build';
 import {
+  ANASTASEOS_IMERA_DOXASTIKO,
   APOSTICHA_VERSES_SUNDAY,
   APOSTICHA_VERSES_WEEKDAY,
   DEFTE_PROSKYNISOMEN,
@@ -9,6 +10,8 @@ import {
   KEKRAGARION_VERSES,
   MAKARIOS_ANIR,
   NYN_APOLYEIS,
+  PASCHA_STICHERA,
+  PASCHA_VERSES,
   PSALM_103,
   PSALM_140_141,
   VESPERS_FINAL_EKPH,
@@ -23,18 +26,30 @@ import {
   trisagionPrayers,
 } from '../data/horologion';
 import { OCTOECHOS } from '../data/octoechos';
+import { CHRISTOS_ANESTI } from '../data/movable';
+import { lectionRef } from './lectionary';
 import { asTone, formatLong, RANK_ORDER, rankValue, toneName } from '../calendar';
 import { eveName, feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { apostichaTexts, feastTexts, joined, menaionDay, seasonDay, texts, withRepeats } from './sources';
-import { kathismaText, octoechosSunday, octoechosWeekday, type ImportedHymn } from '../data/imported';
+import { kathismaText, LECTIONARY, octoechosSunday, octoechosWeekday, seasonTexts as seasonTextsOf, type ImportedHymn } from '../data/imported';
 
 /** Στιχηρά του βιβλίου σε n θέσεις: με τα «(δις)/(τρις)» του, αλλιώς επανάληψη ώστε να γεμίσουν. */
 function fillSlots(hs: ImportedHymn[] | undefined, n: number): string[] | undefined {
   const rep = withRepeats(hs);
   return repeatToFill(texts(rep && rep.length <= n ? rep : hs, n), n);
+}
+
+/** Εσπέρα της Διακαινησίμου (Κυριακή του Πάσχα εσπέρας έως Παρασκευή εσπέρας). */
+function isBrightEve(ctx: DayContext): boolean {
+  return ctx.offset >= 1 && ctx.offset <= 6;
+}
+
+/** Ήχος της ημέρας της Διακαινησίμου: Δευτέρα β΄, Τρίτη γ΄, … Σάββατο βαρύς. */
+function brightTone(ctx: DayContext) {
+  return asTone(ctx.offset + 1);
 }
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
@@ -79,6 +94,12 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
   const src = menaionSource ? feastTexts(menaionSource, ctx) : menaionDay(ctx);
   const st = src?.vespers?.stichera;
   const season = seasonDay(ctx);
+
+  // Διακαινήσιμος: δεν ψάλλεται Μηναίο· τα στιχηρά όπως τα τυπώνει το Πεντηκοστάριο.
+  if (isBrightEve(ctx) && season?.vespers?.stichera?.length) {
+    const n = Math.min(withRepeats(season.vespers.stichera)!.length, 10);
+    return [{ label: 'του Πεντηκοσταρίου', count: n, ref: seasonPlace, texts: fillSlots(season.vespers.stichera, n) }];
+  }
 
   if (ctx.despotic && f.main) {
     const fst = feastTexts(f.main, ctx)?.vespers?.stichera;
@@ -192,9 +213,12 @@ export function buildVespers(ctx: DayContext): Service {
   // Κείμενα της ημέρας από τη βάση: της εορτής/του Αγίου, αλλιώς του Μηναίου· στο Τριώδιο/Πεντηκοστάριο και της περιόδου.
   const dayTexts = doxSource ? feastTexts(doxSource, ctx) : menaionDay(ctx);
   const seasonTexts = seasonDay(ctx);
-  const doxa = dayTexts?.vespers?.sticheraDoxastikon ?? (!doxSource ? seasonTexts?.vespers?.sticheraDoxastikon : undefined);
+  const bright = isBrightEve(ctx) && !!seasonTexts?.vespers?.stichera?.length;
+  const doxa = bright
+    ? seasonTexts?.vespers?.sticheraDoxastikon
+    : (dayTexts?.vespers?.sticheraDoxastikon ?? (!doxSource ? seasonTexts?.vespers?.sticheraDoxastikon : undefined));
   // Το βιβλίο της ημέρας υπάρχει στη βάση αλλά δεν έχει δοξαστικό: ενωμένο «Δόξα… Και νυν…» και το θεοτοκίο.
-  const noDoxa = !doxa && !!dayTexts?.vespers?.stichera?.length;
+  const noDoxa = !bright && !doxa && !!dayTexts?.vespers?.stichera?.length;
   // Δεσποτική εορτή με ένα μόνο δοξαστικό στο βιβλίο: ψάλλεται ενωμένο «Δόξα… Και νυν…».
   const despoticSingle = !!(ctx.despotic && f.main && doxa && !dayTexts?.vespers?.sticheraTheotokion);
   if (despoticSingle) {
@@ -207,14 +231,20 @@ export function buildVespers(ctx: DayContext): Service {
     kekr.push(
       v(
         'Δοξαστικό',
-        doxSource ? feastRef(doxSource, ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Δόξα') : menaionRef(ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Δόξα'),
+        bright
+          ? seasonRef(ctx, eve(ctx), KEKRAGARION_TITLE, 'Δόξα')
+          : doxSource
+            ? feastRef(doxSource, ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Δόξα')
+            : menaionRef(ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Δόξα'),
         doxa?.text,
         doxa ? {} : { note: 'Αν δεν υπάρχει δοξαστικό, λέγεται ενωμένο «Δόξα… Και νυν…».' },
       ),
     );
     kekr.push(t(KAI_NYN, 'X'));
   }
-  if (isSatEve && ctx.tone && !ctx.despotic) {
+  if (bright) {
+    kekr.push(v('Θεοτοκίο', seasonRef(ctx, eve(ctx), KEKRAGARION_TITLE, 'Θεοτοκίο'), seasonTexts?.vespers?.sticheraTheotokion?.text));
+  } else if (isSatEve && ctx.tone && !ctx.despotic) {
     kekr.push(
       v('Θεοτοκίο (Δογματικό)', seasonRef(ctx, eve(ctx), KEKRAGARION_TITLE, 'Δογματικό'), sundayOctoechos(ctx)?.vespers.dogmatikon ?? OCTOECHOS[ctx.tone]?.dogmatikon ?? octoechosSunday(ctx.tone)?.vespers.dogmatikon, {
         tone: toneName(ctx.tone),
@@ -238,12 +268,33 @@ export function buildVespers(ctx: DayContext): Service {
   if (great) entr.push(r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ορθοί.', 'D'));
   entr.push(t(FOS_ILARON, 'X'));
   entr.push(t('Πρόσχωμεν. Ειρήνη πάσι. Σοφία. Πρόσχωμεν.', 'D'));
-  entr.push(
-    v(`Προκείμενο ${eve(ctx)}`, ref('Ωρολόγιο', 'Εσπερινός', 'Προκείμενα της εβδομάδος', eve(ctx)), pk.text, {
-      tone: toneName(asTone(pk.tone)),
-    }),
-  );
-  for (const verse of pk.verses) entr.push(t(verse, 'St'), t(pk.text, 'X'));
+  // Διακαινήσιμος: μέγα προκείμενο της ημέρας από το Πεντηκοστάριο (και Ευαγγέλιο την Κυριακή του Πάσχα εσπέρας).
+  // (Η εναλλακτική του Αγίου Γεωργίου έχει δικό της προκείμενο και δεν τυπώνει Ευαγγέλιο.)
+  const georgeAlt = isBrightEve(ctx) && seasonTexts !== seasonTextsOf(ctx.offset);
+  const greatPk = isBrightEve(ctx) ? (seasonTexts?.vespers?.prokeimenon ?? seasonTextsOf(ctx.offset)?.vespers?.prokeimenon) : undefined;
+  if (greatPk) {
+    entr.push(
+      r('Μέγα προκείμενο.'),
+      v('Μέγα προκείμενο', seasonRef(ctx, eve(ctx), 'Προκείμενο'), greatPk.text, { tone: greatPk.tone.replace(/^Ήχος\s*/, '') }),
+    );
+    for (const verse of greatPk.verses) entr.push(t(verse, 'St'), t(greatPk.text, 'X'));
+    const gospel = ctx.offset === 1 && !georgeAlt ? LECTIONARY.gospel['P:0']?.find((e) => e.service === 'vespers') : undefined;
+    if (gospel) {
+      entr.push(
+        t('Και υπέρ του καταξιωθήναι ημάς της ακροάσεως του αγίου Ευαγγελίου, Κύριον τον Θεόν ημών ικετεύσωμεν.', 'D'),
+        t('Σοφία. Ορθοί. Ακούσωμεν του αγίου Ευαγγελίου.', 'D'),
+        v(`Ευαγγέλιο · ${lectionRef(gospel)}`, ref('Ευαγγέλιο', lectionRef(gospel)), gospel.text),
+        t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'),
+      );
+    }
+  } else {
+    entr.push(
+      v(`Προκείμενο ${eve(ctx)}`, ref('Ωρολόγιο', 'Εσπερινός', 'Προκείμενα της εβδομάδος', eve(ctx)), pk.text, {
+        tone: toneName(asTone(pk.tone)),
+      }),
+    );
+    for (const verse of pk.verses) entr.push(t(verse, 'St'), t(pk.text, 'X'));
+  }
   sections.push({ id: 'eisodos', title: 'Είσοδος · Φως ιλαρόν · Προκείμενο', blocks: entr });
 
   // Παραπομπή σε θέση του Εσπερινού της ημέρας (εορτή/Άγιος ή Μηναίο).
@@ -252,9 +303,10 @@ export function buildVespers(ctx: DayContext): Service {
   // 6. Αναγνώσματα: με το κείμενο από τη βάση, αλλιώς μόνο οι παραπομπές των δικών μας εγγραφών.
   // Τα αναγνώσματα της ίδιας της ημέρας (όχι της εορτής στα μεθέορτα): Μηναίο της ημέρας, εορτή, ή περίοδος.
   const ownDay = f.main || f.saint ? dayTexts : menaionDay(ctx);
-  const impReadings = (ownDay?.vespers?.readings?.length ? ownDay : seasonTexts)?.vespers?.readings?.filter((rd) => rd.label);
+  // Διακαινήσιμος: μόνο ό,τι τυπώνει το Πεντηκοστάριο (όχι Μηναίο).
+  const impReadings = (isBrightEve(ctx) ? seasonTexts : ownDay?.vespers?.readings?.length ? ownDay : seasonTexts)?.vespers?.readings?.filter((rd) => rd.label);
   // Στην απόδοση ψάλλονται «τα πάντα της εορτής, πλην των αναγνωσμάτων».
-  const readSrc = [f.main, f.saint].find((x) => x?.readings?.vespers?.length);
+  const readSrc = isBrightEve(ctx) ? undefined : [f.main, f.saint].find((x) => x?.readings?.vespers?.length);
   if (impReadings?.length) {
     const rb: Block[] = [];
     impReadings.forEach((rd, i) => {
@@ -296,7 +348,7 @@ export function buildVespers(ctx: DayContext): Service {
   });
 
   // 7α. Λιτή (όπου τελείται): ιδιόμελα, δοξαστικό, θεοτοκίο.
-  const litySrc = dayTexts?.vespers?.lity?.length ? dayTexts : !doxSource ? seasonTexts : undefined;
+  const litySrc = isBrightEve(ctx) ? undefined : dayTexts?.vespers?.lity?.length ? dayTexts : !doxSource ? seasonTexts : undefined;
   const lity = litySrc?.vespers?.lity;
   if (lity?.length) {
     const lb: Block[] = [r('Όπου τελείται Λιτή, ψάλλονται τα ιδιόμελα.')];
@@ -310,6 +362,37 @@ export function buildVespers(ctx: DayContext): Service {
 
   // 8. Απόστιχα
   const ap: Block[] = [];
+  if (isBrightEve(ctx)) {
+    // Διακαινήσιμος: το αναστάσιμο απόστιχο της Οκτωήχου, τα στιχηρά του Πάσχα με τους στίχους τους,
+    // «Δόξα… Και νυν…» «Αναστάσεως ημέρα» και «Χριστός ανέστη».
+    const tone = brightTone(ctx);
+    const own = georgeAlt ? seasonTexts?.vespers : undefined;
+    if (own?.aposticha?.length) {
+      // Η εναλλακτική του Αγίου Γεωργίου: τα απόστιχα όπως τα τυπώνει το Πεντηκοστάριο, με τους στίχους τους.
+      own.aposticha.forEach((h, i) => {
+        if (h.verse) ap.push(t(h.verse, 'St'));
+        ap.push(v(`Απόστιχο ${i + 1}/${own.aposticha!.length}`, seasonRef(ctx, eve(ctx), 'Απόστιχα', `${i + 1}ο`), h.text));
+      });
+      ap.push(t(DOXA, 'X'), v('Δοξαστικό', seasonRef(ctx, eve(ctx), 'Απόστιχα', 'Δόξα'), own.apostichaDoxastikon?.text));
+      ap.push(t(KAI_NYN, 'X'), v('Και νυν', seasonRef(ctx, eve(ctx), 'Απόστιχα', 'Και νυν'), own.apostichaTheotokion?.text));
+    } else {
+      ap.push(
+        v('Στιχηρό αναστάσιμο των Αποστίχων', ref('Οκτώηχος', toneName(tone), 'Εσπερινός', 'Απόστιχα', '1ο'), octoechosSunday(tone)?.vespers.aposticha[0], {
+          tone: toneName(tone),
+        }),
+      );
+      PASCHA_VERSES.forEach((s, i) => ap.push(t(s, 'St'), t(PASCHA_STICHERA[i] ?? '', 'X')));
+      ap.push(t(DOXA_KAI_NYN, 'X'), t(ANASTASEOS_IMERA_DOXASTIKO, 'X'), t(`${CHRISTOS_ANESTI} (τρις)`, 'X'));
+    }
+    sections.push({ id: 'aposticha', title: own?.aposticha?.length ? 'Απόστιχα' : 'Απόστιχα · Στιχηρά του Πάσχα', blocks: ap });
+    sections.push({
+      id: 'apolytikia',
+      title: 'Νυν απολύεις · Απολυτίκια',
+      blocks: [t(NYN_APOLYEIS, 'An'), ...trisagionPrayers(), ...apolytikiaBlocks(ctx, 'vespers')],
+    });
+    sections.push({ id: 'apolysi', title: 'Απόλυση', blocks: [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'vespers')] });
+    return { id: 'vespers', title: 'Μέγας Εσπερινός', fixedBook: 'Ωρολόγιο', sections, notes };
+  }
   if (ctx.despotic && f.main) {
     ap.push(
       v('Απόστιχα της εορτής', feastRef(f.main, ctx, 'Εσπερινός', 'Απόστιχα'), joined(dayTexts?.vespers?.aposticha), { note: 'Με τους στίχους της εορτής.' }),

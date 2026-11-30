@@ -30,15 +30,15 @@ for (let page = 1; page <= PAGES; page++) {
     // Κεφαλαία επικεφαλίδα: χωρίς πεζά γράμματα, εκτός από το «ς» της αρίθμησης («ς΄ ΕΒΔΟΜΑΔΟΣ»).
     const t = raw && !/[α-ρσ-ωάέήίόύώ]/.test(raw) ? raw : '';
     const m = DAY_RE.exec(t);
-    // «ΤΗ ΔΕΥΤΕΡΑ ΓΕΩ…» = εναλλακτική όταν πέφτει ο Άγιος Γεώργιος· την παραλείπουμε.
-    if (m && !/ΓΕΩ/.test(t)) heads.push({ i, day: DAY_INDEX[m[1]], title: t });
+    // «ΤΗ ΔΕΥΤΕΡΑ ΓΕΩ…» = εναλλακτική όταν πέφτει ο Άγιος Γεώργιος: χωριστή ημέρα με κλειδί «1-george».
+    if (m) heads.push({ i, day: DAY_INDEX[m[1]], title: t, alt: /ΓΕΩ/.test(t) });
   });
   // «Αποδίδοται η … εορτή» χωρίς επικεφαλίδα ημέρας (π.χ. Παρασκευή της Ζ΄ εβδομάδος, απόδοση της Αναλήψεως):
   // αρχίζει η επόμενη ημέρα.
   items.forEach((x, i) => {
     if (x.kind !== 'text' || x.red || !/^Αποδίδοται /.test(x.text)) return;
     const prev = heads.filter((h) => h.i < i).at(-1);
-    if (prev && !heads.some((h) => h.day === prev.day + 1)) heads.push({ i, day: prev.day + 1, title: x.text.trim() });
+    if (prev && !heads.some((h) => h.day === prev.day + 1 && !h.alt)) heads.push({ i, day: prev.day + 1, title: x.text.trim() });
   });
   heads.sort((a, b) => a.i - b.i);
   const firstDay = heads[0]?.i ?? items.length;
@@ -51,7 +51,7 @@ for (let page = 1; page <= PAGES; page++) {
   heads.forEach((h, k) => {
     const end = heads.slice(k + 1).find((x) => x.i > h.i)?.i ?? items.length;
     const chunk = items.slice(h.i + 1, end);
-    days[base + h.day] = { title: h.title, page, ...parseDay(chunk, 'ΕΣΠΕΡΙΝΩ') };
+    days[h.alt ? `${base + h.day}-george` : base + h.day] = { title: h.title, page, ...parseDay(chunk, 'ΕΣΠΕΡΙΝΩ') };
   });
 }
 
@@ -74,6 +74,6 @@ writeFileSync(
     days,
   }),
 );
-for (const off of Object.keys(days).map(Number).sort((a, b) => a - b)) {
+for (const off of Object.keys(days).sort((a, b) => parseFloat(a) - parseFloat(b))) {
   console.log(String(off).padStart(3), summary(days[off]), '|', days[off].title.slice(0, 45));
 }
