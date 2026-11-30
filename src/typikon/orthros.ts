@@ -353,7 +353,9 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
         for (const verse of MEGALYNEI.verses) canon.push(t(verse, 'St'), t(MEGALYNEI.refrain, 'X'));
       }
     }
-    canon.push(canonsBlock(ctx, n));
+    // Μεγάλη Εβδομάδα: ψάλλονται μόνο οι ωδές του Τριωδίου (τριώδια/τετραώδια)· οι άλλες χωρίς κανόνα.
+    const cb = canonsBlock(ctx, n);
+    if (!(ctx.period === 'holyweek' && cb.kind === 'var' && !cb.text)) canon.push(cb);
     if (n === 8) canon.push(t('Αινούμεν, ευλογούμεν και προσκυνούμεν τον Κύριον.', 'X'));
     canon.push(katavasiaBlock(ctx, n));
     if (n === 3) {
