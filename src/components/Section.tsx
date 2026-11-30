@@ -19,7 +19,7 @@ export function Section({ id, index, total, title, optional, children }: Props) 
         <span className="flex-none rounded-lg bg-gold-bg px-2 py-1 text-xs font-bold text-brand">
           {index} / {total}
         </span>
-        <h2 id={id} className="min-w-0 flex-1 font-serif text-xl font-bold leading-snug">
+        <h2 id={id} className="min-w-0 flex-1 font-serif text-lg font-bold leading-snug">
           {title}
         </h2>
       </div>

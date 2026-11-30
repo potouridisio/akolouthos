@@ -28,7 +28,7 @@ export function Header({ service, ctx, now, testMode, nativityFast, tiles }: Pro
   return (
     <header data-part="header" className="px-4 pb-4 pt-safe">
       {/* Λογότυπο: μόνο στην κορυφή (κυλά μαζί με τη σελίδα). */}
-      <p className="flex items-center gap-2 font-serif text-xl font-bold">
+      <p className="flex items-center gap-2 font-serif text-lg font-bold">
         <Logo className="size-10" />
         Ακόλουθος
       </p>
