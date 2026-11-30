@@ -306,7 +306,11 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     sections.push({ id: 'evangelio', title: 'Ευλογητάρια · Εωθινό Ευαγγέλιο', blocks: ev });
   } else {
     const feast = f.main ?? (rankValue(f.saint) >= RANK_ORDER.polyeleos ? f.saint : null);
-    if (feast) {
+    // Κινητή εορτή: το Τριώδιο/Πεντηκοστάριο τυπώνει ολόκληρη την ακολουθία· χωρίς προκείμενο και ευαγγέλιο
+    // στο βιβλίο, η ημέρα δεν έχει (π.χ. Σάββατο του Λαζάρου, Μεσοπεντηκοστή). (Η Μ. Παρασκευή έχει τα δικά της.)
+    const movableNoGospel =
+      !!feast && /^m-/.test(feast.id) && ctx.offset !== -2 && !feastTexts(feast, ctx)?.orthros?.prokeimenon && !orthrosGospel(ctx);
+    if (feast && !movableNoGospel) {
       const pk = feastTexts(feast, ctx)?.orthros?.prokeimenon;
       // Μ. Εβδομάδα: προκείμενο μόνο όπου το τυπώνει το Τριώδιο (Δευτέρα–Τετάρτη ευθύς το Ευαγγέλιο).
       const skipPk = holyWeekWeekday(ctx) && !pk;
@@ -344,7 +348,9 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     const idSrc = f.main ?? (rankValue(f.saint) >= RANK_ORDER.polyeleos ? f.saint : null);
     const idi = idSrc ? feastTexts(idSrc, ctx)?.orthros?.idiomelon50 : menaionDay(ctx)?.orthros?.idiomelon50;
     // (Μ. Εβδομάδα: μόνο αν το τυπώνει το Τριώδιο.)
-    if (idi || (idSrc && !holyWeekWeekday(ctx))) p50.push(v('Ιδιόμελο μετά τον Ν΄', idSrc ? feastRef(idSrc, ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό') : menaionRef(ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό'), idi?.text));
+    // (Κινητή εορτή: μόνο αν το τυπώνει το βιβλίο της περιόδου.)
+    const movableIdSrc = !!idSrc && /^m-/.test(idSrc.id);
+    if (idi || (idSrc && !holyWeekWeekday(ctx) && !movableIdSrc)) p50.push(v('Ιδιόμελο μετά τον Ν΄', idSrc ? feastRef(idSrc, ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό') : menaionRef(ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό'), idi?.text));
   }
   sections.push({ id: 'psalmos-50', title: 'Ψαλμός 50', blocks: p50 });
 

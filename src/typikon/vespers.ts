@@ -42,6 +42,12 @@ function fillSlots(hs: ImportedHymn[] | undefined, n: number): string[] | undefi
   return repeatToFill(texts(rep && rep.length <= n ? rep : hs, n), n);
 }
 
+/** Χωρίς αριθμό στίχων στη διάταξη: όσα στιχηρά δίνει το βιβλίο (με τα «δις»), αν είναι 6, 8 ή 10. */
+function bookCount(hs: ImportedHymn[] | undefined): number | undefined {
+  const k = withRepeats(hs)?.length ?? 0;
+  return k === 6 || k === 8 || k === 10 ? k : undefined;
+}
+
 /** Εσπέρα της Διακαινησίμου (Κυριακή του Πάσχα εσπέρας έως Παρασκευή εσπέρας). */
 function isBrightEve(ctx: DayContext): boolean {
   return ctx.offset >= 1 && ctx.offset <= 6;
@@ -103,7 +109,7 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
 
   if (ctx.despotic && f.main) {
     const fst = feastTexts(f.main, ctx)?.vespers?.stichera;
-    const n = rubricVerses(fst?.[0]?.label) ?? (fst?.length === 3 ? 6 : 8);
+    const n = rubricVerses(fst?.[0]?.label) ?? bookCount(fst) ?? (fst?.length === 3 ? 6 : 8);
     return [{ label: 'της εορτής', count: n, ref: feastRef(f.main, ctx, ...place), texts: fillSlots(fst, n) }];
   }
   if (ctx.isSunday) {
@@ -131,7 +137,7 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
   const fromBook = rubricVerses(st?.[0]?.label);
   if (top >= RANK_ORDER.polyeleos || f.main) {
     // Τρία προσόμοια χωρίς αριθμό στίχων στο βιβλίο: «δευτερούντες» σε στίχους ς΄ (οι η΄ δεν γεμίζουν).
-    const n = fromBook ?? (st?.length === 3 && withRepeats(st)!.length === 3 ? 6 : 8);
+    const n = fromBook ?? bookCount(st) ?? (st?.length === 3 && withRepeats(st)!.length === 3 ? 6 : 8);
     return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: fillSlots(st, n) }];
   }
   if (top >= RANK_ORDER.doxology) {

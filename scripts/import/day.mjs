@@ -165,7 +165,9 @@ export function segments(items, title = '') {
 const isDoxa = (h) => /^Δόξα|^Δοξαστικ/.test(h);
 const isKaiNyn = (h) => /^Κα[ιί] ν[υύ]ν/.test(h);
 /** Επικεφαλίδα ή σύντομο κείμενο με κόκκινο ήχο (π.χ. «[Ήχος α΄] Δόξα… Και νυν…»). */
-const headOrShort = (x) => (x?.kind === 'text' && x.red && x.text.length < 45 && /^(Δόξα|Κα[ιί] ν[υύ]ν)/.test(x.text) ? x.text : headOf(x));
+// (Όχι στίχος ψαλμού: «Στίχ. Δόξα αύτη έσται πάσι τοις οσίοις αυτού» δεν είναι το «Δόξα…» των στιχηρών.)
+const headOrShort = (x) =>
+  x && isVerse(x) ? '' : x?.kind === 'text' && x.red && x.text.length < 45 && /^(Δόξα|Κα[ιί] ν[υύ]ν)/.test(x.text) ? x.text : headOf(x);
 
 /** Μετά από ομάδα στιχηρών: «Δόξα» (δοξαστικό) και «Και νυν» (θεοτοκίο). */
 function doxaKaiNyn(items, from, to) {
@@ -226,7 +228,7 @@ function vespers(items, from, to) {
   out.stichera = startsWithAposticha ? [] : hymns(items, s, end);
   if (d >= 0 && !startsWithAposticha) Object.assign(out, prefix('stichera', doxaKaiNyn(items, d, to)));
   // Απόστιχα
-  const a = findFrom(items, end, (x) => /^(Τα )?Απ[οό]στι[χκ]α|^Εις τ[αά] Απ[οό]στι[χκ]α|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
+  const a = findFrom(items, end, (x) => /^(Τα )?Απ[οό]στι[χκ]α|^Εις τ[αά] Απ[οό]στι[χκ]α|^Εις τ[οό]ν Στίχον|Ιδιόμελα του Στίχου/.test(headOf(x)), to);
   // Χωρίς επικεφαλίδα (Πεντηκοστάριο): τα απόστιχα αρχίζουν μετά το Προκείμενο και τους στίχους του.
   // (Η επικεφαλίδα μπορεί να έχει τον πρώτο ύμνο στην ίδια γραμμή: κόκκινη αρχή και κείμενο.)
   let aStart = a >= 0 ? (items[a].kind === 'text' && items[a].red && items[a].text.length > 60 ? a : a + 1) : -1;
@@ -350,7 +352,7 @@ function orthros(items, from, to) {
     else if (t >= 0) out.idiomelon50 = { text: M(items[t].text), label: L(shortHead(items[idi])) };
   } else if (pk >= 0) {
     // Χωρίς «Ιδιόμελον»: ο ύμνος αμέσως μετά τον στίχο «Ελέησόν με, ο Θεός» (π.χ. Κυριακή των Βαΐων).
-    const v50 = findFrom(items, pk, (x) => isVerse(x) && /^Ελέησόν με,? ο Θεός/.test(M(x.text.trim())), kEnd);
+    const v50 = findFrom(items, pk, (x) => isVerse(x) && /^Ελέησόν με,? ο Θεός/i.test(M(x.text.trim())), kEnd);
     const t = v50 >= 0 ? findFrom(items, v50 + 1, isHymnText, kEnd) : -1;
     if (t >= 0 && t - v50 <= 2) out.idiomelon50 = { text: M(items[t].text) };
     const m = findFrom(items, pk, isMerged50, kEnd);

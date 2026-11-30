@@ -38,7 +38,10 @@ export const texts = (hs: ImportedHymn[] | undefined, n?: number): string[] | un
 /** Όπου το βιβλίο σημειώνει «(δις)» ή «(τρις)» σε ένα στιχηρό, αυτό ψάλλεται δύο ή τρεις φορές. */
 export function withRepeats(hs: ImportedHymn[] | undefined): ImportedHymn[] | undefined {
   if (!hs) return hs;
-  return hs.flatMap((h) => {
+  // «…δευτερούντες το α΄/πρώτον» στη διάταξη: το πρώτο στιχηρό δύο φορές.
+  const firstTwice = /δευτερούντες το (α΄|πρώτον)/i.test(hs[0]?.label ?? '');
+  return hs.flatMap((h, i) => {
+    if (i === 0 && firstTwice && !/(s*δ[ιί]ςs*)/i.test(h.label ?? '')) return [h, h];
     const k = /\(\s*τρ[ιί]ς\s*\)/i.test(h.label ?? '') ? 3 : /\(\s*δ[ιί]ς\s*\)/i.test(h.label ?? '') ? 2 : 1;
     return Array.from({ length: k }, () => h);
   });
