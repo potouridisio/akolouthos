@@ -86,7 +86,7 @@ export function Chip({ gold, active, children, onClick }: { gold?: boolean; acti
       onClick={onClick}
       aria-current={active ? 'location' : undefined}
       data-active={active ? 'true' : undefined}
-      className={cn('flex-none text-xs font-medium', !active && 'bg-card', !active && (gold ? 'text-primary' : 'text-muted-foreground'))}
+      className={cn('flex-none border text-xs font-medium', active ? 'border-primary' : 'bg-card', !active && (gold ? 'text-primary' : 'text-muted-foreground'))}
     >
       {children}
     </UIButton>
