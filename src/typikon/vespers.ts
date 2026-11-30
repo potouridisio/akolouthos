@@ -138,13 +138,20 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
     const n = fromBook ?? 6;
     return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: fillSlots(st, n) }];
   }
-  const seasonLabel = ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : ctx.period === 'pentecostarion' ? 'του Πεντηκοσταρίου' : 'του Τριωδίου';
+  // Εβδομάδα της Τυρινής: όπου το Τριώδιο δεν δίνει στιχηρά, ψάλλονται της Οκτωήχου (η Οκτώηχος σταματά μετά την Παρασκευή).
+  const cheesefareOcto =
+    ctx.period === 'triodion' && !ctx.isSunday && ctx.offset >= -55 && ctx.offset <= -50 && !season?.vespers?.stichera?.length && !!ctx.tone;
+  const seasonLabel =
+    ctx.period === 'ordinary' || triodionWithOctoechos(ctx) || cheesefareOcto ? 'της Οκτωήχου' : ctx.period === 'pentecostarion' ? 'του Πεντηκοσταρίου' : 'του Τριωδίου';
   return [
     {
       label: seasonLabel,
       count: 3,
-      ref: seasonPlace,
-      texts: weekdayOctoechos(ctx)?.vespers.kekragarion.slice(0, 3).map((h) => h.text) ?? texts(season?.vespers?.stichera, 3),
+      ref: cheesefareOcto ? ref('Οκτώηχος', toneName(ctx.tone!), eveName(ctx), KEKRAGARION_TITLE) : seasonPlace,
+      texts:
+        weekdayOctoechos(ctx)?.vespers.kekragarion.slice(0, 3).map((h) => h.text) ??
+        (cheesefareOcto ? octoechosWeekday(ctx.tone!, ctx.weekday)?.vespers.kekragarion.slice(0, 3).map((h) => h.text) : undefined) ??
+        texts(season?.vespers?.stichera, 3),
     },
     { label: menLabel.replace(/^· /, ''), count: 3, ref: menaion, texts: src === season ? undefined : texts(st, 3) },
   ];

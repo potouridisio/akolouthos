@@ -174,7 +174,10 @@ function doxaKaiNyn(items, from, to) {
     const x = items[i];
     const h = headOrShort(x);
     if (!h || (!isDoxa(h) && !isKaiNyn(h) && !/^Θεοτοκίον/.test(h))) break;
-    const both = isDoxa(h) && /Κα[ιί] ν[υύ]ν/.test(h);
+    // «Δόξα…» και αμέσως «Και νυν…» χωρίς ύμνο ανάμεσα: ενωμένο, ο ύμνος είναι το θεοτοκίο.
+    const nextHead = findFrom(items, i + 1, (y) => headOf(y) !== '' || isHymnText(y), to);
+    const doxaThenKaiNyn = isDoxa(h) && !/Κα[ιί] ν[υύ]ν/.test(h) && nextHead >= 0 && !isHymnText(items[nextHead]) && isKaiNyn(headOrShort(items[nextHead]));
+    const both = (isDoxa(h) && /Κα[ιί] ν[υύ]ν/.test(h)) || doxaThenKaiNyn;
     const k = findFrom(items, i + 1, isHymnText, to);
     if (k < 0) break;
     const lab = x.kind === 'text' && x.text.length < 45 ? `${x.red ?? ''} ${x.text}`.trim() : h;
@@ -207,10 +210,13 @@ function vespers(items, from, to) {
   // Ψαλμός 140: από την αρχή (ή «Κύριε εκέκραξα/Στιχηρά») έως το πρώτο «Δόξα»/σημάδι.
   let s = findFrom(items, from, (x) => /Κύριε εκέκραξα|Στιχηρ|Προσόμοια/.test(headOf(x)), to);
   if (s < 0) s = from;
-  const d = findFrom(items, s + 1, (x) => STOP_VESPERS.test(headOrShort(x)), to);
+  // Τμήμα που αρχίζει κατευθείαν με «Απόστιχα» (Τριώδιο, καθημερινές της Τυρινής): χωρίς στιχηρά Ψ.140.
+  const firstHead = findFrom(items, from, (x) => headOf(x) !== '', to);
+  const startsWithAposticha = firstHead >= 0 && /^(Τα )?Απ[οό]στι[χκ]α|^Εις τ[οό]ν Στίχον/.test(headOf(items[firstHead])) && s === from;
+  const d = startsWithAposticha ? firstHead : findFrom(items, s + 1, (x) => STOP_VESPERS.test(headOrShort(x)), to);
   const end = d < 0 ? to : d;
-  out.stichera = hymns(items, s, end);
-  if (d >= 0) Object.assign(out, prefix('stichera', doxaKaiNyn(items, d, to)));
+  out.stichera = startsWithAposticha ? [] : hymns(items, s, end);
+  if (d >= 0 && !startsWithAposticha) Object.assign(out, prefix('stichera', doxaKaiNyn(items, d, to)));
   // Απόστιχα
   const a = findFrom(items, end, (x) => /^(Τα )?Απ[οό]στι[χκ]α|^Εις τ[αά] Απ[οό]στι[χκ]α|^Εις τ[οό]ν Στίχον/.test(headOf(x)), to);
   // Χωρίς επικεφαλίδα (Πεντηκοστάριο): τα απόστιχα αρχίζουν μετά το Προκείμενο και τους στίχους του.

@@ -200,6 +200,7 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   const sections: Section[] = [];
   const notes: string[] = [];
   if (ctx.period === 'holyweek') notes.push('Μεγάλη Εβδομάδα: ο Όρθρος τελείται κατά το Τριώδιο· φαίνεται το γενικό σχήμα.');
+  if (ctx.offset === -53 || ctx.offset === -51) notes.push('Τετάρτη και Παρασκευή της Τυρινής: αντί του «Θεός Κύριος» ψάλλεται το «Αλληλούια» (όπως στη Σαρακοστή).');
   if (ctx.period === 'lent' && !ctx.isSunday) notes.push('Μεγάλη Τεσσαρακοστή: αντί του «Θεός Κύριος» ψάλλεται το «Αλληλούια» και τα τριαδικά (Τριώδιο).');
 
   // 1. Αρχή
@@ -421,8 +422,14 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
   const exTheotokion = exAll.find(isTheotokion) ?? (exSrc ? seasonDay(ctx)?.orthros?.exaposteilaria?.find(isTheotokion) : undefined);
   const exOwn = exAll.filter((h) => !isTheotokion(h));
   // Καθημερινή: το εξαποστειλάριο «της όλης εβδομάδος» (Οκτώηχος)· στη Σαρακοστή το Φωταγωγικό του ήχου (εκ γ΄).
-  const weekdayEx = !sunday && !ctx.festal && (ctx.period === 'ordinary' || triodionWithOctoechos(ctx)) ? OCTOECHOS_APPENDIX.exaposteilaria[String(ctx.weekday)] : undefined;
-  const lentPhotagogikon = !sunday && ctx.period === 'lent' && ctx.tone ? OCTOECHOS_APPENDIX.photagogika[String(ctx.tone)] : undefined;
+  // Εβδομάδα της Τυρινής: Τετάρτη και Παρασκευή όπως στη Σαρακοστή (Αλληλούια, φωταγωγικό)· τις άλλες ημέρες της Οκτωήχου.
+  const cheesefare = ctx.period === 'triodion' && !sunday && ctx.offset >= -55 && ctx.offset <= -50;
+  const cheesefareFast = ctx.offset === -53 || ctx.offset === -51;
+  const weekdayEx =
+    !sunday && !ctx.festal && (ctx.period === 'ordinary' || triodionWithOctoechos(ctx) || (cheesefare && !cheesefareFast))
+      ? OCTOECHOS_APPENDIX.exaposteilaria[String(ctx.weekday)]
+      : undefined;
+  const lentPhotagogikon = !sunday && (ctx.period === 'lent' || cheesefareFast) && ctx.tone ? OCTOECHOS_APPENDIX.photagogika[String(ctx.tone)] : undefined;
   if (weekdayEx?.text) {
     ex.push(v('Εξαποστειλάριο της ημέρας', ref('Οκτώηχος', 'Εξαποστειλάρια της εβδομάδος', WEEKDAYS[ctx.weekday] ?? ''), [weekdayEx.text, weekdayEx.text2].filter(Boolean).join('\n')));
   }
