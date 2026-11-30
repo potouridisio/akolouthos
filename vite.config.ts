@@ -19,8 +19,8 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Αναλόγιο',
-        short_name: 'Αναλόγιο',
+        name: 'Αναλόγιον',
+        short_name: 'Αναλόγιον',
         description: 'Παρακολούθηση των ορθοδόξων ακολουθιών στον ναό',
         lang: 'el',
         dir: 'ltr',
