@@ -55,15 +55,17 @@ function png(size, pixel) {
   ]);
 }
 
-/** Ακόλουθος: Α σαν λόφος (καμπύλη καμπάνας), με σκαμμένο σταυρό (όπως το public/icon.svg). */
+/** Ακόλουθος: Α σαν λόφος (καμπύλη καμπάνας) με καμάρα στη βάση και σκαμμένο σταυρό (όπως το public/icon.svg). */
 const A = [];
-for (let i = 0; i <= 48; i++) {
-  const x = 0.2 + (0.6 * i) / 48;
+for (let i = 0; i <= 64; i++) {
+  const x = 0.2 + (0.6 * i) / 64;
   const u = (x - 0.5) / 0.3;
   A.push([x, 0.78 - 0.56 * Math.pow((1 + Math.cos(Math.PI * u)) / 2, 1 / 1.4)]);
 }
-A.push([0.62, 0.78], [0.58, 0.68], [0.42, 0.68], [0.38, 0.78]);
-const inRect = (x, y, x0, y0, w, h) => x >= x0 && x <= x0 + w && y >= y0 && y <= y0 + h;
+for (let i = 0; i <= 32; i++) {
+  const t = (Math.PI * i) / 32;
+  A.push([0.5 + 0.09 * Math.cos(t), 0.78 - 0.11 * Math.sin(t)]);
+}
 function inPoly(x, y, pts) {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
@@ -73,11 +75,17 @@ function inPoly(x, y, pts) {
   }
   return inside;
 }
-/** Ανοιχτό το Α, εκτός από τον σταυρό. */
+/** Ορθογώνιο με στρογγυλεμένες γωνίες (x0, y0, πλάτος, ύψος, ακτίνα). */
+function inRound(x, y, x0, y0, w, h, r) {
+  const cx = Math.min(Math.max(x, x0 + r), x0 + w - r);
+  const cy = Math.min(Math.max(y, y0 + r), y0 + h - r);
+  return (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
+}
+/** Σταυρός: κάθετη 0.47–0.53 × 0.33–0.60, οριζόντια 0.415–0.585 × 0.405–0.465. */
+const inCross = (x, y) => inRound(x, y, 0.47, 0.33, 0.06, 0.27, 0.012) || inRound(x, y, 0.415, 0.405, 0.17, 0.06, 0.012);
+/** Ανοιχτόχρωμο το Α, εκτός από τον σταυρό. */
 function glyph(x, y) {
-  if (!inPoly(x, y, A)) return false;
-  if (inRect(x, y, 0.4695, 0.417, 0.061, 0.25) || inRect(x, y, 0.417, 0.4695, 0.166, 0.061)) return false;
-  return true;
+  return inPoly(x, y, A) && !inCross(x, y);
 }
 /** `pad` = περιθώριο για maskable· `n` = δείγματα ανά άξονα (εξομάλυνση). */
 function draw(pad, rounded, size) {
