@@ -28,6 +28,11 @@ export function hymns(items, from, to) {
       label = label ? `${label} · ${x.text}` : x.text;
       continue;
     }
+    // Συνέχεια της διάταξης σε απλό κείμενο («Στιχ. ι΄ και ψάλλομεν τα δέκα Στιχηρά Ιδιόμελα»): ετικέτα, όχι ύμνος.
+    if (x.kind === 'text' && /^Στ[ιί]χ\.?\s*[α-ωϛ]{1,2}΄\s+και ψάλλομεν/.test(M(x.text.trim()))) {
+      label = `${label ? `${label} · ` : ''}${M(x.text.trim())}`;
+      continue;
+    }
     if (isVerse(x)) {
       // Ο στίχος (π.χ. «Στίχ. Εις πάσαν την γην…») μπαίνει πριν από τον επόμενο ύμνο.
       verse = M(x.text.trim());

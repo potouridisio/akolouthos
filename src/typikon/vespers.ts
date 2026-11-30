@@ -89,6 +89,22 @@ function afterfeastOf(ctx: DayContext) {
 }
 
 export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
+  return trimToBook(kekragarionPlanRaw(ctx));
+}
+
+/**
+ * Τριώδιο/Πεντηκοστάριο: όταν το βιβλίο τυπώνει λιγότερα στιχηρά από τις θέσεις (μαζί με τα «δις») και δεν
+ * ορίζει ποιο επαναλαμβάνεται, ψάλλονται όσα τυπώνει· όχι κενές θέσεις.
+ */
+function trimToBook(plan: StichiraGroup[]): StichiraGroup[] {
+  return plan.map((g) => {
+    if (!/Τριώδιο|Πεντηκοστάριο/.test(g.ref.book) || !g.texts) return g;
+    const have = g.texts.filter(Boolean).length;
+    return have > 0 && have < g.count && g.texts.slice(0, have).every(Boolean) ? { ...g, count: have, texts: g.texts.slice(0, have) } : g;
+  });
+}
+
+function kekragarionPlanRaw(ctx: DayContext): StichiraGroup[] {
   const f = ctx.feasts;
   const eve = eveName(ctx);
   const place = ['Εσπερινός', KEKRAGARION_TITLE];
@@ -109,7 +125,10 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
 
   if (ctx.despotic && f.main) {
     const fst = feastTexts(f.main, ctx)?.vespers?.stichera;
-    const n = rubricVerses(fst?.[0]?.label) ?? bookCount(fst) ?? (fst?.length === 3 ? 6 : 8);
+    const want = rubricVerses(fst?.[0]?.label) ?? bookCount(fst) ?? (fst?.length === 3 ? 6 : 8);
+    // Κινητή εορτή με λιγότερα στιχηρά απ' όσους στίχους, χωρίς ένδειξη επανάληψης: όσα τυπώνει το βιβλίο.
+    const have = withRepeats(fst)?.length ?? 0;
+    const n = /^m-/.test(f.main.id) && have > 0 && have < want && !fillSlots(fst, want)?.every(Boolean) ? have : want;
     return [{ label: 'της εορτής', count: n, ref: feastRef(f.main, ctx, ...place), texts: fillSlots(fst, n) }];
   }
   if (ctx.isSunday) {

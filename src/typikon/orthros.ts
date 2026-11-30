@@ -51,9 +51,9 @@ import { eothinonLetter, eothinonName, greekNumeral, RANK_ORDER, rankValue, tone
 import { lectionRef, orthrosGospel } from './lectionary';
 import { feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
-import { expandStichera, interleave } from './stichera';
+import { expandStichera, interleave, rubricVerses } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
-import { ainoiTexts, apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts } from './sources';
+import { ainoiTexts, apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts, withRepeats } from './sources';
 import { importedEothinon, joinHymns, kathismaText, octoechosSunday, octoechosWeekday, KATAVASIAI_TRIODION, psalmsText, menaionTexts, OCTOECHOS_APPENDIX, seasonTexts, type DayTexts } from '../data/imported';
 
 const odeName = (n: OdeNumber) => `Ωδή ${greekNumeral(n)}`;
@@ -494,8 +494,12 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
     const movableAfterfeast = !f.main && !!f.afterfeast && /^m-/.test(f.afterfeast.feast.id);
     const ft = (movableAfterfeast ? seasonDay(ctx) : feastTexts(src, ctx))?.orthros;
     // 3 στιχηρά στο βιβλίο → «δευτερούντες» το πρώτο (4 στίχοι).
-    const st4 = expandStichera([{ label: shortName(src), count: 4, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι'), texts: ainoiTexts(ft?.ainoi) }]);
-    ainoi.push(r('Εις στίχους δ΄.'), ...interleave(AINOI_VERSES, st4));
+    // Το βιβλίο ορίζει στίχους η΄ (π.χ. Σάββατο του Λαζάρου): οκτώ στιχηρά, με τους στίχους της Κυριακής.
+    const eight = rubricVerses(ft?.ainoi?.[0]?.label) === 8 && (withRepeats(ft?.ainoi)?.length ?? 0) >= 8;
+    const st4 = eight
+      ? expandStichera([{ label: shortName(src), count: 8, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι'), texts: texts(withRepeats(ft?.ainoi), 8) }])
+      : expandStichera([{ label: shortName(src), count: 4, ref: feastRef(src, ctx, 'Όρθρος', 'Αίνοι'), texts: ainoiTexts(ft?.ainoi) }]);
+    ainoi.push(r(eight ? 'Εις στίχους η΄.' : 'Εις στίχους δ΄.'), ...interleave(eight ? [...AINOI_VERSES, ...AINOI_SUNDAY_VERSES] : AINOI_VERSES, st4));
     const single = !ft?.ainoiDoxastikon !== !ft?.ainoiTheotokion ? (ft?.ainoiTheotokion ?? ft?.ainoiDoxastikon) : undefined;
     if (single) {
       // Ένας μόνο ύμνος μετά τα στιχηρά: ψάλλεται ενωμένο «Δόξα… Και νυν…».
