@@ -236,6 +236,12 @@ function vespers(items, from, to) {
   const end = d < 0 ? to : d;
   out.stichera = startsWithAposticha ? [] : hymns(items, s, end);
   if (d >= 0 && !startsWithAposticha) Object.assign(out, prefix('stichera', doxaKaiNyn(items, d, to)));
+  // Τελευταίο «στιχηρό» με ετικέτα «Θεοτοκίον/Θεοτοκία» (χωρίς «Δόξα… Και νυν…» στην πηγή): είναι το θεοτοκίο.
+  const lastSt = out.stichera[out.stichera.length - 1];
+  if (!out.sticheraTheotokion && out.stichera.length > 1 && /^Θεοτοκί/.test(lastSt?.label ?? '')) {
+    out.stichera = out.stichera.slice(0, -1);
+    out.sticheraTheotokion = lastSt;
+  }
   // Απόστιχα
   const a = findFrom(items, end, (x) => /^(Τα )?Απ[οό]στι[χκ]α|^Εις τ[αά] Απ[οό]στι[χκ]α|^Εις τ[οό]ν Στίχον|Ιδιόμελα του Στίχου/.test(headOf(x)), to);
   // Χωρίς επικεφαλίδα (Πεντηκοστάριο): τα απόστιχα αρχίζουν μετά το Προκείμενο και τους στίχους του.
