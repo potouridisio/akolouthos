@@ -42,7 +42,7 @@ export function Header({ service, ctx, now, testMode, pinned = false, onToday, t
         {testMode && <span className="ml-2 rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal">δοκιμή</span>}
         {pinned && (
           <button type="button" data-part="today" onClick={onToday} className="ml-2 cursor-pointer rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal hover:underline">
-            Μετάβαση στο σήμερα
+            Σήμερα
           </button>
         )}
       </p>

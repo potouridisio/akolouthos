@@ -7,7 +7,8 @@ import type { JSX } from 'react';
 
 interface Props {
   active: ServiceId;
-  current: ServiceId;
+  /** Η ακολουθία που τελείται τώρα· null όταν φαίνεται άλλη ημέρα. */
+  current: ServiceId | null;
   onSelect: (id: ServiceId) => void;
 }
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Block, Church, ServiceId } from './data/types';
-import { composeAt, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
+import { composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
 import { formatLong, startOfDay } from './calendar';
 import { parseRoute, routeMoment, routePath, type Route } from './lib/route';
 import { useSettings, episkoposText } from './hooks/useSettings';
@@ -51,6 +51,9 @@ export default function App() {
   const autoId = serviceForTime(now);
   const [manual, setManual] = useState<{ id: ServiceId; forAuto: ServiceId } | null>(null);
   const serviceId = routeService ?? (manual && manual.forAuto === autoId ? manual.id : autoId);
+  // Άλλη ημέρα από τη σημερινή (η διεύθυνση της σημερινής ημέρας μετρά ως «σήμερα»: ισχύουν το «Τώρα» κ.λπ.).
+  const otherDay = !!route && liturgicalDate(serviceId, liveNow).getTime() !== route.date.getTime();
+  const liveId = serviceForTime(liveNow);
   const selectService = (id: ServiceId) => {
     if (route) navigate({ date: route.date, service: id });
     else setManual({ id, forAuto: autoId });
@@ -254,10 +257,10 @@ export default function App() {
           ctx={ctx}
           now={now}
           testMode={!route && !!settings.testDateTime}
-          pinned={!!route}
+          pinned={otherDay}
           onToday={() => navigate(null)}
           onFast={() => setShowFast(true)}
-          tiles={<ServiceTabs active={serviceId} current={route ? serviceId : autoId} onSelect={selectService} />}
+          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} />}
         />
 
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
@@ -337,10 +340,11 @@ export default function App() {
             settings={settings}
             update={update}
             day={route ? route.date : startOfDay(liveNow)}
-            pinned={!!route || !!settings.testDateTime}
+            pinned={otherDay || !!settings.testDateTime}
             onPickDate={(date) => {
               if (settings.testDateTime) update({ testDateTime: null });
-              navigate({ date, service: serviceId });
+              // Η σημερινή ημέρα: πίσω στο «τώρα» (χωρίς καρφωμένη διεύθυνση).
+              navigate(date.getTime() === startOfDay(liveNow).getTime() ? null : { date, service: serviceId });
               setShowSettings(false);
             }}
             onToday={() => {
