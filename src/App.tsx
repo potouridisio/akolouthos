@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Block, ServiceId } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
 import { formatLong, startOfDay } from './calendar';
-import { parseRoute, parseTodayRoute, routeMoment, routePath, type Route } from './lib/route';
+import { parseRoute, parseTodayRoute, routeMoment, routePath, SERVICE_SLUGS, type Route } from './lib/route';
 import { useSettings, episkoposText } from './hooks/useSettings';
 import { useNow } from './hooks/useNow';
 import { useNearestChurch } from './hooks/useNearestChurch';
@@ -62,7 +62,12 @@ export default function App() {
   const liveId = serviceForTime(liveNow);
   const selectService = (id: ServiceId) => {
     if (route) navigate({ date: route.date, service: id });
-    else setManual({ id, forAuto: autoId });
+    else {
+      setManual({ id, forAuto: autoId });
+      // Σε σελίδα «σήμερα» (π.χ. «/orthros/»): η διεύθυνση ακολουθεί την επιλεγμένη ακολουθία.
+      const t = parseTodayRoute(window.location.pathname);
+      if (t && t !== id) window.history.pushState(null, '', `/${SERVICE_SLUGS[id]}/${window.location.search}`);
+    }
   };
 
   // Τίτλος καρτέλας: η ακολουθία και η ημέρα όταν η διεύθυνση δείχνει συγκεκριμένη ημέρα.

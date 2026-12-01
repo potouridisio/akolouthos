@@ -59,8 +59,10 @@ export function Footer({ onFast, onChurch, onSettings }: Props) {
           </ul>
         </nav>
       </div>
-      <div className="border-t border-line">
-        <div className="mx-auto flex max-w-3xl flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
+      {/* Διαχωριστικό ίδιο με της μπάρας ανάγνωσης: λίγο φαρδύτερο από τη στήλη, σβήνει στις άκρες (.reading-fade). */}
+      <div className="relative mx-auto max-w-3xl">
+        <span aria-hidden="true" className="reading-fade pointer-events-none absolute inset-x-0 top-0 h-px bg-line sm:-inset-x-24" />
+        <div className="flex flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className={NOTE}>Κείμενα από τα λειτουργικά βιβλία της Εκκλησίας.</p>
           <p className={`flex-none ${LABEL} text-xs`}>© {new Date().getFullYear()} Ακόλουθος</p>
         </div>
