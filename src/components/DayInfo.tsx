@@ -25,19 +25,19 @@ function Row({ label, children, action }: { label: string; children: ReactNode; 
   );
 }
 
-/** Καρτέλα «Σήμερα»: όλες οι πληροφορίες της ημέρας, διαθέσιμες από τη σταθερή μπάρα σε κάθε σημείο της ανάγνωσης. */
+/** Καρτέλα «Η ημέρα»: όλες οι πληροφορίες της ημέρας, διαθέσιμες από τη σταθερή μπάρα σε κάθε σημείο της ανάγνωσης. */
 export function DayInfo({ ctx, now, onClose, onChurch, onFast }: Props) {
   const fast = fastFor(startOfDay(now));
   return (
-    <Modal title="Σήμερα" onClose={onClose}>
+    <Modal title="Η ημέρα" onClose={onClose}>
       <div className="rounded-2xl bg-card px-4 py-1 ring-1 ring-line">
         <Row label="Ημερομηνία">{formatLong(now)}</Row>
         <Row label="Μνήμη">{ctx.commemorations.join(' · ')}</Row>
-        <Row label="Οκτώηχος">
+        <Row label="Ήχος">
           {ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο της Οκτωήχου'}
           {ctx.eothinon && ` · ${eothinonName(ctx.eothinon)}`}
         </Row>
-        <Row label="Ανάγνωσμα">{ctx.lection}</Row>
+        <Row label="Περίοδος">{ctx.lection}</Row>
         <Row
           label="Νηστεία"
           action={

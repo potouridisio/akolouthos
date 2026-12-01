@@ -323,7 +323,7 @@ export default function App() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-line bg-card/90 backdrop-blur-xl" />
           <div className="mb-3 flex items-center gap-4">
             {/* Ακολουθία και μνήμη: ανοίγουν την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
-            <button type="button" onClick={() => setShowDay(true)} aria-label="Σήμερα" className="flex h-10 min-w-0 flex-1 flex-col justify-center text-left">
+            <button type="button" onClick={() => setShowDay(true)} aria-label="Η ημέρα" className="flex h-10 min-w-0 flex-1 flex-col justify-center text-left">
               <p className="truncate text-base font-bold leading-tight">
                 <span className="font-serif text-lg">{service.title}</span>
                 <span className="ml-2 text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
