@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
-import { Logo } from './kit';
+import { CalendarDays, Church, Music, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { IconButton, IconSliders, Logo, MOTION } from './kit';
 import { dayMonth, eothinonName, fastFor, formatLong, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
 import type { Service } from '../data/types';
-
-const WEEKDAYS_SHORT = ['Κυρ', 'Δευ', 'Τρ', 'Τετ', 'Πεμ', 'Παρ', 'Σαβ'];
 
 interface Props {
   service: Service;
@@ -19,60 +18,105 @@ interface Props {
   tiles: ReactNode;
   /** Ανοίγει το ημερολόγιο νηστείας. */
   onFast: () => void;
+  /** Ανοίγει την επιλογή ναού. */
+  onChurch?: () => void;
+  /** Ανοίγει τις ρυθμίσεις. */
+  onSettings?: () => void;
+}
+
+/** Ένα στοιχείο της ημέρας: εικονίδιο, μικρή ετικέτα και τιμή (κουμπί όταν ανοίγει κάτι). */
+function Fact({ icon: Icon, caption, children, onClick, part }: { icon: LucideIcon; caption: string; children: ReactNode; onClick?: () => void; part?: string }) {
+  const body = (
+    <>
+      <Icon className="mt-1 size-4 flex-none text-brand" strokeWidth={1.75} aria-hidden="true" />
+      <span className="flex min-w-0 flex-col">
+        <span className="font-serif text-base font-semibold text-ink-soft">{caption}</span>
+        <span className="text-sm font-semibold leading-snug text-ink">{children}</span>
+      </span>
+    </>
+  );
+  const box = 'flex items-start gap-2 rounded-xl border bg-card px-3 py-2 text-left shadow-xs';
+  return onClick ? (
+    <button type="button" data-part={part} onClick={onClick} className={`${box} cursor-pointer hover:border-gold-line hover:bg-gold-bg ${MOTION}`}>
+      {body}
+    </button>
+  ) : (
+    <div data-part={part} className={box}>
+      {body}
+    </div>
+  );
 }
 
 /**
- * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία) και οι ακολουθίες της ως πλακίδια.
+ * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία, περίοδος, ναός) και οι ακολουθίες της ως πλακίδια.
  * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
  */
-export function Header({ service, ctx, now, testMode, pinned = false, onToday, tiles, onFast }: Props) {
+export function Header({ service, ctx, now, testMode, pinned = false, onToday, tiles, onFast, onChurch, onSettings }: Props) {
   const evening = service.id === 'vespers' || service.id === 'compline';
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const fastToday = fastFor(startOfDay(now));
+  const [fastPeriod, fastLevel] = fastToday.label.includes(' · ') ? fastToday.label.split(' · ') : [null, fastToday.label];
   return (
-    <header data-part="header" className="px-4 pb-4 pt-safe">
-      {/* Λογότυπο: μόνο στην κορυφή (κυλά μαζί με τη σελίδα). */}
-      <p className="flex items-center gap-2 font-serif text-lg font-bold">
-        <Logo className="size-10" />
-        Ακόλουθος
-      </p>
+    <header data-part="header">
+      {/* Γραμμή εφαρμογής σε όλο το πλάτος: λογότυπο και ρυθμίσεις (κυλά μαζί με τη σελίδα). */}
+      <div className="border-b border-line bg-card">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))]">
+          <p className="flex items-center gap-2 font-serif text-lg font-bold">
+            <Logo className="size-9" />
+            Ακόλουθος
+          </p>
+          {onSettings && (
+            <IconButton onClick={onSettings} aria-label="Ρυθμίσεις">
+              <IconSliders />
+            </IconButton>
+          )}
+        </div>
+      </div>
 
-      <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-brand">
+      {/* Η ημέρα και οι ακολουθίες: ζώνη σε όλο το πλάτος, με το περιεχόμενο στη στήλη των κειμένων. */}
+      <div className="border-b border-line bg-paper-2">
+      <div className="mx-auto max-w-3xl px-4 pb-6 pt-6">
+      <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-brand">
         {weekdayName(now)}
-        {testMode && <span className="ml-2 rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal">δοκιμή</span>}
+        {testMode && <span className="rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal">δοκιμή</span>}
         {pinned && (
-          <button type="button" data-part="today" onClick={onToday} className="ml-2 cursor-pointer rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal hover:underline">
+          <button type="button" data-part="today" onClick={onToday} className="cursor-pointer rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal hover:underline">
             Σήμερα
           </button>
         )}
-      </p>
-      <h1 className="mt-0.5 font-serif text-4xl font-bold leading-tight">{dayMonth(now)}</h1>
-      <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>
+      </div>
+      <h1 className="mt-1 font-serif text-3xl font-bold leading-tight sm:text-4xl">{dayMonth(now)}</h1>
+      {ctx.commemorations.length > 0 && <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>}
 
-      {/* Με μια ματιά: ήχος, νηστεία, ανάγνωσμα, ναός (όλα και στην καρτέλα «Σήμερα» από τη σταθερή μπάρα). */}
-      <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-        <span className="font-semibold text-ink">
-          {ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο της Οκτωήχου'}
-          {ctx.eothinon && ` · ${eothinonName(ctx.eothinon)}`}
-        </span>
-        <span className="mx-2 text-line">|</span>
-        {/* Με πάτημα: ημερολόγιο νηστείας. */}
-        <button type="button" data-part="fast" onClick={onFast} className="cursor-pointer text-left underline decoration-line decoration-dotted underline-offset-4 hover:text-ink">
-          {testMode || pinned ? `Νηστεία ${WEEKDAYS_SHORT[now.getDay()]} ${now.getDate()}/${now.getMonth() + 1}` : 'Σήμερα'}: {fastToday.label}
-        </button>
-        <span className="mx-2 text-line">|</span>
-        {ctx.lection}
-        {ctx.church && (
-          <>
-            <span className="mx-2 text-line">|</span>
-            {ctx.church.name}
-          </>
-        )}
-      </p>
+      {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <Fact icon={Music} caption="Ήχος">
+          {ctx.tone ? toneName(ctx.tone).replace(/^Ήχος /, '') : 'Χωρίς ήχο'}
+          {ctx.eothinon && <span className="font-normal text-ink-soft"> · {eothinonName(ctx.eothinon)}</span>}
+        </Fact>
+        <Fact
+          icon={UtensilsCrossed}
+          // Η νηστεία είναι της ημέρας του τίτλου (πολιτική ημέρα), γι' αυτό χωρίς ημερομηνία εδώ.
+          caption="Νηστεία"
+          onClick={onFast}
+          part="fast"
+        >
+          {fastLevel}
+          {fastPeriod && <span className="block text-xs font-normal text-ink-soft">{fastPeriod}</span>}
+        </Fact>
+        <Fact icon={CalendarDays} caption="Περίοδος">
+          {ctx.lection}
+        </Fact>
+        <Fact icon={Church} caption="Ναός" onClick={onChurch}>
+          {ctx.church?.name ?? <span className="font-normal text-ink-soft">Επιλογή ναού</span>}
+        </Fact>
+      </div>
 
       <p className="mb-2 mt-6 font-serif text-lg font-bold">Ακολουθίες</p>
       {tiles}
       {evening && <p className="mt-4 text-sm font-semibold text-brand">Λειτουργική ημέρα: {formatLong(ctx.date)}</p>}
+      </div>
+      </div>
     </header>
   );
 }

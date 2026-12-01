@@ -77,7 +77,8 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     const header = container.querySelector('[data-part="header"]')!.textContent ?? '';
     expect(header).toContain('Εσπερινός');
     expect(header).toContain('Λειτουργική ημέρα: Κυριακή 29 Νοεμβρίου 2026');
-    expect(header).toContain('Ήχος α΄');
+    expect(header).toContain('Ήχος');
+    expect(header).toContain('α΄');
     expect(header).toContain('Εωθινό Δ΄');
   });
 
@@ -86,7 +87,8 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: '2026-11-29T18:00' }));
     const { container } = render(<App />);
     const fast = container.querySelector('[data-part="fast"]')!.textContent ?? '';
-    expect(fast).toBe('Νηστεία Κυρ 29/11: Νηστεία των Χριστουγέννων · Κατάλυση ιχθύος');
+    expect(fast).toContain('Κατάλυση ιχθύος');
+    expect(fast).toContain('Νηστεία των Χριστουγέννων');
   });
 
   it('η νηστεία ακολουθεί την ημερομηνία που διαλέγεται', () => {

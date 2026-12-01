@@ -16,7 +16,6 @@ import { FastCalendar } from './components/FastCalendar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { DayInfo } from './components/DayInfo';
-import { IconButton, IconSliders } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
@@ -276,7 +275,8 @@ export default function App() {
   return (
     <TooltipProvider delayDuration={300}>
     <ScrollArea className="h-dvh" viewportRef={scroller}>
-      <div className="mx-auto min-h-dvh max-w-3xl pb-32">
+      <div className="min-h-dvh pb-32">
+        {/* Η κεφαλίδα σε όλο το πλάτος· τα κείμενα στη στήλη τους. */}
         <Header
           service={service}
           ctx={ctx}
@@ -285,9 +285,12 @@ export default function App() {
           pinned={otherDay}
           onToday={() => navigate(null)}
           onFast={() => setShowFast(true)}
+          onChurch={() => setShowChurch(true)}
+          onSettings={() => setShowSettings(true)}
           tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} />}
         />
 
+        <div className="mx-auto max-w-3xl">
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div className="sticky top-0 z-10 px-4 pb-4 pt-4">
           {/* Γυάλινο φόντο σε όλο το πλάτος της οθόνης, που σβήνει σταδιακά προς τα κάτω (χωρίς σκληρή γραμμή). */}
@@ -308,9 +311,6 @@ export default function App() {
               </p>
               <p className="truncate text-xs font-medium text-ink-soft">{ctx.commemorations.join(' · ')}</p>
             </button>
-            <IconButton onClick={() => setShowSettings(true)} aria-label="Ρυθμίσεις">
-              <IconSliders />
-            </IconButton>
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
@@ -393,6 +393,7 @@ export default function App() {
             onClose={() => setShowChurch(false)}
           />
         )}
+        </div>
       </div>
     </ScrollArea>
     </TooltipProvider>
