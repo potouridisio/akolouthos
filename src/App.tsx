@@ -192,6 +192,16 @@ export default function App() {
     );
   }, [targets, targetElement, service.fixedBook]);
 
+  // Πάτημα έξω από τα κείμενα: φεύγει το «είμαι εδώ» (το τονισμένο κομμάτι).
+  useEffect(() => {
+    const clear = (e: MouseEvent) => {
+      const t = e.target as Element | null;
+      if (!t?.closest?.('[data-part="piece"], [data-part="var"], [data-part="rubric"], [role="tooltip"]')) setHere(null);
+    };
+    document.addEventListener('click', clear);
+    return () => document.removeEventListener('click', clear);
+  }, []);
+
   const raf = useRef(0);
   // Κύλιση από τον χρήστη (τροχός, αφή, πλήκτρα, μπάρα): τέλος του «κλειδώματος» μετά από άλμα.
   useEffect(() => {
