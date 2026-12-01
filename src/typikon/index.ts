@@ -63,7 +63,6 @@ export function liturgicalDate(service: ServiceId, now: Date): Date {
 }
 
 export interface ServiceOptions extends BuildOptions {
-  royalPsalms?: boolean;
   paraklesis?: ParaklesisKind;
 }
 
@@ -84,7 +83,7 @@ function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): 
     case 'vespers':
       return buildVespers(ctx);
     case 'orthros':
-      return buildOrthros(ctx, { royalPsalms: opts.royalPsalms ?? false });
+      return buildOrthros(ctx);
     case 'liturgy':
       return buildLiturgy(ctx);
     case 'compline':

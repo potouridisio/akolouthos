@@ -6,31 +6,27 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Slider } from '@/components/ui/slider';
 import { Modal } from './Modal';
-import { Button, Card, Check, Choice, FieldLabel, Hint, IconChurch } from './kit';
+import { Button, Card, Choice, FieldLabel, Hint, IconChurch } from './kit';
 import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText } from '../hooks/useSettings';
-import { toLocalDateTime } from '../hooks/useNow';
 
 interface Props {
   settings: S;
   update: (patch: Partial<S>) => void;
-  now: Date;
+  /** Η ημέρα που φαίνεται (λειτουργική). */
+  day: Date;
+  /** Φαίνεται άλλη ημέρα από τη σημερινή. */
+  pinned: boolean;
+  onPickDate: (date: Date) => void;
+  onToday: () => void;
   onClose: () => void;
   /** Ανοίγει την επιλογή ναού. */
   onChurch: () => void;
 }
 
-export function Settings({ settings, update, now, onClose, onChurch }: Props) {
-  const current = settings.testDateTime ?? toLocalDateTime(now);
-  const selectedHour = Number(current.slice(11, 13)) || 0;
-  const [y, m, d] = current.slice(0, 10).split('-').map(Number) as [number, number, number];
-  const day = new Date(y, m - 1, d);
+export function Settings({ settings, update, day, pinned, onPickDate, onToday, onClose, onChurch }: Props) {
   const [pickDate, setPickDate] = useState(false);
-  const setDay = (date: Date) => {
-    const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    update({ testDateTime: `${iso}T${String(selectedHour).padStart(2, '0')}:00` });
-  };
   return (
     <Modal title="Ρυθμίσεις" onClose={onClose}>
       <Card title="Ναός">
@@ -46,48 +42,39 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
         <Hint>Ο ναός ορίζει το απολυτίκιο και το κοντάκιο του Ναού και την εορτή του.</Hint>
       </Card>
 
-      <Card title="Ημερομηνία και ώρα">
-        <div className="flex gap-2">
-          {/* Ημερομηνία (ημερολόγιο) και ώρα (χωρίς λεπτά). */}
-          <Popover open={pickDate} onOpenChange={setPickDate}>
-            <PopoverTrigger asChild>
-              <Button variant="outline" className="min-w-0 flex-1 justify-start bg-card font-normal">
-                <CalendarDays className="size-4 text-muted-foreground" strokeWidth={1.75} />
-                <span className="truncate">{formatLong(day)}</span>
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                locale={el}
-                selected={day}
-                defaultMonth={day}
-                onSelect={(date) => {
-                  if (date) setDay(date);
-                  setPickDate(false);
-                }}
-              />
-            </PopoverContent>
-          </Popover>
-          <Choice
-            aria-label="Ώρα"
-            className="w-28 flex-none"
-            value={String(selectedHour)}
-            onChange={(h) => update({ testDateTime: `${current.slice(0, 10)}T${h.padStart(2, '0')}:00` })}
-            options={Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `${String(h).padStart(2, '0')}:00` }))}
-          />
-        </div>
-        {/* Επιστροφή στην τρέχουσα στιγμή: μόνο όταν έχει επιλεγεί άλλη, στην ίδια γραμμή με την εξήγηση. */}
-        {settings.testDateTime ? (
+      <Card title="Ημερομηνία">
+        {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
+        <Popover open={pickDate} onOpenChange={setPickDate}>
+          <PopoverTrigger asChild>
+            <Button variant="outline" className="w-full justify-start bg-card font-normal">
+              <CalendarDays className="size-4 text-muted-foreground" strokeWidth={1.75} />
+              <span className="truncate">{formatLong(day)}</span>
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <Calendar
+              mode="single"
+              locale={el}
+              selected={day}
+              defaultMonth={day}
+              onSelect={(date) => {
+                if (date) onPickDate(date);
+                setPickDate(false);
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+        {/* Επιστροφή στη σημερινή ημέρα: μόνο όταν έχει επιλεγεί άλλη, στην ίδια γραμμή με την εξήγηση. */}
+        {pinned ? (
           <div className="flex items-center justify-between gap-4">
-            <Hint>Δείχνει άλλη ημέρα ή ώρα από την τρέχουσα.</Hint>
-            <Button variant="ghost" className="-my-2 flex-none text-primary" onClick={() => update({ testDateTime: null })}>
+            <Hint>Δείχνει άλλη ημέρα από τη σημερινή.</Hint>
+            <Button variant="ghost" className="-my-2 flex-none text-primary" onClick={onToday}>
               <RotateCcw className="size-4" strokeWidth={1.75} />
-              Τρέχουσα ώρα
+              Σήμερα
             </Button>
           </div>
         ) : (
-          <Hint>Ακολουθεί την τρέχουσα ημέρα και ώρα· αλλάξτε τες για δοκιμή.</Hint>
+          <Hint>Ακολουθεί την τρέχουσα ημέρα και ώρα· διαλέξτε άλλη ημέρα για να δείτε τις ακολουθίες της.</Hint>
         )}
       </Card>
 
@@ -114,8 +101,6 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
             ]}
           />
         </FieldLabel>
-        <Check label="Μόνο τα μεταβλητά (για ψάλτες)" checked={settings.variablesOnly} onChange={(v) => update({ variablesOnly: v })} />
-        <Check label="Βασιλικοί ψαλμοί του Όρθρου (19, 20)" checked={settings.royalPsalms} onChange={(v) => update({ royalPsalms: v })} />
       </Card>
 
       <Card title="Επίσκοπος (στις δεήσεις)">
@@ -138,15 +123,6 @@ export function Settings({ settings, update, now, onClose, onChurch }: Props) {
           </FieldLabel>
         </div>
         <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
-      </Card>
-
-      <Card title="Διορθώσεις">
-        <Check
-          label="Λειτουργία ελέγχου"
-          hint="Κάθε κομμάτι παίρνει κωδικό (π.χ. ΟΡΘ-4.12)· με πάτημα αντιγράφεται μαζί με τις πρώτες λέξεις."
-          checked={settings.checkMode}
-          onChange={(v) => update({ checkMode: v })}
-        />
       </Card>
     </Modal>
   );

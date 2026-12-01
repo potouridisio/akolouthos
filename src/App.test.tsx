@@ -31,10 +31,11 @@ const DAYS: [string, string][] = [
   ['μεθέορτα Χριστουγέννων', '2026-12-28T07:00'],
 ];
 
-describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθίες', () => {
+// Κάθε τεστ αποδίδει ολόκληρες ακολουθίες (χιλιάδες κόμβοι): πάνω από τα 5″ σε φορτωμένο μηχάνημα.
+describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθίες', { timeout: 30_000 }, () => {
   for (const [name, dt] of DAYS) {
     it(`${name} (${dt}): χωρίς σφάλμα, «undefined» ή κενό`, async () => {
-      localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: dt, royalPsalms: true }));
+      localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: dt }));
       const { container, getAllByRole } = render(<App />);
       const tabs = getAllByRole('tab');
       expect(tabs).toHaveLength(5);

@@ -5,19 +5,16 @@ export type EpiskoposTitle = 'Αρχιεπισκόπου' | 'Μητροπολί�
 export type Theme = 'auto' | 'light' | 'dark';
 
 export interface Settings {
-  /** «YYYY-MM-DDTHH:mm» για δοκιμή· null = πραγματική ώρα. */
+  /** «YYYY-MM-DDTHH:mm» για δοκιμή (μόνο από τη διεύθυνση «?t=…» ή τα τεστ)· null = πραγματική ώρα. */
   testDateTime: string | null;
   fontScale: number;
-  variablesOnly: boolean;
-  royalPsalms: boolean;
   episkoposTitle: EpiskoposTitle;
   episkoposName: string;
+  /** Λειτουργία ελέγχου (διορθώσεις κειμένων): μόνο από τη διεύθυνση «?check=1». */
   checkMode: boolean;
   theme: Theme;
-  /** Μικρή ή Μεγάλη Παράκληση. */
   church: Church | null;
   customChurches: Church[];
-  /** Ψάρι στη νηστεία των Χριστουγέννων: κατά το Τυπικό (Σ/Κ) ή εκτός Τετ/Παρ. */
   /** Κλειστές ενότητες: «serviceId:sectionId» */
   collapsed: string[];
 }
@@ -25,8 +22,6 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   testDateTime: null,
   fontScale: 1,
-  variablesOnly: false,
-  royalPsalms: false,
   episkoposTitle: 'Μητροπολίτου',
   episkoposName: '',
   checkMode: false,
@@ -64,7 +59,8 @@ function withUrlOverrides(s: Settings): Settings {
     const params = new URLSearchParams(window.location.search);
     const t = params.get('t');
     let out = s;
-    if (params.get('v') === '1') out = { ...out, variablesOnly: true };
+    if (params.get('check') === '1') out = { ...out, checkMode: true };
+    if (params.get('check') === '0') out = { ...out, checkMode: false };
     if (t === 'now') return { ...out, testDateTime: null };
     if (t && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t)) return { ...out, testDateTime: t };
     return out;

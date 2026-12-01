@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Block, Church, ServiceId } from './data/types';
 import { composeAt, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
-import { formatLong } from './calendar';
+import { formatLong, startOfDay } from './calendar';
 import { parseRoute, routeMoment, routePath, type Route } from './lib/route';
 import { useSettings, episkoposText } from './hooks/useSettings';
 import { useNow } from './hooks/useNow';
@@ -76,9 +76,9 @@ export default function App() {
 
   const minuteKey = Math.floor(now.getTime() / 60_000);
   const { ctx, service } = useMemo(
-    () => composeAt(serviceId, now, { church: settings.church, royalPsalms: settings.royalPsalms }),
+    () => composeAt(serviceId, now, { church: settings.church }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [serviceId, minuteKey, route?.date.getTime(), settings.church, settings.royalPsalms],
+    [serviceId, minuteKey, route?.date.getTime(), settings.church],
   );
   const episkopos = episkoposText(settings);
   const code = SERVICE_CODES[service.id];
@@ -115,12 +115,10 @@ export default function App() {
         .map((s, si) => ({
           s,
           si,
-          blocks: s.blocks
-            .map((b, bi) => ({ b, bi }))
-            .filter(({ b }) => !settings.variablesOnly || b.kind === 'var'),
+          blocks: s.blocks.map((b, bi) => ({ b, bi })),
         }))
         .filter((x) => x.blocks.length > 0),
-    [service, settings.variablesOnly],
+    [service],
   );
 
   // Πλοήγηση (κάτω κουμπιά): ανά ενότητα της ακολουθίας.
@@ -338,7 +336,17 @@ export default function App() {
           <Settings
             settings={settings}
             update={update}
-            now={now}
+            day={route ? route.date : startOfDay(liveNow)}
+            pinned={!!route || !!settings.testDateTime}
+            onPickDate={(date) => {
+              if (settings.testDateTime) update({ testDateTime: null });
+              navigate({ date, service: serviceId });
+              setShowSettings(false);
+            }}
+            onToday={() => {
+              update({ testDateTime: null });
+              navigate(null);
+            }}
             onClose={() => setShowSettings(false)}
             onChurch={() => {
               setShowSettings(false);

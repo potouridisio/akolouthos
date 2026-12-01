@@ -223,7 +223,7 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
           const ctx = buildDay(day, { church });
           for (const id of SERVICE_ORDER as ServiceId[]) {
             try {
-              const svc = buildService(id, ctx, { royalPsalms: true });
+              const svc = buildService(id, ctx);
               for (const p of problems(svc)) errors.push(`${day.toDateString()} ${id}: ${p}`);
             } catch (e) {
               errors.push(`${day.toDateString()} ${id}: ΣΦΑΛΜΑ ${(e as Error).message}`);

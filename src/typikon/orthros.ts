@@ -195,7 +195,7 @@ function paschalOrthros(ctx: DayContext): Service {
   };
 }
 
-export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): Service {
+export function buildOrthros(ctx: DayContext): Service {
   if (ctx.offset >= 0 && ctx.offset <= 6) return paschalOrthros(ctx);
 
   const f = ctx.feasts;
@@ -217,8 +217,8 @@ export function buildOrthros(ctx: DayContext, opts: { royalPsalms: boolean }): S
       ...trisagionPrayers(),
     ],
   });
-  // Βασιλικοί ψαλμοί: μόνο όταν το ζητά η ρύθμιση (στις ενορίες συνήθως παραλείπονται).
-  if (opts.royalPsalms) sections.push({
+  // Βασιλικοί ψαλμοί (19, 20): όπως τους τυπώνει το Ωρολόγιο στην αρχή του Όρθρου.
+  sections.push({
     id: 'vasilikoi',
     title: 'Βασιλικοί ψαλμοί (19, 20)',
     blocks: [

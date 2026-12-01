@@ -47,7 +47,7 @@ describe('Βάση Οκτωήχου (εισαγωγή)', () => {
 
 describe('Κείμενα Οκτωήχου στις ακολουθίες', () => {
   const allText = (id: 'vespers' | 'orthros', d: Date) =>
-    JSON.stringify(buildService(id, buildDay(d), { royalPsalms: false }));
+    JSON.stringify(buildService(id, buildDay(d)));
 
   it('Σάββατο εσπέρας (ήχος α΄): τα 7 αναστάσιμα και το Δογματικό', () => {
     const txt = allText('vespers', ymd(2026, 11, 29));
