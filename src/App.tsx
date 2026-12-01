@@ -29,8 +29,6 @@ interface VarTarget {
 
 const READING_LINE = 0.35;
 
-/** Ημέρες σε γενική («της Τετάρτης»). */
-const WEEKDAYS_GEN = ['Κυριακής', 'Δευτέρας', 'Τρίτης', 'Τετάρτης', 'Πέμπτης', 'Παρασκευής', 'Σαββάτου'];
 
 export default function App() {
   const [settings, update] = useSettings();
@@ -56,15 +54,6 @@ export default function App() {
   // Άλλη ημέρα από τη σημερινή (η διεύθυνση της σημερινής ημέρας μετρά ως «σήμερα»: ισχύουν το «Τώρα» κ.λπ.).
   const otherDay = !!route && liturgicalDate(serviceId, liveNow).getTime() !== route.date.getTime();
   const liveId = serviceForTime(liveNow);
-  // Εσπερινός και Απόδειπνο ανήκουν στην επόμενη (λειτουργική) ημέρα: σημείωση μέσα στο πλακίδιο.
-  const eveningNotes = useMemo(() => {
-    const of = (id: ServiceId) => {
-      const d = route ? route.date : liturgicalDate(id, now);
-      return `της ${WEEKDAYS_GEN[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
-    };
-    return { vespers: of('vespers'), compline: of('compline') };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route?.date.getTime(), Math.floor(now.getTime() / 60_000)]);
   const selectService = (id: ServiceId) => {
     if (route) navigate({ date: route.date, service: id });
     else setManual({ id, forAuto: autoId });
@@ -308,7 +297,7 @@ export default function App() {
           onFast={() => setShowFast(true)}
           onChurch={() => setShowChurch(true)}
           onSettings={() => setShowSettings(true)}
-          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} notes={eveningNotes} />}
+          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} />}
         />
 
         <div className="mx-auto max-w-3xl">

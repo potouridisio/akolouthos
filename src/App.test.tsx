@@ -71,7 +71,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     expect(container.textContent).not.toContain('{EPISKOPOS}');
   });
 
-  it('η κεφαλίδα μένει στη σημερινή ημέρα· ο Εσπερινός δείχνει τη λειτουργική του ημέρα στο πλακίδιο', () => {
+  it('η κεφαλίδα μένει στη σημερινή ημέρα· ο Εσπερινός σημειώνει τη λειτουργική του ημέρα', () => {
     // Σάββατο βράδυ: ο Εσπερινός ανήκει στην Κυριακή, αλλά η κεφαλίδα δείχνει το Σάββατο.
     localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: '2026-11-28T18:00' }));
     const { container } = render(<App />);
@@ -79,7 +79,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     expect(header).toContain('Σάββατο');
     expect(header).toContain('28 Νοεμβρίου');
     expect(header).toContain('Εσπερινός');
-    expect(header).toContain('της Κυριακής 29/11');
+    expect(container.textContent).toContain('ανήκει λειτουργικά στην επόμενη ημέρα: Κυριακή 29 Νοεμβρίου 2026');
     expect(header).toContain('Ήχος');
   });
 

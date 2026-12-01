@@ -10,8 +10,6 @@ interface Props {
   /** Η ακολουθία που τελείται τώρα· null όταν φαίνεται άλλη ημέρα. */
   current: ServiceId | null;
   onSelect: (id: ServiceId) => void;
-  /** Μικρή σημείωση κάτω από το όνομα (π.χ. «της Τετάρτης 2/12» για τον Εσπερινό: η λειτουργική ημέρα). */
-  notes?: Partial<Record<ServiceId, string>>;
 }
 
 /** Εικονίδια των ακολουθιών, με δικό τους animation στο hover (ανατολή, κλίση ποτηρίου, δύση, φεγγάρι, φλόγα). */
@@ -24,7 +22,7 @@ const ICONS: Record<ServiceId, AnimatedIcon> = {
 };
 
 /** Ένα πλακίδιο: το εικονίδιο κινείται όταν ο δείκτης περνά από όλο το πλακίδιο. */
-function ServiceTile({ id, on, now, note, onSelect }: { id: ServiceId; on: boolean; now: boolean; note?: string; onSelect: (id: ServiceId) => void }) {
+function ServiceTile({ id, on, now, onSelect }: { id: ServiceId; on: boolean; now: boolean; onSelect: (id: ServiceId) => void }) {
   const hover = useIconHover();
   const Icon = ICONS[id];
   return (
@@ -44,8 +42,6 @@ function ServiceTile({ id, on, now, note, onSelect }: { id: ServiceId; on: boole
       </span>
       <span className="flex flex-col">
         <span className={`leading-tight ${HEADING}`}>{SERVICE_NAMES[id]}</span>
-        {/* Η γραμμή της σημείωσης υπάρχει πάντα (κενή όπου δεν χρειάζεται), ώστε οι τίτλοι να στοιχίζονται σε όλα τα πλακίδια. */}
-        <span aria-hidden={!note} className="min-h-4 text-xs font-medium leading-4 text-ink-soft">{note}</span>
       </span>
     </button>
   );
@@ -55,11 +51,11 @@ function ServiceTile({ id, on, now, note, onSelect }: { id: ServiceId; on: boole
  * Πλακίδια ακολουθιών (πίνακας «Σήμερα»): εικονίδιο και όνομα. Η επιλεγμένη γεμάτη με το χρώμα έμφασης·
  * αυτή που τελείται τώρα με την ετικέτα «Τώρα».
  */
-export function ServiceTabs({ active, current, onSelect, notes = {} }: Props) {
+export function ServiceTabs({ active, current, onSelect }: Props) {
   return (
     <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="tablist">
       {SERVICE_ORDER.map((id) => (
-        <ServiceTile key={id} id={id} on={id === active} now={id === current} note={notes[id]} onSelect={onSelect} />
+        <ServiceTile key={id} id={id} on={id === active} now={id === current} onSelect={onSelect} />
       ))}
     </nav>
   );
