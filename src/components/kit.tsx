@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   BookOpen,
   CalendarDots,
@@ -273,6 +273,7 @@ export function TapTip({
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
+  const tip = useRef<HTMLSpanElement>(null);
   // Θέση (σε px, ως προς το στοιχείο) ώστε το tooltip να μένει μέσα στην οθόνη (περιθώριο 8px)· το βελάκι δείχνει το στοιχείο.
   const [pos, setPos] = useState<{ left: number; width: number; arrow: number } | null>(null);
   const place = () => {
@@ -280,12 +281,19 @@ export function TapTip({
     if (!el) return;
     const r = el.getBoundingClientRect();
     const vw = document.documentElement.clientWidth;
-    const width = Math.min(256, vw - 16);
+    const max = Math.min(256, vw - 16);
+    // Το πραγματικό πλάτος (όταν φαίνεται), αλλιώς το μέγιστο.
+    const width = Math.min(tip.current?.offsetWidth || max, max);
     const wanted = align === 'right' ? r.right - width : r.left;
     const x = Math.max(8, Math.min(wanted, vw - 8 - width));
     const anchor = align === 'right' ? r.right - 12 : r.left + Math.min(12, r.width / 2);
-    setPos({ left: x - r.left, width, arrow: Math.max(8, Math.min(anchor - x - 5, width - 18)) });
+    setPos({ left: x - r.left, width: max, arrow: Math.max(8, Math.min(anchor - x - 5, width - 18)) });
   };
+  // Στο πάτημα (κινητό): μέτρηση αφού εμφανιστεί.
+  useLayoutEffect(() => {
+    if (open) place();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   return (
     <span ref={root} onMouseEnter={place} className={cn('group/tip relative min-w-0', inline ? 'mx-1 inline-flex align-middle' : 'flex', className)}>
       <button
@@ -293,7 +301,6 @@ export function TapTip({
         aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
-          place();
           setOpen((o) => !o);
         }}
         onFocus={place}
@@ -304,6 +311,7 @@ export function TapTip({
         {children}
       </button>
       <span
+        ref={tip}
         role="tooltip"
         style={pos ? { left: pos.left, maxWidth: pos.width } : undefined}
         className={cn(

@@ -69,7 +69,7 @@ export function VariableBlock({
                 {labelled ? (
                   <>
                     <span
-                      className={`mb-2 block ${SUBHEADING} text-brand ${i > 0 ? "fade-divider mt-6 pt-4" : "mt-1"}`}
+                      className={`mb-2 block ${SUBHEADING} text-brand ${i > 0 ? "fade-divider-inset mt-6 pt-4" : "mt-1"}`}
                     >
                       <WithAbbreviations text={labelled[1] ?? ""} />
                     </span>

@@ -288,17 +288,40 @@
   }
 }
 
-/* Διαχωριστικό μέσα στα κείμενα (πάνω από υπότιτλους): λεπτή γραμμή που σβήνει στις άκρες, όπως της μπάρας ανάγνωσης. */
+/* Διαχωριστικό μέσα στα κείμενα (πάνω από υπότιτλους): ίδιο πλάτος με τη μπάρα ανάγνωσης, ώστε το σβήσιμο να γίνεται
+   έξω από τη στήλη των κειμένων· στο κινητό ως τις άκρες της οθόνης, με μικρότερο σβήσιμο. */
 .fade-divider {
   position: relative;
 }
 .fade-divider::before {
   content: '';
   position: absolute;
-  inset-inline: 0;
+  inset-inline: -1rem;
   top: 0;
   height: 1px;
   background: var(--line);
-  mask-image: linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent);
+  mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
+}
+@media (min-width: 40rem) {
+  .fade-divider::before {
+    inset-inline: -7rem;
+    mask-image: linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent);
+  }
+}
+
+/* Το ίδιο μέσα σε πλαίσιο (μεταβλητά κείμενα): η γραμμή μένει μέσα στο πλαίσιο και σβήνει στις άκρες του. */
+.fade-divider-inset {
+  position: relative;
+}
+.fade-divider-inset::before {
+  content: '';
+  position: absolute;
+  inset-inline: -1rem;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+  mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
 }
