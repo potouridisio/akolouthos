@@ -44,7 +44,8 @@ function ServiceTile({ id, on, now, note, onSelect }: { id: ServiceId; on: boole
       </span>
       <span className="flex flex-col">
         <span className={`leading-tight ${HEADING}`}>{SERVICE_NAMES[id]}</span>
-        {note && <span className="text-xs font-medium text-ink-soft">{note}</span>}
+        {/* Η γραμμή της σημείωσης υπάρχει πάντα (κενή όπου δεν χρειάζεται), ώστε οι τίτλοι να στοιχίζονται σε όλα τα πλακίδια. */}
+        <span aria-hidden={!note} className="min-h-4 text-xs font-medium leading-4 text-ink-soft">{note}</span>
       </span>
     </button>
   );
