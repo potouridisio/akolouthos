@@ -66,7 +66,7 @@ export default function App() {
 
   // Τίτλος καρτέλας: η ακολουθία και η ημέρα όταν η διεύθυνση δείχνει συγκεκριμένη ημέρα.
   useEffect(() => {
-    document.title = route ? `${SERVICE_NAMES[serviceId]} · ${formatLong(route.date)} | Ακόλουθος` : 'Ακόλουθος · Οι ορθόδοξες ακολουθίες της ημέρας';
+    document.title = route ? `${SERVICE_NAMES[serviceId]} · ${formatLong(route.date)} | Ακόλουθος` : 'Ακόλουθος · Όρθρος, Θεία Λειτουργία, Εσπερινός και νηστεία σήμερα';
   }, [route, serviceId]);
 
   const [showSettings, setShowSettings] = useState(false);
