@@ -29,19 +29,6 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
   const [pickDate, setPickDate] = useState(false);
   return (
     <Modal title="Ρυθμίσεις" onClose={onClose} size="narrow">
-      <Card title="Ναός">
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={onChurch} className="min-w-0 flex-1 justify-start bg-card font-normal">
-            <IconChurch className="text-muted-foreground" />
-            <span className="truncate">{settings.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</span>
-          </Button>
-          <Button onClick={onChurch} className="flex-none">
-            {settings.church ? 'Αλλαγή' : 'Επιλογή'}
-          </Button>
-        </div>
-        <Hint>Ο ναός ορίζει το απολυτίκιο και το κοντάκιο του Ναού και την εορτή του.</Hint>
-      </Card>
-
       <Card title="Ημερομηνία">
         {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
         <div className="flex gap-2">
@@ -79,6 +66,41 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         </Hint>
       </Card>
 
+      <Card title="Ναός">
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={onChurch} className="min-w-0 flex-1 justify-start bg-card font-normal">
+            <IconChurch className="text-muted-foreground" />
+            <span className="truncate">{settings.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</span>
+          </Button>
+          <Button onClick={onChurch} className="flex-none">
+            {settings.church ? 'Αλλαγή' : 'Επιλογή'}
+          </Button>
+        </div>
+        <Hint>Ο ναός ορίζει το απολυτίκιο και το κοντάκιο του Ναού και την εορτή του.</Hint>
+      </Card>
+
+      <Card title="Επίσκοπος (στις δεήσεις)">
+        <div className="grid grid-cols-2 gap-2">
+          <FieldLabel label="Τίτλος">
+            <Choice<EpiskoposTitle>
+              value={settings.episkoposTitle}
+              onChange={(episkoposTitle) => update({ episkoposTitle })}
+              options={(['Αρχιεπισκόπου', 'Μητροπολίτου', 'Επισκόπου'] as const).map((t) => ({ value: t, label: t }))}
+            />
+          </FieldLabel>
+          <FieldLabel label="Όνομα (γενική)">
+            <Input
+              type="text"
+              className="bg-card"
+              placeholder="π.χ. Ιερωνύμου"
+              value={settings.episkoposName}
+              onChange={(e) => update({ episkoposName: e.target.value })}
+            />
+          </FieldLabel>
+        </div>
+        <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
+      </Card>
+
       <Card title="Ανάγνωση">
         <FieldLabel label={`Μέγεθος γραμμάτων · ${Math.round(settings.fontScale * 100)}%`}>
           <Slider
@@ -102,28 +124,6 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
             ]}
           />
         </FieldLabel>
-      </Card>
-
-      <Card title="Επίσκοπος (στις δεήσεις)">
-        <div className="grid grid-cols-2 gap-2">
-          <FieldLabel label="Τίτλος">
-            <Choice<EpiskoposTitle>
-              value={settings.episkoposTitle}
-              onChange={(episkoposTitle) => update({ episkoposTitle })}
-              options={(['Αρχιεπισκόπου', 'Μητροπολίτου', 'Επισκόπου'] as const).map((t) => ({ value: t, label: t }))}
-            />
-          </FieldLabel>
-          <FieldLabel label="Όνομα (γενική)">
-            <Input
-              type="text"
-              className="bg-card"
-              placeholder="π.χ. Ιερωνύμου"
-              value={settings.episkoposName}
-              onChange={(e) => update({ episkoposName: e.target.value })}
-            />
-          </FieldLabel>
-        </div>
-        <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
       </Card>
     </Modal>
   );
