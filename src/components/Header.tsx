@@ -64,7 +64,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
   const fastToday = fastFor(startOfDay(now));
   const [fastPeriod, fastLevel] = fastToday.label.includes(' · ') ? fastToday.label.split(' · ') : [null, fastToday.label];
   return (
-    <header data-part="header">
+    <header data-part="header" className="print:hidden">
       {/* Γραμμή εφαρμογής σε όλο το πλάτος: λογότυπο και ρυθμίσεις (κυλά μαζί με τη σελίδα). */}
       <div className="border-b border-line bg-card">
         <div className="flex h-[calc(4rem+env(safe-area-inset-top,0px))] items-center justify-between gap-4 px-4 pt-[env(safe-area-inset-top,0px)] sm:px-6">

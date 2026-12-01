@@ -66,7 +66,7 @@ export function servicePage(date: Date, id: ServiceId): Page {
   const apol = service.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && /^Απολυτίκιο/.test(b.label) && b.text);
   const title = `${name} · ${day}${memory ? ` · ${truncate(memory, 70)}` : ''}`;
   const description = truncate(
-    `${name} ${day}${when}: τα κείμενα της ακολουθίας, όπως ψάλλονται στον ναό.${memory ? ` ${memory}.` : ''}${
+    `${name} ${day}${when}: τα κείμενα της ακολουθίας, όπως ψάλλονται στον ναό, και σε PDF.${memory ? ` ${memory}.` : ''}${
       apol && apol.kind === 'var' ? ` ${apol.label}: ${apol.text}` : ''
     }`,
     300,

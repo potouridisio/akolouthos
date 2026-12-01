@@ -325,3 +325,34 @@
   mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
 }
+
+/* Εκτύπωση / PDF: μόνο το κείμενο της ακολουθίας, σε λευκό χαρτί, χωρίς κύλιση που να κόβει τις σελίδες. */
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  [data-slot='scroll-area'],
+  [data-slot='scroll-area-viewport'] {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .fixed,
+  [role='tooltip'],
+  [data-part='var-ref'] button {
+    display: none !important;
+  }
+  [data-part='var'],
+  [data-part='piece'],
+  [data-part='rubric'] {
+    break-inside: avoid;
+  }
+  h2,
+  [data-part='section'] h2 {
+    break-after: avoid;
+  }
+}

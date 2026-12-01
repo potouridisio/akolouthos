@@ -16,9 +16,9 @@ import { FastCalendar } from './components/FastCalendar';
 import { Footer } from './components/Footer';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { HEADING, IconBook, IconButton, IconSettings, NOTE, TapTip } from './components/kit';
+import { HEADING, IconBook, IconButton, IconPdf, IconSettings, MOTION, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
-import { TooltipProvider } from './components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
 interface VarTarget {
@@ -103,6 +103,13 @@ export default function App() {
     [heroDate.getTime(), settings.church],
   );
   const episkopos = episkoposText(settings);
+  // PDF: τίτλος σελίδας = όνομα αρχείου («Όρθρος · Τρίτη 1 Δεκεμβρίου 2026»), μετά η εκτύπωση του browser.
+  const printPdf = () => {
+    const before = document.title;
+    document.title = `${service.title} · ${formatLong(ctx.date)}`;
+    window.addEventListener('afterprint', () => (document.title = before), { once: true });
+    window.print();
+  };
   const code = SERVICE_CODES[service.id];
 
   // Αυτόματος ναός: ο κοντινότερος, σε κάθε άνοιγμα (μέχρι να διαλέξει κάποιος ναό με το χέρι).
@@ -343,7 +350,7 @@ export default function App() {
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
         {/* Χαμηλή μπάρα 96px (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 12 + chips 32 + 16. Ορατά κενά ~16–17px παντού. */}
-        <div className="sticky top-0 z-10 px-4 pb-4 pt-3">
+        <div className="sticky top-0 z-10 px-4 pb-4 pt-3 print:hidden">
           {/* Φόντο με τη λεπτή γραμμή από κάτω: στο κινητό σε όλο το πλάτος· σε μεγάλη οθόνη λίγο φαρδύτερο από τη στήλη και σβήνει στις άκρες (.reading-fade). */}
           <div
             aria-hidden="true"
@@ -376,6 +383,22 @@ export default function App() {
               <IconBook className={`size-4 flex-none ${NOTE}`} />
               <span className={`min-w-0 truncate ${NOTE} text-sm leading-6`}>{nav.book || service.fixedBook}</span>
             </TapTip>
+            {/* PDF: η εκτύπωση του browser («Αποθήκευση ως PDF»)· όνομα αρχείου από τον τίτλο της σελίδας. */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Λήψη PDF"
+                  onClick={printPdf}
+                  className={`-my-2 flex size-8 flex-none cursor-pointer items-center justify-center rounded-lg text-ink-soft hover:bg-paper-2 hover:text-brand ${MOTION}`}
+                >
+                  <IconPdf className="size-5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={8} className="px-3 py-2">
+                Λήψη PDF
+              </TooltipContent>
+            </Tooltip>
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
@@ -384,7 +407,15 @@ export default function App() {
           />
         </div>
 
-        <main className="px-4 pb-6 pt-6 text-base leading-7">
+        <main className="px-4 pb-6 pt-6 text-base leading-7 print:p-0">
+          {/* Μόνο στην εκτύπωση/PDF: η ακολουθία, η ημέρα και η μνήμη. */}
+          <div className="mb-6 hidden print:block">
+            <h1 className="font-display text-2xl font-bold">{service.title}</h1>
+            <p className="text-sm">
+              {formatLong(ctx.date)}
+              {ctx.commemorations.length > 0 && ` · ${ctx.commemorations.join(' · ')}`}
+            </p>
+          </div>
           {service.notes.map((n) => (
             <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">
               {n}
