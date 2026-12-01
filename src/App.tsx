@@ -432,7 +432,7 @@ export default function App() {
               onClick={() => void downloadPdf()}
               disabled={pdfBusy}
               tabIndex={showFloatingSettings ? 0 : -1}
-              className={`shadow-lg disabled:opacity-100 ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              className={`shadow-lg disabled:opacity-100 dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
             >
               {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
               Λήψη σε PDF
@@ -441,7 +441,7 @@ export default function App() {
               onClick={() => setShowSettings(true)}
               aria-label="Ρυθμίσεις"
               tabIndex={showFloatingSettings ? 0 : -1}
-              className={`shadow-lg ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
             >
               <IconSettings />
             </IconButton>
