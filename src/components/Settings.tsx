@@ -13,8 +13,10 @@ import { episkoposText } from '../hooks/useSettings';
 /** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
 const TAB =
   'h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand';
-/** Περιεχόμενο καρτέλας: στο ίδιο κελί με την άλλη, αόρατο όταν δεν είναι ενεργό (σταθερό ύψος). */
-const PANEL = 'col-start-1 row-start-1 flex flex-col gap-4 outline-none data-[state=inactive]:invisible';
+/** Περιεχόμενο καρτέλας: στο ίδιο κελί με την άλλη, αόρατο όταν δεν είναι ενεργό (σταθερό ύψος).
+    Χωρίς transitions στην ανενεργή: το transition-all των κουμπιών θα καθυστερούσε το κρύψιμο (visibility). */
+const PANEL =
+  'col-start-1 row-start-1 flex flex-col gap-4 outline-none data-[state=inactive]:invisible data-[state=inactive]:[&_*]:transition-none';
 
 /** Μεγέθη γραμμάτων (%): όσα επιτρέπει η εφαρμογή (85–150). */
 const FONT_SIZES = [85, 90, 95, 100, 105, 110, 120, 130, 140, 150];
@@ -37,12 +39,12 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
   const [pickDate, setPickDate] = useState(false);
   return (
     <Modal title="Ρυθμίσεις" onClose={onClose} size="narrow">
-      {/* Δύο καρτέλες: «Γενικά» (ημέρα, ναός, επίσκοπος) και «Ανάγνωση» (εμφάνιση, οδηγίες).
+      {/* Δύο καρτέλες: «Περιεχόμενο» (ημέρα, ναός, επίσκοπος) και «Ανάγνωση» (εμφάνιση, οδηγίες).
           Και οι δύο μένουν στη σελίδα (η ανενεργή αόρατη, στο ίδιο κελί): το παράθυρο δεν αλλάζει ύψος. */}
       <Tabs.Root defaultValue="general">
       <Tabs.List aria-label="Ρυθμίσεις" className="mb-4 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1">
         <Tabs.Trigger value="general" className={`${TAB} ${FOCUS}`}>
-          Γενικά
+          Περιεχόμενο
         </Tabs.Trigger>
         <Tabs.Trigger value="reading" className={`${TAB} ${FOCUS}`}>
           Ανάγνωση
