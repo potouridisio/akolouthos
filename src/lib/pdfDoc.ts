@@ -163,16 +163,29 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     y += h + 10;
   };
 
-  /** Οδηγία για τους πιστούς: κεντραρισμένη, όρθια γράμματα σε petrol, χωρίς πλαίσιο, ανοιχτό petrol, με κενό πάνω-κάτω (όπως στην εφαρμογή). */
+  /** Χρώμα των γραμμών γύρω από τις οδηγίες (gold-line της εφαρμογής). */
+  const TIP_LINE = '#c3d6d8';
+  /** Οδηγία για τους πιστούς: κεντραρισμένη ανάμεσα σε γραμμές που σβήνουν, όρθια γράμματα σε petrol, χωρίς πλαίσιο, ανοιχτό petrol, με κενό πάνω-κάτω (όπως στην εφαρμογή). */
   const tipLine = (t: string) => {
     // Ισορροπημένες γραμμές (όπως το text-wrap: balance): όσες χρειάζονται, με περίπου ίσο πλάτος.
     const full = doc.font('Inter-Bold').fontSize(9.5).widthOfString(t);
-    const max = Math.min(W - 80, 340);
+    const max = Math.min(W - 120, 300);
     const tw = full <= max ? full + 1 : Math.min(max, full / Math.ceil(full / max) + 24);
     const h = height(t, 'Inter-Bold', 9.5, tw);
     ensure(h + 36);
     y += 18;
-    doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(t, PAGE.m + (W - tw) / 2, y, { width: tw, lineGap: GAP, align: 'center' });
+    const tx = PAGE.m + (W - tw) / 2;
+    // Δύο λεπτές γραμμές στη μέση του ύψους, που σβήνουν προς τις άκρες (όπως στην εφαρμογή).
+    const mid = y + h / 2 - 0.4;
+    const side = (x0: number, x1: number, fadeAtStart: boolean) => {
+      if (x1 - x0 < 12) return;
+      const g = doc.linearGradient(x0, 0, x1, 0);
+      g.stop(0, TIP_LINE, fadeAtStart ? 0 : 1).stop(1, TIP_LINE, fadeAtStart ? 1 : 0);
+      doc.save().rect(x0, mid, x1 - x0, 0.75).fill(g).restore();
+    };
+    side(PAGE.m, tx - 12, true);
+    side(tx + tw + 12, PAGE.m + W, false);
+    doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(t, tx, y, { width: tw, lineGap: GAP, align: 'left' });
     y += h + 18;
   };
 
