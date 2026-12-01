@@ -177,7 +177,7 @@ export function Hint({ children }: { children: ReactNode }) {
 export function FieldLabel({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <span className="font-display text-sm font-medium text-ink-soft">{label}</span>
       {children}
     </div>
   );

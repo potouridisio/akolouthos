@@ -316,17 +316,19 @@ export default function App() {
         <div className="mx-auto max-w-3xl">
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
-        <div className="sticky top-0 z-10 px-4 py-4">
+        {/* Ορατά ίσα κενά (~20px): πάνω λιγότερο padding, γιατί η γραμμή του τίτλου έχει δικό της κενό πάνω από τα γράμματα. */}
+        <div className="sticky top-0 z-10 px-4 pb-5 pt-3">
           {/* Φόντο σε όλο το πλάτος της οθόνης (όπως η γραμμή εφαρμογής), με λεπτή γραμμή από κάτω. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-line bg-card/90 backdrop-blur-xl" />
           <div className="mb-3 flex items-center gap-4">
             {/* Ακολουθία και μνήμη: ανοίγουν την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
             <button type="button" onClick={() => setShowDay(true)} aria-label="Η ημέρα" className="flex min-w-0 flex-1 flex-col justify-center text-left">
-              <p className="truncate text-base font-bold leading-tight">
-                <span className="font-display text-lg">{service.title}</span>
-                <span className="ml-2 text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
+              {/* Τίτλος και βιβλίο στην ίδια γραμμή βάσης (baseline), χωρίς επιπλέον ύψος γραμμής. */}
+              <p className="flex min-w-0 items-baseline gap-2 leading-none">
+                <span className="truncate font-display text-lg font-bold">{service.title}</span>
+                <span className="flex-none text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
               </p>
-              <p className="truncate text-xs font-medium text-ink-soft">{ctx.commemorations.join(' · ')}</p>
+              <p className="mt-1 truncate text-xs font-medium leading-4 text-ink-soft">{ctx.commemorations.join(' · ')}</p>
             </button>
           </div>
           <SectionChips

@@ -31,7 +31,7 @@ function Fact({ icon: Icon, caption, children, onClick, part }: { icon: LucideIc
     <>
       <Icon className="mt-1 size-4 flex-none text-brand" strokeWidth={1.75} aria-hidden="true" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 break-words hyphens-auto">
-        <span className="font-display text-base font-semibold leading-snug text-ink-soft">{caption}</span>
+        <span className="font-display text-sm font-medium leading-snug text-ink-soft">{caption}</span>
         <span className="text-sm font-semibold leading-snug text-ink">{children}</span>
       </span>
     </>
