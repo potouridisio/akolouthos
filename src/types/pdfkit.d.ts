@@ -1,5 +1,5 @@
-// Το standalone build του PDFKit για browser (χωρίς τύπους): ο κώδικας το χειρίζεται ως any (βλ. pdfDoc.ts).
-declare module 'pdfkit/js/pdfkit.standalone' {
+// PDFKit (browser build μέσω του πεδίου exports): ο κώδικας το χειρίζεται ως any (βλ. pdfDoc.ts).
+declare module 'pdfkit' {
   const PDFDocument: any;
   export default PDFDocument;
 }

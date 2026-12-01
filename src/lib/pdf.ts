@@ -1,6 +1,6 @@
 // PDF μιας ακολουθίας, φτιαγμένο από την εφαρμογή με PDFKit (όχι εκτύπωση του browser), με την εμφάνιση της σελίδας.
 // Φορτώνεται μόνο όταν ζητηθεί (import()), ώστε να μη βαραίνει την εφαρμογή.
-import PDFDocument from 'pdfkit/js/pdfkit.standalone';
+import PDFDocument from 'pdfkit';
 import interRegular from '@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf?url';
 import interItalic from '@expo-google-fonts/inter/400Regular_Italic/Inter_400Regular_Italic.ttf?url';
 import interSemi from '@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf?url';
