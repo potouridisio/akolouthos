@@ -4,11 +4,11 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath } from 'node:url';
 
-// Σχετικό base ('./'): δουλεύει από οποιονδήποτε φάκελο (GitHub Pages, δικό σας domain, Capacitor).
-// Προαιρετικά BASE_PATH για απόλυτη διαδρομή.
-const base = process.env.BASE_PATH ?? './';
+// Απόλυτο base ('/'): η εφαρμογή ζει στη ρίζα του akolouthos.gr και έχει σελίδες σε υποφακέλους (/2026-11-09/orthros/).
+// Για άλλη φιλοξενία (υποφάκελος, Capacitor): BASE_PATH (π.χ. './').
+const base = process.env.BASE_PATH ?? '/';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   base,
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // Τα λειτουργικά κείμενα είναι μέρος του κώδικα· το μέγεθος είναι αναμενόμενο.
@@ -16,6 +16,8 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    // Στο build των στατικών σελίδων (SSR) δεν χρειάζεται service worker.
+    !isSsrBuild &&
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
@@ -42,6 +44,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Οι στατικές σελίδες ανά ημέρα είναι για τις μηχανές αναζήτησης· η εφαρμογή χωρίς σύνδεση δεν τις χρειάζεται.
+        globIgnores: ['**/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/**', '404.html', 'og-image.png'],
         // Τα λειτουργικά κείμενα (δική μας βάση) είναι μέσα στο bundle: να αποθηκεύονται για χρήση χωρίς δίκτυο.
         maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,
         navigateFallback: 'index.html',
@@ -49,4 +53,4 @@ export default defineConfig({
       },
     }),
   ],
-});
+}));

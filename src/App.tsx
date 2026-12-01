@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Block, Church, ServiceId } from './data/types';
-import { composeAt, serviceForTime, SERVICE_CODES } from './typikon';
+import { composeAt, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
+import { formatLong } from './calendar';
+import { parseRoute, routeMoment, routePath, type Route } from './lib/route';
 import { useSettings, episkoposText } from './hooks/useSettings';
 import { useNow } from './hooks/useNow';
 import { useNearestChurch } from './hooks/useNearestChurch';
@@ -30,10 +32,34 @@ const READING_LINE = 0.35;
 
 export default function App() {
   const [settings, update] = useSettings();
-  const now = useNow(settings.testDateTime);
+  // Διεύθυνση ημέρας/ακολουθίας («/2026-11-09/orthros/»): δείχνει εκείνη την ακολουθία, χωρίς να αλλάζει τις ρυθμίσεις.
+  const [route, setRoute] = useState<Route | null>(() => parseRoute(window.location.pathname));
+  useEffect(() => {
+    const onPop = () => setRoute(parseRoute(window.location.pathname));
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const navigate = useCallback((next: Route | null) => {
+    const path = next ? routePath(next.date, next.service) : '/';
+    if (window.location.pathname !== path) window.history.pushState(null, '', path + window.location.search);
+    setRoute(next);
+  }, []);
+
+  const liveNow = useNow(settings.testDateTime);
+  const routeService: ServiceId | null = route ? (route.service ?? 'orthros') : null;
+  const now = route && routeService ? routeMoment(route.date, routeService) : liveNow;
   const autoId = serviceForTime(now);
   const [manual, setManual] = useState<{ id: ServiceId; forAuto: ServiceId } | null>(null);
-  const serviceId = manual && manual.forAuto === autoId ? manual.id : autoId;
+  const serviceId = routeService ?? (manual && manual.forAuto === autoId ? manual.id : autoId);
+  const selectService = (id: ServiceId) => {
+    if (route) navigate({ date: route.date, service: id });
+    else setManual({ id, forAuto: autoId });
+  };
+
+  // Τίτλος καρτέλας: η ακολουθία και η ημέρα όταν η διεύθυνση δείχνει συγκεκριμένη ημέρα.
+  useEffect(() => {
+    document.title = route ? `${SERVICE_NAMES[serviceId]} · ${formatLong(route.date)} | Ακόλουθος` : 'Ακόλουθος · Οι ορθόδοξες ακολουθίες της ημέρας';
+  }, [route, serviceId]);
 
   const [showSettings, setShowSettings] = useState(false);
   const [showChurch, setShowChurch] = useState(false);
@@ -52,7 +78,7 @@ export default function App() {
   const { ctx, service } = useMemo(
     () => composeAt(serviceId, now, { church: settings.church, royalPsalms: settings.royalPsalms }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [serviceId, minuteKey, settings.church, settings.royalPsalms],
+    [serviceId, minuteKey, route?.date.getTime(), settings.church, settings.royalPsalms],
   );
   const episkopos = episkoposText(settings);
   const code = SERVICE_CODES[service.id];
@@ -229,9 +255,11 @@ export default function App() {
           service={service}
           ctx={ctx}
           now={now}
-          testMode={!!settings.testDateTime}
+          testMode={!route && !!settings.testDateTime}
+          pinned={!!route}
+          onToday={() => navigate(null)}
           onFast={() => setShowFast(true)}
-          tiles={<ServiceTabs active={serviceId} current={autoId} onSelect={(id) => setManual({ id, forAuto: autoId })} />}
+          tiles={<ServiceTabs active={serviceId} current={route ? serviceId : autoId} onSelect={selectService} />}
         />
 
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}

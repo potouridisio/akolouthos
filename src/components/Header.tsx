@@ -11,6 +11,10 @@ interface Props {
   ctx: DayContext;
   now: Date;
   testMode: boolean;
+  /** Η διεύθυνση δείχνει συγκεκριμένη ημέρα (όχι το τώρα). */
+  pinned?: boolean;
+  /** Επιστροφή στη σημερινή ακολουθία. */
+  onToday?: () => void;
   /** Τα πλακίδια των ακολουθιών. */
   tiles: ReactNode;
   /** Ανοίγει το ημερολόγιο νηστείας. */
@@ -21,7 +25,7 @@ interface Props {
  * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία) και οι ακολουθίες της ως πλακίδια.
  * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
  */
-export function Header({ service, ctx, now, testMode, tiles, onFast }: Props) {
+export function Header({ service, ctx, now, testMode, pinned = false, onToday, tiles, onFast }: Props) {
   const evening = service.id === 'vespers' || service.id === 'compline';
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const fastToday = fastFor(startOfDay(now));
@@ -36,6 +40,11 @@ export function Header({ service, ctx, now, testMode, tiles, onFast }: Props) {
       <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-brand">
         {weekdayName(now)}
         {testMode && <span className="ml-2 rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal">δοκιμή</span>}
+        {pinned && (
+          <button type="button" data-part="today" onClick={onToday} className="ml-2 cursor-pointer rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal hover:underline">
+            Μετάβαση στο σήμερα
+          </button>
+        )}
       </p>
       <h1 className="mt-0.5 font-serif text-4xl font-bold leading-tight">{dayMonth(now)}</h1>
       <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>
@@ -49,7 +58,7 @@ export function Header({ service, ctx, now, testMode, tiles, onFast }: Props) {
         <span className="mx-2 text-line">|</span>
         {/* Με πάτημα: ημερολόγιο νηστείας. */}
         <button type="button" data-part="fast" onClick={onFast} className="cursor-pointer text-left underline decoration-line decoration-dotted underline-offset-4 hover:text-ink">
-          {testMode ? `Νηστεία ${WEEKDAYS_SHORT[now.getDay()]} ${now.getDate()}/${now.getMonth() + 1}` : 'Σήμερα'}: {fastToday.label}
+          {testMode || pinned ? `Νηστεία ${WEEKDAYS_SHORT[now.getDay()]} ${now.getDate()}/${now.getMonth() + 1}` : 'Σήμερα'}: {fastToday.label}
         </button>
         <span className="mx-2 text-line">|</span>
         {ctx.lection}

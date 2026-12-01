@@ -31,9 +31,9 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Ακόλουθος" />
-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <script type="application/ld+json">
       {
@@ -50,12 +50,20 @@
         "image": "https://akolouthos.gr/og-image.png"
       }
     </script>
+    <style>
+      /* Στατικό περιεχόμενο (μέχρι να φορτώσει η εφαρμογή). */
+      .ssr { max-width: 42rem; margin: 0 auto; padding: 2rem 1rem; font-family: system-ui, sans-serif; color: #2a2016; background: #f7f2e8; line-height: 1.55; }
+      .ssr h1, .ssr h2 { font-family: Georgia, serif; color: #8c5a12; }
+      .ssr h3 { font-size: 1rem; margin: 1.2em 0 .3em; color: #8c5a12; }
+      .ssr a { color: #8c5a12; }
+      .ssr nav { margin: .5rem 0; }
+    </style>
   </head>
   <body>
     <!-- Περιεχόμενο για μηχανές αναζήτησης και για όσους δεν έχουν JavaScript· η εφαρμογή το αντικαθιστά. -->
-    <div id="root">
-      <main style="max-width: 40rem; margin: 0 auto; padding: 3rem 1rem; font-family: system-ui, sans-serif; color: #2a2016; background: #f7f2e8; line-height: 1.5">
-        <h1 style="font-family: Georgia, serif; color: #8c5a12">Ακόλουθος</h1>
+    <div id="root"><!--ssr-->
+      <main class="ssr">
+        <h1>Ακόλουθος</h1>
         <p>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στον ναό.</p>
         <p>
           Ο Ακόλουθος δείχνει, για κάθε ημέρα του έτους, τα κείμενα του Εσπερινού, του Όρθρου, της Θείας Λειτουργίας, του
@@ -63,9 +71,9 @@
           Ευαγγέλιο), από το Μηναίο, το Τριώδιο, το Πεντηκοστάριο και την Οκτώηχο, κατά το Τυπικό. Δείχνει επίσης τη νηστεία
           κάθε ημέρας και το εορτολόγιο. Λειτουργεί και χωρίς σύνδεση στο διαδίκτυο.
         </p>
-        <noscript><p><strong>Για να χρησιμοποιήσετε την εφαρμογή, ενεργοποιήστε τη JavaScript.</strong></p></noscript>
       </main>
-    </div>
-    <script type="module" src="./src/main.tsx"></script>
+    <!--/ssr--></div>
+    <noscript><p class="ssr"><strong>Για να χρησιμοποιήσετε την εφαρμογή, ενεργοποιήστε τη JavaScript.</strong></p></noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
