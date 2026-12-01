@@ -176,7 +176,9 @@ export const SECTION_TITLE = 'font-display text-sm font-semibold text-ink';
 export const LABEL = 'font-display text-sm font-medium text-ink-soft';
 export const VALUE = 'text-sm font-semibold text-ink';
 export const NOTE = 'text-xs text-ink-soft';
-export const BADGE = 'rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-semibold text-gold';
+export const BADGE = 'rounded-lg bg-paper-2 px-2 py-0.5 text-xs font-semibold text-ink-soft';
+/** Ετικέτα μεταβλητού κειμένου («Απολυτίκιο», «Κοντάκιο»): το χρυσό σημαίνει πάντα «μεταβλητό». */
+export const VAR_BADGE = 'rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-semibold text-gold';
 
 /** Κάρτα ομάδας (ρυθμίσεις, ναός): ίδιο padding και κενά παντού. */
 

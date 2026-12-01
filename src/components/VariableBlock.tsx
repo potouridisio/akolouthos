@@ -1,7 +1,7 @@
 import { ROLE_LABELS, type VariableBlock as VB } from "../data/types";
 import { refText } from "../lib/format";
 import { CodeTag, RoleTag } from "./Tags";
-import { BADGE, IconBook, MOTION, NOTE } from "./kit";
+import { IconBook, MOTION, NOTE, VAR_BADGE } from "./kit";
 
 interface Props {
   block: VB;
@@ -35,7 +35,7 @@ export function VariableBlock({
     >
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-2 font-sans">
         {checkMode && <CodeTag code={code} />}
-        <span className={BADGE}>
+        <span className={VAR_BADGE}>
           {block.label}
         </span>
         {block.tone && (
