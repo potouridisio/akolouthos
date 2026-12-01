@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentProps, type ReactNode } from 'react';
+import { useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   BookOpen,
   CalendarDots,
@@ -272,15 +272,31 @@ export function TapTip({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLSpanElement>(null);
+  // Θέση (σε px, ως προς το στοιχείο) ώστε το tooltip να μένει μέσα στην οθόνη (περιθώριο 8px)· το βελάκι δείχνει το στοιχείο.
+  const [pos, setPos] = useState<{ left: number; width: number; arrow: number } | null>(null);
+  const place = () => {
+    const el = root.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const width = Math.min(256, vw - 16);
+    const wanted = align === 'right' ? r.right - width : r.left;
+    const x = Math.max(8, Math.min(wanted, vw - 8 - width));
+    const anchor = align === 'right' ? r.right - 12 : r.left + Math.min(12, r.width / 2);
+    setPos({ left: x - r.left, width, arrow: Math.max(8, Math.min(anchor - x - 5, width - 18)) });
+  };
   return (
-    <span className={cn('group/tip relative min-w-0', inline ? 'mx-1 inline-flex align-middle' : 'flex', className)}>
+    <span ref={root} onMouseEnter={place} className={cn('group/tip relative min-w-0', inline ? 'mx-1 inline-flex align-middle' : 'flex', className)}>
       <button
         type="button"
         aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
+          place();
           setOpen((o) => !o);
         }}
+        onFocus={place}
         onBlur={() => setOpen(false)}
         // Κείμενο: ο δακτύλιος εστίασης με μικρό κενό από τα γράμματα (offset 2px).
         className={`flex w-full min-w-0 cursor-default items-center gap-2 rounded-sm text-left ${FOCUS} focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
@@ -289,17 +305,23 @@ export function TapTip({
       </button>
       <span
         role="tooltip"
+        style={pos ? { left: pos.left, maxWidth: pos.width } : undefined}
         className={cn(
           // Ίδια εμφάνιση παντού: δεν κληρονομεί πλάγια/έντονα/μέγεθος από το κείμενο γύρω (π.χ. τα τυπικά).
           'pointer-events-none absolute top-full z-30 mt-2 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md group-hover/tip:flex',
           open ? 'flex' : 'hidden',
-          align === 'right' ? 'right-0' : 'left-0',
+          !pos && (align === 'right' ? 'right-0' : 'left-0'),
         )}
       >
         <span className="font-semibold">{title}</span>
         <span className="opacity-80">{text}</span>
-        <span aria-hidden="true" className={cn('absolute bottom-full size-2.5 translate-y-1/2 rotate-45 rounded-xs bg-foreground', align === 'right' ? 'right-2' : 'left-2')} />
+        <span
+          aria-hidden="true"
+          style={pos ? { left: pos.arrow } : undefined}
+          className={cn('absolute bottom-full size-2.5 translate-y-1/2 rotate-45 rounded-xs bg-foreground', !pos && (align === 'right' ? 'right-2' : 'left-2'))}
+        />
       </span>
     </span>
   );
 }
+
