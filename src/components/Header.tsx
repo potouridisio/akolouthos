@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { CalendarDays, Church, Music, UtensilsCrossed, type LucideIcon } from 'lucide-react';
-import { IconButton, IconSliders, Logo, MOTION } from './kit';
+import { Button, IconButton, IconSliders, Logo, MOTION } from './kit';
 import { dayMonth, eothinonName, fastFor, formatLong, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
 import type { Service } from '../data/types';
@@ -75,21 +75,26 @@ export function Header({ service, ctx, now, testMode, pinned = false, onToday, t
 
       {/* Η ημέρα και οι ακολουθίες: ζώνη σε όλο το πλάτος, με το περιεχόμενο στη στήλη των κειμένων. */}
       <div className="border-b border-line bg-paper-2">
-      <div className="mx-auto max-w-3xl px-4 pb-6 pt-6">
-      <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-brand">
-        {weekdayName(now)}
-        {testMode && <span className="rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal">δοκιμή</span>}
+      {/* Ίδιο κενό πάνω και κάτω (32px)· ανάμεσα στα μέρη πολλαπλάσια του 8. */}
+      <div className="mx-auto max-w-3xl px-4 py-8">
+      {/* Επικεφαλίδα: η ημέρα σε μία γραμμή («Τρίτη 1 Δεκεμβρίου»), από κάτω οι μνήμες· δεξιά η επιστροφή στο σήμερα. */}
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="font-serif text-3xl font-bold leading-tight sm:text-4xl">
+            <span className="text-brand">{weekdayName(now)}</span> <span className="whitespace-nowrap">{dayMonth(now)}</span>
+          </h1>
+          {ctx.commemorations.length > 0 && <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>}
+        </div>
+        {testMode && <span className="mt-2 flex-none rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-semibold text-brand">δοκιμή</span>}
         {pinned && (
-          <button type="button" data-part="today" onClick={onToday} className="cursor-pointer rounded-lg bg-gold-bg px-2 py-0.5 text-xs normal-case tracking-normal hover:underline">
+          <Button variant="outline" data-part="today" onClick={onToday} className="flex-none bg-card">
             Σήμερα
-          </button>
+          </Button>
         )}
       </div>
-      <h1 className="mt-1 font-serif text-3xl font-bold leading-tight sm:text-4xl">{dayMonth(now)}</h1>
-      {ctx.commemorations.length > 0 && <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>}
 
       {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="mt-6 grid grid-cols-2 gap-2">
         <Fact icon={Music} caption="Ήχος">
           {ctx.tone ? toneName(ctx.tone).replace(/^Ήχος /, '') : 'Χωρίς ήχο'}
           {ctx.eothinon && <span className="font-normal text-ink-soft"> · {eothinonName(ctx.eothinon)}</span>}
@@ -112,7 +117,7 @@ export function Header({ service, ctx, now, testMode, pinned = false, onToday, t
         </Fact>
       </div>
 
-      <p className="mb-2 mt-6 font-serif text-lg font-bold">Ακολουθίες</p>
+      <p className="mb-2 mt-8 font-serif text-lg font-bold">Ακολουθίες</p>
       {tiles}
       {evening && <p className="mt-4 text-sm font-semibold text-brand">Λειτουργική ημέρα: {formatLong(ctx.date)}</p>}
       </div>
