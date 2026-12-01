@@ -318,20 +318,23 @@ export default function App() {
         <div className="sticky top-0 z-10 px-4 pb-4 pt-3">
           {/* Φόντο σε όλο το πλάτος της οθόνης (όπως η γραμμή εφαρμογής), με λεπτή γραμμή από κάτω. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-line bg-card/90 backdrop-blur-xl" />
-          <div className="mb-3 flex h-6 items-center gap-4">
-            {/* Μία γραμμή (χαμηλή μπάρα): ακολουθία και μνήμη της, στην ίδια γραμμή βάσης· δεξιά το βιβλίο. */}
-            <p className="flex min-w-0 flex-1 items-baseline gap-2">
+          {/* Μία γραμμή, μία γραμμή βάσης: ακολουθία (έντονα), μνήμη, και δεξιά το βιβλίο (το πολύ 40%).
+              Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
+          <div className="mb-3 flex h-6 items-baseline gap-4 leading-6">
+            <p className="flex min-w-0 flex-1 items-baseline gap-2" title={ctx.commemorations.join(' · ')}>
               <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
-              <span className={`min-w-0 truncate ${NOTE} leading-6`}>{ctx.commemorations.join(' · ')}</span>
+              <span className={`min-w-0 truncate ${NOTE} text-sm leading-6`}>{ctx.commemorations.join(' · ')}</span>
             </p>
             <Tooltip>
               <TooltipTrigger asChild>
-                <span tabIndex={0} className="flex-none cursor-default text-xs font-semibold text-brand">
+                <span tabIndex={0} className={`min-w-0 max-w-[40%] cursor-default truncate ${NOTE} text-sm leading-6`}>
                   {nav.book || service.fixedBook}
                 </span>
               </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={8} className="px-3 py-2">
-                Βιβλίο από το οποίο διαβάζεται τώρα
+              {/* Όπως τα tooltip των ρόλων (Διάκονος κ.λπ.): τίτλος και, από κάτω, η εξήγηση. */}
+              <TooltipContent side="bottom" sideOffset={8} className="flex max-w-64 flex-col items-start gap-0.5 px-3 py-2 text-left">
+                <span className="text-sm font-semibold">Βιβλίο</span>
+                <span className="text-xs opacity-80">{nav.book || service.fixedBook}</span>
               </TooltipContent>
             </Tooltip>
           </div>

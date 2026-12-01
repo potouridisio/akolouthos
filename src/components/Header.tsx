@@ -33,13 +33,13 @@ function Fact({ icon: Icon, caption, children, onClick, part }: { icon: Animated
   const body = (
     <>
       <Icon ref={hover.ref(0)} size={16} className="mt-0.5 text-brand" />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 break-words hyphens-auto">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 hyphens-auto">
         <span className={`${LABEL} leading-snug`}>{caption}</span>
         <span className={`leading-snug ${VALUE}`}>{children}</span>
       </span>
     </>
   );
-  const box = 'flex h-full items-start gap-2 bg-card px-4 py-5 text-left';
+  const box = 'flex h-full items-start gap-2 bg-card px-3 py-5 text-left sm:px-4';
   return onClick ? (
     // Πατιέται: βέλος δεξιά (όπως στις λίστες) και χρώμα στο πέρασμα του δείκτη.
     <button type="button" data-part={part} onClick={onClick} {...hover.handlers} className={`group ${box} cursor-pointer hover:bg-gold-bg ${MOTION}`}>
