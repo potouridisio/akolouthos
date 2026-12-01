@@ -96,6 +96,7 @@ export function joinHymns(hymns: ImportedHymn[]): string {
 import triodionJson from './triodion.json';
 import pentecostarionJson from './pentecostarion.json';
 import menaionJson from './menaion.json';
+import greekMenaionJson from './greek-menaion.json';
 
 export interface DayTexts {
   title: string;
@@ -185,9 +186,33 @@ export const FEAST_KAI_NYN: ReadonlySet<string> = (() => {
   return out;
 })();
 
+/** Συμπλήρωμα για Αγίους του ελληνικού εορτολογίου (Όρθρος, melodos.com). */
+export const IMPORTED_GREEK_MENAION = greekMenaionJson as unknown as DayBook;
+
+/** Κείμενο κομμένο στην πηγή (τελειώνει σε κόμμα ή αποσιωπητικά). */
+const truncated = (h?: ImportedHymn) => !!h && /[,…]\s*$/.test(h.text);
+
+/**
+ * Το συμπλήρωμα γεμίζει μόνο ό,τι λείπει από το Μηναίο (ή είναι κομμένο), χωρίς να αλλάζει τα υπόλοιπα.
+ */
+function withSupplement(day: DayTexts | null, extra: Partial<DayTexts> | undefined): DayTexts | null {
+  if (!extra?.orthros) return day;
+  const base = day ?? { title: '' };
+  const orthros: Record<string, unknown> = { ...(base.orthros ?? {}) };
+  for (const [k, v] of Object.entries(extra.orthros)) {
+    const cur = orthros[k];
+    const empty = cur === undefined || (Array.isArray(cur) && !cur.length);
+    if (empty || (k === 'kontakion' && truncated(cur as ImportedHymn))) orthros[k] = v;
+  }
+  return { ...base, orthros: orthros as DayTexts['orthros'] };
+}
+
+const MENAION_CACHE = new Map<string, DayTexts | null>();
+
 /** Μηναίο κατά «MM-DD». */
 export function menaionTexts(key: string): DayTexts | null {
-  return IMPORTED_MENAION.days[key] ?? null;
+  if (!MENAION_CACHE.has(key)) MENAION_CACHE.set(key, withSupplement(IMPORTED_MENAION.days[key] ?? null, IMPORTED_GREEK_MENAION.days[key]));
+  return MENAION_CACHE.get(key)!;
 }
 
 // ───────────── Παρακλητικοί Κανόνες (Ωρολόγιο) ─────────────
