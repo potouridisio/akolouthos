@@ -17,10 +17,9 @@ import { FastCalendar } from './components/FastCalendar';
 import { Footer } from './components/Footer';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconMore, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
+import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import Lenis from 'lenis';
-import { DropdownMenu } from 'radix-ui';
 import { buildIndex, locate, type Match } from './lib/locate';
 import { speechSupported, useListen } from './hooks/useListen';
 import { TooltipProvider } from './components/ui/tooltip';
@@ -34,9 +33,6 @@ interface VarTarget {
 }
 
 const READING_LINE = 0.35;
-/** Γραμμή του μενού των πλωτών κουμπιών (κινητό): ίδιο ύψος με τα κουμπιά (40), εικονίδιο 16, ήπιο τόνισμα. */
-const MENU_ITEM =
-  'flex h-10 cursor-pointer select-none items-center gap-2 rounded-md px-3 text-sm font-medium text-ink outline-none data-disabled:opacity-60 data-highlighted:bg-paper-2 [&_svg]:size-4 [&_svg]:flex-none';
 
 
 
@@ -498,81 +494,61 @@ export default function App() {
           aria-hidden={!showFloatingSettings}
           className="pointer-events-none fixed inset-x-0 bottom-0 z-20 translate-y-[calc((1-var(--float,0))*1rem)] pb-safe opacity-[var(--float,0)]"
         >
-          {/* (Στο κινητό: «Πού είμαστε;», μενού με PDF και Ρυθμίσεις, και «στην κορυφή»· σε μεγάλη οθόνη όλα ορατά.) */}
-          <div className="mx-auto flex max-w-3xl flex-wrap justify-end gap-2 px-4 pb-4">
-            {/* «Πού είμαστε;» (beta): primary κουμπί· όσο ακούει, το εικονίδιο πάλλεται και ξαναπάτημα σταματά. */}
-            {canListen && (
-              <Button
-                onClick={whereAreWe}
-                tabIndex={showFloatingSettings ? 0 : -1}
-                aria-pressed={listen.listening}
-                className={`border-brand bg-brand text-byz-ink shadow-lg hover:bg-rubric hover:text-byz-ink dark:border-brand dark:bg-brand dark:hover:bg-role-d ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-              >
-                <IconListen className={listen.listening ? 'animate-pulse' : ''} />
-                {listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}
-                <span className="rounded-sm bg-byz-ink/20 px-1 text-xs font-medium leading-4">beta</span>
-              </Button>
-            )}
-            {/* PDF της ακολουθίας που διαβάζεται· στην προετοιμασία γυρίζει μόνο το εικονίδιο. (Στο κινητό: στο μενού.) */}
-            <Button
-              onClick={() => void downloadPdf()}
-              disabled={pdfBusy}
-              tabIndex={showFloatingSettings ? 0 : -1}
-              className={`shadow-lg disabled:opacity-100 max-sm:hidden dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-            >
-              {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
-              Λήψη σε PDF
-            </Button>
-            <IconButton
-              onClick={() => setShowSettings(true)}
-              aria-label="Ρυθμίσεις"
-              tabIndex={showFloatingSettings ? 0 : -1}
-              className={`shadow-lg max-sm:hidden dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-            >
-              <IconSettings />
-            </IconButton>
-            {/* Στο κινητό: «Λήψη σε PDF» και «Ρυθμίσεις» σε μενού, για να μη στριμώχνονται τα κουμπιά. */}
-            <DropdownMenu.Root modal={false}>
-              <DropdownMenu.Trigger asChild>
-                <IconButton
-                  aria-label="Περισσότερα"
+          {/* «Πού είμαστε;» τέρμα αριστερά· δεξιά PDF, Ρυθμίσεις και «στην κορυφή» (στο κινητό μόνο εικονίδια). */}
+          <div className="mx-auto flex max-w-3xl items-end justify-between gap-2 px-4 pb-4">
+            <div className="flex">
+              {/* «Πού είμαστε;» (beta): primary κουμπί· όσο ακούει, το εικονίδιο πάλλεται και ξαναπάτημα σταματά. */}
+              {canListen && (
+                <Button
+                  onClick={whereAreWe}
                   tabIndex={showFloatingSettings ? 0 : -1}
-                  className={`shadow-lg sm:hidden dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+                  aria-pressed={listen.listening}
+                  className={`border-brand bg-brand text-byz-ink shadow-lg hover:bg-rubric hover:text-byz-ink dark:border-brand dark:bg-brand dark:hover:bg-role-d ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
                 >
-                  <IconMore />
-                </IconButton>
-              </DropdownMenu.Trigger>
-              <DropdownMenu.Portal>
-                <DropdownMenu.Content
-                  side="top"
-                  align="end"
-                  sideOffset={8}
-                  className="z-50 min-w-48 rounded-lg border bg-card p-1 shadow-lg"
-                >
-                  <DropdownMenu.Item
-                    disabled={pdfBusy}
-                    onSelect={() => void downloadPdf()}
-                    className={MENU_ITEM}
-                  >
-                    {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
-                    Λήψη σε PDF
-                  </DropdownMenu.Item>
-                  <DropdownMenu.Item onSelect={() => setShowSettings(true)} className={MENU_ITEM}>
-                    <IconSettings />
-                    Ρυθμίσεις
-                  </DropdownMenu.Item>
-                </DropdownMenu.Content>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Root>
-            {/* Τέρμα δεξιά, στη γωνία, όπως συνηθίζεται για το «στην κορυφή». */}
-            <IconButton
-              onClick={() => scrollPageTo(0, true)}
-              aria-label="Στην κορυφή"
-              tabIndex={showFloatingSettings ? 0 : -1}
-              className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-            >
-              <IconTop />
-            </IconButton>
+                  <IconListen className={listen.listening ? 'animate-pulse' : ''} />
+                  {listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}
+                  <span className="rounded-sm bg-byz-ink/20 px-1 text-xs font-medium leading-4">beta</span>
+                </Button>
+              )}
+            </div>
+            <div className="flex gap-2">
+              {/* PDF της ακολουθίας που διαβάζεται· στην προετοιμασία γυρίζει μόνο το εικονίδιο. Στο κινητό μόνο εικονίδιο. */}
+              <Button
+                onClick={() => void downloadPdf()}
+                disabled={pdfBusy}
+                tabIndex={showFloatingSettings ? 0 : -1}
+                className={`shadow-lg disabled:opacity-100 max-sm:hidden dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              >
+                {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
+                Λήψη σε PDF
+              </Button>
+              <IconButton
+                onClick={() => void downloadPdf()}
+                disabled={pdfBusy}
+                aria-label="Λήψη σε PDF"
+                tabIndex={showFloatingSettings ? 0 : -1}
+                className={`shadow-lg sm:hidden dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              >
+                {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
+              </IconButton>
+              <IconButton
+                onClick={() => setShowSettings(true)}
+                aria-label="Ρυθμίσεις"
+                tabIndex={showFloatingSettings ? 0 : -1}
+                className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              >
+                <IconSettings />
+              </IconButton>
+              {/* Τέρμα δεξιά, στη γωνία, όπως συνηθίζεται για το «στην κορυφή». */}
+              <IconButton
+                onClick={() => scrollPageTo(0, true)}
+                aria-label="Στην κορυφή"
+                tabIndex={showFloatingSettings ? 0 : -1}
+                className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              >
+                <IconTop />
+              </IconButton>
+            </div>
           </div>
         </div>
 
