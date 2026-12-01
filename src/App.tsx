@@ -99,6 +99,8 @@ export default function App() {
 
   // Η σελίδα κυλά μέσα στο ScrollArea (shadcn/ui), όχι στο παράθυρο.
   const scroller = useRef<HTMLDivElement>(null);
+  /** Η ενότητα του τελευταίου άλματος (chip/βέλη): ενεργή ώσπου να κυλήσει κανείς μόνος του. */
+  const jumpLock = useRef<string | null>(null);
   const scrollPageTo = (top: number, smooth = false) => {
     const el = scroller.current;
     if (!el) return;
@@ -110,6 +112,7 @@ export default function App() {
   useEffect(() => {
     scrollPageTo(0);
     setHere(null);
+    jumpLock.current = null;
   }, [service.id, ctx.date.getTime()]);
 
   const visible = useMemo(
@@ -157,18 +160,33 @@ export default function App() {
       }
       if (top < line - 12) prev = i;
     }
-    // Scroll-spy: η τελευταία ενότητα που έχει περάσει τη γραμμή ανάγνωσης (για το ενεργό chip).
-    let section: string | null = null;
-    for (const el of document.querySelectorAll<HTMLElement>('[data-section]')) {
-      if (el.getBoundingClientRect().top <= line) section = el.dataset.section ?? null;
-      else break;
-    }
+    // Scroll-spy: η τελευταία ενότητα που έχει περάσει τη γραμμή ανάγνωσης (για το ενεργό chip), με την ίδια ανοχή.
+    // Μετά από άλμα (chip ή βέλη) μένει ενεργή η ενότητα του άλματος, ώσπου να κυλήσει κανείς μόνος του:
+    // η ενότητα μπορεί να σταθεί λίγο κάτω από τη γραμμή (στρογγυλοποίηση, ή τέλος της σελίδας).
+    let section: string | null = jumpLock.current;
+    if (!section)
+      for (const el of document.querySelectorAll<HTMLElement>('[data-section]')) {
+        if (el.getBoundingClientRect().top <= line + 12) section = el.dataset.section ?? null;
+        else break;
+      }
     setNav((n) =>
       n.book === book && n.next === next && n.prev === prev && n.section === section ? n : { book, next, prev, section },
     );
   }, [targets, targetElement, service.fixedBook]);
 
   const raf = useRef(0);
+  // Κύλιση από τον χρήστη (τροχός, αφή, πλήκτρα, μπάρα): τέλος του «κλειδώματος» μετά από άλμα.
+  useEffect(() => {
+    const release = () => {
+      jumpLock.current = null;
+    };
+    const opts = { passive: true, capture: true } as const;
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    for (const e of events) window.addEventListener(e, release, opts);
+    return () => {
+      for (const e of events) window.removeEventListener(e, release, opts);
+    };
+  }, []);
   useEffect(() => {
     const onScroll = () => {
       cancelAnimationFrame(raf.current);
@@ -191,14 +209,22 @@ export default function App() {
     scrollPageTo(Math.max(0, top), true);
   };
 
+  const lockTo = (sectionId: string | undefined) => {
+    if (!sectionId) return;
+    jumpLock.current = sectionId;
+    setNav((n) => (n.section === sectionId ? n : { ...n, section: sectionId }));
+  };
+
   const goTo = (i: number) => {
     const target = targets[i];
     if (!target) return;
+    lockTo(service.sections[target.sectionIndex]?.id);
     scrollToEl(document.getElementById(target.id));
   };
 
   const jumpToSection = (sectionId: string) => {
     const si = service.sections.findIndex((s) => s.id === sectionId);
+    lockTo(sectionId);
     scrollToEl(document.getElementById(`sec-${si}`));
   };
 
