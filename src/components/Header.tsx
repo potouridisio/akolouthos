@@ -83,7 +83,9 @@ export function Header({ service, ctx, now, testMode, pinned = false, onToday, t
           <h1 className="font-serif text-3xl font-bold leading-tight sm:text-4xl">
             <span className="text-brand">{weekdayName(now)}</span> <span className="whitespace-nowrap">{dayMonth(now)}</span>
           </h1>
-          {ctx.commemorations.length > 0 && <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>}
+          {/* Εσπερινός/Απόδειπνο: ανήκουν στην επόμενη ημέρα, της οποίας είναι και οι μνήμες από κάτω. */}
+          {evening && <p className="mt-2 text-sm font-semibold text-brand">Λειτουργική ημέρα: {formatLong(ctx.date)}</p>}
+          {ctx.commemorations.length > 0 && <p className={`${evening ? 'mt-1' : 'mt-2'} text-base leading-snug text-ink-soft`}>{ctx.commemorations.join(' · ')}</p>}
         </div>
         {testMode && <span className="mt-2 flex-none rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-semibold text-brand">δοκιμή</span>}
         {pinned && (
@@ -119,7 +121,6 @@ export function Header({ service, ctx, now, testMode, pinned = false, onToday, t
 
       <p className="mb-2 mt-8 font-serif text-lg font-bold">Ακολουθίες</p>
       {tiles}
-      {evening && <p className="mt-4 text-sm font-semibold text-brand">Λειτουργική ημέρα: {formatLong(ctx.date)}</p>}
       </div>
       </div>
     </header>
