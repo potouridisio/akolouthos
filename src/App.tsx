@@ -318,12 +318,12 @@ export default function App() {
         <div className="sticky top-0 z-10 px-4 pb-4 pt-3">
           {/* Φόντο σε όλο το πλάτος της οθόνης (όπως η γραμμή εφαρμογής), με λεπτή γραμμή από κάτω. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-line bg-card/90 backdrop-blur-xl" />
-          {/* Μία γραμμή, στοιχισμένη στο κέντρο: ακολουθία (έντονα), μνήμη, και δεξιά το βιβλίο (το πολύ 40%).
+          {/* Μία γραμμή, στην ίδια γραμμή βάσης: ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
-          <div className="mb-3 flex h-6 items-center gap-4">
-            <p className="flex min-w-0 flex-1 items-center gap-2" title={ctx.commemorations.join(' · ')}>
+          <div className="mb-3 flex h-6 items-baseline gap-4">
+            <p className="flex min-w-0 flex-1 items-baseline gap-2" title={ctx.commemorations.join(' · ')}>
               <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
-              <span className={`min-w-0 truncate ${NOTE} text-sm leading-6`}>{ctx.commemorations.join(' · ')}</span>
+              <span className={`min-w-0 truncate ${NOTE} text-base leading-6`}>{ctx.commemorations.join(' · ')}</span>
             </p>
             <Tooltip>
               <TooltipTrigger asChild>
