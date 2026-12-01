@@ -14,7 +14,8 @@ export interface Settings {
   checkMode: boolean;
   theme: Theme;
   church: Church | null;
-  customChurches: Church[];
+  /** Ο ναός ακολουθεί τη θέση: ο κοντινότερος (μέχρι να διαλέξει κάποιος ναό με το χέρι). */
+  churchAuto: boolean;
   /** Κλειστές ενότητες: «serviceId:sectionId» */
   collapsed: string[];
 }
@@ -27,7 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   checkMode: false,
   theme: 'auto',
   church: null,
-  customChurches: [],
+  churchAuto: true,
   collapsed: [],
 };
 

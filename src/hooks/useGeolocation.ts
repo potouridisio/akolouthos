@@ -42,13 +42,13 @@ export function useGeolocation(): {
     setError(null);
     let p: GeolocationPosition;
     try {
-      // Πρώτα ακριβής θέση (GPS)· μέσα σε κτίριο μπορεί να αργήσει.
-      p = await getPosition({ enableHighAccuracy: true, timeout: 10_000, maximumAge: 120_000 });
+      // Πρώτα γρήγορη θέση από δίκτυο/Wi-Fi (αρκεί για ναούς σε ακτίνα χιλιομέτρων)· το GPS μέσα σε κτίριο αργεί.
+      p = await getPosition({ enableHighAccuracy: false, timeout: 8_000, maximumAge: 300_000 });
     } catch (e) {
       if ((e as GeolocationPositionError).code === 1) return fail(message(e));
       try {
-        // Εφεδρικά: θέση από δίκτυο/Wi-Fi.
-        p = await getPosition({ enableHighAccuracy: false, timeout: 15_000, maximumAge: 600_000 });
+        // Εφεδρικά: GPS.
+        p = await getPosition({ enableHighAccuracy: true, timeout: 10_000, maximumAge: 600_000 });
       } catch (e2) {
         return fail(message(e2));
       }

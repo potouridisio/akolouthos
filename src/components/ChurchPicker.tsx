@@ -2,15 +2,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Modal } from "./Modal";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Button, Card, Choice, Hint, IconChurch, IconPin, MOTION } from "./kit";
+import { Button, Card, Check, Hint, IconChurch, IconPin, MOTION } from "./kit";
 import type { Church } from "../data/types";
 import { CHURCHES } from "../data/churches";
 import {
   feastById,
-  feastHome,
   matchChurchFeast,
   normalizeGreek,
-  selectableFeasts,
 } from "../typikon/church";
 import { useGeolocation } from "../hooks/useGeolocation";
 import { distanceMeters, fetchNearbyChurches } from "../lib/overpass";
@@ -18,9 +16,10 @@ import { formatDistance } from "../lib/format";
 
 interface Props {
   current: Church | null;
-  custom: Church[];
+  /** Ο ναός ακολουθεί τη θέση (ο κοντινότερος). */
+  auto: boolean;
+  onAuto: (on: boolean) => void;
   onSelect: (c: Church | null) => void;
-  onAddCustom: (c: Church) => void;
   onClose: () => void;
 }
 
@@ -28,23 +27,8 @@ function feastLabel(c: Church): string {
   const f = feastById(c.feastId) ?? matchChurchFeast(c.name);
   return f
     ? f.name.split(" · ")[0]!
-    : "Εορτή άγνωστη (επιλέξτε «Δικός μου ναός»)";
+    : "Εορτή άγνωστη";
 }
-
-const FEAST_OPTIONS = selectableFeasts()
-  .map((f) => {
-    const home = feastHome(f.id);
-    const when =
-      home?.kind === "fixed"
-        ? home.key.split("-").reverse().join("/")
-        : "κινητή";
-    return {
-      id: f.id,
-      label: `${f.name.split(" · ")[0]} (${when})`,
-      sort: home?.kind === "fixed" ? home.key : "zz",
-    };
-  })
-  .sort((a, b) => a.sort.localeCompare(b.sort));
 
 /** Λίστα ναών σε ScrollArea (shadcn/ui), με όριο ύψους. */
 function ChurchList({ children }: { children: ReactNode }) {
@@ -60,21 +44,19 @@ function ChurchList({ children }: { children: ReactNode }) {
 
 export function ChurchPicker({
   current,
-  custom,
+  auto,
+  onAuto,
   onSelect,
-  onAddCustom,
   onClose,
 }: Props) {
   const [query, setQuery] = useState("");
   const [nearby, setNearby] = useState<Church[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [newName, setNewName] = useState("");
-  const [newFeast, setNewFeast] = useState("");
   const geo = useGeolocation();
 
   const list = useMemo(() => {
-    const all = [...custom, ...CHURCHES];
+    const all = CHURCHES;
     const q = normalizeGreek(query.trim());
     let res = q
       ? all.filter((c) =>
@@ -95,9 +77,15 @@ export function ChurchPicker({
         .sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
     }
     return res;
-  }, [custom, query, geo.position]);
+  }, [query, geo.position]);
 
-  async function findNearby() {
+  // Η αυτόματη επιλογή δεν σβήνει το «αυτόματα» (σε αντίθεση με το πάτημα στη λίστα).
+  const onAutoFound = (c: Church) => {
+    onSelect(c);
+    onAuto(true);
+  };
+
+  async function findNearby(forceAuto = false) {
     setError(null);
     setLoading(true);
     try {
@@ -105,8 +93,8 @@ export function ChurchPicker({
       try {
         const found = await fetchNearbyChurches(pos.lat, pos.lon);
         setNearby(found);
-        // Από προεπιλογή: ο πλησιέστερος, αν δεν έχει επιλεγεί ναός.
-        if (!current && found[0]) onSelect(found[0]);
+        // Αυτόματα: ο πλησιέστερος (χωρίς να κλείσει το παράθυρο ή να σβήσει το «αυτόματα»).
+        if ((auto || forceAuto) && found[0] && found[0].id !== current?.id) onAutoFound(found[0]);
       } catch {
         setNearby(null);
         setError(
@@ -128,17 +116,6 @@ export function ChurchPicker({
     void findNearby();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  function addCustom() {
-    const name = newName.trim();
-    if (!name) return;
-    const c: Church = { id: `custom-${Date.now()}`, name, custom: true };
-    const feastId = newFeast || matchChurchFeast(name)?.id;
-    if (feastId) c.feastId = feastId;
-    onAddCustom(c);
-    onSelect(c);
-    onClose();
-  }
 
   const row = (c: Church) => {
     const selected = current?.id === c.id;
@@ -171,6 +148,17 @@ export function ChurchPicker({
 
   return (
     <Modal title="Ναός" onClose={onClose}>
+      <div className="mb-4">
+        <Check
+          label="Αυτόματα ο κοντινότερος ναός"
+          hint="Σε κάθε άνοιγμα διαλέγεται ο πλησιέστερος ναός από τη θέση σας. Σβήνει όταν διαλέξετε ναό από τη λίστα."
+          checked={auto}
+          onChange={(on) => {
+            onAuto(on);
+            if (on) void findNearby(true);
+          }}
+        />
+      </div>
       {current && (
         <div className="mb-4 flex flex-col gap-2">
           <div className="flex items-center gap-4 rounded-2xl border border-gold-line bg-gold-bg p-4 shadow-sm">
@@ -199,7 +187,7 @@ export function ChurchPicker({
       <Button
         variant="primary"
         className="w-full"
-        onClick={findNearby}
+        onClick={() => void findNearby()}
         disabled={loading}
       >
         <IconPin />
@@ -227,31 +215,6 @@ export function ChurchPicker({
         <ChurchList>{list.map(row)}</ChurchList>
       </Card>
 
-      <Card title="Δικός μου ναός">
-        <Input
-          type="text"
-          className="bg-card"
-          placeholder="Όνομα ναού"
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-        />
-        <Choice
-          aria-label="Εορτή του ναού"
-          value={newFeast || "auto"}
-          onChange={(v) => setNewFeast(v === "auto" ? "" : v)}
-          options={[
-            { value: "auto", label: "Εορτή: αυτόματα από το όνομα" },
-            ...FEAST_OPTIONS.map((o) => ({ value: o.id, label: o.label })),
-          ]}
-        />
-        <Button
-          className="w-full"
-          onClick={addCustom}
-          disabled={!newName.trim()}
-        >
-          Προσθήκη και επιλογή
-        </Button>
-      </Card>
     </Modal>
   );
 }

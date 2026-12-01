@@ -10,7 +10,7 @@ function json(body: unknown, status = 200): Response {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Κοντινότεροι ναοί', () => {
-  it('406 από έναν server → επόμενος· κρατά εκκλησάκια χωρίς religion, πετά συναγωγές, ενώνει διπλότυπα', async () => {
+  it('406 από έναν server → απαντά άλλος (όλοι ρωτώνται παράλληλα)· κρατά εκκλησάκια χωρίς religion, πετά συναγωγές, ενώνει διπλότυπα', async () => {
     const calls: string[] = [];
     vi.stubGlobal(
       'fetch',
@@ -29,7 +29,7 @@ describe('Κοντινότεροι ναοί', () => {
       }),
     );
     const res = await fetchNearbyChurches(ORIGIN.lat, ORIGIN.lon);
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(3);
     expect(res.map((c) => c.name)).toEqual(['Άγιος Νικόλαος', 'Αγία Ειρήνη']);
     expect(res[0]!.feastId).toBe('12-06-nikolaos');
     expect(res[0]!.distance).toBeLessThan(res[1]!.distance!);

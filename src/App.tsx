@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Block, Church, ServiceId } from './data/types';
+import type { Block, ServiceId } from './data/types';
 import { composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
 import { formatLong, startOfDay } from './calendar';
 import { parseRoute, routeMoment, routePath, type Route } from './lib/route';
@@ -86,8 +86,8 @@ export default function App() {
   const episkopos = episkoposText(settings);
   const code = SERVICE_CODES[service.id];
 
-  // Κοντινότερος ναός από προεπιλογή (μόνο αν δεν έχει επιλεγεί και η άδεια θέσης υπάρχει ήδη).
-  useNearestChurch(!settings.church, (c) => update({ church: c }));
+  // Αυτόματος ναός: ο κοντινότερος, σε κάθε άνοιγμα (μέχρι να διαλέξει κάποιος ναό με το χέρι).
+  useNearestChurch(settings.churchAuto, settings.church, (c) => update({ church: c }));
 
   // Θέμα και μέγεθος γραμμάτων
   useEffect(() => {
@@ -246,7 +246,6 @@ export default function App() {
   const nextLabel = nextTarget ? nextTarget.label : null;
   const prevLabel = targets[nav.prev]?.label ?? null;
 
-  const addCustom = (c: Church) => update({ customChurches: [c, ...settings.customChurches] });
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -361,9 +360,10 @@ export default function App() {
         {showChurch && (
           <ChurchPicker
             current={settings.church}
-            custom={settings.customChurches}
-            onSelect={(c) => update({ church: c })}
-            onAddCustom={addCustom}
+            auto={settings.churchAuto}
+            onAuto={(on) => update({ churchAuto: on })}
+            // Επιλογή με το χέρι: ο ναός δεν αλλάζει πια αυτόματα.
+            onSelect={(c) => update({ church: c, churchAuto: false })}
             onClose={() => setShowChurch(false)}
           />
         )}

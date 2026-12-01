@@ -11,7 +11,8 @@ const OVERPASS_ENDPOINTS = [
   'https://overpass.private.coffee/api/interpreter',
 ];
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
-const TIMEOUT_MS = 20_000;
+/** Ανά αίτημα: τα mirrors ρωτώνται παράλληλα, οπότε αρκεί σύντομο όριο. */
+const TIMEOUT_MS = 10_000;
 
 interface OverpassElement {
   type: 'node' | 'way' | 'relation';
@@ -41,13 +42,16 @@ export function distanceMeters(aLat: number, aLon: number, bLat: number, bLon: n
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-async function fetchWithTimeout(url: string, init: RequestInit): Promise<Response> {
+async function fetchWithTimeout(url: string, init: RequestInit, outer?: AbortSignal): Promise<Response> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  const stop = () => ctrl.abort();
+  outer?.addEventListener('abort', stop);
   try {
     return await fetch(url, { ...init, signal: ctrl.signal });
   } finally {
     clearTimeout(timer);
+    outer?.removeEventListener('abort', stop);
   }
 }
 
@@ -71,32 +75,39 @@ async function viaOverpass(lat: number, lon: number, radius: number): Promise<Ch
   const around = `(around:${radius},${lat},${lon})`;
   // Απλό ερώτημα (χωρίς regex σε building), για να απαντά γρήγορα και στα δημόσια mirrors.
   const query = `[out:json][timeout:15];nwr["amenity"="place_of_worship"]${around};out center tags;`;
-  let lastError: unknown = null;
-  for (const endpoint of OVERPASS_ENDPOINTS) {
-    try {
-      const res = await fetchWithTimeout(endpoint, {
+  // Όλα τα mirrors μαζί: κερδίζει το πρώτο που απαντά σωστά, τα υπόλοιπα ακυρώνονται.
+  const done = new AbortController();
+  const ask = async (endpoint: string): Promise<Church[]> => {
+    const res = await fetchWithTimeout(
+      endpoint,
+      {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: `data=${encodeURIComponent(query)}`,
-      });
-      if (!res.ok) throw new Error(`${endpoint}: ${res.status}`);
-      const json = (await res.json()) as { elements?: OverpassElement[] };
-      const out: Church[] = [];
-      for (const el of json.elements ?? []) {
-        const tags = el.tags ?? {};
-        if (tags.religion && tags.religion !== 'christian') continue; // συναγωγές, τζαμιά κ.λπ.
-        const name = tags['name:el'] ?? tags.name;
-        const elat = el.lat ?? el.center?.lat;
-        const elon = el.lon ?? el.center?.lon;
-        if (!name || elat === undefined || elon === undefined) continue;
-        out.push(toChurch(`osm-${el.type}-${el.id}`, name, elat, elon, { lat, lon }, tags['addr:city']));
-      }
-      return out;
-    } catch (e) {
-      lastError = e;
+      },
+      done.signal,
+    );
+    if (!res.ok) throw new Error(`${endpoint}: ${res.status}`);
+    const json = (await res.json()) as { elements?: OverpassElement[] };
+    const out: Church[] = [];
+    for (const el of json.elements ?? []) {
+      const tags = el.tags ?? {};
+      if (tags.religion && tags.religion !== 'christian') continue; // συναγωγές, τζαμιά κ.λπ.
+      const name = tags['name:el'] ?? tags.name;
+      const elat = el.lat ?? el.center?.lat;
+      const elon = el.lon ?? el.center?.lon;
+      if (!name || elat === undefined || elon === undefined) continue;
+      out.push(toChurch(`osm-${el.type}-${el.id}`, name, elat, elon, { lat, lon }, tags['addr:city']));
     }
+    return out;
+  };
+  try {
+    return await Promise.any(OVERPASS_ENDPOINTS.map(ask));
+  } catch (e) {
+    throw (e as AggregateError).errors?.[0] ?? e;
+  } finally {
+    done.abort();
   }
-  throw lastError ?? new Error('Overpass');
 }
 
 /** Εφεδρικά: Nominatim, σε τετράγωνο γύρω από το σημείο. */
@@ -120,8 +131,51 @@ async function viaNominatim(lat: number, lon: number, radius: number): Promise<C
     .filter((c) => (c.distance ?? 0) <= radius);
 }
 
+/** Τελευταία αναζήτηση (για άμεση απάντηση στο ίδιο σημείο): ναοί σπάνια αλλάζουν. */
+const CACHE_KEY = 'analogion.nearby.v1';
+const CACHE_DAYS = 14;
+const CACHE_METERS = 300;
+
+interface Cached {
+  lat: number;
+  lon: number;
+  radius: number;
+  at: number;
+  list: Church[];
+}
+
+function readCache(lat: number, lon: number, radius: number): Church[] | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null') as Cached | null;
+    if (!c || c.radius !== radius || Date.now() - c.at > CACHE_DAYS * 86_400_000) return null;
+    if (distanceMeters(lat, lon, c.lat, c.lon) > CACHE_METERS) return null;
+    // Αποστάσεις από τη νέα θέση.
+    return c.list
+      .map((x) => (x.lat !== undefined && x.lon !== undefined ? { ...x, distance: Math.round(distanceMeters(lat, lon, x.lat, x.lon)) } : x))
+      .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(lat: number, lon: number, radius: number, list: Church[]) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ lat, lon, radius, at: Date.now(), list } satisfies Cached));
+  } catch {
+    /* χωρίς αποθήκευση */
+  }
+}
+
 /** Ναοί σε ακτίνα (μέτρα) από το σημείο, από το OpenStreetMap, ταξινομημένοι κατά απόσταση. */
 export async function fetchNearbyChurches(lat: number, lon: number, radius = 3000): Promise<Church[]> {
+  const cached = readCache(lat, lon, radius);
+  if (cached) return cached;
+  const result = await fetchFresh(lat, lon, radius);
+  if (result.length) writeCache(lat, lon, radius, result);
+  return result;
+}
+
+async function fetchFresh(lat: number, lon: number, radius: number): Promise<Church[]> {
   let list: Church[];
   try {
     list = await viaOverpass(lat, lon, radius);
