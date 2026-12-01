@@ -16,9 +16,9 @@ import { FastCalendar } from './components/FastCalendar';
 import { Footer } from './components/Footer';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { HEADING, IconBook, IconButton, IconPdf, IconSettings, MOTION, NOTE, TapTip } from './components/kit';
+import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconSpinner, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
+import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
 interface VarTarget {
@@ -103,12 +103,18 @@ export default function App() {
     [heroDate.getTime(), settings.church],
   );
   const episkopos = episkoposText(settings);
-  // PDF: τίτλος σελίδας = όνομα αρχείου («Όρθρος · Τρίτη 1 Δεκεμβρίου 2026»), μετά η εκτύπωση του browser.
-  const printPdf = () => {
-    const before = document.title;
-    document.title = `${service.title} · ${formatLong(ctx.date)}`;
-    window.addEventListener('afterprint', () => (document.title = before), { once: true });
-    window.print();
+  // PDF της επιλεγμένης ακολουθίας, φτιαγμένο από την εφαρμογή (το pdfmake φορτώνεται μόνο τότε).
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const downloadPdf = async () => {
+    setPdfBusy(true);
+    try {
+      const { downloadServicePdf } = await import('./lib/pdf');
+      await downloadServicePdf({ service, day: formatLong(ctx.date), commemorations: ctx.commemorations, episkopos });
+    } catch {
+      showToast('Δεν ήταν δυνατή η δημιουργία του PDF');
+    } finally {
+      setPdfBusy(false);
+    }
   };
   const code = SERVICE_CODES[service.id];
 
@@ -383,22 +389,6 @@ export default function App() {
               <IconBook className={`size-4 flex-none ${NOTE}`} />
               <span className={`min-w-0 truncate ${NOTE} text-sm leading-6`}>{nav.book || service.fixedBook}</span>
             </TapTip>
-            {/* PDF: η εκτύπωση του browser («Αποθήκευση ως PDF»)· όνομα αρχείου από τον τίτλο της σελίδας. */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="Λήψη PDF"
-                  onClick={printPdf}
-                  className={`-my-2 flex size-8 flex-none cursor-pointer items-center justify-center rounded-lg text-ink-soft hover:bg-paper-2 hover:text-brand ${MOTION}`}
-                >
-                  <IconPdf className="size-5" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={8} className="px-3 py-2">
-                Λήψη PDF
-              </TooltipContent>
-            </Tooltip>
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
@@ -436,7 +426,17 @@ export default function App() {
           aria-hidden={!showFloatingSettings}
           className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
-          <div className="mx-auto flex max-w-3xl justify-end px-4 pb-4">
+          <div className="mx-auto flex max-w-3xl justify-end gap-2 px-4 pb-4">
+            {/* PDF της ακολουθίας που διαβάζεται· στην προετοιμασία γυρίζει μόνο το εικονίδιο. */}
+            <Button
+              onClick={() => void downloadPdf()}
+              disabled={pdfBusy}
+              tabIndex={showFloatingSettings ? 0 : -1}
+              className={`shadow-lg disabled:opacity-100 ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+            >
+              {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
+              Λήψη σε PDF
+            </Button>
             <IconButton
               onClick={() => setShowSettings(true)}
               aria-label="Ρυθμίσεις"

@@ -14,6 +14,8 @@
     "import:all": "node scripts/import/octoechos.mjs && node scripts/import/octoechos-patch.mjs && node scripts/import/triodion.mjs && node scripts/import/pentecostarion.mjs && node scripts/import/menaion.mjs && node scripts/import/paraklesis.mjs && node scripts/import/lectionary.mjs && node scripts/import/psalter.mjs && node scripts/import/theotokia.mjs && node scripts/import/octoechos-appendix.mjs && node scripts/import/katavasiai-triodion.mjs && node scripts/import/lxx.mjs && node scripts/import/melodos.mjs && node scripts/import/accents.mjs"
   },
   "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.2",
+    "@expo-google-fonts/manrope": "^0.4.3",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/manrope": "^5.3.0",
     "@phosphor-icons/react": "^2.1.10",
@@ -21,6 +23,7 @@
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
     "date-fns": "^4.4.0",
+    "pdfkit": "^0.21.0",
     "radix-ui": "^1.8.1",
     "react": "^19.3.1",
     "react-day-picker": "^10.0.2",

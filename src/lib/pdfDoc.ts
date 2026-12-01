@@ -1,0 +1,283 @@
+// Σελιδοποίηση του PDF μιας ακολουθίας με PDFKit, με την εμφάνιση της εφαρμογής: χαρτί, λογότυπο «α», τίτλοι Manrope,
+// κείμενο Inter, σήματα ρόλων, στρογγυλεμένα πλαίσια για τα μεταβλητά, τυπικά σε ανοιχτό πλαίσιο, διαχωριστικά που σβήνουν.
+// Καθαρή συνάρτηση πάνω σε ένα PDFDocument (browser ή Node): οι γραμματοσειρές «Inter», «Inter-Italic», «Inter-Bold»,
+// «Manrope» καταχωρίζονται από όποιον το καλεί.
+import type { Block, Role, Service } from '../data/types';
+import { substitute } from './format';
+
+export interface ServicePdfInput {
+  service: Service;
+  day: string;
+  commemorations: string[];
+  episkopos: string;
+}
+
+/** Τα χρώματα του (φωτεινού) θέματος. */
+const C = {
+  paper: '#f7f7f4',
+  paper2: '#edf1f0',
+  card: '#ffffff',
+  ink: '#1a2426',
+  inkSoft: '#5c6a6c',
+  line: '#dfe5e4',
+  brand: '#1f4e5a',
+  tint: '#e7f0f0',
+  tintLine: '#c3d6d8',
+  cream: '#fff8ea',
+};
+
+const ROLE: Record<Role, { letter: string; fill: string; color: string }> = {
+  I: { letter: 'Ι', fill: '#1f4e5a', color: '#ffffff' },
+  D: { letter: 'Δ', fill: '#3f7f8c', color: '#ffffff' },
+  X: { letter: 'Χ', fill: '#1a2426', color: '#ffffff' },
+  An: { letter: 'Α', fill: '#5c6a6c', color: '#ffffff' },
+  L: { letter: 'Λ', fill: '#8c9a9c', color: '#ffffff' },
+  St: { letter: 'Σ', fill: '#edf1f0', color: '#5c6a6c' },
+};
+
+const LOGO_ALPHA = 'M17.5 7.2C16.3 13.6 13.6 18.6 9.9 18.6a4.9 5.7 0 0 1 0-11.4c3.7 0 5.6 4.6 6.9 8.2.8 2.2 1.6 3.2 2.9 3.2';
+
+const PAGE = { w: 595.28, h: 841.89, m: 48, bottom: 56 };
+const W = PAGE.w - 2 * PAGE.m;
+const BODY = 10.5;
+const GAP = 3.5; // διάστιχο (lineGap)
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Doc = any;
+
+/** Όνομα αρχείου: «Όρθρος · Τρίτη 1 Δεκεμβρίου 2026.pdf». */
+export const pdfFileName = (opts: ServicePdfInput) => `${opts.service.title} · ${opts.day}.pdf`;
+
+/** Σχεδιάζει όλη την ακολουθία στο doc (A4, bufferPages: true). */
+export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
+  const { service, day, commemorations, episkopos } = opts;
+  const sub = (s: string) => substitute(s, episkopos);
+  const bottom = PAGE.h - PAGE.bottom;
+  let y = PAGE.m;
+
+  const paint = () => doc.save().rect(0, 0, PAGE.w, PAGE.h).fill(C.paper).restore();
+  paint();
+  doc.on('pageAdded', paint);
+  const newPage = () => {
+    doc.addPage();
+    y = PAGE.m;
+  };
+  const ensure = (h: number) => {
+    if (y + h > bottom) newPage();
+  };
+  const height = (text: string, font: string, size: number, width: number, gap = GAP) =>
+    doc.font(font).fontSize(size).heightOfString(text, { width, lineGap: gap });
+  const write = (text: string, x: number, font: string, size: number, color: string, width: number, gap = GAP) => {
+    doc.font(font).fontSize(size).fillColor(color).text(text, x, y, { width, lineGap: gap });
+    y += height(text, font, size, width, gap);
+  };
+  /** Ετικέτα σε στρογγυλεμένο πλαίσιο (BADGE): επιστρέφει το πλάτος. */
+  const badge = (text: string, x: number, top: number, fill: string, color: string, size = 8) => {
+    doc.font('Inter-Bold').fontSize(size);
+    const w = doc.widthOfString(text) + 10;
+    doc.save().roundedRect(x, top, w, size + 7, 4).fill(fill).restore();
+    doc.fillColor(color).text(text, x + 5, top + 3.6, { lineBreak: false });
+    return w;
+  };
+  /** Διαχωριστικό που σβήνει στις άκρες. */
+  const fadeLine = (x: number, top: number, width: number) => {
+    const g = doc.linearGradient(x, 0, x + width, 0);
+    g.stop(0, C.line, 0).stop(0.15, C.line, 1).stop(0.85, C.line, 1).stop(1, C.line, 0);
+    doc.save().rect(x, top, width, 0.75).fill(g).restore();
+  };
+
+  // ── Κεφαλίδα (όπως η ζώνη της ημέρας στην εφαρμογή) ──
+  {
+    const s = 22;
+    const g = doc.linearGradient(PAGE.m, y, PAGE.m + s, y + s);
+    g.stop(0, '#2d6b78').stop(1, '#163a43');
+    doc.save().roundedRect(PAGE.m, y, s, s, 5).fill(g).restore();
+    doc
+      .save()
+      .translate(PAGE.m + s / 2, y + s * 0.52)
+      .scale((s / 24) * 0.78)
+      .translate(-12.5, -12.9)
+      .path(LOGO_ALPHA)
+      .lineWidth(1.75)
+      .lineCap('round')
+      .lineJoin('round')
+      .stroke(C.cream)
+      .restore();
+    doc.font('Manrope').fontSize(12).fillColor(C.ink).text('Ακόλουθος', PAGE.m + s + 8, y + 4, { lineBreak: false });
+    y += s + 22;
+    write(service.title, PAGE.m, 'Manrope', 24, C.ink, W, 2);
+    y += 4;
+    write(day, PAGE.m, 'Inter-Bold', 11, C.brand, W);
+    if (commemorations.length) write(commemorations.join(' · '), PAGE.m, 'Inter', 10.5, C.inkSoft, W);
+    for (const n of service.notes) {
+      y += 12;
+      const h = height(n, 'Inter', 9.5, W - 24) + 16;
+      doc.save().roundedRect(PAGE.m, y, W, h, 10).fill(C.tint).restore();
+      doc.font('Inter').fontSize(9.5).fillColor(C.ink).text(n, PAGE.m + 12, y + 8, { width: W - 24, lineGap: GAP });
+      y += h;
+    }
+  }
+
+  // ── Κομμάτια ──
+  const text = (b: Extract<Block, { kind: 'text' }>) => {
+    const t = sub(b.text);
+    const x = PAGE.m + 28;
+    const w = W - 28;
+    const h = height(t, 'Inter', BODY, w);
+    ensure(Math.min(h, 80) + 8);
+    if (b.role) {
+      const r = ROLE[b.role];
+      // Το σήμα (16×16) στο κέντρο της πρώτης γραμμής.
+      doc.font('Inter').fontSize(BODY);
+      const line = doc.currentLineHeight(true) + GAP;
+      const top = y + (line - 16) / 2 - 1;
+      doc.save().roundedRect(PAGE.m, top, 16, 16, 4).fill(r.fill).restore();
+      doc.font('Inter-Bold').fontSize(8.5).fillColor(r.color).text(r.letter, PAGE.m, top + 3.8, { width: 16, align: 'center', lineBreak: false });
+    }
+    write(t, x, 'Inter', BODY, C.ink, w);
+    y += 7;
+  };
+
+  const rubric = (b: Extract<Block, { kind: 'rubric' }>) => {
+    const t = sub(b.text);
+    const heading = t.length <= 40 && !/[.·;!…]$/.test(t.trim());
+    if (heading) {
+      ensure(60);
+      y += 10;
+      fadeLine(PAGE.m - 24, y, W + 48);
+      y += 12;
+      write(t, PAGE.m, 'Manrope', 12, C.brand, W, 2);
+      y += 6;
+      return;
+    }
+    const h = height(t, 'Inter-Italic', 9.5, W - 24) + 14;
+    ensure(h);
+    y += 4;
+    doc.save().roundedRect(PAGE.m, y, W, h, 8).fill(C.paper2).restore();
+    doc.font('Inter-Italic').fontSize(9.5).fillColor(C.brand).text(t, PAGE.m + 12, y + 7, { width: W - 24, lineGap: GAP });
+    y += h + 10;
+  };
+
+  /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο· αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */
+  const variable = (b: Extract<Block, { kind: 'var' }>) => {
+    const pad = 14;
+    const iw = W - 2 * pad;
+    type Item = { h: number; draw: (top: number) => void };
+    const items: Item[] = [];
+    // Ετικέτα και ήχος.
+    items.push({
+      h: 22,
+      draw: (top) => {
+        const w = badge(b.label, PAGE.m + pad, top, C.tint, C.brand, 8);
+        if (b.tone) doc.font('Inter').fontSize(8.5).fillColor(C.inkSoft).text(b.tone, PAGE.m + pad + w + 8, top + 3.2, { lineBreak: false });
+      },
+    });
+    const lines = b.text ? sub(b.text).split('\n') : [];
+    const para = (t: string, font = 'Inter', size = BODY, color = C.ink, after = 5) => ({
+      h: height(t, font, size, iw) + after,
+      draw: (top: number) => doc.font(font).fontSize(size).fillColor(color).text(t, PAGE.m + pad, top, { width: iw, lineGap: GAP }),
+    });
+    if (lines.length) {
+      lines.forEach((l, i) => {
+        const labelled = /^\[\[(.+?)\]\]\s*([\s\S]*)$/.exec(l);
+        if (labelled) {
+          const head = labelled[1] ?? '';
+          items.push({
+            h: (i > 0 ? 14 : 2) + height(head, 'Manrope', 11, iw, 2) + 4,
+            draw: (top) => {
+              let t = top;
+              if (i > 0) {
+                fadeLine(PAGE.m + 2, t + 6, W - 4);
+                t += 14;
+              } else t += 2;
+              doc.font('Manrope').fontSize(11).fillColor(C.brand).text(head, PAGE.m + pad, t, { width: iw, lineGap: 2 });
+            },
+          });
+          if (labelled[2]) items.push(para(labelled[2]));
+        } else if (l.startsWith('Στίχ. ')) {
+          const rest = l.slice(6);
+          items.push({
+            h: height(`Στίχ. ${rest}`, 'Inter', BODY, iw) + 5,
+            draw: (top) => {
+              doc.font('Inter-Bold').fontSize(BODY).fillColor(C.brand).text('Στίχ. ', PAGE.m + pad, top, { width: iw, lineGap: GAP, continued: true });
+              doc.font('Inter').fillColor(C.ink).text(rest);
+            },
+          });
+        } else items.push(para(l));
+      });
+    } else {
+      items.push(
+        para(
+          b.needsChurch ? 'Δεν έχει επιλεγεί ναός· εδώ λέγεται το απολυτίκιο του Ναού.' : 'Το κείμενο δεν υπάρχει ακόμη στην εφαρμογή· δείτε το στο βιβλίο.',
+          'Inter-Italic',
+          9.5,
+          C.inkSoft,
+        ),
+      );
+    }
+    items.push(para([b.ref.book, ...b.ref.path].join(' · '), 'Inter', 8, C.inkSoft, 0));
+    if (b.note) items.push(para(b.note, 'Inter-Italic', 8, C.brand, 0));
+
+    y += 4;
+    let i = 0;
+    while (i < items.length) {
+      // Πόσα κομμάτια χωρούν σε αυτή τη σελίδα (τουλάχιστον ένα, σε καινούργια σελίδα).
+      let h = pad;
+      let j = i;
+      while (j < items.length && y + h + items[j]!.h + pad <= bottom) h += items[j++]!.h;
+      if (j === i) {
+        if (y > PAGE.m + 1) {
+          newPage();
+          continue;
+        }
+        h += items[j++]!.h;
+      }
+      h += pad;
+      doc.save().roundedRect(PAGE.m, y, W, h, 12).fillAndStroke(C.card, C.tintLine).restore();
+      let t = y + pad;
+      for (let k = i; k < j; k++) {
+        items[k]!.draw(t);
+        t += items[k]!.h;
+      }
+      y += h;
+      i = j;
+      if (i < items.length) newPage();
+    }
+    y += 12;
+  };
+
+  service.sections.forEach((s, si) => {
+    // Τίτλος ενότητας: όχι μόνος του στο τέλος της σελίδας.
+    ensure(90);
+    y += si === 0 ? 24 : 28;
+    const w = badge(`${si + 1} / ${service.sections.length}`, PAGE.m, y + 2, C.paper2, C.inkSoft, 8);
+    doc.font('Manrope').fontSize(15).fillColor(C.ink).text(s.title, PAGE.m + w + 10, y, { width: W - w - 10, lineGap: 2 });
+    y += height(s.title, 'Manrope', 15, W - w - 10, 2) + 12;
+    for (const b of s.blocks) {
+      if (b.kind === 'text') text(b);
+      else if (b.kind === 'rubric') rubric(b);
+      else variable(b);
+    }
+  });
+
+  // ── Υποσέλιδο σε κάθε σελίδα: ακολουθία και ημέρα, akolouthos.gr · σελίδα ──
+  doc.off?.('pageAdded', paint);
+  const range = doc.bufferedPageRange();
+  for (let p = range.start; p < range.start + range.count; p++) {
+    doc.switchToPage(p);
+    const fy = PAGE.h - 34;
+    fadeLine(PAGE.m - 24, fy - 10, W + 48);
+    doc.font('Inter').fontSize(7.5).fillColor(C.inkSoft);
+    doc.text(`${service.title} · ${day}`, PAGE.m, fy, { lineBreak: false });
+    const right = `akolouthos.gr · ${p - range.start + 1} / ${range.count}`;
+    doc.text(right, PAGE.w - PAGE.m - doc.widthOfString(right), fy, { lineBreak: false });
+  }
+}
+
+/** Ρυθμίσεις του εγγράφου για το PDFDocument. */
+export const PDF_OPTIONS = {
+  size: 'A4',
+  margins: { top: PAGE.m, bottom: 0, left: PAGE.m, right: PAGE.m },
+  bufferPages: true,
+  info: { Author: 'Ακόλουθος', Creator: 'akolouthos.gr' },
+};

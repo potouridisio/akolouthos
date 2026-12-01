@@ -4,6 +4,7 @@ import {
   CalendarDots,
   CaretLeft,
   CaretRight,
+  CircleNotch,
   Church,
   Cross,
   FilePdf,
@@ -55,6 +56,7 @@ export const IconMusic = ph(MusicNotes);
 export const IconFast = ph(ForkKnife);
 export const IconInfo = ph(Info);
 export const IconPdf = ph(FilePdf);
+export const IconSpinner = ph(CircleNotch);
 
 // Εικονίδια των ακολουθιών.
 /** Όρθρος: ο ήλιος στον ορίζοντα. */
