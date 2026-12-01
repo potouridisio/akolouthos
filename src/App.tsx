@@ -502,7 +502,7 @@ export default function App() {
                 onClick={whereAreWe}
                 tabIndex={showFloatingSettings ? 0 : -1}
                 aria-pressed={listen.listening}
-                className={`border-brand bg-brand text-byz-ink shadow-lg hover:bg-brand/90 hover:text-byz-ink dark:border-brand dark:bg-brand dark:hover:bg-brand/90 ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+                className={`border-brand bg-brand text-byz-ink shadow-lg hover:bg-rubric hover:text-byz-ink dark:border-brand dark:bg-brand dark:hover:bg-role-d ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
               >
                 <IconListen className={listen.listening ? 'animate-pulse' : ''} />
                 {listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}
