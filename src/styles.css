@@ -101,29 +101,32 @@
   color-scheme: dark;
 }
 
-/* Ημερολόγιο νηστείας: τα χρώματα των νηστειολογίων (κόκκινο, κίτρινο, μπλε, ροζ, πράσινο). */
+/* Ημερολόγιο νηστείας: μία κλίμακα του πετρόλ (πιο αυστηρή νηστεία = πιο σκούρο), ταιριαστή με το θέμα. */
 :root {
-  --fast-strict: #d64535;
-  --fast-oil: #f2c94c;
-  --fast-fish: #3a86d4;
-  --fast-dairy: #f2aaa6;
-  --fast-free: #93d38f;
+  --fast-strict: #1f4e5a;
+  --fast-oil: #3f7f8c;
+  --fast-fish: #8fbac0;
+  --fast-dairy: #c8dddf;
+  --fast-free: #e4eeee;
+  --fast-ink-strong: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --fast-strict: #b8433a;
-    --fast-oil: #d4ad3c;
-    --fast-fish: #3474b8;
-    --fast-dairy: #d48f8b;
-    --fast-free: #74b56f;
+    --fast-strict: #7fc0c9;
+    --fast-oil: #4f98a4;
+    --fast-fish: #2f5f66;
+    --fast-dairy: #24403f;
+    --fast-free: #1d2a2c;
+    --fast-ink-strong: #0f1415;
   }
 }
 :root[data-theme='dark'] {
-  --fast-strict: #b8433a;
-  --fast-oil: #d4ad3c;
-  --fast-fish: #3474b8;
-  --fast-dairy: #d48f8b;
-  --fast-free: #74b56f;
+  --fast-strict: #7fc0c9;
+  --fast-oil: #4f98a4;
+  --fast-fish: #2f5f66;
+  --fast-dairy: #24403f;
+  --fast-free: #1d2a2c;
+  --fast-ink-strong: #0f1415;
 }
 
 /* shadcn/ui: τα tokens του αντιστοιχίζονται στην παλέτα παραπάνω (ίδια χρώματα παντού). */
@@ -188,6 +191,7 @@
   --color-fast-fish: var(--fast-fish);
   --color-fast-dairy: var(--fast-dairy);
   --color-fast-free: var(--fast-free);
+  --color-fast-ink-strong: var(--fast-ink-strong);
 }
 
 @theme {
