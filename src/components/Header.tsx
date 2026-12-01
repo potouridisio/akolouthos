@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CalendarDays, Church, Music, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { CalendarDays, ChevronRight, Church, Music, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import { Button, IconButton, IconSliders, Logo, MOTION } from './kit';
 import { dayMonth, eothinonName, fastFor, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
@@ -30,16 +30,18 @@ function Fact({ icon: Icon, caption, children, onClick, part }: { icon: LucideIc
   const body = (
     <>
       <Icon className="mt-1 size-4 flex-none text-brand" strokeWidth={1.75} aria-hidden="true" />
-      <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="font-serif text-base font-semibold leading-snug text-ink-soft">{caption}</span>
         <span className="text-sm font-semibold leading-snug text-ink">{children}</span>
       </span>
     </>
   );
-  const box = 'flex h-full items-start gap-2 bg-card px-4 py-3 text-left';
+  const box = 'flex h-full items-start gap-2 bg-card px-4 py-5 text-left';
   return onClick ? (
-    <button type="button" data-part={part} onClick={onClick} className={`${box} cursor-pointer hover:bg-gold-bg ${MOTION}`}>
+    // Πατιέται: βέλος δεξιά (όπως στις λίστες) και χρώμα στο πέρασμα του δείκτη.
+    <button type="button" data-part={part} onClick={onClick} className={`group ${box} cursor-pointer hover:bg-gold-bg ${MOTION}`}>
       {body}
+      <ChevronRight className={`size-4 flex-none self-center text-ink-soft group-hover:translate-x-0.5 group-hover:text-brand ${MOTION}`} strokeWidth={1.75} aria-hidden="true" />
     </button>
   ) : (
     <div data-part={part} className={box}>
