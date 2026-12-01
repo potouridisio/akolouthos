@@ -47,6 +47,8 @@ export interface VariableBlock {
   role?: Role;
   /** Μικρή σημείωση (π.χ. «αν υπάρχει»). */
   note?: string;
+  /** Θέση του απολυτικίου του Ναού χωρίς επιλεγμένο ναό: δείχνει επιλογή ναού. */
+  needsChurch?: boolean;
 }
 
 export type Block = TextBlock | RubricBlock | VariableBlock;

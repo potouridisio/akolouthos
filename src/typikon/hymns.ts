@@ -185,6 +185,8 @@ export function apolytikiaBlocks(ctx: DayContext, service: 'vespers' | 'orthros'
   const out: Block[] = [];
   const alone = picks.length === 1 && (picks[0]?.source === 'feast' || picks[0]?.source === 'pascha');
   picks.forEach((p) => out.push(hymnBlock(p)));
+  // Χωρίς επιλεγμένο ναό: η θέση του απολυτικίου του Ναού, με επιλογή ναού (εκεί λέγεται τελευταίο).
+  if (!ctx.church && !alone) out.push(v('Απολυτίκιο του Ναού', ref('Μηναίο', 'Εορτή του Ναού', 'Απολυτίκιο'), undefined, { needsChurch: true }));
   if (alone) {
     out.push(t('(τρις)', 'X'));
     return out;

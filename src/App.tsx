@@ -279,6 +279,7 @@ export default function App() {
           checkMode={settings.checkMode}
           text={text}
           onTap={() => onTapBlock(blockCode, text ?? b.label)}
+          onChurch={() => setShowChurch(true)}
         />
       );
     }

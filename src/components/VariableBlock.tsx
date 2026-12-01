@@ -1,7 +1,7 @@
 import { ROLE_LABELS, type VariableBlock as VB } from "../data/types";
 import { refText } from "../lib/format";
 import { CodeTag, RoleTag } from "./Tags";
-import { IconBook, MOTION, NOTE, SUBHEADING, VAR_BADGE } from "./kit";
+import { Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, VAR_BADGE } from "./kit";
 import { WithAbbreviations } from "./Abbrev";
 
 interface Props {
@@ -12,6 +12,8 @@ interface Props {
   checkMode: boolean;
   text: string | undefined;
   onTap: () => void;
+  /** Ανοίγει την επιλογή ναού (για τη θέση του απολυτικίου του Ναού χωρίς επιλεγμένο ναό). */
+  onChurch?: () => void;
 }
 
 /** Μεταβλητό μέρος σε χρυσό πλαίσιο, πάντα με την παραπομπή. */
@@ -23,6 +25,7 @@ export function VariableBlock({
   checkMode,
   text,
   onTap,
+  onChurch,
 }: Props) {
   const lines = text ? text.split("\n") : [];
   return (
@@ -85,10 +88,30 @@ export function VariableBlock({
           })}
         </div>
       ) : (
-        <p data-part="var-missing" className="m-0 text-sm italic text-ink-soft">
-          Το κείμενο δεν υπάρχει ακόμη στην εφαρμογή· δείτε το στο βιβλίο, στο
-          σημείο που δείχνει η παραπομπή.
-        </p>
+        block.needsChurch ? (
+          // Χωρίς επιλεγμένο ναό: εξήγηση και μικρό κουμπί για επιλογή (δεν «πατά» το ίδιο το κομμάτι).
+          <div data-part="var-missing" className="flex items-center justify-between gap-4">
+            <p className="m-0 text-sm italic text-ink-soft">Δεν έχει επιλεγεί ναός· εδώ λέγεται το απολυτίκιο του Ναού.</p>
+            {onChurch && (
+              <Button
+                variant="outline"
+                className="flex-none bg-card"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChurch();
+                }}
+              >
+                <IconChurch />
+                Επιλογή ναού
+              </Button>
+            )}
+          </div>
+        ) : (
+          <p data-part="var-missing" className="m-0 text-sm italic text-ink-soft">
+            Το κείμενο δεν υπάρχει ακόμη στην εφαρμογή· δείτε το στο βιβλίο, στο
+            σημείο που δείχνει η παραπομπή.
+          </p>
+        )
       )}
       {block.note && (
         <p className="mb-0 mt-2 text-xs italic text-rubric">{block.note}</p>

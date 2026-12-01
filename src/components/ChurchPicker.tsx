@@ -68,7 +68,6 @@ export function ChurchPicker({ current, auto, onAuto, onSelect, onClose }: Props
         setNearby(found);
         if ((auto || forceAuto) && found[0] && found[0].id !== current?.id) onAutoFound(found[0]);
       } catch {
-        setNearby(null);
         setError("Δεν βρέθηκαν κοντινοί ναοί αυτή τη στιγμή.");
       }
     } catch (e) {
@@ -145,22 +144,25 @@ export function ChurchPicker({ current, auto, onAuto, onSelect, onClose }: Props
       <Group
         title="Κοντά σας"
         action={
-          error && !loading ? (
+          // Η αναζήτηση φαίνεται μικρή δίπλα στον τίτλο· η λίστα μένει στη θέση της (χωρίς «χορό» στο ύψος).
+          loading ? (
+            <span className={NOTE}>Αναζήτηση…</span>
+          ) : error ? (
             <Button variant="ghost" onClick={() => void findNearby()}>
               Ξανά
             </Button>
           ) : undefined
         }
       >
-        {loading ? (
-          <Hint>Αναζήτηση κοντινών ναών…</Hint>
-        ) : error ? (
-          <Hint>{error}</Hint>
-        ) : nearby && nearby.length > 0 ? (
+        {nearby && nearby.length > 0 ? (
           <ChurchList>{nearby.map(row)}</ChurchList>
-        ) : nearby ? (
+        ) : error && !loading ? (
+          <Hint>{error}</Hint>
+        ) : nearby && !loading ? (
           <Hint>Δεν βρέθηκαν ναοί σε ακτίνα 3 χλμ.</Hint>
-        ) : null}
+        ) : (
+          <Hint>Αναζήτηση κοντινών ναών…</Hint>
+        )}
       </Group>
     </Modal>
   );
