@@ -14,10 +14,10 @@ import { VariableBlock } from './components/VariableBlock';
 import { FastCalendar } from './components/FastCalendar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { HEADING, IconBook, IconButton, NOTE } from './components/kit';
+import { HEADING, IconBook, IconButton, NOTE, TapTip } from './components/kit';
 import { AnimSettings } from './components/ui/animated';
 import { ScrollArea } from './components/ui/scroll-area';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
+import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
 interface VarTarget {
@@ -321,23 +321,17 @@ export default function App() {
           {/* Μία γραμμή, στην ίδια γραμμή βάσης: ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
           <div className="mb-3 flex h-6 items-baseline gap-4">
-            <p className="flex min-w-0 flex-1 items-baseline gap-2" title={ctx.commemorations.join(' · ')}>
+            <div className="flex min-w-0 flex-1 items-baseline gap-2">
               <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
-              <span className={`min-w-0 truncate ${NOTE} text-base leading-6`}>{ctx.commemorations.join(' · ')}</span>
-            </p>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span tabIndex={0} className={`flex min-w-0 max-w-[40%] cursor-default items-center gap-1.5 ${NOTE} text-sm leading-6`}>
-                  <IconBook className="size-4 flex-none" />
-                  <span className="truncate">{nav.book || service.fixedBook}</span>
-                </span>
-              </TooltipTrigger>
-              {/* Όπως τα tooltip των ρόλων (Διάκονος κ.λπ.): τίτλος και, από κάτω, η εξήγηση. */}
-              <TooltipContent side="bottom" sideOffset={8} className="flex max-w-64 flex-col items-start gap-0.5 px-3 py-2 text-left">
-                <span className="text-xs font-semibold">Βιβλίο</span>
-                <span className="text-xs opacity-80">{nav.book || service.fixedBook}</span>
-              </TooltipContent>
-            </Tooltip>
+              {/* Η μνήμη και το βιβλίο κόβονται με «…»· ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
+              <TapTip title="Μνήμη" text={ctx.commemorations.join(' · ')}>
+                <span className={`min-w-0 truncate ${NOTE} text-base leading-6`}>{ctx.commemorations.join(' · ')}</span>
+              </TapTip>
+            </div>
+            <TapTip title="Βιβλίο" text={nav.book || service.fixedBook} align="right" className="max-w-[40%]">
+              <IconBook className={`size-4 flex-none ${NOTE}`} />
+              <span className={`min-w-0 truncate ${NOTE} text-sm leading-6`}>{nav.book || service.fixedBook}</span>
+            </TapTip>
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}

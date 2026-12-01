@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ReactNode, type SVGProps } from 'react';
+import { useId, useState, type ComponentProps, type ReactNode, type SVGProps } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Church, MapPin, SlidersHorizontal, X, type LucideProps } from 'lucide-react';
 import { Button as UIButton } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -294,3 +294,51 @@ export const IconCandle = (p: IconProps) => (
     <path d="M9.5 10h5v10h-5zM7 22h10" />
   </Svg>
 );
+
+/**
+ * Ελαφρύ tooltip με τίτλο και εξήγηση (όπως στους ρόλους): με hover στον υπολογιστή, με πάτημα στο κινητό
+ * (όπου τα tooltip του Radix δεν ανοίγουν), κλείνει με πάτημα αλλού. Ανοίγει από κάτω (για τη σταθερή μπάρα).
+ */
+export function TapTip({
+  title,
+  text,
+  children,
+  align = 'left',
+  className,
+}: {
+  title: string;
+  text: ReactNode;
+  children: ReactNode;
+  align?: 'left' | 'right';
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className={cn('group/tip relative flex min-w-0', className)}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((o) => !o);
+        }}
+        onBlur={() => setOpen(false)}
+        className="flex w-full min-w-0 cursor-default items-center gap-1.5 text-left"
+      >
+        {children}
+      </button>
+      <span
+        role="tooltip"
+        className={cn(
+          'pointer-events-none absolute top-full z-30 mt-2 w-max max-w-64 flex-col gap-0.5 rounded-md bg-foreground px-3 py-2 text-left text-xs text-background shadow-md group-hover/tip:flex',
+          open ? 'flex' : 'hidden',
+          align === 'right' ? 'right-0' : 'left-0',
+        )}
+      >
+        <span className="font-semibold">{title}</span>
+        <span className="opacity-80">{text}</span>
+        <span aria-hidden="true" className={cn('absolute bottom-full size-2.5 translate-y-1/2 rotate-45 rounded-xs bg-foreground', align === 'right' ? 'right-2' : 'left-2')} />
+      </span>
+    </span>
+  );
+}
