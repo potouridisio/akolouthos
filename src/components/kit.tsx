@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
+  ArrowUp,
   BookOpen,
   CalendarDots,
   CaretLeft,
@@ -58,6 +59,8 @@ export const IconFast = ph(ForkKnife);
 export const IconInfo = ph(Info);
 export const IconPdf = ph(FilePdf);
 export const IconSpinner = ph(CircleNotch);
+/** Επιστροφή στην κορυφή της σελίδας. */
+export const IconTop = ph(ArrowUp);
 /** Οδηγία για τους πιστούς. */
 export const IconTip = ph(Lightbulb);
 

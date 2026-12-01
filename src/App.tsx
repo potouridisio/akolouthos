@@ -17,7 +17,7 @@ import { FastCalendar } from './components/FastCalendar';
 import { Footer } from './components/Footer';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconSpinner, NOTE, TapTip } from './components/kit';
+import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
@@ -435,6 +435,15 @@ export default function App() {
           className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
           <div className="mx-auto flex max-w-3xl justify-end gap-2 px-4 pb-4">
+            {/* Στην κορυφή της σελίδας (ημέρα, ακολουθίες), ομαλά. */}
+            <IconButton
+              onClick={() => scrollPageTo(0, true)}
+              aria-label="Στην κορυφή"
+              tabIndex={showFloatingSettings ? 0 : -1}
+              className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+            >
+              <IconTop />
+            </IconButton>
             {/* PDF της ακολουθίας που διαβάζεται· στην προετοιμασία γυρίζει μόνο το εικονίδιο. */}
             <Button
               onClick={() => void downloadPdf()}
