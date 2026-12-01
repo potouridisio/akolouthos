@@ -29,6 +29,9 @@ interface VarTarget {
 
 const READING_LINE = 0.35;
 
+/** Ημέρες σε γενική («της Τετάρτης»). */
+const WEEKDAYS_GEN = ['Κυριακής', 'Δευτέρας', 'Τρίτης', 'Τετάρτης', 'Πέμπτης', 'Παρασκευής', 'Σαββάτου'];
+
 export default function App() {
   const [settings, update] = useSettings();
   // Διεύθυνση ημέρας/ακολουθίας («/2026-11-09/orthros/»): δείχνει εκείνη την ακολουθία, χωρίς να αλλάζει τις ρυθμίσεις.
@@ -53,6 +56,15 @@ export default function App() {
   // Άλλη ημέρα από τη σημερινή (η διεύθυνση της σημερινής ημέρας μετρά ως «σήμερα»: ισχύουν το «Τώρα» κ.λπ.).
   const otherDay = !!route && liturgicalDate(serviceId, liveNow).getTime() !== route.date.getTime();
   const liveId = serviceForTime(liveNow);
+  // Εσπερινός και Απόδειπνο ανήκουν στην επόμενη (λειτουργική) ημέρα: σημείωση μέσα στο πλακίδιο.
+  const eveningNotes = useMemo(() => {
+    const of = (id: ServiceId) => {
+      const d = route ? route.date : liturgicalDate(id, now);
+      return `της ${WEEKDAYS_GEN[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
+    };
+    return { vespers: of('vespers'), compline: of('compline') };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route?.date.getTime(), Math.floor(now.getTime() / 60_000)]);
   const selectService = (id: ServiceId) => {
     if (route) navigate({ date: route.date, service: id });
     else setManual({ id, forAuto: autoId });
@@ -287,22 +299,15 @@ export default function App() {
           onFast={() => setShowFast(true)}
           onChurch={() => setShowChurch(true)}
           onSettings={() => setShowSettings(true)}
-          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} />}
+          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} notes={eveningNotes} />}
         />
 
         <div className="mx-auto max-w-3xl">
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
-        <div className="sticky top-0 z-10 px-4 pb-4 pt-4">
-          {/* Γυάλινο φόντο σε όλο το πλάτος της οθόνης, που σβήνει σταδιακά προς τα κάτω (χωρίς σκληρή γραμμή). */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-6 left-1/2 top-0 -z-10 w-screen -translate-x-1/2 bg-paper/75 backdrop-blur-xl"
-            style={{
-              maskImage: 'linear-gradient(to bottom, black 70%, transparent)',
-              WebkitMaskImage: 'linear-gradient(to bottom, black 70%, transparent)',
-            }}
-          />
-          <div className="mb-2 flex items-center gap-4">
+        <div className="sticky top-0 z-10 px-4 py-3">
+          {/* Φόντο σε όλο το πλάτος της οθόνης (όπως η γραμμή εφαρμογής), με λεπτή γραμμή από κάτω. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-line bg-card/90 backdrop-blur-xl" />
+          <div className="mb-3 flex items-center gap-4">
             {/* Ακολουθία και μνήμη: ανοίγουν την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
             <button type="button" onClick={() => setShowDay(true)} aria-label="Σήμερα" className="flex h-10 min-w-0 flex-1 flex-col justify-center text-left">
               <p className="truncate text-base font-bold leading-tight">
@@ -319,7 +324,7 @@ export default function App() {
           />
         </div>
 
-        <main className="px-4 pb-6 pt-2 text-base leading-relaxed">
+        <main className="px-4 pb-6 pt-6 text-base leading-relaxed">
           {service.notes.map((n) => (
             <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">
               {n}

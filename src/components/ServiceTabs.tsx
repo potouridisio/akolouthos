@@ -10,6 +10,8 @@ interface Props {
   /** Η ακολουθία που τελείται τώρα· null όταν φαίνεται άλλη ημέρα. */
   current: ServiceId | null;
   onSelect: (id: ServiceId) => void;
+  /** Μικρή σημείωση κάτω από το όνομα (π.χ. «της Τετάρτης 2/12» για τον Εσπερινό: η λειτουργική ημέρα). */
+  notes?: Partial<Record<ServiceId, string>>;
 }
 
 const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
@@ -24,7 +26,7 @@ const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
  * Πλακίδια ακολουθιών (πίνακας «Σήμερα»): εικονίδιο και όνομα. Η επιλεγμένη γεμάτη με το χρώμα έμφασης·
  * αυτή που τελείται τώρα με την ετικέτα «Τώρα».
  */
-export function ServiceTabs({ active, current, onSelect }: Props) {
+export function ServiceTabs({ active, current, onSelect, notes = {} }: Props) {
   return (
     <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="tablist">
       {SERVICE_ORDER.map((id) => {
@@ -38,7 +40,7 @@ export function ServiceTabs({ active, current, onSelect }: Props) {
             role="tab"
             aria-selected={on}
             onClick={() => onSelect(id)}
-            className={`flex h-24 flex-col justify-between gap-4 rounded-2xl p-4 text-left ${MOTION} ${
+            className={`flex min-h-24 flex-col justify-between gap-4 rounded-2xl p-4 text-left ${MOTION} ${
               on ? 'bg-brand text-byz-ink shadow-md' : 'bg-card text-ink ring-1 ring-line hover:ring-brand'
             }`}
           >
@@ -48,7 +50,10 @@ export function ServiceTabs({ active, current, onSelect }: Props) {
                 <span className={`rounded-lg px-2 py-0.5 text-xs font-bold ${on ? 'bg-white/20' : 'bg-gold-bg text-brand'}`}>Τώρα</span>
               )}
             </span>
-            <span className="font-serif text-lg font-bold leading-tight">{SERVICE_NAMES[id]}</span>
+            <span className="flex flex-col">
+              <span className="font-serif text-lg font-bold leading-tight">{SERVICE_NAMES[id]}</span>
+              {notes[id] && <span className={`text-xs font-medium ${on ? 'text-byz-ink/80' : 'text-ink-soft'}`}>{notes[id]}</span>}
+            </span>
           </button>
         );
       })}
