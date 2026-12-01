@@ -233,22 +233,24 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
         const labelled = /^\[\[(.+?)\]\]\s*([\s\S]*)$/.exec(l);
         if (labelled) {
           const head = labelled[1] ?? '';
+          // Υπότιτλος «Δόξα…»: η οδηγία του σταυρού πριν από αυτόν, μετά τη γραμμή (όπως στην εφαρμογή).
+          const tl = isDoxaHeading(head) ? tipLayout(DOXA_TIP.text) : null;
+          const tipH = tl ? tl.h + 14 : 0;
           items.push({
-            h: (i > 0 ? 14 : 2) + height(head, 'Manrope', 11, iw, 2) + 4,
+            h: (i > 0 ? 14 : 2) + tipH + height(head, 'Manrope', 11, iw, 2) + 4,
             draw: (top) => {
               let t = top;
               if (i > 0) {
                 fadeLine(PAGE.m + 2, t + 6, W - 4);
                 t += 14;
               } else t += 2;
+              if (tl) {
+                tl.draw(t + 4);
+                t += tipH;
+              }
               doc.font('Manrope').fontSize(11).fillColor(C.brand).text(head, PAGE.m + pad, t, { width: iw, lineGap: 2 });
             },
           });
-          // Υπότιτλος «Δόξα…»: η οδηγία του σταυρού από κάτω (όπως στην εφαρμογή).
-          if (isDoxaHeading(head)) {
-            const tl = tipLayout(DOXA_TIP.text);
-            items.push({ h: tl.h + 20, draw: (top) => tl.draw(top + 10) });
-          }
           if (labelled[2]) items.push(para(labelled[2]));
         } else if (l.startsWith('Στίχ. ')) {
           const rest = l.slice(6);

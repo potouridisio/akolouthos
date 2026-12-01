@@ -7,10 +7,10 @@ import { IconTip } from './kit';
  * διάλογο. Το εικονίδιο μέσα στο κείμενο (δίπλα στην πρώτη λέξη)· οι πολλές σειρές ισορροπούν (text-balance).
  * Η πηγή μένει μόνο στα δεδομένα.
  */
-export function TipLine({ tip }: { tip: Tip }) {
+export function TipLine({ tip, className = 'my-6' }: { tip: Tip; className?: string }) {
   return (
     // (span ως block: μπαίνει και μέσα σε παράγραφο, π.χ. κάτω από υπότιτλο «Δόξα…» ενός μεταβλητού.)
-    <span data-part="tip" className="mx-auto my-6 block max-w-sm text-balance text-center text-sm font-medium leading-6 text-role-d">
+    <span data-part="tip" className={`mx-auto block max-w-sm text-balance text-center text-sm font-medium leading-6 text-role-d ${className}`}>
       <IconTip className="mr-1 inline-block size-4 align-[-3px]" aria-hidden="true" />
       {tip.text}
     </span>

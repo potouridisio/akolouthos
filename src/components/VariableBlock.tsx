@@ -70,12 +70,13 @@ export function VariableBlock({
                 )}
                 {labelled ? (
                   <>
-                    <span
-                      className={`mb-2 block ${SUBHEADING} text-brand ${i > 0 ? "fade-divider-inset mt-6 pt-4" : "mt-1"}`}
-                    >
-                      <WithAbbreviations text={labelled[1] ?? ""} />
+                    {/* Η γραμμή, μετά (σε «Δόξα…») η οδηγία του σταυρού, μετά ο υπότιτλος. */}
+                    <span className={`mb-2 block ${i > 0 ? "fade-divider-inset mt-6 pt-4" : "mt-1"}`}>
+                      {isDoxaHeading(labelled[1] ?? '') && <TipLine tip={DOXA_TIP} className="mb-4 mt-2" />}
+                      <span className={`block ${SUBHEADING} text-brand`}>
+                        <WithAbbreviations text={labelled[1] ?? ""} />
+                      </span>
                     </span>
-                    {isDoxaHeading(labelled[1] ?? '') && <TipLine tip={DOXA_TIP} />}
                     <WithAbbreviations text={labelled[2] ?? ''} />
                   </>
                 ) : l.startsWith("Στίχ. ") ? (
