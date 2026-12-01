@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Καθημερινά (01:15 UTC): οι στατικές σελίδες ανά ημέρα (SEO) μετακινούνται μαζί με την ημερομηνία.
+  schedule:
+    - cron: "15 1 * * *"
 
 permissions:
   contents: read
