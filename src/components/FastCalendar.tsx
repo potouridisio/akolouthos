@@ -81,7 +81,7 @@ export function FastCalendar({ now, onClose }: Props) {
         </div>
         <div className="mt-4 rounded-lg bg-paper-2 px-4 py-2">
           <p className={LABEL}>{formatLong(picked)}</p>
-          <p className={`mt-0.5 ${VALUE}`}>{pickedFast.label}</p>
+          <p className={`mt-1 ${VALUE}`}>{pickedFast.label}</p>
         </div>
       </div>
       <ul className="mt-4 grid grid-cols-2 gap-2 text-xs">

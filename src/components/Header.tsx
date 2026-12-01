@@ -30,8 +30,8 @@ function Fact({ icon: Icon, caption, children, onClick, part }: { icon: Componen
   // Ετικέτα και τιμή· τα κελιά της ίδιας σειράς έχουν ίσο ύψος (το grid τα τεντώνει).
   const body = (
     <>
-      <Icon className="mt-0.5 text-brand" />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 hyphens-auto">
+      <Icon className="mt-1 text-brand" />
+      <span className="flex min-w-0 flex-1 flex-col gap-1 hyphens-auto">
         <span className={`${LABEL} leading-snug`}>{caption}</span>
         <span className={`leading-snug ${VALUE}`}>{children}</span>
       </span>

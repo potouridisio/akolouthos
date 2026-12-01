@@ -35,7 +35,7 @@ function ServiceTile({ id, on, now, onSelect }: { id: ServiceId; on: boolean; no
     >
       <span className="flex items-center justify-between">
         <Icon className="size-6" />
-        {now && <span className="rounded-lg bg-brand px-2 py-0.5 text-xs font-semibold text-byz-ink">Τώρα</span>}
+        {now && <span className="rounded-lg bg-brand px-2 py-1 text-xs font-semibold text-byz-ink">Τώρα</span>}
       </span>
       <span className="flex flex-col">
         <span className={`leading-tight ${HEADING}`}>{SERVICE_NAMES[id]}</span>

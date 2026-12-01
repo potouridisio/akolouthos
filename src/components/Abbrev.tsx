@@ -23,7 +23,7 @@ export function WithAbbreviations({ text }: { text: string }) {
       out.push(text.slice(pos, m.end));
       out.push(
         <TapTip key={i} inline title="Ολόκληρο" text={m.full}>
-          <IconInfo className="size-3.5 text-brand" aria-label="Ολόκληρο το κείμενο" />
+          <IconInfo className="size-4 text-brand" aria-label="Ολόκληρο το κείμενο" />
         </TapTip>,
       );
     } else {

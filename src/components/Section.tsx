@@ -25,7 +25,7 @@ export function Section({ id, index, total, title, optional, children }: Props) 
         </h2>
       </div>
       {optional && <p className={`-mt-2 mb-4 ${NOTE}`}>Συχνά παραλείπεται στις ενορίες.</p>}
-      <div className="space-y-0.5">{children}</div>
+      <div className="space-y-1">{children}</div>
     </section>
   );
 }

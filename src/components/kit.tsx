@@ -132,7 +132,7 @@ export function Check({ label, hint, checked, onChange }: { label: string; hint?
   const id = useId();
   return (
     <div className="flex items-start gap-3 py-2">
-      <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} className="mt-0.5" />
+      <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} className="mt-1" />
       <Label htmlFor={id} className="flex-col items-start gap-1 font-normal leading-snug">
         <span>{label}</span>
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
@@ -195,9 +195,9 @@ export const VALUE = 'text-sm font-semibold text-ink';
 export const NOTE = 'text-xs text-ink-soft';
 /** Επιλεγμένο στοιχείο (ακολουθία, chip, ναός): ανοιχτό πετρόλ με λεπτό περίγραμμα, ίδιο παντού. */
 export const SELECTED = 'bg-gold-bg text-brand ring-1 ring-brand';
-export const BADGE = 'rounded-lg bg-paper-2 px-2 py-0.5 text-xs font-semibold text-ink-soft';
+export const BADGE = 'rounded-lg bg-paper-2 px-2 py-1 text-xs font-semibold text-ink-soft';
 /** Ετικέτα μεταβλητού κειμένου («Απολυτίκιο», «Κοντάκιο»): το χρυσό σημαίνει πάντα «μεταβλητό». */
-export const VAR_BADGE = 'rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-semibold text-gold';
+export const VAR_BADGE = 'rounded-lg bg-gold-bg px-2 py-1 text-xs font-semibold text-gold';
 
 /** Κάρτα ομάδας (ρυθμίσεις, ναός): ίδιο padding και κενά παντού. */
 
@@ -273,7 +273,7 @@ export function TapTip({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <span className={cn('group/tip relative min-w-0', inline ? 'mx-0.5 inline-flex align-middle' : 'flex', className)}>
+    <span className={cn('group/tip relative min-w-0', inline ? 'mx-1 inline-flex align-middle' : 'flex', className)}>
       <button
         type="button"
         aria-expanded={open}
@@ -282,21 +282,21 @@ export function TapTip({
           setOpen((o) => !o);
         }}
         onBlur={() => setOpen(false)}
-        className="flex w-full min-w-0 cursor-default items-center gap-1.5 text-left"
+        className="flex w-full min-w-0 cursor-default items-center gap-2 text-left"
       >
         {children}
       </button>
       <span
         role="tooltip"
         className={cn(
-          'pointer-events-none absolute top-full z-30 mt-2 w-max max-w-64 flex-col gap-0.5 rounded-md bg-foreground px-3 py-2 text-left text-xs text-background shadow-md group-hover/tip:flex',
+          'pointer-events-none absolute top-full z-30 mt-2 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left text-xs text-background shadow-md group-hover/tip:flex',
           open ? 'flex' : 'hidden',
           align === 'right' ? 'right-0' : 'left-0',
         )}
       >
         <span className="font-semibold">{title}</span>
         <span className="opacity-80">{text}</span>
-        <span aria-hidden="true" className={cn('absolute bottom-full size-2.5 translate-y-1/2 rotate-45 rounded-xs bg-foreground', align === 'right' ? 'right-2' : 'left-2')} />
+        <span aria-hidden="true" className={cn('absolute bottom-full size-3 translate-y-1/2 rotate-45 rounded-xs bg-foreground', align === 'right' ? 'right-2' : 'left-2')} />
       </span>
     </span>
   );
