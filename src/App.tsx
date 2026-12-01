@@ -16,6 +16,7 @@ import { FastCalendar } from './components/FastCalendar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { DayInfo } from './components/DayInfo';
+import { IconButton, IconSliders } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
@@ -119,12 +120,20 @@ export default function App() {
     else el.scrollTop = top;
   };
 
-  // Νέα ακολουθία: στην αρχή
+  // Νέα ακολουθία: στην αρχή του κειμένου της (κάτω από την κεφαλίδα), όχι στην κορυφή της σελίδας.
+  // Αν κάποιος είναι ακόμη στην κεφαλίδα (π.χ. διαλέγει από τα πλακίδια), η θέση μένει ως έχει.
+  const readingStart = useRef<HTMLDivElement>(null);
+  const firstService = useRef(true);
   useEffect(() => {
-    scrollPageTo(0);
+    const start = readingStart.current?.offsetTop ?? 0;
+    if (firstService.current) firstService.current = false;
+    else if ((scroller.current?.scrollTop ?? 0) > start) scrollPageTo(start);
     setHere(null);
     jumpLock.current = null;
   }, [service.id, ctx.date.getTime()]);
+
+  // Η γραμμή εφαρμογής (με τις ρυθμίσεις) έχει φύγει από την οθόνη: οι ρυθμίσεις εμφανίζονται στη σταθερή μπάρα.
+  const [barSettings, setBarSettings] = useState(false);
 
   const visible = useMemo(
     () =>
@@ -201,7 +210,11 @@ export default function App() {
   useEffect(() => {
     const onScroll = () => {
       cancelAnimationFrame(raf.current);
-      raf.current = requestAnimationFrame(measure);
+      raf.current = requestAnimationFrame(() => {
+        measure();
+        // (64px: το ύψος της γραμμής εφαρμογής.)
+        setBarSettings((scroller.current?.scrollTop ?? 0) > 64);
+      });
     };
     measure();
     const el = scroller.current;
@@ -304,7 +317,8 @@ export default function App() {
 
         <div className="mx-auto max-w-3xl">
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
-        <div className="sticky top-0 z-10 px-4 py-3">
+        <div ref={readingStart} aria-hidden="true" />
+        <div className="sticky top-0 z-10 px-4 py-4">
           {/* Φόντο σε όλο το πλάτος της οθόνης (όπως η γραμμή εφαρμογής), με λεπτή γραμμή από κάτω. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-line bg-card/90 backdrop-blur-xl" />
           <div className="mb-3 flex items-center gap-4">
@@ -316,6 +330,12 @@ export default function App() {
               </p>
               <p className="truncate text-xs font-medium text-ink-soft">{ctx.commemorations.join(' · ')}</p>
             </button>
+            {/* Οι ρυθμίσεις μένουν προσβάσιμες στην ανάγνωση: εδώ μόνο όταν η γραμμή εφαρμογής έχει κυλήσει έξω. */}
+            {barSettings && (
+              <IconButton onClick={() => setShowSettings(true)} aria-label="Ρυθμίσεις">
+                <IconSliders />
+              </IconButton>
+            )}
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}

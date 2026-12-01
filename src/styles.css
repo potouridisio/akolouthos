@@ -28,70 +28,70 @@
 
 :root {
   --scale: 1;
-  --paper: #f7f2e8;
-  --paper-2: #ede5d3;
-  --ink: #2a2016;
-  --ink-soft: #76695a;
-  --rubric: #8c5a12;
-  --byz: #8c5a12;
-  --byz-ink: #fffaf0;
-  --gold: #8c5a12;
-  --gold-line: #dcc89a;
-  --gold-bg: #f5ead2;
-  --here: #f1e2b6;
-  --line: #e4d9c4;
-  --tab-active: #8c5a12;
-  --brand: #8c5a12;
-  --flame: #8c5a12;
-  --card: #fffcf5;
-  --role-d: #4d6b2f;
-  --role-l: #2f6b6b;
+  --paper: #f8f4f0;
+  --paper-2: #f1e5e2;
+  --ink: #2a1a1c;
+  --ink-soft: #76646a;
+  --rubric: #a3262f;
+  --byz: #7a1f2b;
+  --byz-ink: #fff8f4;
+  --gold: #9a7428;
+  --gold-line: #e2c9a0;
+  --gold-bg: #f6e9e2;
+  --here: #f3dcd6;
+  --line: #e9dbd7;
+  --tab-active: #7a1f2b;
+  --brand: #7a1f2b;
+  --flame: #7a1f2b;
+  --card: #fffcfa;
+  --role-d: #8a6a22;
+  --role-l: #56606b;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #14100b;
-    --paper-2: #1f1912;
-    --ink: #eee4d2;
-    --ink-soft: #a8998a;
-    --rubric: #d9ae5f;
-    --byz: #d9ae5f;
-    --byz-ink: #14100b;
-    --gold: #d9ae5f;
-    --gold-line: #5c4622;
-    --gold-bg: #2a2114;
-    --here: #3b2f18;
-    --line: #2d251b;
-    --tab-active: #d9ae5f;
-    --brand: #d9ae5f;
-    --flame: #d9ae5f;
-    --card: #1b160f;
-    --role-d: #a3c27a;
-    --role-l: #7cc4c4;
+    --paper: #140e0f;
+    --paper-2: #201517;
+    --ink: #f1e6e2;
+    --ink-soft: #ac9a9d;
+    --rubric: #e48a82;
+    --byz: #df8d95;
+    --byz-ink: #140e0f;
+    --gold: #d6b26a;
+    --gold-line: #5c4426;
+    --gold-bg: #2b1c1e;
+    --here: #40252a;
+    --line: #2f2225;
+    --tab-active: #df8d95;
+    --brand: #df8d95;
+    --flame: #df8d95;
+    --card: #1c1315;
+    --role-d: #d6b26a;
+    --role-l: #9fabb8;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --paper: #14100b;
-  --paper-2: #1f1912;
-  --ink: #eee4d2;
-  --ink-soft: #a8998a;
-  --rubric: #d9ae5f;
-  --byz: #d9ae5f;
-  --byz-ink: #14100b;
-  --gold: #d9ae5f;
-  --gold-line: #5c4622;
-  --gold-bg: #2a2114;
-  --here: #3b2f18;
-  --line: #2d251b;
-  --tab-active: #d9ae5f;
-  --brand: #d9ae5f;
-  --flame: #d9ae5f;
-  --card: #1b160f;
-  --role-d: #a3c27a;
-  --role-l: #7cc4c4;
+  --paper: #140e0f;
+  --paper-2: #201517;
+  --ink: #f1e6e2;
+  --ink-soft: #ac9a9d;
+  --rubric: #e48a82;
+  --byz: #df8d95;
+  --byz-ink: #140e0f;
+  --gold: #d6b26a;
+  --gold-line: #5c4426;
+  --gold-bg: #2b1c1e;
+  --here: #40252a;
+  --line: #2f2225;
+  --tab-active: #df8d95;
+  --brand: #df8d95;
+  --flame: #df8d95;
+  --card: #1c1315;
+  --role-d: #d6b26a;
+  --role-l: #9fabb8;
   color-scheme: dark;
 }
 
@@ -186,7 +186,7 @@
 
 @theme {
   /* Τίτλοι: Source Serif 4 (σύγχρονο serif, ταιριάζει με την Inter)· κείμενο: Inter. */
-  --font-serif: 'Source Serif 4 Variable', Georgia, serif;
+  --font-serif: 'GFS Didot', Georgia, serif;
   --font-sans: 'Keraia', 'Inter Variable', system-ui, sans-serif;
   --animate-book-in: book-in 0.2s ease-out;
 
@@ -241,6 +241,11 @@
 @utility hero-pattern {
   background-image:
     linear-gradient(to bottom, transparent 50%, var(--paper-2)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%238c5a12' stroke-opacity='0.11' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='translate(6 6)' d='M17.5 7.2C16.3 13.6 13.6 18.6 9.9 18.6a4.9 5.7 0 0 1 0-11.4c3.7 0 5.6 4.6 6.9 8.2.8 2.2 1.6 3.2 2.9 3.2'/%3E%3Cpath transform='translate(46 46)' d='M17.5 7.2C16.3 13.6 13.6 18.6 9.9 18.6a4.9 5.7 0 0 1 0-11.4c3.7 0 5.6 4.6 6.9 8.2.8 2.2 1.6 3.2 2.9 3.2'/%3E%3C/g%3E%3C/svg%3E");
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%237a1f2b' stroke-opacity='0.11' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='translate(6 6)' d='M17.5 7.2C16.3 13.6 13.6 18.6 9.9 18.6a4.9 5.7 0 0 1 0-11.4c3.7 0 5.6 4.6 6.9 8.2.8 2.2 1.6 3.2 2.9 3.2'/%3E%3Cpath transform='translate(46 46)' d='M17.5 7.2C16.3 13.6 13.6 18.6 9.9 18.6a4.9 5.7 0 0 1 0-11.4c3.7 0 5.6 4.6 6.9 8.2.8 2.2 1.6 3.2 2.9 3.2'/%3E%3C/g%3E%3C/svg%3E");
   background-size: auto, 80px 80px;
+}
+
+/* Η GFS Didot έχει ένα βάρος (400): χωρίς τεχνητά έντονα, οι τίτλοι στο φυσικό της βάρος (υψηλή αντίθεση γραμμών). */
+.font-serif {
+  font-synthesis: none;
 }

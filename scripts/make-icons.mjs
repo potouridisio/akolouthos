@@ -3,8 +3,8 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const TOP = [185, 131, 38];
-const BOTTOM = [107, 66, 18];
+const TOP = [168, 50, 63];
+const BOTTOM = [92, 21, 32];
 const WHITE = [255, 248, 234];
 
 function crc32(buf) {

@@ -26,7 +26,7 @@ interface Props {
 
 /** Ένα στοιχείο της ημέρας: εικονίδιο, μικρή ετικέτα και τιμή (κουμπί όταν ανοίγει κάτι). */
 function Fact({ icon: Icon, caption, children, onClick, part }: { icon: LucideIcon; caption: string; children: ReactNode; onClick?: () => void; part?: string }) {
-  // Ετικέτα και τιμή· τα κελιά μένουν ίσα γιατί όλες οι σειρές του grid έχουν το ίδιο ύψος (auto-rows-fr).
+  // Ετικέτα και τιμή· τα κελιά της ίδιας σειράς έχουν ίσο ύψος (το grid τα τεντώνει).
   const body = (
     <>
       <Icon className="mt-1 size-4 flex-none text-brand" strokeWidth={1.75} aria-hidden="true" />
@@ -97,7 +97,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
 
       {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}
       {/* Μία κάρτα με τέσσερα ίσα κελιά (λεπτές γραμμές ανάμεσα: το κενό του grid δείχνει το χρώμα της γραμμής). */}
-      <div className="mt-6 grid auto-rows-fr grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-xs">
+      <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-xs">
         <Fact icon={Music} caption="Ήχος">
           {ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο'}
           {ctx.eothinon && <span className="font-normal text-ink-soft"> · {eothinonName(ctx.eothinon)}</span>}

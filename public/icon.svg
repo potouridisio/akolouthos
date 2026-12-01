@@ -2,8 +2,8 @@
   <!-- Ακόλουθος: μικρό ελληνικό «α», καλλιγραφικό, σε πλακίδιο χρυσού/καφέ -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#b98326"/>
-      <stop offset="1" stop-color="#6b4212"/>
+      <stop offset="0" stop-color="#a8323f"/>
+      <stop offset="1" stop-color="#5c1520"/>
     </linearGradient>
   </defs>
   <rect width="24" height="24" rx="5.5" fill="url(#bg)"/>
