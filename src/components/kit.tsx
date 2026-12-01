@@ -289,14 +289,15 @@ export function TapTip({
       <span
         role="tooltip"
         className={cn(
-          'pointer-events-none absolute top-full z-30 mt-2 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left text-xs text-background shadow-md group-hover/tip:flex',
+          // Ίδια εμφάνιση παντού: δεν κληρονομεί πλάγια/έντονα/μέγεθος από το κείμενο γύρω (π.χ. τα τυπικά).
+          'pointer-events-none absolute top-full z-30 mt-2 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md group-hover/tip:flex',
           open ? 'flex' : 'hidden',
           align === 'right' ? 'right-0' : 'left-0',
         )}
       >
         <span className="font-semibold">{title}</span>
         <span className="opacity-80">{text}</span>
-        <span aria-hidden="true" className={cn('absolute bottom-full size-3 translate-y-1/2 rotate-45 rounded-xs bg-foreground', align === 'right' ? 'right-2' : 'left-2')} />
+        <span aria-hidden="true" className={cn('absolute bottom-full size-2.5 translate-y-1/2 rotate-45 rounded-xs bg-foreground', align === 'right' ? 'right-2' : 'left-2')} />
       </span>
     </span>
   );
