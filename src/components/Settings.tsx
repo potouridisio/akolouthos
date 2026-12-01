@@ -1,13 +1,20 @@
 import { useState } from 'react';
+import { Tabs } from 'radix-ui';
 import { el } from 'date-fns/locale';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Modal } from './Modal';
-import { Button, Card, Check, Choice, FieldLabel, Hint, IconCalendar, IconChurch } from './kit';
+import { Button, Card, Check, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconChurch } from './kit';
 import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText } from '../hooks/useSettings';
+
+/** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
+const TAB =
+  'h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand';
+/** Περιεχόμενο καρτέλας: στο ίδιο κελί με την άλλη, αόρατο όταν δεν είναι ενεργό (σταθερό ύψος). */
+const PANEL = 'col-start-1 row-start-1 flex flex-col gap-4 outline-none data-[state=inactive]:invisible';
 
 /** Μεγέθη γραμμάτων (%): όσα επιτρέπει η εφαρμογή (85–150). */
 const FONT_SIZES = [85, 90, 95, 100, 105, 110, 120, 130, 140, 150];
@@ -30,8 +37,19 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
   const [pickDate, setPickDate] = useState(false);
   return (
     <Modal title="Ρυθμίσεις" onClose={onClose} size="narrow">
-      {/* Μία στήλη, πυκνή: χωρά χωρίς κύλιση. */}
-      <div className="flex flex-col gap-4">
+      {/* Δύο καρτέλες: «Γενικά» (ημέρα, ναός, επίσκοπος) και «Ανάγνωση» (εμφάνιση, οδηγίες).
+          Και οι δύο μένουν στη σελίδα (η ανενεργή αόρατη, στο ίδιο κελί): το παράθυρο δεν αλλάζει ύψος. */}
+      <Tabs.Root defaultValue="general">
+      <Tabs.List aria-label="Ρυθμίσεις" className="mb-4 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1">
+        <Tabs.Trigger value="general" className={`${TAB} ${FOCUS}`}>
+          Γενικά
+        </Tabs.Trigger>
+        <Tabs.Trigger value="reading" className={`${TAB} ${FOCUS}`}>
+          Ανάγνωση
+        </Tabs.Trigger>
+      </Tabs.List>
+      <div className="grid">
+      <Tabs.Content value="general" forceMount className={PANEL}>
       <Card title="Ημερομηνία" className="">
         {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
         <div className="flex gap-2">
@@ -101,8 +119,10 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         </div>
         <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
       </Card>
+      </Tabs.Content>
 
-      <Card title="Ανάγνωση" className="">
+      <Tabs.Content value="reading" forceMount className={PANEL}>
+      <Card title="Εμφάνιση" className="">
         <div className="grid grid-cols-2 items-start gap-4">
         <FieldLabel label="Μέγεθος γραμμάτων">
           <Choice
@@ -124,6 +144,8 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
           />
         </FieldLabel>
         </div>
+      </Card>
+      <Card title="Οδηγίες" className="">
         <Check
           label="Οδηγίες για τους πιστούς"
           hint="Πότε στεκόμαστε, κάνουμε τον σταυρό μας, σκύβουμε το κεφάλι."
@@ -131,7 +153,9 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
           onChange={(tips) => update({ tips })}
         />
       </Card>
+      </Tabs.Content>
       </div>
+      </Tabs.Root>
     </Modal>
   );
 }
