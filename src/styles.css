@@ -284,6 +284,6 @@
 @layer base {
   :where(button, a, input, select, textarea, [tabindex]:not([tabindex='-1']), [role='tab']):focus-visible {
     outline: none;
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 30%, transparent);
   }
 }
