@@ -280,8 +280,8 @@ export default function App() {
         const top = scroller.current?.scrollTop ?? 0;
         const start = readingStart.current?.offsetTop ?? 0;
         setBarSettings(top >= start - 1);
-        // Η μπάρα μικραίνει μαζί με την κύλιση: 0 πριν κολλήσει, 1 μετά από 32px (χωρίς re-render: CSS μεταβλητή).
-        bar.current?.style.setProperty('--shrink', String(Math.min(1, Math.max(0, (top - start) / 32))));
+        // Η μπάρα μικραίνει μαζί με την κύλιση: 0 πριν κολλήσει, 1 μετά από 96px (όσο χάνει σε ύψος· χωρίς re-render: CSS μεταβλητή).
+        bar.current?.style.setProperty('--shrink', String(Math.min(1, Math.max(0, (top - start) / 96))));
       });
     };
     measure();
@@ -383,11 +383,11 @@ export default function App() {
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
         {/* Μπάρα (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 8 + chips 32 + 20 = 96px (h-24). Σε μεγάλη οθόνη, στη θέση της,
-            32 + 24 + 8 + 32 + 32 = 128px (h-32), και μικραίνει μαζί με την κύλιση σε 96 (--shrink: 0→1 στα πρώτα 32px μετά το
+            64 + 24 + 8 + 32 + 64 = 192px (h-48), και μικραίνει μαζί με την κύλιση σε 96 (--shrink: 0→1 στα πρώτα 96px μετά το
             κόλλημα, από τον χειριστή της κύλισης). Όσο μικραίνει, μεγαλώνει ισόποσα το κενό από κάτω: το κείμενο δεν «πηδά». */}
         <div
           ref={bar}
-          className="sticky top-0 z-10 px-4 pb-5 pt-3 sm:mb-[calc(2rem*var(--shrink,0))] sm:pb-[calc(2rem-0.75rem*var(--shrink,0))] sm:pt-[calc(2rem-1.25rem*var(--shrink,0))] print:hidden"
+          className="sticky top-0 z-10 px-4 pb-5 pt-3 sm:mb-[calc(6rem*var(--shrink,0))] sm:pb-[calc(4rem-2.75rem*var(--shrink,0))] sm:pt-[calc(4rem-3.25rem*var(--shrink,0))] print:hidden"
         >
           {/* Φόντο με τη λεπτή γραμμή από κάτω: στο κινητό σε όλο το πλάτος· σε μεγάλη οθόνη λίγο φαρδύτερο από τη στήλη και σβήνει στις άκρες (.reading-fade). */}
           <div
