@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
-import { Chip, HEADING, IconCandle, IconChalice, IconMoon, IconSunrise, IconSunset, MOTION } from './kit';
+import { BADGE, Chip, HEADING, IconCandle, IconChalice, IconMoon, IconSunrise, IconSunset, MOTION } from './kit';
 import { ScrollArea } from './ui/scroll-area';
 import type { JSX } from 'react';
 
@@ -47,7 +47,7 @@ export function ServiceTabs({ active, current, onSelect, notes = {} }: Props) {
             <span className="flex items-center justify-between">
               <Icon className="size-6" />
               {now && (
-                <span className={`rounded-lg px-2 py-0.5 text-xs font-bold ${on ? 'bg-white/20' : 'bg-gold-bg text-brand'}`}>Τώρα</span>
+                <span className={BADGE}>Τώρα</span>
               )}
             </span>
             <span className="flex flex-col">

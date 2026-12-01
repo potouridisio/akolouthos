@@ -104,7 +104,7 @@ export function Chip({ gold, active, children, onClick }: { gold?: boolean; acti
       onClick={onClick}
       aria-current={active ? 'location' : undefined}
       data-active={active ? 'true' : undefined}
-      className={cn('flex-none border text-xs font-medium', active ? 'border-primary' : 'bg-card', !active && (gold ? 'text-primary' : 'text-muted-foreground'))}
+      className={cn('flex-none border text-xs font-medium', active ? 'border-primary' : 'bg-card', !active && (gold ? 'border-gold-line text-gold' : 'text-muted-foreground'))}
     >
       {children}
     </UIButton>
@@ -176,7 +176,7 @@ export const SECTION_TITLE = 'font-display text-sm font-semibold text-ink';
 export const LABEL = 'font-display text-sm font-medium text-ink-soft';
 export const VALUE = 'text-sm font-semibold text-ink';
 export const NOTE = 'text-xs text-ink-soft';
-export const BADGE = 'rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-semibold text-brand';
+export const BADGE = 'rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-semibold text-gold';
 
 /** Κάρτα ομάδας (ρυθμίσεις, ναός): ίδιο padding και κενά παντού. */
 

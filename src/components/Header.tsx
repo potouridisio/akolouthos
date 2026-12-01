@@ -29,7 +29,7 @@ function Fact({ icon: Icon, caption, children, onClick, part }: { icon: LucideIc
   // Ετικέτα και τιμή· τα κελιά της ίδιας σειράς έχουν ίσο ύψος (το grid τα τεντώνει).
   const body = (
     <>
-      <Icon className="mt-1 size-4 flex-none text-brand" strokeWidth={1.75} aria-hidden="true" />
+      <Icon className="mt-1 size-4 flex-none text-gold" strokeWidth={1.75} aria-hidden="true" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 break-words hyphens-auto">
         <span className={`${LABEL} leading-snug`}>{caption}</span>
         <span className={`leading-snug ${VALUE}`}>{children}</span>
@@ -83,7 +83,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl">
-            <span className="text-brand">{weekdayName(now)}</span> <span className="whitespace-nowrap">{dayMonth(now)}</span>
+            <span className="text-gold">{weekdayName(now)}</span> <span className="whitespace-nowrap">{dayMonth(now)}</span>
           </h1>
           {ctx.commemorations.length > 0 && <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>}
         </div>

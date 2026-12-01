@@ -131,7 +131,7 @@ export default function App() {
     jumpLock.current = null;
   }, [service.id, ctx.date.getTime()]);
 
-  // Η γραμμή εφαρμογής (με τις ρυθμίσεις) έχει κυλήσει έξω: οι ρυθμίσεις εμφανίζονται στη σταθερή μπάρα (ποτέ δύο φορές).
+  // Στην ανάγνωση (η σταθερή μπάρα έχει κολλήσει πάνω): οι ρυθμίσεις εμφανίζονται και στη μπάρα.
   const [barSettings, setBarSettings] = useState(false);
 
   const visible = useMemo(
@@ -211,8 +211,8 @@ export default function App() {
       cancelAnimationFrame(raf.current);
       raf.current = requestAnimationFrame(() => {
         measure();
-        // (64px: το ύψος της γραμμής εφαρμογής.)
-        setBarSettings((scroller.current?.scrollTop ?? 0) > 64);
+        // Μόλις η σταθερή μπάρα «κολλήσει» πάνω (αρχή του κειμένου), όχι με την πρώτη κύλιση.
+        setBarSettings((scroller.current?.scrollTop ?? 0) >= (readingStart.current?.offsetTop ?? 0) - 1);
       });
     };
     measure();
