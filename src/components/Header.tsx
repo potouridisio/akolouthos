@@ -75,8 +75,8 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
 
       {/* Η ημέρα και οι ακολουθίες: ζώνη σε όλο το πλάτος, με το περιεχόμενο στη στήλη των κειμένων. */}
       <div className="hero-pattern border-b border-line bg-paper-2">
-      {/* Ίδιο κενό πάνω και κάτω (32px)· ανάμεσα στα μέρη πολλαπλάσια του 8. */}
-      <div className="mx-auto max-w-3xl px-4 py-8">
+      {/* Ίδιο κενό πάνω και κάτω (48px, 64px σε μεγάλη οθόνη)· ανάμεσα στα μέρη πολλαπλάσια του 8. */}
+      <div className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
       {/* Επικεφαλίδα: η ημέρα σε μία γραμμή («Τρίτη 1 Δεκεμβρίου»), από κάτω οι μνήμες· δεξιά η επιστροφή στο σήμερα. */}
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
