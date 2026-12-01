@@ -362,7 +362,7 @@ export default function App() {
           />
         </div>
 
-        <main className="px-4 pb-6 pt-6 text-base leading-relaxed">
+        <main className="px-4 pb-6 pt-6 text-base leading-7">
           {service.notes.map((n) => (
             <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">
               {n}

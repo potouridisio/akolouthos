@@ -29,7 +29,7 @@ function RoleBadge({ role }: { role: Role }) {
   // Ελαφρύ tooltip (όχι Radix): μια ακολουθία έχει εκατοντάδες σήματα. Hover στον υπολογιστή, πάτημα στο κινητό.
   const [open, setOpen] = useState(false);
   return (
-    <span className="group/role relative mt-0 flex-none">
+    <span className="group/role relative flex h-7 flex-none items-center">
       <button
         type="button"
         aria-label={sp.name}
@@ -88,7 +88,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
   const sp = block.role ? SPEAKER[block.role] : null;
   return (
     <div data-part="piece" data-code={code} onClick={onTap} className={`-mx-2 flex gap-4 rounded-lg px-2 py-2 ${MOTION} ${here ? HERE : ''}`}>
-      {block.role && sp ? <RoleBadge role={block.role} /> : <span className="size-6 flex-none" aria-hidden="true" />}
+      {block.role && sp ? <RoleBadge role={block.role} /> : <span className="w-6 flex-none" aria-hidden="true" />}
       <p className="m-0 min-w-0 flex-1">
         {checkMode && <CodeTag code={code} />}
         <WithAbbreviations text={text} />
