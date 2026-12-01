@@ -361,9 +361,9 @@ export default function App() {
         <div className="mx-auto w-full max-w-3xl flex-1">
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
-        {/* Μπάρα (πολλαπλάσια του 4): σε μεγάλη οθόνη 28 + γραμμή τίτλου 24 + 8 + chips 32 + 32 = 124px (ορατά ~32 πάνω-κάτω),
+        {/* Μπάρα (πολλαπλάσια του 4): σε μεγάλη οθόνη 32 + γραμμή τίτλου 24 + 8 + chips 32 + 32 = 128px,
             στο κινητό 12 + 24 + 8 + 32 + 16 = 92px (ορατά ~20). Σταθερό ύψος: δεν αλλάζει όταν κολλάει πάνω. */}
-        <div className="sticky top-0 z-10 px-4 pb-4 pt-3 sm:pb-8 sm:pt-7 print:hidden">
+        <div className="sticky top-0 z-10 px-4 pb-4 pt-3 sm:pb-8 sm:pt-8 print:hidden">
           {/* Φόντο με τη λεπτή γραμμή από κάτω: στο κινητό σε όλο το πλάτος· σε μεγάλη οθόνη λίγο φαρδύτερο από τη στήλη και σβήνει στις άκρες (.reading-fade). */}
           <div
             aria-hidden="true"
