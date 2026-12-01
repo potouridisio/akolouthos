@@ -10,6 +10,8 @@ export interface ServicePdfInput {
   day: string;
   commemorations: string[];
   episkopos: string;
+  /** «Τελείται το απόγευμα της Τρίτης 1 Δεκεμβρίου» (Εσπερινός/Απόδειπνο, που ανήκουν στην επόμενη ημέρα). */
+  servedOn?: string;
 }
 
 /** Τα χρώματα του (φωτεινού) θέματος. */
@@ -108,6 +110,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     write(service.title, PAGE.m, 'Manrope', 24, C.ink, W, 2);
     y += 4;
     write(day, PAGE.m, 'Inter-Bold', 11, C.brand, W);
+    if (opts.servedOn) write(opts.servedOn, PAGE.m, 'Inter-Italic', 10, C.inkSoft, W);
     if (commemorations.length) write(commemorations.join(' · '), PAGE.m, 'Inter', 10.5, C.inkSoft, W);
     for (const n of service.notes) {
       y += 12;

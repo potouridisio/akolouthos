@@ -28,7 +28,7 @@ import {
 import { OCTOECHOS } from '../data/octoechos';
 import { CHRISTOS_ANESTI } from '../data/movable';
 import { lectionRef } from './lectionary';
-import { asTone, formatLong, RANK_ORDER, rankValue, toneName } from '../calendar';
+import { asTone, RANK_ORDER, rankValue, toneName } from '../calendar';
 import { eveName, feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
@@ -210,9 +210,7 @@ export function buildVespers(ctx: DayContext): Service {
   const evening = (ctx.weekday + 6) % 7; // 6 = Σάββατο εσπέρας
   const great = isSatEve || ctx.festal;
   const sections: Section[] = [];
-  const notes: string[] = [
-    `Ο Εσπερινός ανήκει λειτουργικά στην επόμενη ημέρα: ${formatLong(ctx.date)}.`,
-  ];
+  const notes: string[] = [];
   if (ctx.offset >= 0 && ctx.offset <= 6) {
     notes.push('Διακαινήσιμος: ο Εσπερινός ψάλλεται πασχαλίως (Πεντηκοστάριο)· φαίνεται το γενικό σχήμα.');
   }

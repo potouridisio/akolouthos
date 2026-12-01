@@ -20,7 +20,6 @@ import {
   trisagionPrayers,
 } from '../data/horologion';
 import { CHRISTOS_ANESTI } from '../data/movable';
-import { formatLong } from '../calendar';
 import { menaionRef, seasonRef, type DayContext } from './context';
 import { dismissalBlocks, kontakionBlock, kontakionPick } from './hymns';
 import { joinHymns } from '../data/imported';
@@ -28,7 +27,7 @@ import { menaionDay } from './sources';
 import { greekNumeral } from '../calendar';
 
 export function buildCompline(ctx: DayContext): Service {
-  const notes = [`Το Απόδειπνο ανήκει λειτουργικά στην επόμενη ημέρα: ${formatLong(ctx.date)}.`];
+  const notes: string[] = [];
   const men = menaionDay(ctx)?.orthros;
   // Ο κανόνας του Μηναίου ανά ωδή (οι ωδές με επικεφαλίδα).
   const saintCanon = men?.canon?.length

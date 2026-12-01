@@ -69,6 +69,14 @@ export function dayMonth(d: Date): string {
 }
 
 /** «Κυριακή 29 Νοεμβρίου 2026» */
+/** Πότε τελείται μια ακολουθία της ημέρας date, αν τελείται την παραμονή της (Εσπερινός, Απόδειπνο). */
+export function servedOnText(serviceId: string, date: Date): string | undefined {
+  const when = serviceId === 'vespers' ? 'το απόγευμα' : serviceId === 'compline' ? 'το βράδυ' : '';
+  if (!when) return undefined;
+  const eve = addDays(date, -1);
+  return `Τελείται ${when} ${eve.getDay() === 6 ? 'του' : 'της'} ${WEEKDAYS_GEN[eve.getDay()]} ${dayMonth(eve)}`;
+}
+
 export function formatLong(d: Date): string {
   return `${weekdayName(d)} ${dayMonth(d)} ${d.getFullYear()}`;
 }

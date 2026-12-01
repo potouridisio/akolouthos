@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildDay, buildService } from '../typikon';
-import { formatLong } from '../calendar';
+import { formatLong, servedOnText } from '../calendar';
 import { PDF_OPTIONS, pdfFileName, renderServicePdf } from './pdfDoc';
 
 // (Οι μονάδες του Node φορτώνονται δυναμικά: το tsconfig της εφαρμογής δεν έχει τύπους Node.)
@@ -22,7 +22,7 @@ describe('PDF ακολουθίας', () => {
     const { default: PDFDocument } = await nodeImport(pathToFileURL(browserBuild).href);
     const regular = font('inter/400Regular/Inter_400Regular.ttf');
     const ctx = buildDay(new Date(2026, 11, 6));
-    const input = { service: buildService('vespers', ctx), day: formatLong(ctx.date), commemorations: ctx.commemorations, episkopos: 'Μητροπολίτου ημών (του δείνος)' };
+    const input = { service: buildService('vespers', ctx), day: formatLong(ctx.date), servedOn: servedOnText('vespers', ctx.date), commemorations: ctx.commemorations, episkopos: 'Μητροπολίτου ημών (του δείνος)' };
     const doc = new PDFDocument({ ...PDF_OPTIONS, font: regular });
     doc.registerFont('Inter', regular);
     doc.registerFont('Inter-Italic', font('inter/400Regular_Italic/Inter_400Regular_Italic.ttf'));

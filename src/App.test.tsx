@@ -79,7 +79,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     expect(header).toContain('Σάββατο');
     expect(header).toContain('28 Νοεμβρίου');
     expect(header).toContain('Εσπερινός');
-    expect(container.textContent).toContain('ανήκει λειτουργικά στην επόμενη ημέρα: Κυριακή 29 Νοεμβρίου 2026');
+    expect(container.textContent).not.toContain('ανήκει λειτουργικά');
     expect(header).toContain('Ήχος');
   });
 

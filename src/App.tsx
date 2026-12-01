@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Block, ServiceId } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
-import { formatLong, startOfDay } from './calendar';
+import { formatLong, servedOnText, startOfDay } from './calendar';
 import { parseRoute, parseTodayRoute, routeMoment, routePath, SERVICE_SLUGS, type Route } from './lib/route';
 import { useSettings, episkoposText } from './hooks/useSettings';
 import { useNow } from './hooks/useNow';
@@ -109,7 +109,7 @@ export default function App() {
     setPdfBusy(true);
     try {
       const { downloadServicePdf } = await import('./lib/pdf');
-      await downloadServicePdf({ service, day: formatLong(ctx.date), commemorations: ctx.commemorations, episkopos });
+      await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, episkopos });
     } catch {
       showToast('Δεν ήταν δυνατή η δημιουργία του PDF');
     } finally {
