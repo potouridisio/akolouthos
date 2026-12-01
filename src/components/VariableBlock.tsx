@@ -1,7 +1,8 @@
 import { ROLE_LABELS, type VariableBlock as VB } from "../data/types";
 import { refText } from "../lib/format";
 import { CodeTag, RoleTag } from "./Tags";
-import { IconBook, MOTION, NOTE, VAR_BADGE } from "./kit";
+import { IconBook, MOTION, NOTE, SUBHEADING, VAR_BADGE } from "./kit";
+import { WithAbbreviations } from "./Abbrev";
 
 interface Props {
   block: VB;
@@ -65,19 +66,19 @@ export function VariableBlock({
                 {labelled ? (
                   <>
                     <span
-                      className={`mb-2 block font-display text-lg font-bold text-brand ${i > 0 ? "mt-6 border-t border-line pt-4" : "mt-1"}`}
+                      className={`mb-2 block ${SUBHEADING} text-brand ${i > 0 ? "mt-6 border-t border-line pt-4" : "mt-1"}`}
                     >
                       {labelled[1]}
                     </span>
-                    {labelled[2]}
+                    <WithAbbreviations text={labelled[2] ?? ''} />
                   </>
                 ) : l.startsWith("Στίχ. ") ? (
                   <>
                     <RoleTag label="Στίχ." />
-                    {l.slice(6)}
+                    <WithAbbreviations text={l.slice(6)} />
                   </>
                 ) : (
-                  l
+                  <WithAbbreviations text={l} />
                 )}
               </p>
             );

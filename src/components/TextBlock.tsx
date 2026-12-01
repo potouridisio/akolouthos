@@ -1,5 +1,6 @@
 import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
 import { CodeTag } from './Tags';
+import { WithAbbreviations } from './Abbrev';
 import { MOTION, SUBHEADING } from './kit';
 import { useState } from 'react';
 
@@ -80,7 +81,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
         className={`my-4 rounded-lg px-4 py-2 text-sm font-medium italic text-rubric ${MOTION} ${here ? HERE : 'bg-paper-2'}`}
       >
         {checkMode && <CodeTag code={code} />}
-        {text}
+        <WithAbbreviations text={text} />
       </p>
     );
   }
@@ -90,7 +91,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
       {block.role && sp ? <RoleBadge role={block.role} /> : <span className="size-6 flex-none" aria-hidden="true" />}
       <p className="m-0 min-w-0 flex-1">
         {checkMode && <CodeTag code={code} />}
-        {text}
+        <WithAbbreviations text={text} />
       </p>
     </div>
   );

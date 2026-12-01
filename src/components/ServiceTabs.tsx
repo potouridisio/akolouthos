@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
 import { Chip, HEADING, SELECTED, IconCandle, IconChalice, IconMoon, IconSunrise, IconSunset, MOTION } from './kit';
@@ -62,7 +62,9 @@ export function ServiceTabs({ active, current, onSelect }: Props) {
 }
 
 /** Μάσκα για σταδιακό σβήσιμο στις δύο άκρες μιας οριζόντιας λωρίδας. */
-const EDGE_FADE = 'linear-gradient(to right, transparent, black 16px, black calc(100% - 32px), transparent)';
+/** Σβήσιμο στις άκρες της λωρίδας: μόνο από την πλευρά όπου υπάρχουν κι άλλα chips (32px). */
+const edgeFade = (left: boolean, right: boolean) =>
+  `linear-gradient(to right, ${left ? 'transparent, black 32px' : 'black, black'}, ${right ? 'black calc(100% - 32px), transparent' : 'black'})`;
 
 interface ChipsProps {
   sections: { id: string; title: string; hasVariable: boolean }[];
@@ -73,6 +75,19 @@ interface ChipsProps {
 /** Λίστα ενοτήτων· χρυσές όσες έχουν μεταβλητά, τονισμένη η τρέχουσα. */
 export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
   const bar = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: true });
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const update = () => setEdges({ left: el.scrollLeft > 2, right: el.scrollLeft + el.clientWidth < el.scrollWidth - 2 });
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [sections]);
 
   // Κρατά το ενεργό chip ορατό, κυλώντας οριζόντια μόνο τη λωρίδα των chips.
   useEffect(() => {
@@ -91,7 +106,7 @@ export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
       viewportRef={bar}
       className="-mx-4"
       // Σβήνει σταδιακά στις άκρες, αντί να κόβεται απότομα.
-      style={{ maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE }}
+      style={{ maskImage: edgeFade(edges.left, edges.right), WebkitMaskImage: edgeFade(edges.left, edges.right) }}
     >
       <div className="flex gap-2 px-4">
         {sections.map((s) => (

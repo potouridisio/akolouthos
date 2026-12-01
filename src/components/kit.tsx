@@ -304,17 +304,20 @@ export function TapTip({
   text,
   children,
   align = 'left',
+  inline = false,
   className,
 }: {
   title: string;
   text: ReactNode;
   children: ReactNode;
   align?: 'left' | 'right';
+  /** Μέσα σε κείμενο (π.χ. εικονίδιο πληροφορίας δίπλα σε συντομογραφία). */
+  inline?: boolean;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <span className={cn('group/tip relative flex min-w-0', className)}>
+    <span className={cn('group/tip relative min-w-0', inline ? 'mx-0.5 inline-flex align-middle' : 'flex', className)}>
       <button
         type="button"
         aria-expanded={open}
