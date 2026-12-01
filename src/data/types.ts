@@ -21,17 +21,28 @@ export interface Ref {
   path: string[];
 }
 
+/** Οδηγία για τους πιστούς (όρθιοι, σταυρός, υπόκλιση…), πάντα με γραπτή πηγή. */
+export interface Tip {
+  text: string;
+  /** Από πού προέρχεται («Α΄ Οικουμενική Σύνοδος, κανών κ΄»). */
+  source: string;
+}
+
 /** Σταθερό κείμενο (Ωρολόγιο, Ιερατικόν). */
 export interface TextBlock {
   kind: 'text';
   text: string;
   role?: Role;
+  /** Οδηγία για τους πιστούς, πριν από το κείμενο. */
+  tip?: Tip;
 }
 
 /** Τυπική διάταξη (κόκκινη, πλάγια). */
 export interface RubricBlock {
   kind: 'rubric';
   text: string;
+  /** Οδηγία για τους πιστούς, μετά την τυπική διάταξη. */
+  tip?: Tip;
 }
 
 /** Μεταβλητό μέρος: εμφανίζεται σε χρυσό πλαίσιο, πάντα με παραπομπή. */
@@ -49,6 +60,8 @@ export interface VariableBlock {
   note?: string;
   /** Θέση του απολυτικίου του Ναού χωρίς επιλεγμένο ναό: δείχνει επιλογή ναού. */
   needsChurch?: boolean;
+  /** Οδηγία για τους πιστούς, πριν από το κείμενο. */
+  tip?: Tip;
 }
 
 export type Block = TextBlock | RubricBlock | VariableBlock;

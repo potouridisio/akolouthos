@@ -11,6 +11,7 @@ import { Header } from './components/Header';
 import { SectionChips, ServiceTabs } from './components/ServiceTabs';
 import { Section } from './components/Section';
 import { TextBlock } from './components/TextBlock';
+import { TipLine } from './components/TipLine';
 import { VariableBlock } from './components/VariableBlock';
 import { FastCalendar } from './components/FastCalendar';
 import { Footer } from './components/Footer';
@@ -109,7 +110,7 @@ export default function App() {
     setPdfBusy(true);
     try {
       const { downloadServicePdf } = await import('./lib/pdf');
-      await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, episkopos });
+      await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), tips: settings.tips, commemorations: ctx.commemorations, episkopos });
     } catch {
       showToast('Δεν ήταν δυνατή η δημιουργία του PDF');
     } finally {
@@ -308,9 +309,12 @@ export default function App() {
   const renderBlock = (b: Block, si: number, bi: number) => {
     const blockCode = `${code}-${si + 1}.${bi + 1}`;
     const isHere = here === blockCode;
+    const tip = settings.tips && b.tip ? <TipLine tip={b.tip} /> : null;
     if (b.kind === 'var') {
       const text = b.text ? substitute(b.text, episkopos) : undefined;
       return (
+        <div key={bi}>
+        {tip}
         <VariableBlock
           key={bi}
           id={`v-${si}-${bi}`}
@@ -322,12 +326,15 @@ export default function App() {
           onTap={() => onTapBlock(blockCode, text ?? b.label)}
           onChurch={() => setShowChurch(true)}
         />
+        </div>
       );
     }
     const text = substitute(b.text, episkopos);
     return (
       <div key={bi} data-book={service.fixedBook}>
+        {b.kind === 'text' && tip}
         <TextBlock block={b} code={blockCode} here={isHere} checkMode={settings.checkMode} text={text} onTap={() => onTapBlock(blockCode, text)} />
+        {b.kind === 'rubric' && tip}
       </div>
     );
   };

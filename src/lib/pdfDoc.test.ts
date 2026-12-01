@@ -41,14 +41,14 @@ describe('PDF ακολουθίας', () => {
       buf.set(c, o);
       o += c.length;
     }
-    expect(new TextDecoder().decode(buf.subarray(0, 5))).toBe('%PDF-');
-    expect(size).toBeGreaterThan(20_000);
-    expect(pdfFileName(input)).toBe('Μέγας Εσπερινός · Κυριακή 6 Δεκεμβρίου 2026.pdf');
-    // Για οπτικό έλεγχο: PDF_OUT=διαδρομή npx vitest run src/lib/pdfDoc.test.ts
+    // Για οπτικό έλεγχο: PDF_OUT=διαδρομή npx vitest run src/lib/pdfDoc.test.ts (γράφεται πριν από τους ελέγχους).
     const out = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.PDF_OUT;
     if (out) {
       const { writeFileSync } = (await nodeImport('node:fs')) as { writeFileSync: (p: string, b: Uint8Array) => void };
       writeFileSync(out, buf);
     }
+    expect(new TextDecoder().decode(buf.subarray(0, 5))).toBe('%PDF-');
+    expect(size).toBeGreaterThan(20_000);
+    expect(pdfFileName(input)).toBe('Μέγας Εσπερινός · Κυριακή 6 Δεκεμβρίου 2026.pdf');
   }, 60_000);
 });

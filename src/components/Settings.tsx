@@ -4,7 +4,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Modal } from './Modal';
-import { Button, Card, Choice, FieldLabel, Hint, IconCalendar, IconChurch } from './kit';
+import { Button, Card, Check, Choice, FieldLabel, Hint, IconCalendar, IconChurch } from './kit';
 import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText } from '../hooks/useSettings';
@@ -124,6 +124,12 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
           />
         </FieldLabel>
         </div>
+        <Check
+          label="Οδηγίες για τους πιστούς"
+          hint="Πότε στεκόμαστε, κάνουμε τον σταυρό μας, σκύβουμε το κεφάλι."
+          checked={settings.tips}
+          onChange={(tips) => update({ tips })}
+        />
       </Card>
       </div>
     </Modal>

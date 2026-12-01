@@ -12,6 +12,8 @@ export interface ServicePdfInput {
   episkopos: string;
   /** «Τελείται το απόγευμα της Τρίτης 1 Δεκεμβρίου» (Εσπερινός/Απόδειπνο, που ανήκουν στην επόμενη ημέρα). */
   servedOn?: string;
+  /** Οδηγίες για τους πιστούς (προεπιλογή: ναι, όπως στην εφαρμογή). */
+  tips?: boolean;
 }
 
 /** Τα χρώματα του (φωτεινού) θέματος. */
@@ -161,6 +163,19 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     y += h + 10;
   };
 
+  /** Οδηγία για τους πιστούς: κεντραρισμένη, όρθια γράμματα σε petrol, χωρίς πλαίσιο, με κενό πάνω-κάτω (όπως στην εφαρμογή). */
+  const tipLine = (t: string) => {
+    // Ισορροπημένες γραμμές (όπως το text-wrap: balance): όσες χρειάζονται, με περίπου ίσο πλάτος.
+    const full = doc.font('Inter-Bold').fontSize(9.5).widthOfString(t);
+    const max = Math.min(W - 80, 340);
+    const tw = full <= max ? full + 1 : Math.min(max, full / Math.ceil(full / max) + 24);
+    const h = height(t, 'Inter-Bold', 9.5, tw);
+    ensure(h + 24);
+    y += 12;
+    doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brand).text(t, PAGE.m + (W - tw) / 2, y, { width: tw, lineGap: GAP, align: 'center' });
+    y += h + 12;
+  };
+
   /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο· αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */
   const variable = (b: Extract<Block, { kind: 'var' }>) => {
     const pad = 14;
@@ -257,9 +272,11 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     doc.font('Manrope').fontSize(15).fillColor(C.ink).text(s.title, PAGE.m + w + 10, y, { width: W - w - 10, lineGap: 2 });
     y += height(s.title, 'Manrope', 15, W - w - 10, 2) + 12;
     for (const b of s.blocks) {
+      if (b.tip && opts.tips !== false && b.kind !== 'rubric') tipLine(b.tip.text);
       if (b.kind === 'text') text(b);
       else if (b.kind === 'rubric') rubric(b);
       else variable(b);
+      if (b.tip && opts.tips !== false && b.kind === 'rubric') tipLine(b.tip.text);
     }
   });
 
