@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import type { Church } from '../data/types';
 
 export type EpiskoposTitle = 'Αρχιεπισκόπου' | 'Μητροπολίτου' | 'Επισκόπου';
@@ -58,16 +58,15 @@ function withUrlOverrides(s: Settings): Settings {
   try {
     const params = new URLSearchParams(window.location.search);
     const t = params.get('t');
-    let out = s;
-    if (params.get('check') === '1') out = { ...out, checkMode: true };
-    if (params.get('check') === '0') out = { ...out, checkMode: false };
+    // Η λειτουργία ελέγχου δεν αποθηκεύεται: μόνο με «?check=1» στη διεύθυνση.
+    const out: Settings = { ...s, checkMode: params.get('check') === '1' };
     if (t === 'now') return { ...out, testDateTime: null };
     if (t && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t)) return { ...out, testDateTime: t };
     return out;
   } catch {
     /* εκτός browser */
   }
-  return s;
+  return { ...s, checkMode: false };
 }
 
 /** Ρυθμίσεις με αποθήκευση στο localStorage. */
