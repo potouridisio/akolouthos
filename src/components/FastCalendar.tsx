@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal } from './Modal';
-import { HEADING, IconButton, IconChevron, IconChevronLeft, LABEL, VALUE } from './kit';
+import { FOCUS, HEADING, IconButton, IconChevron, IconChevronLeft, LABEL, VALUE } from './kit';
 import { cn } from '@/lib/utils';
 import { fastFor, formatLong, startOfDay, type FastLevel } from '../calendar';
 
@@ -69,6 +69,7 @@ export function FastCalendar({ now, onClose }: Props) {
               aria-pressed={same(d, picked)}
               className={cn(
                 'flex size-10 items-center justify-center rounded-lg text-sm font-medium',
+                FOCUS,
                 lv ? lv.cls : 'text-ink',
                 same(d, today) && 'font-bold',
                 same(d, picked) && 'ring-2 ring-brand ring-offset-2 ring-offset-background',

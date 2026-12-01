@@ -194,6 +194,8 @@ export const LABEL = 'font-display text-sm font-medium text-ink-soft';
 export const VALUE = 'text-sm font-semibold text-ink';
 export const NOTE = 'text-xs text-ink-soft';
 /** Επιλεγμένο στοιχείο (ακολουθία, chip, ναός): ανοιχτό πετρόλ με λεπτό περίγραμμα, ίδιο παντού. */
+/** Εστίαση για στοιχεία που έχουν ήδη δικό τους δακτύλιο (περίγραμμα ως ring): ίδια με την καθολική (3px γύρω). */
+export const FOCUS = 'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 export const SELECTED = 'bg-gold-bg text-brand ring-1 ring-brand';
 export const BADGE = 'rounded-lg bg-paper-2 px-2 py-1 text-xs font-semibold text-ink-soft';
 /** Ετικέτα μεταβλητού κειμένου («Απολυτίκιο», «Κοντάκιο»): το χρυσό σημαίνει πάντα «μεταβλητό». */
@@ -282,7 +284,7 @@ export function TapTip({
           setOpen((o) => !o);
         }}
         onBlur={() => setOpen(false)}
-        className="flex w-full min-w-0 cursor-default items-center gap-2 text-left"
+        className="flex w-full min-w-0 cursor-default items-center gap-2 rounded-sm text-left"
       >
         {children}
       </button>

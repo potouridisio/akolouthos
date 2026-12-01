@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type JSX } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
-import { Chip, HEADING, IconCompline, IconLiturgy, IconOrthros, IconParaklesis, IconVespers, MOTION, SELECTED } from './kit';
+import { Chip, FOCUS, HEADING, IconCompline, IconLiturgy, IconOrthros, IconParaklesis, IconVespers, MOTION, SELECTED } from './kit';
 import { ScrollArea } from './ui/scroll-area';
 
 interface Props {
@@ -29,7 +29,7 @@ function ServiceTile({ id, on, now, onSelect }: { id: ServiceId; on: boolean; no
       role="tab"
       aria-selected={on}
       onClick={() => onSelect(id)}
-      className={`flex min-h-24 flex-col justify-between gap-4 rounded-2xl p-4 text-left ${MOTION} ${
+      className={`flex min-h-24 flex-col justify-between gap-4 rounded-2xl p-4 text-left ${FOCUS} ${MOTION} ${
         on ? SELECTED : 'bg-card text-ink ring-1 ring-line hover:ring-brand'
       }`}
     >
@@ -101,11 +101,12 @@ export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
       orientation="horizontal"
       hideScrollbar
       viewportRef={bar}
-      className="-mx-4"
+      // (-my-1/py-1: χώρος για τον δακτύλιο εστίασης των chips, που αλλιώς κόβεται πάνω-κάτω.)
+      className="-mx-4 -my-1"
       // Σβήνει σταδιακά στις άκρες, αντί να κόβεται απότομα.
       style={{ maskImage: edgeFade(edges.left, edges.right), WebkitMaskImage: edgeFade(edges.left, edges.right) }}
     >
-      <div className="flex gap-2 px-4">
+      <div className="flex gap-2 px-4 py-1">
         {sections.map((s) => (
           <Chip key={s.id} gold={s.hasVariable} active={s.id === activeId} onClick={() => onJump(s.id)}>
             {s.title}

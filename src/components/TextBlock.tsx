@@ -1,7 +1,7 @@
 import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
 import { CodeTag } from './Tags';
 import { WithAbbreviations } from './Abbrev';
-import { MOTION, SUBHEADING } from './kit';
+import { FOCUS, MOTION, SUBHEADING } from './kit';
 import { useState } from 'react';
 
 interface Props {
@@ -39,7 +39,7 @@ function RoleBadge({ role }: { role: Role }) {
           setOpen((o) => !o);
         }}
         onBlur={() => setOpen(false)}
-        className={`flex size-6 items-center justify-center rounded-md font-normal leading-none text-base ${sp.cls}`}
+        className={`flex size-6 items-center justify-center rounded-md font-normal leading-none text-base ${sp.cls} ${FOCUS}`}
       >
         {sp.letter}
       </button>

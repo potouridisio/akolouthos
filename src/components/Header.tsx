@@ -40,7 +40,8 @@ function Fact({ icon: Icon, caption, children, onClick, part }: { icon: Componen
       </span>
     </>
   );
-  const box = 'flex h-full items-start gap-2 bg-card px-4 py-4 text-left sm:py-5';
+  // (relative + z-10 στην εστίαση: ο δακτύλιος φαίνεται πάνω από τα διπλανά κελιά.)
+  const box = 'relative flex h-full items-start gap-2 bg-card px-4 py-4 text-left focus-visible:z-10 sm:py-5';
   return onClick ? (
     // Πατιέται: βέλος δεξιά (όπως στις λίστες) και χρώμα στο πέρασμα του δείκτη.
     <button type="button" data-part={part} onClick={onClick} className={`group ${box} cursor-pointer hover:bg-gold-bg ${MOTION}`}>
@@ -100,8 +101,9 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
       </div>
 
       {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}
-      {/* Μία κάρτα με τέσσερα κελιά· μία λεπτή γραμμή ανάμεσα (δεξιά στα αριστερά κελιά, κάτω στα πάνω), όχι διπλή. */}
-      <div className="mt-6 grid grid-cols-1 overflow-hidden rounded-2xl border border-line bg-card *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b">
+      {/* Μία κάρτα με τέσσερα κελιά· μία λεπτή γραμμή ανάμεσα, όχι διπλή. Τα γωνιακά κελιά έχουν τη στρογγύλευση της κάρτας,
+          ώστε ο δακτύλιος εστίασης να μην κόβεται στις γωνίες. */}
+      <div className="mt-6 grid grid-cols-1 rounded-2xl border border-line bg-card *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl sm:*:nth-3:rounded-bl-2xl sm:*:last:rounded-bl-none">
         <Fact icon={IconMusic} caption="Ήχος">
           {ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο'}
           {ctx.eothinon && <span className="font-normal text-ink-soft"> · {eothinonName(ctx.eothinon)}</span>}
