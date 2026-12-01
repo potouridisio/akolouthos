@@ -19,6 +19,7 @@ import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
+import Lenis from 'lenis';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
@@ -140,10 +141,24 @@ export default function App() {
   const scroller = useRef<HTMLDivElement>(null);
   /** Η ενότητα του τελευταίου άλματος (chip/βέλη): ενεργή ώσπου να κυλήσει κανείς μόνος του. */
   const jumpLock = useRef<string | null>(null);
+  // Ομαλή κύλιση (Lenis) στον τροχό και στα άλματα· στο κινητό μένει η φυσική κύλιση της αφής.
+  // Όχι για όσους έχουν ζητήσει λιγότερη κίνηση (και όχι στα τεστ, όπου δεν υπάρχει matchMedia).
+  const lenis = useRef<Lenis | null>(null);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const l = new Lenis({ wrapper: el, content: (el.firstElementChild as HTMLElement | null) ?? el, autoRaf: true, lerp: 0.12 });
+    lenis.current = l;
+    return () => {
+      l.destroy();
+      lenis.current = null;
+    };
+  }, []);
   const scrollPageTo = (top: number, smooth = false) => {
     const el = scroller.current;
     if (!el) return;
-    if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    if (lenis.current) lenis.current.scrollTo(top, smooth ? { duration: 0.8 } : { immediate: true });
+    else if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
     else el.scrollTop = top;
   };
 
@@ -361,9 +376,12 @@ export default function App() {
         <div className="mx-auto w-full max-w-3xl flex-1">
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
-        {/* Μπάρα (πολλαπλάσια του 4): σε μεγάλη οθόνη 32 + γραμμή τίτλου 24 + 8 + chips 32 + 32 = 128px,
-            στο κινητό 12 + 24 + 8 + 32 + 16 = 92px (ορατά ~20). Σταθερό ύψος: δεν αλλάζει όταν κολλάει πάνω. */}
-        <div className="sticky top-0 z-10 px-4 pb-4 pt-3 sm:pb-8 sm:pt-8 print:hidden">
+        {/* Μπάρα (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 8 + chips 32 + 20 = 96px (h-24)· σε μεγάλη οθόνη, στη θέση της,
+            32 + 24 + 8 + 32 + 32 = 128px (h-32), και μόλις κολλήσει πάνω μικραίνει σε 96. Τα 32px που χάνει γίνονται κενό από
+            κάτω (mb-8): το κείμενο δεν «πηδά». */}
+        <div
+          className={`sticky top-0 z-10 px-4 pb-5 pt-3 transition-[padding,margin] duration-200 print:hidden ${barSettings ? 'sm:mb-8' : 'sm:pb-8 sm:pt-8'}`}
+        >
           {/* Φόντο με τη λεπτή γραμμή από κάτω: στο κινητό σε όλο το πλάτος· σε μεγάλη οθόνη λίγο φαρδύτερο από τη στήλη και σβήνει στις άκρες (.reading-fade). */}
           <div
             aria-hidden="true"
