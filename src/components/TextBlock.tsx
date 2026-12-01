@@ -1,6 +1,6 @@
 import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
 import { CodeTag } from './Tags';
-import { MOTION } from './kit';
+import { HEADING, MOTION } from './kit';
 import { useState } from 'react';
 
 interface Props {
@@ -49,7 +49,7 @@ function RoleBadge({ role }: { role: Role }) {
       >
         <span className="text-sm font-semibold">{sp.name}</span>
         <span className="opacity-80">{sp.hint}</span>
-        <span aria-hidden="true" className="absolute left-2 top-full size-2.5 -translate-y-1/2 rotate-45 rounded-[2px] bg-foreground" />
+        <span aria-hidden="true" className="absolute left-2 top-full size-2.5 -translate-y-1/2 rotate-45 rounded-xs bg-foreground" />
       </span>
     </span>
   );
@@ -65,7 +65,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
     if (heading) {
       return (
         // Τίτλος (όχι κείμενο που λέγεται): δεν παίρνει το «είμαι εδώ».
-        <p data-part="rubric" data-code={code} className="mb-2 mt-6 border-t border-line pt-4 font-display text-lg font-bold text-brand">
+        <p data-part="rubric" data-code={code} className={`mb-2 mt-6 border-t border-line pt-4 ${HEADING} text-brand`}>
 
           {checkMode && <CodeTag code={code} />}
           {text}

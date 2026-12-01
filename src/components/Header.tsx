@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { CalendarDays, ChevronRight, Church, Music, UtensilsCrossed, type LucideIcon } from 'lucide-react';
-import { Button, IconButton, IconSliders, Logo, MOTION } from './kit';
+import { BADGE, Button, HEADING, IconButton, IconSliders, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
 import { dayMonth, eothinonName, fastFor, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
 import type { Service } from '../data/types';
@@ -31,8 +31,8 @@ function Fact({ icon: Icon, caption, children, onClick, part }: { icon: LucideIc
     <>
       <Icon className="mt-1 size-4 flex-none text-brand" strokeWidth={1.75} aria-hidden="true" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 break-words hyphens-auto">
-        <span className="font-display text-sm font-medium leading-snug text-ink-soft">{caption}</span>
-        <span className="text-sm font-semibold leading-snug text-ink">{children}</span>
+        <span className={`${LABEL} leading-snug`}>{caption}</span>
+        <span className={`leading-snug ${VALUE}`}>{children}</span>
       </span>
     </>
   );
@@ -63,7 +63,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
       {/* Γραμμή εφαρμογής σε όλο το πλάτος: λογότυπο και ρυθμίσεις (κυλά μαζί με τη σελίδα). */}
       <div className="border-b border-line bg-card">
         <div className="flex h-[calc(4rem+env(safe-area-inset-top,0px))] items-center justify-between gap-4 px-4 pt-[env(safe-area-inset-top,0px)] sm:px-6">
-          <p className="flex items-center gap-2 font-display text-lg font-bold">
+          <p className={`flex items-center gap-2 ${HEADING}`}>
             <Logo className="size-9" />
             Ακόλουθος
           </p>
@@ -87,7 +87,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
           </h1>
           {ctx.commemorations.length > 0 && <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>}
         </div>
-        {testMode && <span className="mt-2 flex-none rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-semibold text-brand">δοκιμή</span>}
+        {testMode && <span className={`mt-2 flex-none ${BADGE}`}>δοκιμή</span>}
         {pinned && (
           <Button variant="outline" data-part="today" onClick={onToday} className="flex-none bg-card">
             Σήμερα
@@ -119,7 +119,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
         </Fact>
       </div>
 
-      <p className="mb-2 mt-8 font-display text-lg font-bold">Ακολουθίες</p>
+      <p className={`mb-2 mt-8 ${SECTION_TITLE}`}>Ακολουθίες</p>
       {tiles}
       </div>
       </div>

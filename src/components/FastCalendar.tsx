@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal } from './Modal';
-import { IconButton, IconChevron, IconChevronLeft } from './kit';
+import { HEADING, IconButton, IconChevron, IconChevronLeft, LABEL, VALUE } from './kit';
 import { cn } from '@/lib/utils';
 import { fastFor, formatLong, startOfDay, type FastLevel } from '../calendar';
 
@@ -44,7 +44,7 @@ export function FastCalendar({ now, onClose }: Props) {
           <IconButton aria-label="Προηγούμενος μήνας" onClick={() => shift(-1)}>
             <IconChevronLeft />
           </IconButton>
-          <p className="font-display text-lg font-bold">
+          <p className={HEADING}>
             {MONTHS[month.getMonth()]} {month.getFullYear()}
           </p>
           <IconButton aria-label="Επόμενος μήνας" onClick={() => shift(1)}>
@@ -80,8 +80,8 @@ export function FastCalendar({ now, onClose }: Props) {
           })}
         </div>
         <div className="mt-4 rounded-lg bg-paper-2 px-4 py-2">
-          <p className="text-xs font-medium text-muted-foreground">{formatLong(picked)}</p>
-          <p className="text-sm font-semibold">{pickedFast.label}</p>
+          <p className={LABEL}>{formatLong(picked)}</p>
+          <p className={`mt-0.5 ${VALUE}`}>{pickedFast.label}</p>
         </div>
       </div>
       <ul className="mt-4 grid grid-cols-2 gap-2 text-xs">

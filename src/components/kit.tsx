@@ -159,25 +159,45 @@ export function Choice<T extends string>({
   );
 }
 
-/** Κάρτα ομάδας ρυθμίσεων. */
+/**
+ * Ενιαία τυπογραφική κλίμακα (όλη η εφαρμογή):
+ *  · τίτλος σελίδας: η ημερομηνία στην κεφαλίδα (μοναδικός)
+ *  · DIALOG_TITLE: τίτλος παραθύρου
+ *  · HEADING: ακολουθίες, ενότητες, πλακίδια, σταθερή μπάρα, επικεφαλίδες κειμένου
+ *  · SECTION_TITLE: τίτλος ομάδας (κάρτες, «Ακολουθίες»)
+ *  · LABEL: ετικέτα πεδίου (Ήχος, Νηστεία, Τίτλος…)
+ *  · VALUE: τιμή πεδίου
+ *  · NOTE: δευτερεύον κείμενο (εξηγήσεις, μνήμες στη μπάρα)
+ *  · BADGE: μικρή ετικέτα σε πλαίσιο (αρίθμηση, «Απολυτίκιο», «δοκιμή»)
+ */
+export const DIALOG_TITLE = 'font-display text-xl font-bold';
+export const HEADING = 'font-display text-lg font-bold';
+export const SECTION_TITLE = 'font-display text-sm font-semibold text-ink';
+export const LABEL = 'font-display text-sm font-medium text-ink-soft';
+export const VALUE = 'text-sm font-semibold text-ink';
+export const NOTE = 'text-xs text-ink-soft';
+export const BADGE = 'rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-semibold text-brand';
+
+/** Κάρτα ομάδας (ρυθμίσεις, ναός): ίδιο padding και κενά παντού. */
+
 export function Card({ title, children, className = 'mb-4 last:mb-0' }: { title: string; children: ReactNode; className?: string }) {
   return (
     <section className={`rounded-2xl border bg-card p-4 shadow-xs ${className}`}>
-      <h3 className="mb-2 font-display text-lg font-bold">{title}</h3>
+      <h3 className={`mb-2 ${SECTION_TITLE}`}>{title}</h3>
       <div className="flex flex-col gap-2">{children}</div>
     </section>
   );
 }
 
 export function Hint({ children }: { children: ReactNode }) {
-  return <p className="text-xs text-muted-foreground">{children}</p>;
+  return <p className={NOTE}>{children}</p>;
 }
 
 /** Πεδίο με ετικέτα από πάνω. */
 export function FieldLabel({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="font-display text-sm font-medium text-ink-soft">{label}</span>
+      <span className={LABEL}>{label}</span>
       {children}
     </div>
   );

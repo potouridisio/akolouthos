@@ -32,8 +32,8 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
   return (
     <Modal title="Ρυθμίσεις" onClose={onClose} size="narrow">
       {/* Μία στήλη, πυκνή: χωρά χωρίς κύλιση. */}
-      <div className="flex flex-col gap-3">
-      <Card title="Ημερομηνία" className="p-3">
+      <div className="flex flex-col gap-4">
+      <Card title="Ημερομηνία" className="">
         {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
         <div className="flex gap-2">
           <Popover open={pickDate} onOpenChange={setPickDate}>
@@ -68,7 +68,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         </Hint>
       </Card>
 
-      <Card title="Ναός" className="p-3">
+      <Card title="Ναός" className="">
         <div className="flex gap-2">
           <Button variant="outline" onClick={onChurch} className="min-w-0 flex-1 justify-start bg-card font-normal">
             <IconChurch className="text-muted-foreground" />
@@ -81,7 +81,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
       </Card>
 
-      <Card title="Επίσκοπος (στις δεήσεις)" className="p-3">
+      <Card title="Επίσκοπος (στις δεήσεις)" className="">
         <div className="grid grid-cols-2 gap-2">
           <FieldLabel label="Τίτλος">
             <Choice<EpiskoposTitle>
@@ -103,7 +103,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
       </Card>
 
-      <Card title="Ανάγνωση" className="p-3">
+      <Card title="Ανάγνωση" className="">
         <div className="grid grid-cols-2 items-start gap-4">
         <FieldLabel label="Μέγεθος γραμμάτων">
           <Choice

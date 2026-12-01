@@ -21,7 +21,7 @@ export function BottomBar({ visible, nextLabel, prevLabel, onPrev, onNext, onSet
       aria-hidden={!visible}
       className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe ${MOTION} ${visible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
     >
-      <div className={`mx-auto flex max-w-3xl justify-end gap-2 px-4 ${visible ? '[&>*]:pointer-events-auto' : ''}`}>
+      <div className={`mx-auto flex max-w-3xl justify-end gap-2 px-4 ${visible ? '*:pointer-events-auto' : ''}`}>
         <IconButton onClick={onSettings} aria-label="Ρυθμίσεις" tabIndex={visible ? 0 : -1} className="mr-2 shadow-lg">
           <IconSliders />
         </IconButton>

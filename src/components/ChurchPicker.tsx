@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Modal } from "./Modal";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Button, Card, Check, Hint, IconChurch, IconPin, MOTION } from "./kit";
+import { Button, Card, Check, Hint, IconChurch, IconPin, MOTION, NOTE, VALUE } from "./kit";
 import type { Church } from "../data/types";
 import { CHURCHES } from "../data/churches";
 import {
@@ -130,8 +130,8 @@ export function ChurchPicker({
           className={`flex w-full items-center gap-4 px-4 py-2 text-left ${MOTION} ${selected ? "bg-gold-bg" : "hover:bg-paper-2"}`}
         >
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate text-sm font-semibold">{c.name}</span>
-            <span className="truncate text-xs text-ink-soft">
+            <span className={`truncate ${VALUE}`}>{c.name}</span>
+            <span className={`truncate ${NOTE}`}>
               {feastLabel(c)}
               {c.city ? ` · ${c.city}` : ""}
             </span>
@@ -164,8 +164,8 @@ export function ChurchPicker({
           <div className="flex items-center gap-4 rounded-2xl border border-gold-line bg-gold-bg p-4 shadow-sm">
             <IconChurch className="size-6 flex-none text-gold" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{current.name}</p>
-              <p className="truncate text-xs text-ink-soft">
+              <p className={`truncate ${VALUE}`}>{current.name}</p>
+              <p className={`truncate ${NOTE}`}>
                 {feastLabel(current)}
               </p>
             </div>

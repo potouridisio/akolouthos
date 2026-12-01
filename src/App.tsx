@@ -16,6 +16,7 @@ import { FastCalendar } from './components/FastCalendar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { DayInfo } from './components/DayInfo';
+import { HEADING, NOTE } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
@@ -325,10 +326,10 @@ export default function App() {
             <button type="button" onClick={() => setShowDay(true)} aria-label="Η ημέρα" className="flex min-w-0 flex-1 flex-col justify-center text-left">
               {/* Τίτλος και βιβλίο στην ίδια γραμμή βάσης (baseline), χωρίς επιπλέον ύψος γραμμής. */}
               <p className="flex min-w-0 items-baseline gap-2 leading-none">
-                <span className="truncate font-display text-lg font-bold">{service.title}</span>
+                <span className={`truncate ${HEADING}`}>{service.title}</span>
                 <span className="flex-none text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
               </p>
-              <p className="mt-1 truncate text-xs font-medium leading-4 text-ink-soft">{ctx.commemorations.join(' · ')}</p>
+              <p className={`mt-1 truncate leading-4 ${NOTE}`}>{ctx.commemorations.join(' · ')}</p>
             </button>
           </div>
           <SectionChips

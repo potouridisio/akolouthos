@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { eothinonName, fastFor, formatLong, startOfDay, toneName } from '../calendar';
 import type { DayContext } from '../typikon';
 import { Modal } from './Modal';
-import { Button } from './kit';
+import { Button, LABEL, VALUE } from './kit';
 
 interface Props {
   ctx: DayContext;
@@ -17,8 +17,8 @@ function Row({ label, children, action }: { label: string; children: ReactNode; 
   return (
     <div className="flex items-center gap-4 border-b border-line py-4 last:border-b-0">
       <div className="min-w-0 flex-1">
-        <p className="font-display text-sm font-medium text-ink-soft">{label}</p>
-        <div className="mt-1 text-sm font-semibold leading-snug">{children}</div>
+        <p className={LABEL}>{label}</p>
+        <div className={`mt-0.5 leading-snug ${VALUE}`}>{children}</div>
       </div>
       {action}
     </div>

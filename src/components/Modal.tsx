@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { IconButton, IconClose } from './kit';
+import { DIALOG_TITLE, IconButton, IconClose } from './kit';
 
 interface Props {
   title: string;
@@ -28,7 +28,7 @@ export function Modal({ title, onClose, children, size = 'wide' }: Props) {
       >
         <div className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-border sm:hidden" />
         <div className="flex flex-none items-center justify-between gap-4 px-4 pb-2 pt-4">
-          <DialogTitle className="font-display text-xl font-bold">{title}</DialogTitle>
+          <DialogTitle className={DIALOG_TITLE}>{title}</DialogTitle>
           <DialogDescription className="sr-only">{title}</DialogDescription>
           <DialogClose asChild>
             <IconButton aria-label="Κλείσιμο">
