@@ -11,7 +11,7 @@ import {
   Flame,
   ForkKnife,
   Gear,
-  HandsPraying,
+  PersonSimple,
   Info,
   MapPin,
   MoonStars,
@@ -59,7 +59,7 @@ export const IconInfo = ph(Info);
 export const IconPdf = ph(FilePdf);
 export const IconSpinner = ph(CircleNotch);
 /** Οδηγία για τους πιστούς. */
-export const IconTip = ph(HandsPraying);
+export const IconTip = ph(PersonSimple);
 
 // Εικονίδια των ακολουθιών.
 /** Όρθρος: ο ήλιος στον ορίζοντα. */
