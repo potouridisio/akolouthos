@@ -6,6 +6,7 @@ import {
   CaretLeft,
   CaretRight,
   CircleNotch,
+  DotsThree,
   Church,
   Cross,
   FilePdf,
@@ -62,6 +63,8 @@ export const IconPdf = ph(FilePdf);
 export const IconSpinner = ph(CircleNotch);
 /** «Πού είμαστε;»: ακούει και βρίσκει το σημείο. */
 export const IconListen = ph(Microphone);
+/** Μενού με περισσότερες ενέργειες. */
+export const IconMore = ph(DotsThree);
 /** Επιστροφή στην κορυφή της σελίδας. */
 export const IconTop = ph(ArrowUp);
 /** Οδηγία για τους πιστούς. */
