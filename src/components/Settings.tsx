@@ -56,12 +56,10 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
               />
             </PopoverContent>
           </Popover>
-          {/* Επιστροφή στη σημερινή ημέρα: όπως η «Αλλαγή» του ναού, στην ίδια γραμμή. */}
-          {pinned && (
-            <Button onClick={onToday} className="flex-none">
-              Σήμερα
-            </Button>
-          )}
+          {/* Επιστροφή στη σημερινή ημέρα (ανενεργό όταν φαίνεται ήδη η σημερινή), όπως η «Αλλαγή» του ναού. */}
+          <Button onClick={onToday} disabled={!pinned} className="flex-none">
+            Σήμερα
+          </Button>
         </div>
         <Hint>
           {pinned
