@@ -245,7 +245,7 @@ export function buildVespers(ctx: DayContext): Service {
       ...smallLitany(EKPH.kratos),
     );
   } else {
-    kathBlocks.push(r('Κυριακή εσπέρας: δεν στιχολογείται κάθισμα Ψαλτηρίου.'));
+    kathBlocks.push(r('Κυριακή εσπέρας: δε στιχολογείται κάθισμα Ψαλτηρίου.'));
   }
   sections.push({ id: 'kathisma', title: 'Κάθισμα Ψαλτηρίου', blocks: kathBlocks });
 

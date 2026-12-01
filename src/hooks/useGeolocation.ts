@@ -13,7 +13,7 @@ function getPosition(options: PositionOptions): Promise<GeolocationPosition> {
 
 function message(e: unknown): string {
   const err = e as GeolocationPositionError | undefined;
-  if (err?.code === 1) return 'Δεν δόθηκε άδεια για τη θέση σας (ρυθμίσεις του browser → Τοποθεσία).';
+  if (err?.code === 1) return 'Δε δόθηκε άδεια για τη θέση σας (ρυθμίσεις του browser → Τοποθεσία).';
   if (err?.code === 3) return 'Ο εντοπισμός της θέσης άργησε πολύ· δοκιμάστε ξανά.';
   return 'Δεν ήταν δυνατός ο εντοπισμός της θέσης.';
 }

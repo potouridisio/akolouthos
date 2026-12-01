@@ -58,7 +58,7 @@ export function ChurchPicker({ current, onSelect, onClose }: Props) {
         const found = await fetchNearestChurches(pos.lat, pos.lon);
         setNearby(found);
       } catch {
-        setError("Δεν βρέθηκαν κοντινοί ναοί αυτή τη στιγμή.");
+        setError("Δε βρέθηκαν κοντινοί ναοί αυτή τη στιγμή.");
       }
     } catch (e) {
       setError((e as Error).message);
@@ -124,7 +124,7 @@ export function ChurchPicker({ current, onSelect, onClose }: Props) {
         ) : error && !loading ? (
           <Hint>{error}</Hint>
         ) : nearby && !loading ? (
-          <Hint>Δεν βρέθηκαν ναοί κοντά σας.</Hint>
+          <Hint>Δε βρέθηκαν ναοί κοντά σας.</Hint>
         ) : loading ? (
           <Hint>Αναζήτηση κοντινών ναών…</Hint>
         ) : (
