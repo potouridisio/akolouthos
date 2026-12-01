@@ -4,12 +4,14 @@ import { CalendarDays } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Slider } from '@/components/ui/slider';
 import { Modal } from './Modal';
 import { Button, Card, Choice, FieldLabel, Hint, IconChurch } from './kit';
 import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText } from '../hooks/useSettings';
+
+/** Μεγέθη γραμμάτων (%): όσα επιτρέπει η εφαρμογή (85–150). */
+const FONT_SIZES = [85, 90, 95, 100, 105, 110, 120, 130, 140, 150];
 
 interface Props {
   settings: S;
@@ -105,15 +107,12 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
 
       <Card title="Ανάγνωση" className="p-3">
         <div className="grid grid-cols-2 items-start gap-4">
-        <FieldLabel label={`Μέγεθος γραμμάτων · ${Math.round(settings.fontScale * 100)}%`}>
-          <Slider
-            aria-label="Μέγεθος γραμμάτων"
-            min={0.85}
-            max={1.5}
-            step={0.05}
-            value={[settings.fontScale]}
-            onValueChange={([v]) => v !== undefined && update({ fontScale: v })}
-            className="py-2"
+        <FieldLabel label="Μέγεθος γραμμάτων">
+          <Choice
+            // (Παλιές τιμές του slider: στο πλησιέστερο μέγεθος της λίστας.)
+            value={String(FONT_SIZES.reduce((a, b) => (Math.abs(b - settings.fontScale * 100) < Math.abs(a - settings.fontScale * 100) ? b : a)))}
+            onChange={(v) => update({ fontScale: Number(v) / 100 })}
+            options={FONT_SIZES.map((p) => ({ value: String(p), label: `${p}%` }))}
           />
         </FieldLabel>
         <FieldLabel label="Θέμα">
