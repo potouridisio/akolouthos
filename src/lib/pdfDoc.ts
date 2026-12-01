@@ -4,6 +4,7 @@
 // «Manrope» καταχωρίζονται από όποιον το καλεί.
 import type { Block, Role, Service } from '../data/types';
 import { substitute } from './format';
+import { DOXA_TIP, isDoxaHeading } from '../typikon/tips';
 
 export interface ServicePdfInput {
   service: Service;
@@ -169,13 +170,22 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
 
   /** Οδηγία για τους πιστούς: σκέτο κείμενο στο κέντρο, όρθια γράμματα σε ανοιχτό petrol, με κενό πάνω-κάτω (όπως στην εφαρμογή). */
   const tipLine = (t: string) => {
-    // Ισορροπημένες γραμμές (όπως το text-wrap: balance): όσες χρειάζονται, με περίπου ίσο πλάτος.
-    const full = doc.font('Inter-Bold').fontSize(9.5).widthOfString(t);
-    const max = Math.min(W - 80, 300);
-    const tw = full <= max ? full + 1 : Math.min(max, full / Math.ceil(full / max) + 24);
+    const { h, draw } = tipLayout(t);
+    ensure(h + 36);
+    y += 18;
+    draw(y);
+    y += h + 18;
+  };
+
+  /** Μέτρηση και σχεδίαση μιας οδηγίας (ύψος χωρίς τα κενά πάνω-κάτω), στο κέντρο της στήλης. */
+  function tipLayout(t: string): { h: number; draw: (top: number) => void } {
     // Οι γραμμές σπάνε εδώ (όχι από το PDFKit), ώστε η λάμπα να μπαίνει δίπλα στην πρώτη λέξη και κάθε γραμμή να κεντράρεται.
     const ICON = 10;
     const GAP_ICON = 4;
+    // Ισορροπημένες γραμμές (όπως το text-wrap: balance): όσες χρειάζονται, με περίπου ίσο πλάτος (μαζί με τη λάμπα).
+    const full = doc.font('Inter-Bold').fontSize(9.5).widthOfString(t) + ICON + GAP_ICON;
+    const max = Math.min(W - 80, 300);
+    const tw = full <= max ? full + 1 : Math.min(max, full / Math.ceil(full / max) + 24);
     const wOf = (x: string) => doc.widthOfString(x);
     const lines: string[] = [];
     for (const word of t.split(/\s+/)) {
@@ -186,19 +196,18 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     }
     const lh = doc.currentLineHeight() + GAP;
     const h = lines.length * lh - GAP;
-    ensure(h + 36);
-    y += 18;
-    lines.forEach((ln, i) => {
-      const lw = wOf(ln) + (i === 0 ? ICON + GAP_ICON : 0);
-      let x = PAGE.m + (W - lw) / 2;
-      if (i === 0) {
-        doc.save().translate(x, y + 0.5).scale(ICON / 256).path(LIGHTBULB).fill(C.brandSoft).restore();
-        x += ICON + GAP_ICON;
-      }
-      doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(ln, x, y + i * lh, { lineBreak: false });
-    });
-    y += h + 18;
-  };
+    const draw = (top: number) =>
+      lines.forEach((ln, i) => {
+        const lw = doc.font('Inter-Bold').fontSize(9.5).widthOfString(ln) + (i === 0 ? ICON + GAP_ICON : 0);
+        let x = PAGE.m + (W - lw) / 2;
+        if (i === 0) {
+          doc.save().translate(x, top + 0.5).scale(ICON / 256).path(LIGHTBULB).fill(C.brandSoft).restore();
+          x += ICON + GAP_ICON;
+        }
+        doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(ln, x, top + i * lh, { lineBreak: false });
+      });
+    return { h, draw };
+  }
 
   /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο· αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */
   const variable = (b: Extract<Block, { kind: 'var' }>) => {
@@ -235,6 +244,11 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
               doc.font('Manrope').fontSize(11).fillColor(C.brand).text(head, PAGE.m + pad, t, { width: iw, lineGap: 2 });
             },
           });
+          // Υπότιτλος «Δόξα…»: η οδηγία του σταυρού από κάτω (όπως στην εφαρμογή).
+          if (isDoxaHeading(head)) {
+            const tl = tipLayout(DOXA_TIP.text);
+            items.push({ h: tl.h + 20, draw: (top) => tl.draw(top + 10) });
+          }
           if (labelled[2]) items.push(para(labelled[2]));
         } else if (l.startsWith('Στίχ. ')) {
           const rest = l.slice(6);

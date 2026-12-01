@@ -9,9 +9,10 @@ import { IconTip } from './kit';
  */
 export function TipLine({ tip }: { tip: Tip }) {
   return (
-    <p data-part="tip" className="mx-auto my-6 max-w-sm text-balance text-center text-sm font-medium leading-6 text-role-d">
+    // (span ως block: μπαίνει και μέσα σε παράγραφο, π.χ. κάτω από υπότιτλο «Δόξα…» ενός μεταβλητού.)
+    <span data-part="tip" className="mx-auto my-6 block max-w-sm text-balance text-center text-sm font-medium leading-6 text-role-d">
       <IconTip className="mr-1 inline-block size-4 align-[-3px]" aria-hidden="true" />
       {tip.text}
-    </p>
+    </span>
   );
 }

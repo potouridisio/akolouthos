@@ -3,6 +3,8 @@ import { refText } from "../lib/format";
 import { CodeTag, RoleTag } from "./Tags";
 import { Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, VAR_BADGE } from "./kit";
 import { WithAbbreviations } from "./Abbrev";
+import { TipLine } from "./TipLine";
+import { DOXA_TIP, isDoxaHeading } from "../typikon/tips";
 
 interface Props {
   block: VB;
@@ -73,6 +75,7 @@ export function VariableBlock({
                     >
                       <WithAbbreviations text={labelled[1] ?? ""} />
                     </span>
+                    {isDoxaHeading(labelled[1] ?? '') && <TipLine tip={DOXA_TIP} />}
                     <WithAbbreviations text={labelled[2] ?? ''} />
                   </>
                 ) : l.startsWith("Στίχ. ") ? (

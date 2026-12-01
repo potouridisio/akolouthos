@@ -38,23 +38,36 @@ describe('Οδηγίες για τους πιστούς', () => {
     expect(applyTips(svc(), ctx, [notSunday]).sections[0]!.blocks[1]!.tip).toBeUndefined();
   });
 
+  // Κάθε κανόνας μόνος του: βρίσκει κείμενο (η Λειτουργία Κυριακή και καθημερινή, οι άλλες σε κάποια από τις ημέρες).
+  const hits = (r: TipRule, d: Date) => {
+    const ctx = buildDay(d);
+    return applyTips(buildService(r.service, ctx), ctx, [r]).sections.flatMap((s) => s.blocks).filter((b) => b.tip).length;
+  };
+  const label = (r: TipRule) => `${r.service}: ${r.starts ?? r.re}`;
+
   it('Θεία Λειτουργία: κάθε οδηγία βρίσκει το κείμενό της (Κυριακή και καθημερινή)', () => {
-    const rules = TIP_RULES.filter((r) => r.service === 'liturgy');
     for (const d of [new Date(2026, 11, 6), new Date(2026, 11, 2)]) {
-      const s = buildService('liturgy', buildDay(d));
-      const tips = s.sections.flatMap((sec) => sec.blocks.filter((b) => b.tip));
-      expect(tips.length).toBe(rules.length);
+      const missing = TIP_RULES.filter((r) => r.service === 'liturgy' && hits(r, d) === 0).map(label);
+      expect(missing).toEqual([]);
     }
   });
 
   it('όλες οι ακολουθίες: κάθε οδηγία βρίσκει το κείμενό της σε κάποια ημέρα', () => {
-    const days = [new Date(2026, 11, 6), new Date(2026, 11, 2), new Date(2027, 7, 3)].map((d) => buildDay(d));
-    const found = new Set<string>();
-    for (const ctx of days)
-      for (const id of ['liturgy', 'vespers', 'orthros', 'compline', 'paraklisi'] as const)
-        for (const sec of buildService(id, ctx).sections) for (const b of sec.blocks) if (b.tip) found.add(`${id}|${b.tip.text}`);
-    const missing = TIP_RULES.filter((r) => typeof r.tip !== 'function' && !found.has(`${r.service}|${r.tip.text}`)).map((r) => `${r.service}: ${r.starts}`);
+    const days = [new Date(2026, 11, 6), new Date(2026, 11, 2), new Date(2027, 7, 3)];
+    const missing = TIP_RULES.filter((r) => !days.some((d) => hits(r, d) > 0)).map(label);
     expect(missing).toEqual([]);
+  });
+
+  it('επαναλαμβανόμενα: σε κάθε «Δόξα Πατρί», εκτός από τον Εξάψαλμο', () => {
+    const s = buildService('orthros', buildDay(new Date(2026, 11, 6)));
+    const doxa = (id?: string) =>
+      s.sections
+        .filter((sec) => (id ? sec.id === id : sec.id !== 'exapsalmos'))
+        .flatMap((sec) => sec.blocks)
+        .filter((b) => b.kind === 'text' && b.text.startsWith('Δόξα Πατρί και Υιώ'));
+    expect(doxa().length).toBeGreaterThan(3);
+    expect(doxa().every((b) => b.tip?.text === 'Κάνουμε το σταυρό μας.')).toBe(true);
+    expect(doxa('exapsalmos').some((b) => b.tip)).toBe(false);
   });
 
   it('γονυκλισία: όχι Κυριακή και Πεντηκοστάριο', () => {
@@ -62,7 +75,7 @@ describe('Οδηγίες για τους πιστούς', () => {
       buildService('liturgy', buildDay(d))
         .sections.flatMap((s) => s.blocks)
         .find((b) => b.tip && b.kind === 'text' && b.text.startsWith('Τα σα εκ των σων'))!.tip!.text;
-    expect(kneel(new Date(2026, 11, 6))).toContain('Κυριακή: δεν γονατίζουμε');
+    expect(kneel(new Date(2026, 11, 6))).toContain('Κυριακή: δε γονατίζουμε');
     expect(kneel(new Date(2027, 4, 5))).toContain('Πεντηκοσταρίου'); // Τετάρτη μετά το Πάσχα 2027 (2 Μαΐου)
     expect(kneel(new Date(2026, 11, 2))).not.toContain('δεν γονατίζουμε');
   });
