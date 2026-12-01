@@ -18,8 +18,6 @@ export interface Settings {
   churchAuto: boolean;
   /** Κλειστές ενότητες: «serviceId:sectionId» */
   collapsed: string[];
-  /** Οδηγίες για τους πιστούς (όρθιοι, σταυρός…) μέσα στο κείμενο. */
-  tips: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -32,7 +30,6 @@ export const DEFAULT_SETTINGS: Settings = {
   church: null,
   churchAuto: true,
   collapsed: [],
-  tips: true,
 };
 
 const KEY = 'analogion.settings.v1';
