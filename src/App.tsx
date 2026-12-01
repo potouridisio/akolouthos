@@ -28,9 +28,9 @@ interface VarTarget {
 
 const READING_LINE = 0.35;
 
-/** Ομαλό σβήσιμο της μπάρας ανάγνωσης στις άκρες (καμπύλη σε βήματα, 112px), έξω από τη στήλη των κειμένων. */
-const READING_FADE =
-  'linear-gradient(to right, transparent, rgb(0 0 0 / 0.08) 24px, rgb(0 0 0 / 0.3) 48px, rgb(0 0 0 / 0.65) 76px, black 112px, black calc(100% - 112px), rgb(0 0 0 / 0.65) calc(100% - 76px), rgb(0 0 0 / 0.3) calc(100% - 48px), rgb(0 0 0 / 0.08) calc(100% - 24px), transparent)';
+/** Σβήσιμο της μπάρας στις άκρες (μία ομαλή διαβάθμιση 96px, έξω από τη στήλη των κειμένων). Η μπάρα έχει το χρώμα
+ * της σελίδας, οπότε σβήνει ουσιαστικά μόνο η λεπτή γραμμή από κάτω: χωρίς λωρίδες και απότομες αλλαγές. */
+const READING_FADE = 'linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent)';
 
 
 export default function App() {
@@ -311,7 +311,7 @@ export default function App() {
           {/* Φόντο (με τη λεπτή γραμμή από κάτω) λίγο φαρδύτερο από τη στήλη των κειμένων, που σβήνει σταδιακά αριστερά και δεξιά. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 inset-x-0 -z-10 border-b border-line bg-card/90 backdrop-blur-xl sm:-inset-x-24"
+            className="pointer-events-none absolute inset-y-0 inset-x-0 -z-10 border-b border-line bg-paper sm:-inset-x-24"
             style={{
               maskImage: READING_FADE,
               WebkitMaskImage: READING_FADE,
