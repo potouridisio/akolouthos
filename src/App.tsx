@@ -165,6 +165,8 @@ export default function App() {
   // Νέα ακολουθία: στην αρχή του κειμένου της (κάτω από την κεφαλίδα), όχι στην κορυφή της σελίδας.
   // Αν κάποιος είναι ακόμη στην κεφαλίδα (π.χ. διαλέγει από τα πλακίδια), η θέση μένει ως έχει.
   const readingStart = useRef<HTMLDivElement>(null);
+  /** Η σταθερή μπάρα ανάγνωσης (μικραίνει με την κύλιση). */
+  const bar = useRef<HTMLDivElement>(null);
   const firstService = useRef(true);
   useEffect(() => {
     const start = readingStart.current?.offsetTop ?? 0;
@@ -275,7 +277,11 @@ export default function App() {
       raf.current = requestAnimationFrame(() => {
         measure();
         // Μόλις η σταθερή μπάρα «κολλήσει» πάνω (αρχή του κειμένου), όχι με την πρώτη κύλιση.
-        setBarSettings((scroller.current?.scrollTop ?? 0) >= (readingStart.current?.offsetTop ?? 0) - 1);
+        const top = scroller.current?.scrollTop ?? 0;
+        const start = readingStart.current?.offsetTop ?? 0;
+        setBarSettings(top >= start - 1);
+        // Η μπάρα μικραίνει μαζί με την κύλιση: 0 πριν κολλήσει, 1 μετά από 32px (χωρίς re-render: CSS μεταβλητή).
+        bar.current?.style.setProperty('--shrink', String(Math.min(1, Math.max(0, (top - start) / 32))));
       });
     };
     measure();
@@ -376,11 +382,12 @@ export default function App() {
         <div className="mx-auto w-full max-w-3xl flex-1">
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
-        {/* Μπάρα (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 8 + chips 32 + 20 = 96px (h-24)· σε μεγάλη οθόνη, στη θέση της,
-            32 + 24 + 8 + 32 + 32 = 128px (h-32), και μόλις κολλήσει πάνω μικραίνει σε 96. Τα 32px που χάνει γίνονται κενό από
-            κάτω (mb-8): το κείμενο δεν «πηδά». */}
+        {/* Μπάρα (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 8 + chips 32 + 20 = 96px (h-24). Σε μεγάλη οθόνη, στη θέση της,
+            32 + 24 + 8 + 32 + 32 = 128px (h-32), και μικραίνει μαζί με την κύλιση σε 96 (--shrink: 0→1 στα πρώτα 32px μετά το
+            κόλλημα, από τον χειριστή της κύλισης). Όσο μικραίνει, μεγαλώνει ισόποσα το κενό από κάτω: το κείμενο δεν «πηδά». */}
         <div
-          className={`sticky top-0 z-10 px-4 pb-5 pt-3 transition-[padding,margin] duration-200 print:hidden ${barSettings ? 'sm:mb-8' : 'sm:pb-8 sm:pt-8'}`}
+          ref={bar}
+          className="sticky top-0 z-10 px-4 pb-5 pt-3 sm:mb-[calc(2rem*var(--shrink,0))] sm:pb-[calc(2rem-0.75rem*var(--shrink,0))] sm:pt-[calc(2rem-1.25rem*var(--shrink,0))] print:hidden"
         >
           {/* Φόντο με τη λεπτή γραμμή από κάτω: στο κινητό σε όλο το πλάτος· σε μεγάλη οθόνη λίγο φαρδύτερο από τη στήλη και σβήνει στις άκρες (.reading-fade). */}
           <div
