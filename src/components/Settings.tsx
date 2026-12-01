@@ -28,7 +28,7 @@ interface Props {
 export function Settings({ settings, update, day, pinned, onPickDate, onToday, onClose, onChurch }: Props) {
   const [pickDate, setPickDate] = useState(false);
   return (
-    <Modal title="Ρυθμίσεις" onClose={onClose}>
+    <Modal title="Ρυθμίσεις" onClose={onClose} size="narrow">
       <Card title="Ναός">
         <div className="flex gap-2">
           <Button variant="outline" onClick={onChurch} className="min-w-0 flex-1 justify-start bg-card font-normal">

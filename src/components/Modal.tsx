@@ -7,10 +7,12 @@ interface Props {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** Πλάτος σε μεγάλη οθόνη: «narrow» για σύντομες φόρμες (Ρυθμίσεις). */
+  size?: 'wide' | 'narrow';
 }
 
 /** Παράθυρο shadcn/ui (Radix Dialog): φύλλο από κάτω στο κινητό, κεντραρισμένο σε μεγάλη οθόνη. */
-export function Modal({ title, onClose, children }: Props) {
+export function Modal({ title, onClose, children, size = 'wide' }: Props) {
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
@@ -22,7 +24,7 @@ export function Modal({ title, onClose, children }: Props) {
         }}
         // Ούτε στο κλείσιμο: η επιστροφή εστίασης στο κουμπί που το άνοιξε θα άνοιγε το tooltip του.
         onCloseAutoFocus={(e) => e.preventDefault()}
-        className="bottom-0 left-0 top-auto flex max-h-[calc(100dvh-2rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-b-none rounded-t-2xl bg-background p-0 pb-safe data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-4rem)] sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0"
+        className={`${size === 'narrow' ? 'sm:max-w-md' : 'sm:max-w-2xl'} bottom-0 left-0 top-auto flex max-h-[calc(100dvh-2rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-b-none rounded-t-2xl bg-background p-0 pb-safe data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-4rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0`}
       >
         <div className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-border sm:hidden" />
         <div className="flex flex-none items-center justify-between gap-4 px-4 pb-2 pt-4">
