@@ -60,7 +60,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
     <header data-part="header">
       {/* Γραμμή εφαρμογής σε όλο το πλάτος: λογότυπο και ρυθμίσεις (κυλά μαζί με τη σελίδα). */}
       <div className="border-b border-line bg-card">
-        <div className="flex items-center justify-between gap-4 px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] sm:px-6">
+        <div className="flex h-[calc(4rem+env(safe-area-inset-top,0px))] items-center justify-between gap-4 px-4 pt-[env(safe-area-inset-top,0px)] sm:px-6">
           <p className="flex items-center gap-2 font-serif text-lg font-bold">
             <Logo className="size-9" />
             Ακόλουθος
