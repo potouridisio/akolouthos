@@ -6,6 +6,7 @@ import { parseRoute, routeMoment, routePath, type Route } from './lib/route';
 import { useSettings, episkoposText } from './hooks/useSettings';
 import { useNow } from './hooks/useNow';
 import { useNearestChurch } from './hooks/useNearestChurch';
+import { isOrthodoxChurch } from './lib/overpass';
 import { Header } from './components/Header';
 import { SectionChips, ServiceTabs } from './components/ServiceTabs';
 import { Section } from './components/Section';
@@ -95,6 +96,12 @@ export default function App() {
 
   // Αυτόματος ναός: ο κοντινότερος, σε κάθε άνοιγμα (μέχρι να διαλέξει κάποιος ναό με το χέρι).
   useNearestChurch(settings.churchAuto, settings.church, (c) => update({ church: c }));
+  // Παλιά επιλογή που δεν είναι ορθόδοξος ναός (π.χ. τζαμί από την παλιά αναζήτηση): καθαρίζεται.
+  useEffect(() => {
+    const c = settings.church;
+    if (c && c.id.startsWith('osm-') && !isOrthodoxChurch({ religion: 'christian' }, c.name)) update({ church: null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Θέμα και μέγεθος γραμμάτων
   useEffect(() => {

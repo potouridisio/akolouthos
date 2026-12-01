@@ -50,3 +50,24 @@ describe('Κοντινότεροι ναοί', () => {
     expect(res[0]!.feastId).toBe('11-01-anargyroi');
   });
 });
+
+describe('μόνο ορθόδοξοι ναοί', () => {
+  it('απορρίπτει τζαμιά (και χωρίς ετικέτα θρησκεύματος) και άλλα δόγματα', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        json({
+          elements: [
+            { type: 'node', id: 11, lat: 37.976, lon: 23.735, tags: { name: 'Camii' } },
+            { type: 'node', id: 12, lat: 37.9761, lon: 23.7351, tags: { name: 'Nur Cami', religion: 'christian' } },
+            { type: 'node', id: 13, lat: 37.9762, lon: 23.7352, tags: { name: 'St. Mary', religion: 'christian', denomination: 'catholic' } },
+            { type: 'node', id: 14, lat: 37.9763, lon: 23.7353, tags: { name: 'Χώρος' } },
+            { type: 'node', id: 15, lat: 37.9764, lon: 23.7354, tags: { name: 'Παναγία Καπνικαρέα' } },
+          ],
+        }),
+      ),
+    );
+    const res = await fetchNearbyChurches(ORIGIN.lat, ORIGIN.lon, 2999);
+    expect(res.map((c) => c.name)).toEqual(['Παναγία Καπνικαρέα']);
+  });
+});

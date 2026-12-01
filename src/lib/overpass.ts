@@ -55,6 +55,24 @@ async function fetchWithTimeout(url: string, init: RequestInit, outer?: AbortSig
   }
 }
 
+/** Όνομα που δεν είναι ναός (τζαμί, συναγωγή κ.λπ.), σε όποια γλώσσα κι αν είναι γραμμένο. */
+const NOT_CHURCH = /\b(cami|camii|camisi|mescid|mescit|mosque|moschee|mosquée|masjid|jami|synagogue|synagoge|sinagoga|temple|tempel|gurdwara|mandir)\b|τζαμ[ιί]|συναγωγ|τέμεν/i;
+/** Όνομα που δείχνει ορθόδοξο ναό (όταν λείπει η ετικέτα θρησκεύματος). */
+const CHURCH_NAME = /(^|\s)(ι\.?\s?ν\.?|ιερ[όο]ς\s+να[όο]ς|να[όο]ς|εκκλησ|μον[ήη]|παρεκκλ|ξωκκλ|κελλ[ίι]|[άα]γ(ιος|ία|ια|ιοι|ίων|ιων)|παναγ|ταξιαρχ|σωτ[ήη]ρ|μεταμ[όο]ρφ|ευαγγελ|κοιμ[ήη]σ|αγ\.)/i;
+const OTHER_DENOMINATIONS = /catholic|protestant|lutheran|anglican|evangelical|baptist|methodist|pentecostal|reformed|jehovah|mormon|latter|adventist|presbyterian|calvinist/i;
+
+/**
+ * Ορθόδοξος (ή χριστιανικός χωρίς δόγμα) ναός: όχι τζαμιά/συναγωγές/άλλα δόγματα. Χωρίς ετικέτα θρησκεύματος
+ * (πολλά εκκλησάκια δεν την έχουν) γίνεται δεκτό μόνο αν το όνομα δείχνει ναό.
+ */
+export function isOrthodoxChurch(tags: Record<string, string>, name: string): boolean {
+  if (NOT_CHURCH.test(name)) return false;
+  if (tags.religion && tags.religion !== 'christian') return false;
+  if (tags.denomination && OTHER_DENOMINATIONS.test(tags.denomination)) return false;
+  if (tags.religion === 'christian') return true;
+  return CHURCH_NAME.test(name) || !!matchChurchFeast(name);
+}
+
 function toChurch(
   id: string,
   name: string,
@@ -92,7 +110,7 @@ async function viaOverpass(lat: number, lon: number, radius: number): Promise<Ch
     const out: Church[] = [];
     for (const el of json.elements ?? []) {
       const tags = el.tags ?? {};
-      if (tags.religion && tags.religion !== 'christian') continue; // συναγωγές, τζαμιά κ.λπ.
+      if (!isOrthodoxChurch(tags, tags['name:el'] ?? tags.name ?? '')) continue; // τζαμιά, συναγωγές, άλλα δόγματα
       const name = tags['name:el'] ?? tags.name;
       const elat = el.lat ?? el.center?.lat;
       const elon = el.lon ?? el.center?.lon;
@@ -126,13 +144,14 @@ async function viaNominatim(lat: number, lon: number, radius: number): Promise<C
   if (!res.ok) throw new Error(`Nominatim: ${res.status}`);
   const json = (await res.json()) as NominatimPlace[];
   return json
-    .filter((p) => p.name)
+    .filter((p) => p.name && isOrthodoxChurch({}, p.name))
     .map((p) => toChurch(`osm-${p.osm_type}-${p.osm_id}`, p.name!, Number(p.lat), Number(p.lon), { lat, lon }))
     .filter((c) => (c.distance ?? 0) <= radius);
 }
 
 /** Τελευταία αναζήτηση (για άμεση απάντηση στο ίδιο σημείο): ναοί σπάνια αλλάζουν. */
-const CACHE_KEY = 'analogion.nearby.v1';
+// (v2: φίλτρο ορθόδοξων ναών· τα παλιά αποτελέσματα περιείχαν τζαμιά.)
+const CACHE_KEY = 'analogion.nearby.v2';
 const CACHE_DAYS = 14;
 const CACHE_METERS = 300;
 
