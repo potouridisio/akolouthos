@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
-import { BADGE, Chip, HEADING, IconCandle, IconChalice, IconMoon, IconSunrise, IconSunset, MOTION } from './kit';
+import { BADGE, Chip, HEADING, SELECTED, IconCandle, IconChalice, IconMoon, IconSunrise, IconSunset, MOTION } from './kit';
 import { ScrollArea } from './ui/scroll-area';
 import type { JSX } from 'react';
 
@@ -41,7 +41,7 @@ export function ServiceTabs({ active, current, onSelect, notes = {} }: Props) {
             aria-selected={on}
             onClick={() => onSelect(id)}
             className={`flex min-h-24 flex-col justify-between gap-4 rounded-2xl p-4 text-left ${MOTION} ${
-              on ? 'bg-brand text-byz-ink shadow-md' : 'bg-card text-ink ring-1 ring-line hover:ring-brand'
+              on ? SELECTED : 'bg-card text-ink ring-1 ring-line hover:ring-brand'
             }`}
           >
             <span className="flex items-center justify-between">
@@ -52,7 +52,7 @@ export function ServiceTabs({ active, current, onSelect, notes = {} }: Props) {
             </span>
             <span className="flex flex-col">
               <span className={`leading-tight ${HEADING}`}>{SERVICE_NAMES[id]}</span>
-              {notes[id] && <span className={`text-xs font-medium ${on ? 'text-byz-ink/80' : 'text-ink-soft'}`}>{notes[id]}</span>}
+              {notes[id] && <span className={`text-xs font-medium text-ink-soft`}>{notes[id]}</span>}
             </span>
           </button>
         );

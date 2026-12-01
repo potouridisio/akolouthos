@@ -100,11 +100,11 @@ export function Chip({ gold, active, children, onClick }: { gold?: boolean; acti
     <UIButton
       type="button"
       size="sm"
-      variant={active ? 'default' : 'outline'}
+      variant="outline"
       onClick={onClick}
       aria-current={active ? 'location' : undefined}
       data-active={active ? 'true' : undefined}
-      className={cn('flex-none border text-xs font-medium', active ? 'border-primary' : 'bg-card', !active && (gold ? 'border-gold-line text-gold' : 'text-muted-foreground'))}
+      className={cn('flex-none border text-xs font-medium', active ? 'border-brand bg-gold-bg text-brand hover:bg-gold-bg hover:text-brand' : 'bg-card', !active && (gold ? 'border-gold-line text-gold' : 'text-muted-foreground'))}
     >
       {children}
     </UIButton>
@@ -176,6 +176,8 @@ export const SECTION_TITLE = 'font-display text-sm font-semibold text-ink';
 export const LABEL = 'font-display text-sm font-medium text-ink-soft';
 export const VALUE = 'text-sm font-semibold text-ink';
 export const NOTE = 'text-xs text-ink-soft';
+/** Επιλεγμένο στοιχείο (ακολουθία, chip, ναός): ανοιχτό πετρόλ με λεπτό περίγραμμα, ίδιο παντού. */
+export const SELECTED = 'bg-gold-bg text-brand ring-1 ring-brand';
 export const BADGE = 'rounded-lg bg-paper-2 px-2 py-0.5 text-xs font-semibold text-ink-soft';
 /** Ετικέτα μεταβλητού κειμένου («Απολυτίκιο», «Κοντάκιο»): το χρυσό σημαίνει πάντα «μεταβλητό». */
 export const VAR_BADGE = 'rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-semibold text-gold';

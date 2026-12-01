@@ -71,7 +71,7 @@ export function FastCalendar({ now, onClose }: Props) {
                   'flex aspect-square items-center justify-center rounded-lg text-sm font-medium',
                   lv ? lv.cls : 'text-ink',
                   same(d, today) && 'font-bold underline underline-offset-4',
-                  same(d, picked) && 'ring-2 ring-ink ring-offset-2 ring-offset-card',
+                  same(d, picked) && 'ring-2 ring-brand ring-offset-2 ring-offset-card',
                 )}
               >
                 {d.getDate()}
