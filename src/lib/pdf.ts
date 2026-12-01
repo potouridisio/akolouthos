@@ -13,7 +13,8 @@ const loadFonts = () => (fonts ??= Promise.all([interRegular, interItalic, inter
 /** Φτιάχνει και κατεβάζει το PDF της ακολουθίας («Όρθρος · Τρίτη 1 Δεκεμβρίου 2026.pdf»). */
 export async function downloadServicePdf(opts: ServicePdfInput) {
   const [regular, italic, bold, manrope] = await loadFonts();
-  const doc = new PDFDocument({ ...PDF_OPTIONS, info: { ...PDF_OPTIONS.info, Title: `${opts.service.title} · ${opts.day}` } });
+  // Η Inter ως προεπιλογή: το browser build του PDFKit δεν έχει τη Helvetica, που ζητά αλλιώς στην αρχή.
+  const doc = new PDFDocument({ ...PDF_OPTIONS, font: regular, info: { ...PDF_OPTIONS.info, Title: `${opts.service.title} · ${opts.day}` } });
   doc.registerFont('Inter', regular);
   doc.registerFont('Inter-Italic', italic);
   doc.registerFont('Inter-Bold', bold);

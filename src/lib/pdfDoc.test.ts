@@ -8,15 +8,23 @@ type Req = ((id: string) => any) & { resolve: (id: string) => string };
 const nodeImport = (id: string) => import(/* @vite-ignore */ id);
 
 describe('PDF ακολουθίας', () => {
+  // Ίδιος δρόμος με την εφαρμογή (lib/pdf.ts): browser build του PDFKit, γραμματοσειρές ως ArrayBuffer, Inter προεπιλογή.
   it('φτιάχνει έγκυρο PDF με ελληνικά (Εσπερινός με ρόλους, τυπικά και μεταβλητά)', async () => {
     const { createRequire } = (await nodeImport('node:module')) as { createRequire: (u: string) => Req };
+    const { readFileSync } = (await nodeImport('node:fs')) as { readFileSync: (p: string) => Uint8Array };
+    const { pathToFileURL } = (await nodeImport('node:url')) as { pathToFileURL: (p: string) => { href: string } };
     const require = createRequire(import.meta.url);
-    const font = (p: string) => require.resolve(`@expo-google-fonts/${p}`);
-    const PDFDocument = require('pdfkit');
+    const font = (p: string) => {
+      const b = readFileSync(require.resolve(`@expo-google-fonts/${p}`));
+      return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+    };
+    const browserBuild = require.resolve('pdfkit').replace(/pdfkit\.js$/, 'pdfkit.browser.mjs');
+    const { default: PDFDocument } = await nodeImport(pathToFileURL(browserBuild).href);
+    const regular = font('inter/400Regular/Inter_400Regular.ttf');
     const ctx = buildDay(new Date(2026, 11, 6));
     const input = { service: buildService('vespers', ctx), day: formatLong(ctx.date), commemorations: ctx.commemorations, episkopos: 'Μητροπολίτου ημών (του δείνος)' };
-    const doc = new PDFDocument(PDF_OPTIONS);
-    doc.registerFont('Inter', font('inter/400Regular/Inter_400Regular.ttf'));
+    const doc = new PDFDocument({ ...PDF_OPTIONS, font: regular });
+    doc.registerFont('Inter', regular);
     doc.registerFont('Inter-Italic', font('inter/400Regular_Italic/Inter_400Regular_Italic.ttf'));
     doc.registerFont('Inter-Bold', font('inter/600SemiBold/Inter_600SemiBold.ttf'));
     doc.registerFont('Manrope', font('manrope/700Bold/Manrope_700Bold.ttf'));
