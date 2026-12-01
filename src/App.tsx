@@ -13,6 +13,7 @@ import { Section } from './components/Section';
 import { TextBlock } from './components/TextBlock';
 import { VariableBlock } from './components/VariableBlock';
 import { FastCalendar } from './components/FastCalendar';
+import { Footer } from './components/Footer';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { HEADING, IconBook, IconButton, IconSettings, NOTE, TapTip } from './components/kit';
@@ -141,6 +142,16 @@ export default function App() {
 
   // Στην ανάγνωση (η σταθερή μπάρα έχει κολλήσει πάνω): οι ρυθμίσεις εμφανίζονται ως πλωτό κουμπί κάτω δεξιά.
   const [barSettings, setBarSettings] = useState(false);
+  // Το υποσέλιδο (που έχει «Ρυθμίσεις») φαίνεται: το πλωτό κουμπί κρύβεται.
+  const [footerVisible, setFooterVisible] = useState(false);
+  useEffect(() => {
+    const el = document.querySelector('[data-part="footer"]');
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setFooterVisible(!!e?.isIntersecting), { root: scroller.current });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const showFloatingSettings = barSettings && !footerVisible;
 
   const visible = useMemo(
     () =>
@@ -308,7 +319,7 @@ export default function App() {
   return (
     <TooltipProvider delayDuration={300}>
     <ScrollArea className="h-dvh" viewportRef={scroller}>
-      <div className="min-h-dvh pb-32">
+      <div className="flex min-h-dvh flex-col">
         {/* Η κεφαλίδα σε όλο το πλάτος· τα κείμενα στη στήλη τους. */}
         <Header
           service={service}
@@ -323,7 +334,7 @@ export default function App() {
           tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} />}
         />
 
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto w-full max-w-3xl flex-1">
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
         {/* Χαμηλή μπάρα 96px (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 12 + chips 32 + 16. Ορατά κενά ~16–17px παντού. */}
@@ -381,23 +392,20 @@ export default function App() {
               </Section>
             </div>
           ))}
-          <p className="mb-2 mt-10 text-center text-xs text-ink-soft">
-            Τα κείμενα χρειάζονται έλεγχο με τα επίσημα λειτουργικά βιβλία. Όπου λείπει κείμενο, ακολουθήστε την παραπομπή.
-          </p>
         </main>
 
 
         {/* Ρυθμίσεις στην ανάγνωση: πλωτό κουμπί κάτω δεξιά, μόλις η σταθερή μπάρα κολλήσει πάνω. */}
         <div
-          aria-hidden={!barSettings}
-          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${barSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
+          aria-hidden={!showFloatingSettings}
+          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
           <div className="mx-auto flex max-w-3xl justify-end px-4 pb-4">
             <IconButton
               onClick={() => setShowSettings(true)}
               aria-label="Ρυθμίσεις"
-              tabIndex={barSettings ? 0 : -1}
-              className={`shadow-lg ${barSettings ? 'pointer-events-auto' : ''}`}
+              tabIndex={showFloatingSettings ? 0 : -1}
+              className={`shadow-lg ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
             >
               <IconSettings />
             </IconButton>
@@ -442,6 +450,7 @@ export default function App() {
           />
         )}
         </div>
+        <Footer onFast={() => setShowFast(true)} onChurch={() => setShowChurch(true)} onSettings={() => setShowSettings(true)} />
       </div>
     </ScrollArea>
     </TooltipProvider>
