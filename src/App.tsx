@@ -431,8 +431,6 @@ export default function App() {
         {showChurch && (
           <ChurchPicker
             current={settings.church}
-            auto={settings.churchAuto}
-            onAuto={(on) => update({ churchAuto: on })}
             // Επιλογή με το χέρι: ο ναός δεν αλλάζει πια αυτόματα.
             onSelect={(c) => update({ church: c, churchAuto: false })}
             onClose={() => setShowChurch(false)}

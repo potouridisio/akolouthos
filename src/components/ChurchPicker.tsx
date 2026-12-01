@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Modal } from "./Modal";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Button, Check, Hint, IconChurch, MOTION, NOTE, SECTION_TITLE, VALUE } from "./kit";
+import { Button, Hint, IconChurch, IconPin, MOTION, NOTE, SECTION_TITLE, VALUE } from "./kit";
 import type { Church } from "../data/types";
 import { feastById, matchChurchFeast } from "../typikon/church";
 import { useGeolocation } from "../hooks/useGeolocation";
@@ -10,9 +10,6 @@ import { formatDistance } from "../lib/format";
 
 interface Props {
   current: Church | null;
-  /** Ο ναός ακολουθεί τη θέση (ο κοντινότερος). */
-  auto: boolean;
-  onAuto: (on: boolean) => void;
   onSelect: (c: Church | null) => void;
   onClose: () => void;
 }
@@ -45,20 +42,14 @@ function Group({ title, action, children }: { title: string; action?: ReactNode;
 }
 
 /**
- * Επιλογή ναού: ο επιλεγμένος (με «Αφαίρεση»), «αυτόματα ο κοντινότερος», και οι κοντινοί ναοί από τη θέση.
+ * Επιλογή ναού: ο επιλεγμένος (με «Αφαίρεση») και οι κοντινοί ναοί, με κουμπί «Αναζήτηση».
  */
-export function ChurchPicker({ current, auto, onAuto, onSelect, onClose }: Props) {
+export function ChurchPicker({ current, onSelect, onClose }: Props) {
   const [nearby, setNearby] = useState<Church[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const geo = useGeolocation();
-  // Η αυτόματη επιλογή δεν σβήνει το «αυτόματα» (σε αντίθεση με το πάτημα στη λίστα).
-  const onAutoFound = (c: Church) => {
-    onSelect(c);
-    onAuto(true);
-  };
-
-  async function findNearby(forceAuto = false) {
+  async function findNearby() {
     setError(null);
     setLoading(true);
     try {
@@ -66,7 +57,6 @@ export function ChurchPicker({ current, auto, onAuto, onSelect, onClose }: Props
       try {
         const found = await fetchNearestChurches(pos.lat, pos.lon);
         setNearby(found);
-        if ((auto || forceAuto) && found[0] && found[0].id !== current?.id) onAutoFound(found[0]);
       } catch {
         setError("Δεν βρέθηκαν κοντινοί ναοί αυτή τη στιγμή.");
       }
@@ -76,15 +66,6 @@ export function ChurchPicker({ current, auto, onAuto, onSelect, onClose }: Props
       setLoading(false);
     }
   }
-
-  // Αναζήτηση των κοντινότερων αμέσως μόλις ανοίξει το παράθυρο.
-  const started = useRef(false);
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    void findNearby();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const row = (c: Church) => {
     const selected = current?.id === c.id;
@@ -129,29 +110,13 @@ export function ChurchPicker({ current, auto, onAuto, onSelect, onClose }: Props
         </div>
       )}
 
-      <div>
-        <Check
-          label="Αυτόματα ο κοντινότερος ναός"
-          hint="Σε κάθε άνοιγμα διαλέγεται ο πλησιέστερος ναός. Σβήνει όταν διαλέξετε ναό με το χέρι."
-          checked={auto}
-          onChange={(on) => {
-            onAuto(on);
-            if (on) void findNearby(true);
-          }}
-        />
-      </div>
-
       <Group
         title="Κοντά σας"
         action={
-          // Η αναζήτηση φαίνεται μικρή δίπλα στον τίτλο· η λίστα μένει στη θέση της (χωρίς «χορό» στο ύψος).
-          loading && nearby?.length ? (
-            <span className={NOTE}>Αναζήτηση…</span>
-          ) : error ? (
-            <Button variant="ghost" onClick={() => void findNearby()}>
-              Ξανά
-            </Button>
-          ) : undefined
+          <Button variant="outline" className="bg-card" onClick={() => void findNearby()} disabled={loading}>
+            <IconPin />
+            {loading ? "Αναζήτηση…" : nearby ? "Ξανά" : "Αναζήτηση"}
+          </Button>
         }
       >
         {nearby && nearby.length > 0 ? (
@@ -160,8 +125,10 @@ export function ChurchPicker({ current, auto, onAuto, onSelect, onClose }: Props
           <Hint>{error}</Hint>
         ) : nearby && !loading ? (
           <Hint>Δεν βρέθηκαν ναοί κοντά σας.</Hint>
-        ) : (
+        ) : loading ? (
           <Hint>Αναζήτηση κοντινών ναών…</Hint>
+        ) : (
+          <Hint>Πατήστε «Αναζήτηση» για να βρείτε τους ναούς κοντά σας.</Hint>
         )}
       </Group>
     </Modal>
