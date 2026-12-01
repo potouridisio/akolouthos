@@ -17,9 +17,11 @@ import { FastCalendar } from './components/FastCalendar';
 import { Footer } from './components/Footer';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
+import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import Lenis from 'lenis';
+import { buildIndex, locate, type Match } from './lib/locate';
+import { speechSupported, useListen } from './hooks/useListen';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
@@ -313,6 +315,38 @@ export default function App() {
     scrollToEl(document.getElementById(`sec-${si}`));
   };
 
+  // «Πού είμαστε;» (δοκιμαστικό): ακούει μία φορά, βρίσκει το κομμάτι της ακολουθίας και πηγαίνει εκεί («είμαι εδώ»).
+  const listen = useListen();
+  const [canListen] = useState(speechSupported);
+  const whereAreWe = () => {
+    if (listen.listening) return listen.stop();
+    const nodes = [...document.querySelectorAll<HTMLElement>('main [data-code]')];
+    const index = buildIndex(nodes.map((el) => ({ code: el.dataset.code ?? '', text: el.textContent ?? '' })));
+    // Η θέση ανάγνωσης τώρα: το πρώτο κομμάτι κάτω από τη γραμμή ανάγνωσης (για ισοβαθμίες, π.χ. «Κύριε, ελέησον»).
+    const line = window.innerHeight * READING_LINE;
+    const nearCode = nodes.find((el) => el.getBoundingClientRect().top >= line)?.dataset.code;
+    const near = Math.max(0, index.codes.indexOf(nearCode ?? ''));
+    const go = (m: Match) => {
+      scrollToEl(document.querySelector<HTMLElement>(`main [data-code="${m.code}"]`));
+      setHere(m.code);
+    };
+    listen.start(
+      (text) => {
+        const m = locate(index, text, near, 8);
+        if (m) go(m);
+        return !!m;
+      },
+      (found, text, error) => {
+        if (found) return;
+        const m = locate(index, text, near, 5);
+        if (m) go(m);
+        else if (error === 'not-allowed' || error === 'service-not-allowed') showToast('Δε δόθηκε άδεια για το μικρόφωνο.');
+        else if (error === 'network') showToast('Χρειάζεται σύνδεση στο διαδίκτυο.');
+        else showToast('Δε βρέθηκε το σημείο· δοκιμάστε ξανά.');
+      },
+    );
+  };
+
   const showToast = (msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast(null), 2200);
@@ -460,7 +494,21 @@ export default function App() {
           aria-hidden={!showFloatingSettings}
           className="pointer-events-none fixed inset-x-0 bottom-0 z-20 translate-y-[calc((1-var(--float,0))*1rem)] pb-safe opacity-[var(--float,0)]"
         >
-          <div className="mx-auto flex max-w-3xl justify-end gap-2 px-4 pb-4">
+          {/* (Σε στενή οθόνη το «Πού είμαστε;» πάει σε δική του σειρά από πάνω.) */}
+          <div className="mx-auto flex max-w-3xl flex-wrap justify-end gap-2 px-4 pb-4">
+            {/* «Πού είμαστε;» (beta): primary κουμπί· όσο ακούει, το εικονίδιο πάλλεται και ξαναπάτημα σταματά. */}
+            {canListen && (
+              <Button
+                onClick={whereAreWe}
+                tabIndex={showFloatingSettings ? 0 : -1}
+                aria-pressed={listen.listening}
+                className={`border-brand bg-brand text-byz-ink shadow-lg hover:bg-brand/90 hover:text-byz-ink dark:border-brand dark:bg-brand dark:hover:bg-brand/90 ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              >
+                <IconListen className={listen.listening ? 'animate-pulse' : ''} />
+                {listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}
+                <span className="rounded-sm bg-byz-ink/20 px-1 text-xs font-medium leading-4">beta</span>
+              </Button>
+            )}
             {/* PDF της ακολουθίας που διαβάζεται· στην προετοιμασία γυρίζει μόνο το εικονίδιο. */}
             <Button
               onClick={() => void downloadPdf()}

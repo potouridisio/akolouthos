@@ -15,6 +15,7 @@ import {
   Lightbulb,
   Info,
   MapPin,
+  Microphone,
   MoonStars,
   MusicNotes,
   SunDim,
@@ -59,6 +60,8 @@ export const IconFast = ph(ForkKnife);
 export const IconInfo = ph(Info);
 export const IconPdf = ph(FilePdf);
 export const IconSpinner = ph(CircleNotch);
+/** «Πού είμαστε;»: ακούει και βρίσκει το σημείο. */
+export const IconListen = ph(Microphone);
 /** Επιστροφή στην κορυφή της σελίδας. */
 export const IconTop = ph(ArrowUp);
 /** Οδηγία για τους πιστούς. */
