@@ -312,11 +312,11 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     doc.font('Manrope').fontSize(15).fillColor(C.ink).text(s.title, PAGE.m + w + 10, y, { width: W - w - 10, lineGap: 2 });
     y += height(s.title, 'Manrope', 15, W - w - 10, 2) + 12;
     for (const b of s.blocks) {
-      if (b.tip && b.kind !== 'rubric') tipLine(b.tip.text);
+      // Η οδηγία πάντα πριν από το κομμάτι (και πριν από τυπική διάταξη, π.χ. «Δόξα… Και νυν…»).
+      if (b.tip) tipLine(b.tip.text);
       if (b.kind === 'text') text(b);
       else if (b.kind === 'rubric') rubric(b);
       else variable(b);
-      if (b.tip && b.kind === 'rubric') tipLine(b.tip.text);
     }
   });
 

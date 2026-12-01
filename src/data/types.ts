@@ -41,7 +41,7 @@ export interface TextBlock {
 export interface RubricBlock {
   kind: 'rubric';
   text: string;
-  /** Οδηγία για τους πιστούς, μετά την τυπική διάταξη. */
+  /** Οδηγία για τους πιστούς, πριν από την τυπική διάταξη. */
   tip?: Tip;
 }
 

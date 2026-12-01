@@ -26,9 +26,9 @@ export function servicesOf(date: Date): ServiceId[] {
 }
 
 function block(b: Block): string {
-  // Οδηγία για τους πιστούς (όρθιοι, σταυρός…): μικρή γραμμή πριν από το κείμενο, μετά την τυπική διάταξη.
+  // Οδηγία για τους πιστούς (όρθιοι, σταυρός…): μικρή γραμμή πριν από το κομμάτι (και πριν από τυπική διάταξη).
   const tip = b.tip ? `<p><small>${esc(b.tip.text)}</small></p>` : '';
-  if (b.kind === 'rubric') return `<p><em>${para(b.text)}</em></p>${tip}`;
+  if (b.kind === 'rubric') return `${tip}<p><em>${para(b.text)}</em></p>`;
   return tip + blockBody(b);
 }
 

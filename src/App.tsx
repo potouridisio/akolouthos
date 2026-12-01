@@ -332,9 +332,8 @@ export default function App() {
     const text = substitute(b.text, episkopos);
     return (
       <div key={bi} data-book={service.fixedBook}>
-        {b.kind === 'text' && tip}
+        {tip}
         <TextBlock block={b} code={blockCode} here={isHere} checkMode={settings.checkMode} text={text} onTap={() => onTapBlock(blockCode, text)} />
-        {b.kind === 'rubric' && tip}
       </div>
     );
   };
