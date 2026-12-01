@@ -50,7 +50,8 @@ export function FastCalendar({ now, onClose }: Props) {
           <IconChevron />
         </IconButton>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center">
+      {/* Τετράγωνα 40×40 με ίσα κενά (8px) οριζόντια και κάθετα· το πλέγμα στο κέντρο. */}
+      <div className="mx-auto grid w-fit grid-cols-7 gap-2 text-center">
         {WEEK.map((w, i) => (
           <span key={w} className={cn('pb-1 text-xs font-medium text-muted-foreground', i >= 5 && 'font-bold text-ink')}>
             {w}
@@ -67,9 +68,9 @@ export function FastCalendar({ now, onClose }: Props) {
               aria-label={formatLong(d)}
               aria-pressed={same(d, picked)}
               className={cn(
-                'flex h-10 items-center justify-center rounded-lg text-sm font-medium',
+                'flex size-10 items-center justify-center rounded-lg text-sm font-medium',
                 lv ? lv.cls : 'text-ink',
-                same(d, today) && 'font-bold underline underline-offset-4',
+                same(d, today) && 'font-bold',
                 same(d, picked) && 'ring-2 ring-brand ring-offset-2 ring-offset-background',
               )}
             >
