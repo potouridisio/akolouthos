@@ -38,7 +38,7 @@ export function Footer({ onFast, onChurch, onSettings }: Props) {
             <Logo className="size-8" />
             Ακόλουθος
           </p>
-          <p className={`mt-4 max-w-xs ${NOTE} text-sm leading-6`}>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στον ναό, και σε PDF. Λειτουργεί και χωρίς σύνδεση.</p>
+          <p className={`mt-4 max-w-xs ${NOTE} text-sm leading-6`}>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στον ναό, με οδηγίες για τους πιστούς, και σε PDF. Λειτουργεί και χωρίς σύνδεση.</p>
         </div>
         <nav aria-label="Σήμερα">
           <h2 className={`mb-4 ${SECTION_TITLE}`}>Σήμερα</h2>
