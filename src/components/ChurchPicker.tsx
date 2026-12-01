@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Modal } from "./Modal";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Button, IconChurch, IconPin, IconSpinner, MOTION, NOTE, SECTION_TITLE, VALUE } from "./kit";
+import { Button, IconChurch, IconSpinner, MOTION, NOTE, SECTION_TITLE, VALUE } from "./kit";
 import type { Church } from "../data/types";
 import { feastById, matchChurchFeast } from "../typikon/church";
 import { useGeolocation } from "../hooks/useGeolocation";
@@ -127,8 +127,8 @@ export function ChurchPicker({ current, onSelect, onClose }: Props) {
                       : "Βρείτε τους ναούς κοντά σας."}
             </span>
             <Button onClick={() => void findNearby()} disabled={loading} className="flex-none">
-              {loading ? <IconSpinner className="animate-spin" /> : <IconPin />}
-              {nearby || error ? "Ξανά" : "Αναζήτηση"}
+              {loading && <IconSpinner className="animate-spin" />}
+              {nearby || error ? "Νέα αναζήτηση" : "Αναζήτηση"}
             </Button>
           </li>
         </ChurchList>
