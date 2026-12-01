@@ -14,11 +14,10 @@ import { VariableBlock } from './components/VariableBlock';
 import { FastCalendar } from './components/FastCalendar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { DayInfo } from './components/DayInfo';
 import { HEADING, IconButton, NOTE } from './components/kit';
 import { AnimSettings } from './components/ui/animated';
 import { ScrollArea } from './components/ui/scroll-area';
-import { TooltipProvider } from './components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
 interface VarTarget {
@@ -78,7 +77,6 @@ export default function App() {
 
   const [showSettings, setShowSettings] = useState(false);
   const [showChurch, setShowChurch] = useState(false);
-  const [showDay, setShowDay] = useState(false);
   const [showFast, setShowFast] = useState(false);
   const [here, setHere] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -316,20 +314,26 @@ export default function App() {
         <div className="mx-auto max-w-3xl">
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
-        {/* Ορατά ίσα κενά (~20px): πάνω λιγότερο padding, γιατί η γραμμή του τίτλου έχει δικό της κενό πάνω από τα γράμματα. */}
-        <div className="sticky top-0 z-10 px-4 pb-5 pt-3">
+        {/* Χαμηλή μπάρα 96px (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 12 + chips 32 + 16. Ορατά κενά ~16–17px παντού. */}
+        <div className="sticky top-0 z-10 px-4 pb-4 pt-3">
           {/* Φόντο σε όλο το πλάτος της οθόνης (όπως η γραμμή εφαρμογής), με λεπτή γραμμή από κάτω. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-line bg-card/90 backdrop-blur-xl" />
-          <div className="mb-3 flex items-center gap-4">
-            {/* Ακολουθία και μνήμη: ανοίγουν την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
-            <button type="button" onClick={() => setShowDay(true)} aria-label="Η ημέρα" className="flex min-w-0 flex-1 flex-col justify-center text-left">
-              {/* Τίτλος και βιβλίο στην ίδια γραμμή βάσης (baseline), χωρίς επιπλέον ύψος γραμμής. */}
-              <p className="flex min-w-0 items-baseline gap-2 leading-none">
-                <span className={`truncate ${HEADING}`}>{service.title}</span>
-                <span className="flex-none text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
-              </p>
-              <p className={`mt-1 truncate leading-4 ${NOTE}`}>{ctx.commemorations.join(' · ')}</p>
-            </button>
+          <div className="mb-3 flex h-6 items-center gap-4">
+            {/* Μία γραμμή (χαμηλή μπάρα): ακολουθία και μνήμη της, στην ίδια γραμμή βάσης· δεξιά το βιβλίο. */}
+            <p className="flex min-w-0 flex-1 items-baseline gap-2">
+              <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
+              <span className={`min-w-0 truncate ${NOTE} leading-6`}>{ctx.commemorations.join(' · ')}</span>
+            </p>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span tabIndex={0} className="flex-none cursor-default text-xs font-semibold text-brand">
+                  {nav.book || service.fixedBook}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={8} className="px-3 py-2">
+                Βιβλίο από το οποίο διαβάζεται τώρα
+              </TooltipContent>
+            </Tooltip>
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
@@ -377,21 +381,6 @@ export default function App() {
           <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">
             <div className="rounded-lg bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
           </div>
-        )}
-        {showDay && (
-          <DayInfo
-            ctx={heroCtx}
-            now={heroDate}
-            onClose={() => setShowDay(false)}
-            onChurch={() => {
-              setShowDay(false);
-              setShowChurch(true);
-            }}
-            onFast={() => {
-              setShowDay(false);
-              setShowFast(true);
-            }}
-          />
         )}
         {showFast && <FastCalendar now={now} onClose={() => setShowFast(false)} />}
         {showSettings && (
