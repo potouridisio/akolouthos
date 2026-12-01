@@ -288,8 +288,8 @@
   }
 }
 
-/* Διαχωριστικό μέσα στα κείμενα (πάνω από υπότιτλους): ίδιο πλάτος με τη μπάρα ανάγνωσης, ώστε το σβήσιμο να γίνεται
-   έξω από τη στήλη των κειμένων· στο κινητό ως τις άκρες της οθόνης, με μικρότερο σβήσιμο. */
+/* Διαχωριστικό μέσα στα κείμενα (πάνω από υπότιτλους): λίγο φαρδύτερο από τη στήλη (48px κάθε πλευρά), ώστε το σβήσιμο
+   να ξεκινά έξω από το κείμενο· στο κινητό ως τις άκρες της οθόνης, με μικρότερο σβήσιμο. */
 .fade-divider {
   position: relative;
 }
@@ -305,9 +305,9 @@
 }
 @media (min-width: 40rem) {
   .fade-divider::before {
-    inset-inline: -7rem;
-    mask-image: linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent);
+    inset-inline: -3rem;
+    mask-image: linear-gradient(to right, transparent, black 64px, black calc(100% - 64px), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 64px, black calc(100% - 64px), transparent);
   }
 }
 
