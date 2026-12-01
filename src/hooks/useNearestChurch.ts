@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { Church } from '../data/types';
-import { fetchNearbyChurches } from '../lib/overpass';
+import { fetchNearestChurches } from '../lib/overpass';
 
 /**
  * Αυτόματος ναός: όσο είναι ενεργό, σε κάθε άνοιγμα βρίσκει τη θέση και διαλέγει τον κοντινότερο ναό.
@@ -14,7 +14,7 @@ export function useNearestChurch(enabled: boolean, current: Church | null, onFou
       navigator.geolocation.getCurrentPosition(
         async (p) => {
           try {
-            const found = await fetchNearbyChurches(p.coords.latitude, p.coords.longitude);
+            const found = await fetchNearestChurches(p.coords.latitude, p.coords.longitude);
             if (!cancelled && found[0] && found[0].id !== current?.id) onFound(found[0]);
           } catch {
             /* χωρίς δίκτυο: μένει ο τελευταίος ναός */

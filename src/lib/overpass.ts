@@ -192,3 +192,12 @@ async function fetchFresh(lat: number, lon: number, radius: number): Promise<Chu
   });
   return unique.sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
 }
+
+/** Οι κοντινότεροι ναοί: πρώτα σε 3 χλμ., και αν δεν βρεθεί κανένας, σε 10 και 30 χλμ. */
+export async function fetchNearestChurches(lat: number, lon: number): Promise<Church[]> {
+  for (const radius of [3000, 10_000, 30_000]) {
+    const found = await fetchNearbyChurches(lat, lon, radius);
+    if (found.length) return found;
+  }
+  return [];
+}

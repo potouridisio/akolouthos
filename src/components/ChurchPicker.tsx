@@ -5,7 +5,7 @@ import { Button, Check, Hint, IconChurch, MOTION, NOTE, SECTION_TITLE, VALUE } f
 import type { Church } from "../data/types";
 import { feastById, matchChurchFeast } from "../typikon/church";
 import { useGeolocation } from "../hooks/useGeolocation";
-import { fetchNearbyChurches } from "../lib/overpass";
+import { fetchNearestChurches } from "../lib/overpass";
 import { formatDistance } from "../lib/format";
 
 interface Props {
@@ -64,7 +64,7 @@ export function ChurchPicker({ current, auto, onAuto, onSelect, onClose }: Props
     try {
       const pos = await geo.request();
       try {
-        const found = await fetchNearbyChurches(pos.lat, pos.lon);
+        const found = await fetchNearestChurches(pos.lat, pos.lon);
         setNearby(found);
         if ((auto || forceAuto) && found[0] && found[0].id !== current?.id) onAutoFound(found[0]);
       } catch {
@@ -145,7 +145,7 @@ export function ChurchPicker({ current, auto, onAuto, onSelect, onClose }: Props
         title="Κοντά σας"
         action={
           // Η αναζήτηση φαίνεται μικρή δίπλα στον τίτλο· η λίστα μένει στη θέση της (χωρίς «χορό» στο ύψος).
-          loading ? (
+          loading && nearby?.length ? (
             <span className={NOTE}>Αναζήτηση…</span>
           ) : error ? (
             <Button variant="ghost" onClick={() => void findNearby()}>
@@ -159,7 +159,7 @@ export function ChurchPicker({ current, auto, onAuto, onSelect, onClose }: Props
         ) : error && !loading ? (
           <Hint>{error}</Hint>
         ) : nearby && !loading ? (
-          <Hint>Δεν βρέθηκαν ναοί σε ακτίνα 3 χλμ.</Hint>
+          <Hint>Δεν βρέθηκαν ναοί κοντά σας.</Hint>
         ) : (
           <Hint>Αναζήτηση κοντινών ναών…</Hint>
         )}
