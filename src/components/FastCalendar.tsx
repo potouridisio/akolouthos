@@ -40,7 +40,7 @@ export function FastCalendar({ now, onClose }: Props) {
 
   return (
     <Modal title="Νηστεία" onClose={onClose}>
-      <div className="rounded-2xl border bg-card p-4 shadow-xs">
+      <div className="rounded-2xl border bg-card p-4">
         <div className="mb-4 flex items-center justify-between gap-2">
           <IconButton aria-label="Προηγούμενος μήνας" onClick={() => shift(-1)} icon={AnimChevronLeft} />
           <p className={HEADING}>

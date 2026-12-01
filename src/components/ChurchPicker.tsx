@@ -163,7 +163,7 @@ export function ChurchPicker({
       </div>
       {current && (
         <div className="mb-4 flex flex-col gap-2">
-          <div className="flex items-center gap-4 rounded-2xl border border-gold-line bg-gold-bg p-4 shadow-sm">
+          <div className="flex items-center gap-4 rounded-2xl border border-gold-line bg-gold-bg p-4">
             <IconChurch className="size-6 flex-none text-gold" />
             <div className="min-w-0 flex-1">
               <p className={`truncate ${VALUE}`}>{current.name}</p>

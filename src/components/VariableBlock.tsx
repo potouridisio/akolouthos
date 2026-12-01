@@ -31,7 +31,7 @@ export function VariableBlock({
       data-code={code}
       data-book={refText(block.ref)}
       onClick={onTap}
-      className={`my-4 rounded-2xl px-4 py-4 ring-1 ${MOTION} ${here ? "bg-here ring-brand" : "bg-card ring-gold-line shadow-sm"}`}
+      className={`my-4 rounded-2xl px-4 py-4 ring-1 ${MOTION} ${here ? "bg-here ring-brand" : "bg-card ring-gold-line"}`}
     >
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-2 font-sans">
         {checkMode && <CodeTag code={code} />}

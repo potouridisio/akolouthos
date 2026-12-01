@@ -206,7 +206,7 @@ export const VAR_BADGE = 'rounded-lg bg-gold-bg px-2 py-0.5 text-xs font-semibol
 
 export function Card({ title, children, className = 'mb-4 last:mb-0' }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border bg-card p-4 shadow-xs ${className}`}>
+    <section className={`rounded-2xl border bg-card p-4 ${className}`}>
       <h3 className={`mb-2 ${SECTION_TITLE}`}>{title}</h3>
       <div className="flex flex-col gap-2">{children}</div>
     </section>

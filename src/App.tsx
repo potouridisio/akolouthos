@@ -7,14 +7,14 @@ import { useSettings, episkoposText } from './hooks/useSettings';
 import { useNow } from './hooks/useNow';
 import { useNearestChurch } from './hooks/useNearestChurch';
 import { Header } from './components/Header';
-import { SectionChips, ServiceTabs } from './components/ServiceTabs';
+import { SectionChips, SERVICE_ICONS, ServiceTabs } from './components/ServiceTabs';
 import { Section } from './components/Section';
 import { TextBlock } from './components/TextBlock';
 import { VariableBlock } from './components/VariableBlock';
 import { FastCalendar } from './components/FastCalendar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { HEADING, IconButton, NOTE } from './components/kit';
+import { HEADING, IconBook, IconButton, NOTE } from './components/kit';
 import { AnimSettings } from './components/ui/animated';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
@@ -101,6 +101,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [heroDate.getTime(), settings.church],
   );
+  const ServiceIcon = SERVICE_ICONS[service.id];
   const episkopos = episkoposText(settings);
   const code = SERVICE_CODES[service.id];
 
@@ -318,22 +319,24 @@ export default function App() {
         <div className="sticky top-0 z-10 px-4 pb-4 pt-3">
           {/* Φόντο σε όλο το πλάτος της οθόνης (όπως η γραμμή εφαρμογής), με λεπτή γραμμή από κάτω. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-line bg-card/90 backdrop-blur-xl" />
-          {/* Μία γραμμή, μία γραμμή βάσης: ακολουθία (έντονα), μνήμη, και δεξιά το βιβλίο (το πολύ 40%).
+          {/* Μία γραμμή, στοιχισμένη στο κέντρο: εικονίδιο και ακολουθία (έντονα), μνήμη, και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
-          <div className="mb-3 flex h-6 items-baseline gap-4 leading-6">
-            <p className="flex min-w-0 flex-1 items-baseline gap-2" title={ctx.commemorations.join(' · ')}>
+          <div className="mb-3 flex h-6 items-center gap-4">
+            <p className="flex min-w-0 flex-1 items-center gap-2" title={ctx.commemorations.join(' · ')}>
+              <ServiceIcon className="size-5 flex-none text-brand" />
               <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
               <span className={`min-w-0 truncate ${NOTE} text-sm leading-6`}>{ctx.commemorations.join(' · ')}</span>
             </p>
             <Tooltip>
               <TooltipTrigger asChild>
-                <span tabIndex={0} className={`min-w-0 max-w-[40%] cursor-default truncate ${NOTE} text-sm leading-6`}>
-                  {nav.book || service.fixedBook}
+                <span tabIndex={0} className={`flex min-w-0 max-w-[40%] cursor-default items-center gap-1.5 ${NOTE} text-sm leading-6`}>
+                  <IconBook className="size-4 flex-none" />
+                  <span className="truncate">{nav.book || service.fixedBook}</span>
                 </span>
               </TooltipTrigger>
               {/* Όπως τα tooltip των ρόλων (Διάκονος κ.λπ.): τίτλος και, από κάτω, η εξήγηση. */}
               <TooltipContent side="bottom" sideOffset={8} className="flex max-w-64 flex-col items-start gap-0.5 px-3 py-2 text-left">
-                <span className="text-sm font-semibold">Βιβλίο</span>
+                <span className="text-xs font-semibold">Βιβλίο</span>
                 <span className="text-xs opacity-80">{nav.book || service.fixedBook}</span>
               </TooltipContent>
             </Tooltip>
