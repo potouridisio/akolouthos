@@ -163,7 +163,8 @@ export function Choice<T extends string>({
  * Ενιαία τυπογραφική κλίμακα (όλη η εφαρμογή):
  *  · τίτλος σελίδας: η ημερομηνία στην κεφαλίδα (μοναδικός)
  *  · DIALOG_TITLE: τίτλος παραθύρου
- *  · HEADING: ακολουθίες, ενότητες, πλακίδια, σταθερή μπάρα, επικεφαλίδες κειμένου
+ *  · HEADING: ακολουθίες, ενότητες, πλακίδια, σταθερή μπάρα
+ *  · SUBHEADING: υπότιτλοι μέσα στο κείμενο (π.χ. «Ψαλμός 46»)
  *  · SECTION_TITLE: τίτλος ομάδας (κάρτες, «Ακολουθίες»)
  *  · LABEL: ετικέτα πεδίου (Ήχος, Νηστεία, Τίτλος…)
  *  · VALUE: τιμή πεδίου
@@ -172,6 +173,8 @@ export function Choice<T extends string>({
  */
 export const DIALOG_TITLE = 'font-display text-xl font-bold';
 export const HEADING = 'font-display text-lg font-bold';
+/** Υπότιτλος μέσα στο κείμενο μιας ενότητας (π.χ. «Ψαλμός 46»): μικρότερος από τον τίτλο της ενότητας. */
+export const SUBHEADING = 'font-display text-base font-semibold';
 export const SECTION_TITLE = 'font-display text-sm font-semibold text-ink';
 export const LABEL = 'font-display text-sm font-medium text-ink-soft';
 export const VALUE = 'text-sm font-semibold text-ink';

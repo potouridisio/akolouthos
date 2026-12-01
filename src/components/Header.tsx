@@ -96,8 +96,8 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
       </div>
 
       {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}
-      {/* Μία κάρτα με τέσσερα ίσα κελιά (λεπτές γραμμές ανάμεσα: το κενό του grid δείχνει το χρώμα της γραμμής). */}
-      <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-xs">
+      {/* Μία κάρτα με τέσσερα κελιά· μία λεπτή γραμμή ανάμεσα (δεξιά στα αριστερά κελιά, κάτω στα πάνω), όχι διπλή. */}
+      <div className="mt-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-card shadow-xs *:border-line *:odd:border-r *:nth-[-n+2]:border-b">
         <Fact icon={Music} caption="Ήχος">
           {ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο'}
           {ctx.eothinon && <span className="font-normal text-ink-soft"> · {eothinonName(ctx.eothinon)}</span>}
