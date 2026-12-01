@@ -28,8 +28,10 @@ interface Props {
 export function Settings({ settings, update, day, pinned, onPickDate, onToday, onClose, onChurch }: Props) {
   const [pickDate, setPickDate] = useState(false);
   return (
-    <Modal title="Ρυθμίσεις" onClose={onClose} size="narrow">
-      <Card title="Ημερομηνία">
+    <Modal title="Ρυθμίσεις" onClose={onClose}>
+      {/* Σε μεγάλη οθόνη δύο στήλες (χαμηλό και φαρδύ αντί για μακρόστενο, χωρίς κύλιση)· στο κινητό μία. */}
+      <div className="grid gap-4 sm:grid-cols-2">
+      <Card title="Ημερομηνία" className="">
         {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
         <div className="flex gap-2">
           <Popover open={pickDate} onOpenChange={setPickDate}>
@@ -66,7 +68,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         </Hint>
       </Card>
 
-      <Card title="Ναός">
+      <Card title="Ναός" className="">
         <div className="flex gap-2">
           <Button variant="outline" onClick={onChurch} className="min-w-0 flex-1 justify-start bg-card font-normal">
             <IconChurch className="text-muted-foreground" />
@@ -79,8 +81,8 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         <Hint>Ο ναός ορίζει το απολυτίκιο και το κοντάκιο του Ναού και την εορτή του.</Hint>
       </Card>
 
-      <Card title="Επίσκοπος (στις δεήσεις)">
-        <div className="grid grid-cols-2 gap-2">
+      <Card title="Επίσκοπος (στις δεήσεις)" className="">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-1">
           <FieldLabel label="Τίτλος">
             <Choice<EpiskoposTitle>
               value={settings.episkoposTitle}
@@ -101,7 +103,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
       </Card>
 
-      <Card title="Ανάγνωση">
+      <Card title="Ανάγνωση" className="">
         <FieldLabel label={`Μέγεθος γραμμάτων · ${Math.round(settings.fontScale * 100)}%`}>
           <Slider
             aria-label="Μέγεθος γραμμάτων"
@@ -125,6 +127,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
           />
         </FieldLabel>
       </Card>
+      </div>
     </Modal>
   );
 }

@@ -160,9 +160,9 @@ export function Choice<T extends string>({
 }
 
 /** Κάρτα ομάδας ρυθμίσεων. */
-export function Card({ title, children }: { title: string; children: ReactNode }) {
+export function Card({ title, children, className = 'mb-4' }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <section className="mb-4 rounded-2xl border bg-card p-4 shadow-xs">
+    <section className={`rounded-2xl border bg-card p-4 shadow-xs ${className}`}>
       <h3 className="mb-2 font-serif text-lg font-bold">{title}</h3>
       <div className="flex flex-col gap-2">{children}</div>
     </section>
