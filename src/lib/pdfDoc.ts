@@ -36,8 +36,12 @@ const ROLE: Record<Role, { letter: string; fill: string; color: string }> = {
   X: { letter: 'Χ', fill: '#1a2426', color: '#ffffff' },
   An: { letter: 'Α', fill: '#5c6a6c', color: '#ffffff' },
   L: { letter: 'Λ', fill: '#8c9a9c', color: '#ffffff' },
-  St: { letter: 'Σ', fill: '#edf1f0', color: '#5c6a6c' },
+  St: { letter: 'Σ', fill: '#c3d6d8', color: '#1a2426' },
 };
+
+/** Το εικονίδιο των οδηγιών για τους πιστούς (Phosphor «Lightbulb», regular, πλαίσιο 256), όπως στην εφαρμογή. */
+const LIGHTBULB =
+  'M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z';
 
 const LOGO_ALPHA = 'M17.5 7.2C16.3 13.6 13.6 18.6 9.9 18.6a4.9 5.7 0 0 1 0-11.4c3.7 0 5.6 4.6 6.9 8.2.8 2.2 1.6 3.2 2.9 3.2';
 
@@ -135,9 +139,9 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       // Το σήμα (16×16) στο κέντρο της πρώτης γραμμής.
       doc.font('Inter').fontSize(BODY);
       const line = doc.currentLineHeight(true) + GAP;
-      const top = y + (line - 16) / 2 - 1;
+      const top = y + (line - 16) / 2 - 2;
       doc.save().roundedRect(PAGE.m, top, 16, 16, 4).fill(r.fill).restore();
-      doc.font('Inter-Bold').fontSize(8.5).fillColor(r.color).text(r.letter, PAGE.m, top + 3.8, { width: 16, align: 'center', lineBreak: false });
+      doc.font('Inter-Bold').fontSize(8.5).fillColor(r.color).text(r.letter, PAGE.m, top + 3, { width: 16, align: 'center', lineBreak: false });
     }
     write(t, x, 'Inter', BODY, C.ink, w);
     y += 7;
@@ -169,10 +173,30 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     const full = doc.font('Inter-Bold').fontSize(9.5).widthOfString(t);
     const max = Math.min(W - 80, 300);
     const tw = full <= max ? full + 1 : Math.min(max, full / Math.ceil(full / max) + 24);
-    const h = height(t, 'Inter-Bold', 9.5, tw);
+    // Οι γραμμές σπάνε εδώ (όχι από το PDFKit), ώστε η λάμπα να μπαίνει δίπλα στην πρώτη λέξη και κάθε γραμμή να κεντράρεται.
+    const ICON = 10;
+    const GAP_ICON = 4;
+    const wOf = (x: string) => doc.widthOfString(x);
+    const lines: string[] = [];
+    for (const word of t.split(/\s+/)) {
+      const cur = lines[lines.length - 1];
+      const room = tw - (lines.length <= 1 ? ICON + GAP_ICON : 0);
+      if (cur !== undefined && wOf(`${cur} ${word}`) <= room) lines[lines.length - 1] = `${cur} ${word}`;
+      else lines.push(word);
+    }
+    const lh = doc.currentLineHeight() + GAP;
+    const h = lines.length * lh - GAP;
     ensure(h + 36);
     y += 18;
-    doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(t, PAGE.m + (W - tw) / 2, y, { width: tw, lineGap: GAP, align: 'center' });
+    lines.forEach((ln, i) => {
+      const lw = wOf(ln) + (i === 0 ? ICON + GAP_ICON : 0);
+      let x = PAGE.m + (W - lw) / 2;
+      if (i === 0) {
+        doc.save().translate(x, y + 0.5).scale(ICON / 256).path(LIGHTBULB).fill(C.brandSoft).restore();
+        x += ICON + GAP_ICON;
+      }
+      doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(ln, x, y + i * lh, { lineBreak: false });
+    });
     y += h + 18;
   };
 

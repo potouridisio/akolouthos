@@ -20,7 +20,7 @@ const SPEAKER: Record<Role, { letter: string; name: string; hint: string; cls: s
   X: { letter: 'Χ', name: 'Χορός', hint: 'Το ψάλλουν οι ψάλτες (ο χορός).', cls: 'bg-ink text-card' },
   An: { letter: 'Α', name: 'Αναγνώστης', hint: 'Το διαβάζει ο αναγνώστης.', cls: 'bg-ink-soft text-card' },
   L: { letter: 'Λ', name: 'Λαός', hint: 'Το λέει όλο το εκκλησίασμα.', cls: 'bg-role-l text-card' },
-  St: { letter: 'Σ', name: 'Στίχος', hint: 'Στίχος ψαλμού· λέγεται πριν από το τροπάριο που ακολουθεί.', cls: 'bg-paper-2 text-ink-soft ring-1 ring-line' },
+  St: { letter: 'Σ', name: 'Στίχος', hint: 'Στίχος ψαλμού· λέγεται πριν από το τροπάριο που ακολουθεί.', cls: 'bg-gold-line text-ink' },
 };
 
 /** Σήμα ρόλου με εξήγηση: με hover στον υπολογιστή, με πάτημα στο κινητό (όπου το tooltip δεν ανοίγει μόνο του). */
