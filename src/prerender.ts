@@ -5,7 +5,7 @@ import type { Block, ServiceId } from './data/types';
 import { ROLE_LABELS } from './data/types';
 import { addDays, eothinonName, fastFor, formatLong, inRangeMMDD, toneName } from './calendar';
 import { buildDay, buildService, SERVICE_NAMES, SERVICE_ORDER } from './typikon';
-import { isoDate, routePath } from './lib/route';
+import { isoDate, routePath, SERVICE_SLUGS } from './lib/route';
 import { substitute } from './lib/format';
 
 export { isoDate, routePath };
@@ -107,4 +107,47 @@ export function dayPage(date: Date): Page {
     `<ul>${facts}</ul>` +
     hymns.map(block).join('');
   return { path: routePath(date, null), title, description, body };
+}
+
+// ───────────── Σελίδες «σήμερα» (σταθερή διεύθυνση, περιεχόμενο της ημέρας· ξαναχτίζονται καθημερινά) ─────────────
+
+/** Διεύθυνση της σελίδας «σήμερα» μιας ακολουθίας (π.χ. «/esperinos/») ή της νηστείας («/nisteia/»). */
+export function todayPath(what: ServiceId | 'nisteia'): string {
+  return what === 'nisteia' ? '/nisteia/' : `/${SERVICE_SLUGS[what]}/`;
+}
+
+/**
+ * «Όρθρος σήμερα», «Εσπερινός σήμερα» κ.λπ.: η ακολουθία που τελείται σήμερα (ο Εσπερινός και το Απόδειπνο
+ * απόψε, που ανήκουν λειτουργικά στην αυριανή ημέρα), σε σταθερή διεύθυνση για αναζητήσεις «… σήμερα».
+ */
+export function todayServicePage(today: Date, id: ServiceId): Page {
+  const evening = id === 'vespers' || id === 'compline';
+  const date = evening ? addDays(today, 1) : today;
+  const p = servicePage(date, id);
+  // Όπως το αναζητούν: «Θεία Λειτουργία σήμερα».
+  const name = id === 'liturgy' ? 'Θεία Λειτουργία' : SERVICE_NAMES[id];
+  const { memory } = dayFacts(date);
+  const day = formatLong(today);
+  const title = `${name} σήμερα · ${day}${memory ? ` · ${truncate(memory, 60)}` : ''}`;
+  const description = truncate(`${name} σήμερα, ${day}${evening ? ' (απόψε)' : ''}: ${p.description}`, 300);
+  const body = p.body.replace(/<h1>[\s\S]*?<\/h1>/, `<h1>${esc(name)} σήμερα · ${esc(day)}</h1>`);
+  return { path: todayPath(id), title, description, body };
+}
+
+/** «Νηστεία σήμερα»: τι ισχύει σήμερα και τις επόμενες 30 ημέρες. */
+export function todayFastPage(today: Date): Page {
+  const fast = fastFor(today);
+  const day = formatLong(today);
+  const rows = Array.from({ length: 30 }, (_, i) => {
+    const d = addDays(today, i);
+    return `<li><a href="${routePath(d, null)}">${esc(formatLong(d))}</a>: ${esc(fastFor(d).label)}</li>`;
+  }).join('');
+  return {
+    path: todayPath('nisteia'),
+    title: `Νηστεία σήμερα · ${day} · ${truncate(fast.label, 60)}`,
+    description: truncate(`Νηστεία σήμερα, ${day}: ${fast.label}. Η νηστεία κάθε ημέρας κατά το Τυπικό, και ημερολόγιο νηστείας για τις επόμενες ημέρες.`, 300),
+    body:
+      `<header><p><a href="/">Ακόλουθος</a></p><h1>Νηστεία σήμερα · ${esc(day)}</h1><p><strong>${esc(fast.label)}</strong></p></header>` +
+      `<h2>Οι επόμενες ημέρες</h2><ul>${rows}</ul>`,
+  };
 }

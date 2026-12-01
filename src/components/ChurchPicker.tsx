@@ -31,8 +31,8 @@ function ChurchList({ children }: { children: ReactNode }) {
 /** Τίτλος ομάδας με προαιρετική ενέργεια δεξιά (π.χ. «Ξανά»). */
 function Group({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="mt-6">
-      <div className="mb-2 flex min-h-8 items-center justify-between gap-4">
+    <section className="mt-6 first:mt-0">
+      <div className="mb-4 flex min-h-8 items-center justify-between gap-4">
         <h3 className={SECTION_TITLE}>{title}</h3>
         {action}
       </div>

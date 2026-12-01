@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 const SITE = 'https://akolouthos.gr';
 const DIST = 'dist';
-const { dayPage, servicePage, servicesOf, isoDate } = await import(pathToFileURL('dist-ssr/prerender.js').href);
+const { dayPage, servicePage, servicesOf, isoDate, todayServicePage, todayFastPage } = await import(pathToFileURL('dist-ssr/prerender.js').href);
 
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 if (!template.includes('<!--ssr-->')) throw new Error('Λείπει το <!--ssr--> από το index.html');
@@ -40,6 +40,14 @@ const from = process.env.PRERENDER_FROM
 const days = Number(process.env.PRERENDER_DAYS ?? 400);
 
 const urls = [{ loc: `${SITE}/`, freq: 'daily', priority: '1.0' }];
+
+// Σελίδες «σήμερα» (σταθερές διευθύνσεις για αναζητήσεις «εσπερινός σήμερα», «νηστεία σήμερα» κ.λπ.).
+const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+const todayPages = [...['orthros', 'liturgy', 'vespers', 'compline'].map((id) => todayServicePage(todayDate, id)), todayFastPage(todayDate)];
+for (const p of todayPages) {
+  write(p.path, html(p));
+  urls.push({ loc: SITE + p.path, freq: 'daily', priority: '0.9' });
+}
 let bytes = 0;
 let count = 0;
 for (let i = 0; i < days; i++) {
@@ -71,7 +79,7 @@ const upcoming = Array.from({ length: 8 }, (_, i) => {
 }).join('');
 writeFileSync(
   join(DIST, 'index.html'),
-  template.replace(/<!--ssr-->[\s\S]*<!--\/ssr-->/, `<!--ssr--><main class="ssr">${intro}<h2>Οι επόμενες ημέρες</h2><ul>${upcoming}</ul></main><!--/ssr-->`),
+  template.replace(/<!--ssr-->[\s\S]*<!--\/ssr-->/, `<!--ssr--><main class="ssr">${intro}<h2>Σήμερα</h2><ul>${todayPages.map((p) => `<li><a href="${p.path}">${p.title.split(' · ')[0]}</a></li>`).join('')}</ul><h2>Οι επόμενες ημέρες</h2><ul>${upcoming}</ul></main><!--/ssr-->`),
 );
 
 // Ημέρες εκτός διαστήματος (GitHub Pages → 404.html): η εφαρμογή διαβάζει τη διεύθυνση και δείχνει την ημέρα.

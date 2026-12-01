@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Block, ServiceId } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
 import { formatLong, startOfDay } from './calendar';
-import { parseRoute, routeMoment, routePath, type Route } from './lib/route';
+import { parseRoute, parseTodayRoute, routeMoment, routePath, type Route } from './lib/route';
 import { useSettings, episkoposText } from './hooks/useSettings';
 import { useNow } from './hooks/useNow';
 import { useNearestChurch } from './hooks/useNearestChurch';
@@ -50,7 +50,11 @@ export default function App() {
   const routeService: ServiceId | null = route ? (route.service ?? 'orthros') : null;
   const now = route && routeService ? routeMoment(route.date, routeService) : liveNow;
   const autoId = serviceForTime(now);
-  const [manual, setManual] = useState<{ id: ServiceId; forAuto: ServiceId } | null>(null);
+  // Σελίδα «σήμερα» (π.χ. «/esperinos/» από αναζήτηση): αυτή η ακολουθία, για σήμερα (χωρίς καρφωμένη ημερομηνία).
+  const [manual, setManual] = useState<{ id: ServiceId; forAuto: ServiceId } | null>(() => {
+    const t = parseTodayRoute(window.location.pathname);
+    return t && t !== 'nisteia' ? { id: t, forAuto: serviceForTime(liveNow) } : null;
+  });
   const serviceId = routeService ?? (manual && manual.forAuto === autoId ? manual.id : autoId);
   // Άλλη ημέρα από τη σημερινή (η διεύθυνση της σημερινής ημέρας μετρά ως «σήμερα»: ισχύουν το «Τώρα» κ.λπ.).
   const otherDay = !!route && liturgicalDate(serviceId, liveNow).getTime() !== route.date.getTime();
@@ -67,7 +71,8 @@ export default function App() {
 
   const [showSettings, setShowSettings] = useState(false);
   const [showChurch, setShowChurch] = useState(false);
-  const [showFast, setShowFast] = useState(false);
+  // «/nisteia/»: ανοίγει κατευθείαν το ημερολόγιο νηστείας.
+  const [showFast, setShowFast] = useState(() => parseTodayRoute(window.location.pathname) === 'nisteia');
   const [here, setHere] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [nav, setNav] = useState<{ book: string; next: number; prev: number; section: string | null }>({

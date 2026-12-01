@@ -58,3 +58,14 @@ export function routeMoment(date: Date, service: ServiceId): Date {
       return at(0, 19);
   }
 }
+
+/**
+ * Σελίδες «σήμερα»: «/orthros/», «/esperinos/» κ.λπ. → η ακολουθία (για σήμερα, χωρίς καρφωμένη ημερομηνία),
+ * «/nisteia/» → το ημερολόγιο νηστείας. Οτιδήποτε άλλο → null.
+ */
+export function parseTodayRoute(pathname: string): ServiceId | 'nisteia' | null {
+  const m = /^\/([a-z]+)\/?$/.exec(pathname);
+  if (!m) return null;
+  if (m[1] === 'nisteia') return 'nisteia';
+  return BY_SLUG[m[1]!] ?? null;
+}
