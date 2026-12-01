@@ -25,6 +25,8 @@ const C = {
   inkSoft: '#5c6a6c',
   line: '#dfe5e4',
   brand: '#1f4e5a',
+  /** Ανοιχτό petrol (role-d): οδηγίες για τους πιστούς. */
+  brandSoft: '#3f7f8c',
   tint: '#e7f0f0',
   tintLine: '#c3d6d8',
   cream: '#fff8ea',
@@ -163,17 +165,17 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     y += h + 10;
   };
 
-  /** Οδηγία για τους πιστούς: κεντραρισμένη, όρθια γράμματα σε petrol, χωρίς πλαίσιο, με κενό πάνω-κάτω (όπως στην εφαρμογή). */
+  /** Οδηγία για τους πιστούς: κεντραρισμένη, όρθια γράμματα σε petrol, χωρίς πλαίσιο, ανοιχτό petrol, με κενό πάνω-κάτω (όπως στην εφαρμογή). */
   const tipLine = (t: string) => {
     // Ισορροπημένες γραμμές (όπως το text-wrap: balance): όσες χρειάζονται, με περίπου ίσο πλάτος.
     const full = doc.font('Inter-Bold').fontSize(9.5).widthOfString(t);
     const max = Math.min(W - 80, 340);
     const tw = full <= max ? full + 1 : Math.min(max, full / Math.ceil(full / max) + 24);
     const h = height(t, 'Inter-Bold', 9.5, tw);
-    ensure(h + 24);
-    y += 12;
-    doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brand).text(t, PAGE.m + (W - tw) / 2, y, { width: tw, lineGap: GAP, align: 'center' });
-    y += h + 12;
+    ensure(h + 36);
+    y += 18;
+    doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(t, PAGE.m + (W - tw) / 2, y, { width: tw, lineGap: GAP, align: 'center' });
+    y += h + 18;
   };
 
   /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο· αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */
