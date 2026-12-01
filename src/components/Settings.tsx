@@ -39,7 +39,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
   const [pickDate, setPickDate] = useState(false);
   return (
     <Modal title="Ρυθμίσεις" onClose={onClose} size="narrow">
-      {/* Δύο καρτέλες: «Περιεχόμενο» (ημέρα, ναός, επίσκοπος) και «Ανάγνωση» (εμφάνιση, οδηγίες).
+      {/* Δύο καρτέλες: «Περιεχόμενο» (ημέρα, ναός, επίσκοπος, οδηγίες) και «Ανάγνωση» (εμφάνιση).
           Και οι δύο μένουν στη σελίδα (η ανενεργή αόρατη, στο ίδιο κελί): το παράθυρο δεν αλλάζει ύψος. */}
       <Tabs.Root defaultValue="general">
       <Tabs.List aria-label="Ρυθμίσεις" className="mb-4 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1">
@@ -121,6 +121,16 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         </div>
         <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
       </Card>
+
+      {/* Οι οδηγίες προσθέτουν κείμενο στην ακολουθία: περιεχόμενο, όχι εμφάνιση. */}
+      <Card title="Οδηγίες" className="">
+        <Check
+          label="Οδηγίες για τους πιστούς"
+          hint="Πότε στεκόμαστε, κάνουμε τον σταυρό μας, σκύβουμε το κεφάλι."
+          checked={settings.tips}
+          onChange={(tips) => update({ tips })}
+        />
+      </Card>
       </Tabs.Content>
 
       <Tabs.Content value="reading" forceMount className={PANEL}>
@@ -146,14 +156,6 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
           />
         </FieldLabel>
         </div>
-      </Card>
-      <Card title="Οδηγίες" className="">
-        <Check
-          label="Οδηγίες για τους πιστούς"
-          hint="Πότε στεκόμαστε, κάνουμε τον σταυρό μας, σκύβουμε το κεφάλι."
-          checked={settings.tips}
-          onChange={(tips) => update({ tips })}
-        />
       </Card>
       </Tabs.Content>
       </div>
