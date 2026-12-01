@@ -66,7 +66,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
     if (heading) {
       return (
         // Τίτλος (όχι κείμενο που λέγεται): δεν παίρνει το «είμαι εδώ».
-        <p data-part="rubric" data-code={code} className={`mb-2 mt-6 border-t border-line pt-4 ${SUBHEADING} text-brand`}>
+        <p data-part="rubric" data-code={code} className={`fade-divider mb-2 mt-6 pt-4 ${SUBHEADING} text-brand`}>
 
           {checkMode && <CodeTag code={code} />}
           {text}

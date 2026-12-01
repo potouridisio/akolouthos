@@ -287,3 +287,18 @@
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 30%, transparent);
   }
 }
+
+/* Διαχωριστικό μέσα στα κείμενα (πάνω από υπότιτλους): λεπτή γραμμή που σβήνει στις άκρες, όπως της μπάρας ανάγνωσης. */
+.fade-divider {
+  position: relative;
+}
+.fade-divider::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--line);
+  mask-image: linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent);
+}
