@@ -278,3 +278,12 @@
     -webkit-mask-image: linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent);
   }
 }
+
+/* Ενιαία εστίαση (πληκτρολόγιο) παντού: ο ίδιος δακτύλιος 3px με τα κουμπιά/πεδία του shadcn, και σε ό,τι δεν
+   ορίζει δικό του (πλακίδια, κελιά, chips, tooltip, ημέρες ημερολογίου). :where → μηδενική ειδικότητα. */
+@layer base {
+  :where(button, a, input, select, textarea, [tabindex]:not([tabindex='-1']), [role='tab']):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+}
