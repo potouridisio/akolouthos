@@ -11,12 +11,11 @@ import { SectionChips, ServiceTabs } from './components/ServiceTabs';
 import { Section } from './components/Section';
 import { TextBlock } from './components/TextBlock';
 import { VariableBlock } from './components/VariableBlock';
-import { BottomBar } from './components/BottomBar';
 import { FastCalendar } from './components/FastCalendar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { DayInfo } from './components/DayInfo';
-import { HEADING, NOTE } from './components/kit';
+import { HEADING, IconButton, IconSliders, NOTE } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
@@ -132,8 +131,8 @@ export default function App() {
     jumpLock.current = null;
   }, [service.id, ctx.date.getTime()]);
 
-  // Στην ανάγνωση (η σταθερή μπάρα έχει «κολλήσει» πάνω): εμφανίζονται τα πλωτά κουμπιά (ρυθμίσεις, ‹ ›).
-  const [reading, setReading] = useState(false);
+  // Η γραμμή εφαρμογής (με τις ρυθμίσεις) έχει κυλήσει έξω: οι ρυθμίσεις εμφανίζονται στη σταθερή μπάρα (ποτέ δύο φορές).
+  const [barSettings, setBarSettings] = useState(false);
 
   const visible = useMemo(
     () =>
@@ -212,7 +211,8 @@ export default function App() {
       cancelAnimationFrame(raf.current);
       raf.current = requestAnimationFrame(() => {
         measure();
-        setReading((scroller.current?.scrollTop ?? 0) >= (readingStart.current?.offsetTop ?? 0) - 1);
+        // (64px: το ύψος της γραμμής εφαρμογής.)
+        setBarSettings((scroller.current?.scrollTop ?? 0) > 64);
       });
     };
     measure();
@@ -236,13 +236,6 @@ export default function App() {
     if (!sectionId) return;
     jumpLock.current = sectionId;
     setNav((n) => (n.section === sectionId ? n : { ...n, section: sectionId }));
-  };
-
-  const goTo = (i: number) => {
-    const target = targets[i];
-    if (!target) return;
-    lockTo(service.sections[target.sectionIndex]?.id);
-    scrollToEl(document.getElementById(target.id));
   };
 
   const jumpToSection = (sectionId: string) => {
@@ -291,9 +284,6 @@ export default function App() {
     );
   };
 
-  const nextTarget = targets[nav.next];
-  const nextLabel = nextTarget ? nextTarget.label : null;
-  const prevLabel = targets[nav.prev]?.label ?? null;
 
 
   return (
@@ -331,6 +321,11 @@ export default function App() {
               </p>
               <p className={`mt-1 truncate leading-4 ${NOTE}`}>{ctx.commemorations.join(' · ')}</p>
             </button>
+            {barSettings && (
+              <IconButton onClick={() => setShowSettings(true)} aria-label="Ρυθμίσεις" className="-my-1">
+                <IconSliders />
+              </IconButton>
+            )}
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
@@ -357,7 +352,6 @@ export default function App() {
           </p>
         </main>
 
-        <BottomBar visible={reading} nextLabel={nextLabel} prevLabel={prevLabel} onPrev={() => goTo(nav.prev)} onNext={() => goTo(nav.next)} onSettings={() => setShowSettings(true)} />
 
         {toast && (
           <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">
