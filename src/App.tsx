@@ -313,7 +313,20 @@ export default function App() {
             <div className="flex min-w-0 flex-1 items-baseline gap-2">
               <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
               {/* Η μνήμη και το βιβλίο κόβονται με «…»· ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
-              <TapTip title="Μνήμη" text={ctx.commemorations.join(' · ')}>
+              <TapTip
+                title="Μνήμη"
+                text={
+                  <>
+                    {ctx.commemorations.join(' · ')}
+                    {/* Εσπερινός/Απόδειπνο: της επόμενης ημέρας, γι' αυτό η μνήμη διαφέρει από την κεφαλίδα. */}
+                    {(service.id === 'vespers' || service.id === 'compline') && (
+                      <span className="mt-1 block">
+                        {service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα ({formatLong(ctx.date)}), γι' αυτό η μνήμη διαφέρει από την κεφαλίδα.
+                      </span>
+                    )}
+                  </>
+                }
+              >
                 <span className={`min-w-0 truncate ${NOTE} text-base leading-6`}>{ctx.commemorations.join(' · ')}</span>
               </TapTip>
             </div>
