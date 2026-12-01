@@ -362,10 +362,10 @@ export default function App() {
             aria-hidden="true"
             className="reading-fade pointer-events-none absolute inset-y-0 inset-x-0 -z-10 border-b border-line bg-paper sm:-inset-x-24"
           />
-          {/* Μία γραμμή, στην ίδια γραμμή βάσης: ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
+          {/* Μία γραμμή, κεντραρισμένα κάθετα (όλα σε ύψος 24px): ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
-          <div className="mb-3 flex h-6 items-baseline gap-4">
-            <div className="flex min-w-0 flex-1 items-baseline gap-2">
+          <div className="mb-3 flex h-6 items-center gap-4">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
               {/* Η μνήμη και το βιβλίο κόβονται με «…»· ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
               <TapTip
@@ -385,9 +385,10 @@ export default function App() {
                 <span className={`min-w-0 truncate ${NOTE} text-base leading-6`}>{ctx.commemorations.join(' · ')}</span>
               </TapTip>
             </div>
+            {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
             <TapTip title="Βιβλίο" text={nav.book || service.fixedBook} align="right" className="max-w-[40%]">
               <IconBook className={`size-4 flex-none ${NOTE}`} />
-              <span className={`min-w-0 truncate ${NOTE} text-sm leading-6`}>{nav.book || service.fixedBook}</span>
+              <span className={`hidden min-w-0 truncate sm:inline ${NOTE} text-sm leading-6`}>{nav.book || service.fixedBook}</span>
             </TapTip>
           </div>
           <SectionChips
