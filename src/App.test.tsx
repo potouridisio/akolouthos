@@ -71,15 +71,16 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     expect(container.textContent).not.toContain('{EPISKOPOS}');
   });
 
-  it('η κεφαλίδα δείχνει ήχο, εωθινό και τη λειτουργική ημέρα του Εσπερινού (στο πλακίδιο)', () => {
+  it('η κεφαλίδα μένει στη σημερινή ημέρα· ο Εσπερινός δείχνει τη λειτουργική του ημέρα στο πλακίδιο', () => {
+    // Σάββατο βράδυ: ο Εσπερινός ανήκει στην Κυριακή, αλλά η κεφαλίδα δείχνει το Σάββατο.
     localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: '2026-11-28T18:00' }));
     const { container } = render(<App />);
     const header = container.querySelector('[data-part="header"]')!.textContent ?? '';
+    expect(header).toContain('Σάββατο');
+    expect(header).toContain('28 Νοεμβρίου');
     expect(header).toContain('Εσπερινός');
     expect(header).toContain('της Κυριακής 29/11');
     expect(header).toContain('Ήχος');
-    expect(header).toContain('α΄');
-    expect(header).toContain('Εωθινό Δ΄');
   });
 
   it('η νηστεία στην κεφαλίδα είναι της σημερινής (πολιτικής) ημέρας, και στον Εσπερινό', () => {

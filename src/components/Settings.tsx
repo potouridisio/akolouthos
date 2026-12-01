@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { el } from 'date-fns/locale';
-import { CalendarDays } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Modal } from './Modal';
-import { Button, Card, Choice, FieldLabel, Hint, IconChurch } from './kit';
+import { Button, Card, Choice, FieldLabel, Hint } from './kit';
+import { AnimCalendar, AnimChurch, useIconHover } from './ui/animated';
 import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText } from '../hooks/useSettings';
@@ -29,6 +29,8 @@ interface Props {
 
 export function Settings({ settings, update, day, pinned, onPickDate, onToday, onClose, onChurch }: Props) {
   const [pickDate, setPickDate] = useState(false);
+  const dateHover = useIconHover();
+  const churchHover = useIconHover();
   return (
     <Modal title="Ρυθμίσεις" onClose={onClose} size="narrow">
       {/* Μία στήλη, πυκνή: χωρά χωρίς κύλιση. */}
@@ -38,8 +40,8 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         <div className="flex gap-2">
           <Popover open={pickDate} onOpenChange={setPickDate}>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="min-w-0 flex-1 justify-start bg-card font-normal">
-                <CalendarDays className="size-4 text-muted-foreground" strokeWidth={1.75} />
+              <Button variant="outline" className="min-w-0 flex-1 justify-start bg-card font-normal" {...dateHover.handlers}>
+                <AnimCalendar ref={dateHover.ref()} size={16} className="text-muted-foreground" />
                 <span className="truncate">{formatLong(day)}</span>
               </Button>
             </PopoverTrigger>
@@ -70,8 +72,8 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
 
       <Card title="Ναός" className="">
         <div className="flex gap-2">
-          <Button variant="outline" onClick={onChurch} className="min-w-0 flex-1 justify-start bg-card font-normal">
-            <IconChurch className="text-muted-foreground" />
+          <Button variant="outline" onClick={onChurch} className="min-w-0 flex-1 justify-start bg-card font-normal" {...churchHover.handlers}>
+            <AnimChurch ref={churchHover.ref()} size={16} className="text-muted-foreground" />
             <span className="truncate">{settings.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</span>
           </Button>
           <Button onClick={onChurch} className="flex-none">

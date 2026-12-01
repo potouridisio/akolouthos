@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Modal } from "./Modal";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Button, Card, Check, Hint, IconChurch, IconPin, MOTION, NOTE, VALUE } from "./kit";
+import { Button, Card, Check, Hint, IconChurch, MOTION, NOTE, VALUE } from "./kit";
+import { AnimPin, useIconHover } from "./ui/animated";
 import type { Church } from "../data/types";
 import { CHURCHES } from "../data/churches";
 import {
@@ -54,6 +55,7 @@ export function ChurchPicker({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const geo = useGeolocation();
+  const pinHover = useIconHover();
 
   const list = useMemo(() => {
     const all = CHURCHES;
@@ -189,8 +191,9 @@ export function ChurchPicker({
         className="w-full"
         onClick={() => void findNearby()}
         disabled={loading}
+        {...pinHover.handlers}
       >
-        <IconPin />
+        <AnimPin ref={pinHover.ref()} size={16} />
         {loading ? "Αναζήτηση κοντινών ναών…" : "Κοντινότεροι ναοί (3 χλμ.)"}
       </Button>
       {error && <p className="mt-2 text-sm text-rubric">{error}</p>}

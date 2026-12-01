@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Block, ServiceId } from './data/types';
-import { composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
+import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
 import { formatLong, startOfDay } from './calendar';
 import { parseRoute, routeMoment, routePath, type Route } from './lib/route';
 import { useSettings, episkoposText } from './hooks/useSettings';
@@ -15,7 +15,8 @@ import { FastCalendar } from './components/FastCalendar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { DayInfo } from './components/DayInfo';
-import { HEADING, IconButton, IconSliders, NOTE } from './components/kit';
+import { HEADING, IconButton, NOTE } from './components/kit';
+import { AnimSettings } from './components/ui/animated';
 import { ScrollArea } from './components/ui/scroll-area';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
@@ -94,6 +95,14 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [serviceId, minuteKey, route?.date.getTime(), settings.church],
   );
+  // Η κεφαλίδα δείχνει πάντα την ημέρα (σήμερα ή την επιλεγμένη), όχι τη λειτουργική ημέρα της ακολουθίας:
+  // ο Εσπερινός ανήκει στην επόμενη ημέρα, αλλά η κεφαλίδα μένει στη σημερινή (η μπάρα ανάγνωσης δείχνει της ακολουθίας).
+  const heroDate = route ? route.date : startOfDay(liveNow);
+  const heroCtx = useMemo(
+    () => buildDay(heroDate, { church: settings.church }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [heroDate.getTime(), settings.church],
+  );
   const episkopos = episkoposText(settings);
   const code = SERVICE_CODES[service.id];
 
@@ -131,7 +140,7 @@ export default function App() {
     jumpLock.current = null;
   }, [service.id, ctx.date.getTime()]);
 
-  // Στην ανάγνωση (η σταθερή μπάρα έχει κολλήσει πάνω): οι ρυθμίσεις εμφανίζονται και στη μπάρα.
+  // Στην ανάγνωση (η σταθερή μπάρα έχει κολλήσει πάνω): οι ρυθμίσεις εμφανίζονται ως πλωτό κουμπί κάτω δεξιά.
   const [barSettings, setBarSettings] = useState(false);
 
   const visible = useMemo(
@@ -293,8 +302,8 @@ export default function App() {
         {/* Η κεφαλίδα σε όλο το πλάτος· τα κείμενα στη στήλη τους. */}
         <Header
           service={service}
-          ctx={ctx}
-          now={now}
+          ctx={heroCtx}
+          now={heroDate}
           testMode={!route && !!settings.testDateTime}
           pinned={otherDay}
           onToday={() => navigate(null)}
@@ -321,11 +330,6 @@ export default function App() {
               </p>
               <p className={`mt-1 truncate leading-4 ${NOTE}`}>{ctx.commemorations.join(' · ')}</p>
             </button>
-            {barSettings && (
-              <IconButton onClick={() => setShowSettings(true)} aria-label="Ρυθμίσεις" className="-my-1">
-                <IconSliders />
-              </IconButton>
-            )}
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
@@ -353,6 +357,22 @@ export default function App() {
         </main>
 
 
+        {/* Ρυθμίσεις στην ανάγνωση: πλωτό κουμπί κάτω δεξιά, μόλις η σταθερή μπάρα κολλήσει πάνω. */}
+        <div
+          aria-hidden={!barSettings}
+          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${barSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
+        >
+          <div className="mx-auto flex max-w-3xl justify-end px-4 pb-4">
+            <IconButton
+              onClick={() => setShowSettings(true)}
+              aria-label="Ρυθμίσεις"
+              tabIndex={barSettings ? 0 : -1}
+              className={`shadow-lg ${barSettings ? 'pointer-events-auto' : ''}`}
+              icon={AnimSettings}
+            />
+          </div>
+        </div>
+
         {toast && (
           <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">
             <div className="rounded-lg bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
@@ -360,8 +380,8 @@ export default function App() {
         )}
         {showDay && (
           <DayInfo
-            ctx={ctx}
-            now={now}
+            ctx={heroCtx}
+            now={heroDate}
             onClose={() => setShowDay(false)}
             onChurch={() => {
               setShowDay(false);

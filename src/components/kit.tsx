@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { useIconHover, type AnimatedIcon } from '@/components/ui/animated/make';
 
 
 /**
@@ -65,10 +66,26 @@ export function Button({ variant = 'secondary', ...props }: Omit<ComponentProps<
  * Κουμπί εικονιδίου 40×40, με tooltip (από το `tooltip` ή το `aria-label`) αντί για `title`.
  * (Δικός του Provider: δουλεύει και σε παράθυρα και σε tests χωρίς εξωτερικό.)
  */
-export function IconButton({ className, tooltip, ...props }: ComponentProps<'button'> & { tooltip?: string }) {
+export function IconButton({
+  className,
+  tooltip,
+  icon: Icon,
+  children,
+  ...props
+}: ComponentProps<'button'> & { tooltip?: string; /** Animated εικονίδιο: κινείται στο hover/εστίαση του κουμπιού. */ icon?: AnimatedIcon }) {
   const tip = tooltip ?? props['aria-label'];
+  const hover = useIconHover();
   const button = (
-    <UIButton type="button" variant="outline" size="icon" className={cn('flex-none bg-card disabled:opacity-100 disabled:text-muted-foreground/40', className)} {...props} />
+    <UIButton
+      type="button"
+      variant="outline"
+      size="icon"
+      className={cn('flex-none bg-card disabled:opacity-100 disabled:text-muted-foreground/40', className)}
+      {...props}
+      {...(Icon ? hover.handlers : {})}
+    >
+      {Icon ? <Icon ref={hover.ref()} size={20} /> : children}
+    </UIButton>
   );
   if (!tip) return button;
   return (

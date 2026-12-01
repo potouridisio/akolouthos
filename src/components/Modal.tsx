@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { DIALOG_TITLE, IconButton, IconClose } from './kit';
+import { DIALOG_TITLE, IconButton } from './kit';
+import { AnimClose } from '@/components/ui/animated';
 
 interface Props {
   title: string;
@@ -31,9 +32,7 @@ export function Modal({ title, onClose, children, size = 'wide' }: Props) {
           <DialogTitle className={DIALOG_TITLE}>{title}</DialogTitle>
           <DialogDescription className="sr-only">{title}</DialogDescription>
           <DialogClose asChild>
-            <IconButton aria-label="Κλείσιμο">
-              <IconClose />
-            </IconButton>
+            <IconButton aria-label="Κλείσιμο" icon={AnimClose} />
           </DialogClose>
         </div>
         <ScrollArea viewportClassName="h-auto max-h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-9rem)]">
