@@ -176,18 +176,11 @@ export default function App() {
     jumpLock.current = null;
   }, [service.id, ctx.date.getTime()]);
 
-  // Στην ανάγνωση (η σταθερή μπάρα έχει κολλήσει πάνω): οι ρυθμίσεις εμφανίζονται ως πλωτό κουμπί κάτω δεξιά.
-  const [barSettings, setBarSettings] = useState(false);
-  // Το υποσέλιδο (που έχει «Ρυθμίσεις») φαίνεται: το πλωτό κουμπί κρύβεται.
-  const [footerVisible, setFooterVisible] = useState(false);
-  useEffect(() => {
-    const el = document.querySelector('[data-part="footer"]');
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(([e]) => setFooterVisible(!!e?.isIntersecting), { root: scroller.current });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-  const showFloatingSettings = barSettings && !footerVisible;
+  // Πλωτά κουμπιά (κάτω δεξιά): εμφανίζονται μαζί με την κύλιση όσο μικραίνει η μπάρα, και σβήνουν καθώς έρχεται το
+  // υποσέλιδο (που έχει τις ίδιες ενέργειες). Η εμφάνιση με CSS μεταβλητή (--float, 0→1)· εδώ μόνο αν είναι πατήσιμα.
+  const floating = useRef<HTMLDivElement>(null);
+  const [floatOn, setFloatOn] = useState(false);
+  const showFloatingSettings = floatOn;
 
   const visible = useMemo(
     () =>
@@ -276,12 +269,19 @@ export default function App() {
       cancelAnimationFrame(raf.current);
       raf.current = requestAnimationFrame(() => {
         measure();
-        // Μόλις η σταθερή μπάρα «κολλήσει» πάνω (αρχή του κειμένου), όχι με την πρώτη κύλιση.
-        const top = scroller.current?.scrollTop ?? 0;
+        const sc = scroller.current;
+        const top = sc?.scrollTop ?? 0;
         const start = readingStart.current?.offsetTop ?? 0;
-        setBarSettings(top >= start - 1);
+        const clamp = (x: number) => Math.min(1, Math.max(0, x));
         // Η μπάρα μικραίνει μαζί με την κύλιση: 0 πριν κολλήσει, 1 μετά από 96px (όσο χάνει σε ύψος· χωρίς re-render: CSS μεταβλητή).
-        bar.current?.style.setProperty('--shrink', String(Math.min(1, Math.max(0, (top - start) / 96))));
+        const shrink = clamp((top - start) / 96);
+        bar.current?.style.setProperty('--shrink', String(shrink));
+        // Πλωτά κουμπιά: εμφανίζονται στα ίδια 96px και σβήνουν στα πρώτα 96px του υποσέλιδου που μπαίνουν στην οθόνη.
+        const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
+        const footerIn = footer && sc ? clamp((sc.getBoundingClientRect().bottom - footer.getBoundingClientRect().top) / 96) : 0;
+        const show = shrink * (1 - footerIn);
+        floating.current?.style.setProperty('--float', String(show));
+        setFloatOn(show > 0.5);
       });
     };
     measure();
@@ -456,8 +456,9 @@ export default function App() {
 
         {/* Ρυθμίσεις στην ανάγνωση: πλωτό κουμπί κάτω δεξιά, μόλις η σταθερή μπάρα κολλήσει πάνω. */}
         <div
+          ref={floating}
           aria-hidden={!showFloatingSettings}
-          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-20 translate-y-[calc((1-var(--float,0))*1rem)] pb-safe opacity-[var(--float,0)]"
         >
           <div className="mx-auto flex max-w-3xl justify-end gap-2 px-4 pb-4">
             {/* PDF της ακολουθίας που διαβάζεται· στην προετοιμασία γυρίζει μόνο το εικονίδιο. */}
