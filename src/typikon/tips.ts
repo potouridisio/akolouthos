@@ -130,6 +130,50 @@ export const TIP_RULES: TipRule[] = [
     starts: 'Δόξα σοι, ο Θεός, η ελπίς ημών',
     tip: { text: 'Στην απόλυση κάνουμε τον σταυρό μας. Όταν παίρνουμε το αντίδωρο και φιλάμε το χέρι του ιερέα, δεν κάνουμε σταυρό.', source: STAVROS },
   },
+
+  // ── Εσπερινός, Όρθρος, Απόδειπνο, Παράκληση (σταυρός: Κουγιουμτζόγλου) ──
+  ...(['vespers', 'orthros', 'compline', 'paraklisi'] as const).map(
+    (service): TipRule => ({ service, starts: 'Ευλογητός ο Θεός ημών', tip: { text: 'Στην αρχή της ακολουθίας κάνουμε τον σταυρό μας.', source: STAVROS } }),
+  ),
+  ...(['vespers', 'compline'] as const).map(
+    (service): TipRule => ({
+      service,
+      starts: 'Δεύτε προσκυνήσωμεν τω Βασιλεί',
+      tip: { text: 'Σε κάθε «Δεύτε προσκυνήσωμεν» (τρεις φορές) κάνουμε τον σταυρό μας και μια μικρή μετάνοια.', source: STAVROS },
+    }),
+  ),
+  ...(['vespers', 'orthros'] as const).map(
+    (service): TipRule => ({
+      service,
+      section: 'eirinika',
+      starts: 'Της Παναγίας, αχράντου',
+      tip: { text: 'Σε κάθε «Της Παναγίας, αχράντου…» κάνουμε τον σταυρό μας.', source: STAVROS },
+    }),
+  ),
+  {
+    service: 'vespers',
+    starts: 'Νυν απολύεις τον δούλόν σου',
+    tip: { text: 'Στο «Νυν απολύεις» κάνουμε τον σταυρό μας.', source: STAVROS },
+  },
+  {
+    service: 'orthros',
+    section: 'exapsalmos',
+    starts: 'Δόξα εν υψίστοις Θεώ',
+    tip: {
+      text: 'Στον Εξάψαλμο δεν κάνουμε τον σταυρό μας (ούτε στο «Δόξα… Και νυν… Αλληλούια» στη μέση), μόνο στην αρχή και στο τέλος του· τον παρακολουθούμε σε σιωπή.',
+      source: STAVROS,
+    },
+  },
+  {
+    service: 'orthros',
+    starts: 'Την τιμιωτέραν των Χερουβείμ',
+    tip: { text: 'Στην «Τιμιωτέρα» κάνουμε τον σταυρό μας, καλύτερα στο «την όντως Θεοτόκον».', source: STAVROS },
+  },
+  ...(['vespers', 'orthros'] as const).map(
+    (service): TipRule => ({ service, starts: 'Δόξα σοι, Χριστέ ο Θεός, η ελπίς ημών', tip: { text: 'Στην απόλυση κάνουμε τον σταυρό μας.', source: STAVROS } }),
+  ),
+  { service: 'compline', starts: 'Δόξα σοι, ο Θεός, η ελπίς ημών', tip: { text: 'Στην απόλυση κάνουμε τον σταυρό μας.', source: STAVROS } },
+  { service: 'paraklisi', section: 'p13', starts: 'Δι᾽ ευχών των Αγίων Πατέρων', tip: { text: 'Στην απόλυση κάνουμε τον σταυρό μας.', source: STAVROS } },
 ];
 
 /** Κανονικοποίηση για σύγκριση: χωρίς τόνους, πεζά, χωρίς στίξη και διπλά κενά. */

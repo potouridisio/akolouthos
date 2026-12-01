@@ -47,6 +47,16 @@ describe('Οδηγίες για τους πιστούς', () => {
     }
   });
 
+  it('όλες οι ακολουθίες: κάθε οδηγία βρίσκει το κείμενό της σε κάποια ημέρα', () => {
+    const days = [new Date(2026, 11, 6), new Date(2026, 11, 2), new Date(2027, 7, 3)].map((d) => buildDay(d));
+    const found = new Set<string>();
+    for (const ctx of days)
+      for (const id of ['liturgy', 'vespers', 'orthros', 'compline', 'paraklisi'] as const)
+        for (const sec of buildService(id, ctx).sections) for (const b of sec.blocks) if (b.tip) found.add(`${id}|${b.tip.text}`);
+    const missing = TIP_RULES.filter((r) => typeof r.tip !== 'function' && !found.has(`${r.service}|${r.tip.text}`)).map((r) => `${r.service}: ${r.starts}`);
+    expect(missing).toEqual([]);
+  });
+
   it('γονυκλισία: όχι Κυριακή και Πεντηκοστάριο', () => {
     const kneel = (d: Date) =>
       buildService('liturgy', buildDay(d))
