@@ -28,10 +28,10 @@ interface Props {
 export function Settings({ settings, update, day, pinned, onPickDate, onToday, onClose, onChurch }: Props) {
   const [pickDate, setPickDate] = useState(false);
   return (
-    <Modal title="Ρυθμίσεις" onClose={onClose}>
-      {/* Σε μεγάλη οθόνη δύο στήλες (χαμηλό και φαρδύ αντί για μακρόστενο, χωρίς κύλιση)· στο κινητό μία. */}
-      <div className="grid gap-4 sm:grid-cols-2">
-      <Card title="Ημερομηνία" className="">
+    <Modal title="Ρυθμίσεις" onClose={onClose} size="narrow">
+      {/* Μία στήλη, πυκνή: χωρά χωρίς κύλιση. */}
+      <div className="flex flex-col gap-3">
+      <Card title="Ημερομηνία" className="p-3">
         {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
         <div className="flex gap-2">
           <Popover open={pickDate} onOpenChange={setPickDate}>
@@ -64,11 +64,11 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         <Hint>
           {pinned
             ? 'Δείχνει άλλη ημέρα από τη σημερινή.'
-            : 'Ακολουθεί την τρέχουσα ημέρα και ώρα· διαλέξτε άλλη ημέρα για να δείτε τις ακολουθίες της.'}
+            : 'Ακολουθεί την τρέχουσα ημέρα και ώρα.'}
         </Hint>
       </Card>
 
-      <Card title="Ναός" className="">
+      <Card title="Ναός" className="p-3">
         <div className="flex gap-2">
           <Button variant="outline" onClick={onChurch} className="min-w-0 flex-1 justify-start bg-card font-normal">
             <IconChurch className="text-muted-foreground" />
@@ -78,11 +78,11 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
             {settings.church ? 'Αλλαγή' : 'Επιλογή'}
           </Button>
         </div>
-        <Hint>Ο ναός ορίζει το απολυτίκιο και το κοντάκιο του Ναού και την εορτή του.</Hint>
+        <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
       </Card>
 
-      <Card title="Επίσκοπος (στις δεήσεις)" className="">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-1">
+      <Card title="Επίσκοπος (στις δεήσεις)" className="p-3">
+        <div className="grid grid-cols-2 gap-2">
           <FieldLabel label="Τίτλος">
             <Choice<EpiskoposTitle>
               value={settings.episkoposTitle}
@@ -103,7 +103,8 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
       </Card>
 
-      <Card title="Ανάγνωση" className="">
+      <Card title="Ανάγνωση" className="p-3">
+        <div className="grid grid-cols-2 items-start gap-4">
         <FieldLabel label={`Μέγεθος γραμμάτων · ${Math.round(settings.fontScale * 100)}%`}>
           <Slider
             aria-label="Μέγεθος γραμμάτων"
@@ -126,6 +127,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
             ]}
           />
         </FieldLabel>
+        </div>
       </Card>
       </div>
     </Modal>
