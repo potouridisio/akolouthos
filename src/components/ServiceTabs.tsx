@@ -1,4 +1,4 @@
-import { useEffect, useRef, type JSX } from 'react';
+import { useEffect, useRef } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
 import { Chip, HEADING, SELECTED, IconCandle, IconChalice, IconMoon, IconSunrise, IconSunset, MOTION } from './kit';
@@ -13,15 +13,6 @@ interface Props {
   /** Μικρή σημείωση κάτω από το όνομα (π.χ. «της Τετάρτης 2/12» για τον Εσπερινό: η λειτουργική ημέρα). */
   notes?: Partial<Record<ServiceId, string>>;
 }
-
-/** Στατικά εικονίδια των ακολουθιών (π.χ. στη μπάρα ανάγνωσης). */
-export const SERVICE_ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
-  orthros: IconSunrise,
-  liturgy: IconChalice,
-  vespers: IconSunset,
-  compline: IconMoon,
-  paraklisi: IconCandle,
-};
 
 /** Εικονίδια των ακολουθιών, με δικό τους animation στο hover (ανατολή, κλίση ποτηρίου, δύση, φεγγάρι, φλόγα). */
 const ICONS: Record<ServiceId, AnimatedIcon> = {

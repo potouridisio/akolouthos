@@ -7,7 +7,7 @@ import { useSettings, episkoposText } from './hooks/useSettings';
 import { useNow } from './hooks/useNow';
 import { useNearestChurch } from './hooks/useNearestChurch';
 import { Header } from './components/Header';
-import { SectionChips, SERVICE_ICONS, ServiceTabs } from './components/ServiceTabs';
+import { SectionChips, ServiceTabs } from './components/ServiceTabs';
 import { Section } from './components/Section';
 import { TextBlock } from './components/TextBlock';
 import { VariableBlock } from './components/VariableBlock';
@@ -101,7 +101,6 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [heroDate.getTime(), settings.church],
   );
-  const ServiceIcon = SERVICE_ICONS[service.id];
   const episkopos = episkoposText(settings);
   const code = SERVICE_CODES[service.id];
 
@@ -319,11 +318,10 @@ export default function App() {
         <div className="sticky top-0 z-10 px-4 pb-4 pt-3">
           {/* Φόντο σε όλο το πλάτος της οθόνης (όπως η γραμμή εφαρμογής), με λεπτή γραμμή από κάτω. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-line bg-card/90 backdrop-blur-xl" />
-          {/* Μία γραμμή, στοιχισμένη στο κέντρο: εικονίδιο και ακολουθία (έντονα), μνήμη, και δεξιά το βιβλίο (το πολύ 40%).
+          {/* Μία γραμμή, στοιχισμένη στο κέντρο: ακολουθία (έντονα), μνήμη, και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
           <div className="mb-3 flex h-6 items-center gap-4">
             <p className="flex min-w-0 flex-1 items-center gap-2" title={ctx.commemorations.join(' · ')}>
-              <ServiceIcon className="size-5 flex-none text-brand" />
               <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
               <span className={`min-w-0 truncate ${NOTE} text-sm leading-6`}>{ctx.commemorations.join(' · ')}</span>
             </p>
