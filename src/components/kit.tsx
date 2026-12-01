@@ -1,57 +1,70 @@
-import { useId, useState, type ComponentProps, type ReactNode, type SVGProps } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, Church, MapPin, SlidersHorizontal, X, type LucideProps } from 'lucide-react';
+import { useId, useState, type ComponentProps, type ReactNode } from 'react';
+import {
+  BookOpen,
+  CalendarDots,
+  CaretLeft,
+  CaretRight,
+  Church,
+  Cross,
+  Flame,
+  ForkKnife,
+  Gear,
+  Info,
+  MapPin,
+  MoonStars,
+  MusicNotes,
+  SunDim,
+  SunHorizon,
+  X,
+  type Icon as PhIcon,
+  type IconProps,
+} from '@phosphor-icons/react';
 import { Button as UIButton } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useIconHover, type AnimatedIcon } from '@/components/ui/animated/make';
 
 
 /**
  * Κοινά δομικά στοιχεία UI πάνω στο shadcn/ui (Radix), ώστε όλα να έχουν ίδια ύψη, γωνίες και αποστάσεις:
- * χειριστήρια h-10 (ή h-8) με rounded-lg · κάρτες rounded-2xl · κενά πολλαπλάσια του 8px · εικονίδια lucide, πάχος 1.75.
+ * χειριστήρια h-10 (ή h-8) με rounded-lg · κάρτες rounded-2xl · κενά πολλαπλάσια του 8px · εικονίδια Phosphor.
  */
 
 /** Ενιαία κίνηση για κάθε αλλαγή κατάστασης (χρώμα, σκιά, μετακίνηση). */
 export const MOTION = 'transition duration-200 ease-out';
 
-// ───────────── Εικονίδια (lucide, stroke 1.75) ─────────────
+// ───────────── Εικονίδια (Phosphor, ένα σύνολο σε όλη την εφαρμογή) ─────────────
 
-type IconProps = SVGProps<SVGSVGElement>;
-
-const lucide = (Icon: (p: LucideProps) => ReactNode) =>
-  function LucideIcon({ className, ...p }: LucideProps) {
-    return <Icon strokeWidth={1.75} aria-hidden="true" className={cn('size-4', className)} {...p} />;
+const ph = (Icon: PhIcon) =>
+  function PhosphorIcon({ className, ...p }: IconProps) {
+    return <Icon aria-hidden="true" className={cn('size-4 flex-none', className)} {...p} />;
   };
 
-export const IconChurch = lucide(Church);
-export const IconSliders = lucide(SlidersHorizontal);
-export const IconClose = lucide(X);
-export const IconChevron = lucide(ChevronRight);
-export const IconChevronLeft = lucide(ChevronLeft);
-export const IconPin = lucide(MapPin);
-export const IconBook = lucide(BookOpen);
+export const IconChurch = ph(Church);
+export const IconSettings = ph(Gear);
+export const IconClose = ph(X);
+export const IconChevron = ph(CaretRight);
+export const IconChevronLeft = ph(CaretLeft);
+export const IconPin = ph(MapPin);
+export const IconBook = ph(BookOpen);
+export const IconCalendar = ph(CalendarDots);
+export const IconMusic = ph(MusicNotes);
+export const IconFast = ph(ForkKnife);
+export const IconInfo = ph(Info);
 
-/** Ίδιο πλέγμα με τα lucide (24×24, stroke 1.75) για τα εικονίδια των ακολουθιών. */
-function Svg({ children, className, ...props }: IconProps & { children: ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={cn('size-4', className)}
-      {...props}
-    >
-      {children}
-    </svg>
-  );
-}
+// Εικονίδια των ακολουθιών.
+/** Όρθρος: ο ήλιος στον ορίζοντα. */
+export const IconOrthros = ph(SunHorizon);
+/** Θεία Λειτουργία: σταυρός. */
+export const IconLiturgy = ph(Cross);
+/** Εσπερινός: το φως που χαμηλώνει. */
+export const IconVespers = ph(SunDim);
+/** Απόδειπνο: νύχτα. */
+export const IconCompline = ph(MoonStars);
+/** Παράκληση: φλόγα του κεριού. */
+export const IconParaklesis = ph(Flame);
 
 // ───────────── Κουμπιά ─────────────
 
@@ -66,26 +79,10 @@ export function Button({ variant = 'secondary', ...props }: Omit<ComponentProps<
  * Κουμπί εικονιδίου 40×40, με tooltip (από το `tooltip` ή το `aria-label`) αντί για `title`.
  * (Δικός του Provider: δουλεύει και σε παράθυρα και σε tests χωρίς εξωτερικό.)
  */
-export function IconButton({
-  className,
-  tooltip,
-  icon: Icon,
-  children,
-  ...props
-}: ComponentProps<'button'> & { tooltip?: string; /** Animated εικονίδιο: κινείται στο hover/εστίαση του κουμπιού. */ icon?: AnimatedIcon }) {
+export function IconButton({ className, tooltip, ...props }: ComponentProps<'button'> & { tooltip?: string }) {
   const tip = tooltip ?? props['aria-label'];
-  const hover = useIconHover();
   const button = (
-    <UIButton
-      type="button"
-      variant="outline"
-      size="icon"
-      className={cn('flex-none bg-card disabled:opacity-100 disabled:text-muted-foreground/40', className)}
-      {...props}
-      {...(Icon ? hover.handlers : {})}
-    >
-      {Icon ? <Icon ref={hover.ref()} size={20} /> : children}
-    </UIButton>
+    <UIButton type="button" variant="outline" size="icon" className={cn('flex-none bg-card disabled:opacity-100 disabled:text-muted-foreground/40', className)} {...props} />
   );
   if (!tip) return button;
   return (
@@ -253,47 +250,6 @@ export function Logo({ className = 'size-6' }: { className?: string }) {
     </svg>
   );
 }
-
-// ───────────── Εικονίδια ακολουθιών (κάτω μπάρα) ─────────────
-
-/** Όρθρος: ήλιος που ανατέλλει. */
-export const IconSunrise = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M12 3v3M4.9 8.9l1.4 1.4M19.1 8.9l-1.4 1.4M2 17h20M5 21h14" />
-    <path d="M7 17a5 5 0 0 1 10 0" />
-  </Svg>
-);
-
-/** Θεία Λειτουργία: δισκοπότηρο. */
-export const IconChalice = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M6 3h12c0 5-2.7 8-6 8S6 8 6 3Z" />
-    <path d="M12 11v7M8 21h8M10 18h4" />
-  </Svg>
-);
-
-/** Εσπερινός: δύση και φως του λύχνου. */
-export const IconSunset = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M2 17h20M5 21h14M7 17a5 5 0 0 1 10 0" />
-    <path d="M12 4v5m-2.5-2.5L12 9l2.5-2.5" />
-  </Svg>
-);
-
-/** Απόδειπνο: σελήνη. */
-export const IconMoon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
-  </Svg>
-);
-
-/** Παράκληση: κερί. */
-export const IconCandle = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M12 2c1.8 2 2.2 3.4 1.4 4.6a1.7 1.7 0 0 1-2.8 0C9.8 5.4 10.2 4 12 2Z" />
-    <path d="M9.5 10h5v10h-5zM7 22h10" />
-  </Svg>
-);
 
 /**
  * Ελαφρύ tooltip με τίτλο και εξήγηση (όπως στους ρόλους): με hover στον υπολογιστή, με πάτημα στο κινητό

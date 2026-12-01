@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Modal } from './Modal';
-import { HEADING, IconButton, LABEL, VALUE } from './kit';
-import { AnimChevronLeft, AnimChevronRight } from '@/components/ui/animated';
+import { HEADING, IconButton, IconChevron, IconChevronLeft, LABEL, VALUE } from './kit';
 import { cn } from '@/lib/utils';
 import { fastFor, formatLong, startOfDay, type FastLevel } from '../calendar';
 
@@ -42,11 +41,15 @@ export function FastCalendar({ now, onClose }: Props) {
     <Modal title="Νηστεία" onClose={onClose}>
       <div className="rounded-2xl border bg-card p-4">
         <div className="mb-4 flex items-center justify-between gap-2">
-          <IconButton aria-label="Προηγούμενος μήνας" onClick={() => shift(-1)} icon={AnimChevronLeft} />
+          <IconButton aria-label="Προηγούμενος μήνας" onClick={() => shift(-1)}>
+            <IconChevronLeft />
+          </IconButton>
           <p className={HEADING}>
             {MONTHS[month.getMonth()]} {month.getFullYear()}
           </p>
-          <IconButton aria-label="Επόμενος μήνας" onClick={() => shift(1)} icon={AnimChevronRight} />
+          <IconButton aria-label="Επόμενος μήνας" onClick={() => shift(1)}>
+            <IconChevron />
+          </IconButton>
         </div>
         <div className="grid grid-cols-7 gap-1 text-center">
           {WEEK.map((w, i) => (

@@ -14,8 +14,7 @@ import { VariableBlock } from './components/VariableBlock';
 import { FastCalendar } from './components/FastCalendar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { HEADING, IconBook, IconButton, NOTE, TapTip } from './components/kit';
-import { AnimSettings } from './components/ui/animated';
+import { HEADING, IconBook, IconButton, IconSettings, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
@@ -305,8 +304,15 @@ export default function App() {
         <div ref={readingStart} aria-hidden="true" />
         {/* Χαμηλή μπάρα 96px (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 12 + chips 32 + 16. Ορατά κενά ~16–17px παντού. */}
         <div className="sticky top-0 z-10 px-4 pb-4 pt-3">
-          {/* Φόντο σε όλο το πλάτος της οθόνης (όπως η γραμμή εφαρμογής), με λεπτή γραμμή από κάτω. */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-line bg-card/90 backdrop-blur-xl" />
+          {/* Φόντο (με τη λεπτή γραμμή από κάτω) λίγο φαρδύτερο από τη στήλη των κειμένων, που σβήνει σταδιακά αριστερά και δεξιά. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 inset-x-0 -z-10 border-b border-line bg-card/90 backdrop-blur-xl sm:-inset-x-12"
+            style={{
+              maskImage: 'linear-gradient(to right, transparent, black 32px, black calc(100% - 32px), transparent)',
+              WebkitMaskImage: 'linear-gradient(to right, transparent, black 32px, black calc(100% - 32px), transparent)',
+            }}
+          />
           {/* Μία γραμμή, στην ίδια γραμμή βάσης: ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
           <div className="mb-3 flex h-6 items-baseline gap-4">
@@ -372,8 +378,9 @@ export default function App() {
               aria-label="Ρυθμίσεις"
               tabIndex={barSettings ? 0 : -1}
               className={`shadow-lg ${barSettings ? 'pointer-events-auto' : ''}`}
-              icon={AnimSettings}
-            />
+            >
+              <IconSettings />
+            </IconButton>
           </div>
         </div>
 

@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type JSX } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
-import { Chip, HEADING, SELECTED, IconCandle, IconChalice, IconMoon, IconSunrise, IconSunset, MOTION } from './kit';
-import { animateIcon, useIconHover, type AnimatedIcon } from './ui/animated';
+import { Chip, HEADING, IconCompline, IconLiturgy, IconOrthros, IconParaklesis, IconVespers, MOTION, SELECTED } from './kit';
 import { ScrollArea } from './ui/scroll-area';
 
 interface Props {
@@ -12,18 +11,17 @@ interface Props {
   onSelect: (id: ServiceId) => void;
 }
 
-/** Εικονίδια των ακολουθιών, με δικό τους animation στο hover (ανατολή, κλίση ποτηρίου, δύση, φεγγάρι, φλόγα). */
-const ICONS: Record<ServiceId, AnimatedIcon> = {
-  orthros: animateIcon(IconSunrise, { y: [0, -3, 0] }),
-  liturgy: animateIcon(IconChalice, { rotate: [0, -10, 8, 0] }),
-  vespers: animateIcon(IconSunset, { y: [0, 3, 0] }),
-  compline: animateIcon(IconMoon, { rotate: [0, -20, 0] }),
-  paraklisi: animateIcon(IconCandle, { scale: [1, 1.12, 0.96, 1] }),
+/** Εικονίδια των ακολουθιών (Phosphor). */
+const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
+  orthros: IconOrthros,
+  liturgy: IconLiturgy,
+  vespers: IconVespers,
+  compline: IconCompline,
+  paraklisi: IconParaklesis,
 };
 
-/** Ένα πλακίδιο: το εικονίδιο κινείται όταν ο δείκτης περνά από όλο το πλακίδιο. */
+/** Ένα πλακίδιο ακολουθίας: εικονίδιο, όνομα, και «Τώρα» για αυτή που τελείται. */
 function ServiceTile({ id, on, now, onSelect }: { id: ServiceId; on: boolean; now: boolean; onSelect: (id: ServiceId) => void }) {
-  const hover = useIconHover();
   const Icon = ICONS[id];
   return (
     <button
@@ -31,13 +29,12 @@ function ServiceTile({ id, on, now, onSelect }: { id: ServiceId; on: boolean; no
       role="tab"
       aria-selected={on}
       onClick={() => onSelect(id)}
-      {...hover.handlers}
       className={`flex min-h-24 flex-col justify-between gap-4 rounded-2xl p-4 text-left ${MOTION} ${
         on ? SELECTED : 'bg-card text-ink ring-1 ring-line hover:ring-brand'
       }`}
     >
       <span className="flex items-center justify-between">
-        <Icon ref={hover.ref()} size={24} />
+        <Icon className="size-6" />
         {now && <span className="rounded-lg bg-brand px-2 py-0.5 text-xs font-semibold text-byz-ink">Τώρα</span>}
       </span>
       <span className="flex flex-col">

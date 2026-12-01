@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { AnimCalendar, AnimChevronRight, AnimChurch, AnimMusic, AnimSettings, AnimUtensils, useIconHover, type AnimatedIcon } from '@/components/ui/animated';
-import { BADGE, Button, HEADING, IconButton, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
+import type { ComponentType } from 'react';
+import { BADGE, Button, HEADING, IconButton, IconCalendar, IconChevron, IconChurch, IconFast, IconMusic, IconSettings, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
 
 import { dayMonth, eothinonName, fastFor, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
@@ -26,13 +26,11 @@ interface Props {
 }
 
 /** Ένα στοιχείο της ημέρας: εικονίδιο, μικρή ετικέτα και τιμή (κουμπί όταν ανοίγει κάτι). */
-function Fact({ icon: Icon, caption, children, onClick, part }: { icon: AnimatedIcon; caption: string; children: ReactNode; onClick?: () => void; part?: string }) {
-  // Το εικονίδιο (και το βέλος) κινούνται όταν ο δείκτης περνά από το κελί, μόνο όταν αυτό πατιέται (ενέργεια).
-  const hover = useIconHover(2);
+function Fact({ icon: Icon, caption, children, onClick, part }: { icon: ComponentType<{ className?: string }>; caption: string; children: ReactNode; onClick?: () => void; part?: string }) {
   // Ετικέτα και τιμή· τα κελιά της ίδιας σειράς έχουν ίσο ύψος (το grid τα τεντώνει).
   const body = (
     <>
-      <Icon ref={hover.ref(0)} size={16} className="mt-0.5 text-brand" />
+      <Icon className="mt-0.5 text-brand" />
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 hyphens-auto">
         <span className={`${LABEL} leading-snug`}>{caption}</span>
         <span className={`leading-snug ${VALUE}`}>{children}</span>
@@ -42,9 +40,9 @@ function Fact({ icon: Icon, caption, children, onClick, part }: { icon: Animated
   const box = 'flex h-full items-start gap-2 bg-card px-4 py-4 text-left sm:py-5';
   return onClick ? (
     // Πατιέται: βέλος δεξιά (όπως στις λίστες) και χρώμα στο πέρασμα του δείκτη.
-    <button type="button" data-part={part} onClick={onClick} {...hover.handlers} className={`group ${box} cursor-pointer hover:bg-gold-bg ${MOTION}`}>
+    <button type="button" data-part={part} onClick={onClick} className={`group ${box} cursor-pointer hover:bg-gold-bg ${MOTION}`}>
       {body}
-      <AnimChevronRight ref={hover.ref(1)} size={16} className={`flex-none self-center text-ink-soft group-hover:text-brand ${MOTION}`} />
+      <IconChevron className={`self-center text-ink-soft group-hover:text-brand ${MOTION}`} />
     </button>
   ) : (
     <div data-part={part} className={box}>
@@ -71,7 +69,9 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
             Ακόλουθος
           </p>
           {onSettings && (
-            <IconButton onClick={onSettings} aria-label="Ρυθμίσεις" icon={AnimSettings} />
+            <IconButton onClick={onSettings} aria-label="Ρυθμίσεις">
+              <IconSettings />
+            </IconButton>
           )}
         </div>
       </div>
@@ -99,12 +99,12 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
       {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}
       {/* Μία κάρτα με τέσσερα κελιά· μία λεπτή γραμμή ανάμεσα (δεξιά στα αριστερά κελιά, κάτω στα πάνω), όχι διπλή. */}
       <div className="mt-6 grid grid-cols-1 overflow-hidden rounded-2xl border border-line bg-card *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b">
-        <Fact icon={AnimMusic} caption="Ήχος">
+        <Fact icon={IconMusic} caption="Ήχος">
           {ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο'}
           {ctx.eothinon && <span className="font-normal text-ink-soft"> · {eothinonName(ctx.eothinon)}</span>}
         </Fact>
         <Fact
-          icon={AnimUtensils}
+          icon={IconFast}
           // Ετικέτα η περίοδος νηστείας (αν υπάρχει), τιμή τι τρώγεται. Της ημέρας του τίτλου (πολιτική ημέρα).
           caption={fastPeriod ?? 'Νηστεία'}
           onClick={onFast}
@@ -112,10 +112,10 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
         >
           {fastLevel}
         </Fact>
-        <Fact icon={AnimCalendar} caption="Περίοδος">
+        <Fact icon={IconCalendar} caption="Περίοδος">
           {ctx.lection}
         </Fact>
-        <Fact icon={AnimChurch} caption="Ναός" onClick={onChurch}>
+        <Fact icon={IconChurch} caption="Ναός" onClick={onChurch}>
           {ctx.church?.name ?? <span className="font-normal text-ink-soft">Επιλογή ναού</span>}
         </Fact>
       </div>
