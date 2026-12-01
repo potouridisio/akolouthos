@@ -23,8 +23,10 @@ export default defineConfig({
       manifest: {
         name: 'Ακόλουθος',
         short_name: 'Ακόλουθος',
-        description: 'Παρακολούθηση των ορθοδόξων ακολουθιών στον ναό',
+        description: 'Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στον ναό: Εσπερινός, Όρθρος, Θεία Λειτουργία, αναγνώσματα και νηστεία.',
+        id: './',
         lang: 'el',
+        categories: ['books', 'education', 'lifestyle'],
         dir: 'ltr',
         start_url: './',
         scope: './',

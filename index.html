@@ -3,8 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7f2e8" />
-    <meta name="description" content="Παρακολούθηση των ορθοδόξων ακολουθιών στον ναό" />
+    <title>Ακόλουθος · Οι ορθόδοξες ακολουθίες της ημέρας</title>
+    <meta
+      name="description"
+      content="Παρακολουθήστε στον ναό τον Εσπερινό, τον Όρθρο, τη Θεία Λειτουργία και τις άλλες ακολουθίες της ημέρας, με τα κείμενα του Μηναίου, του Τριωδίου, του Πεντηκοσταρίου και της Οκτωήχου, τα αναγνώσματα και τη νηστεία."
+    />
+    <link rel="canonical" href="https://akolouthos.gr/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#f7f2e8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14100b" media="(prefers-color-scheme: dark)" />
+    <meta name="application-name" content="Ακόλουθος" />
+
+    <!-- Κοινοποίηση (Facebook, Viber, WhatsApp, X κ.ά.) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ακόλουθος" />
+    <meta property="og:locale" content="el_GR" />
+    <meta property="og:url" content="https://akolouthos.gr/" />
+    <meta property="og:title" content="Ακόλουθος · Οι ορθόδοξες ακολουθίες της ημέρας" />
+    <meta property="og:description" content="Τα κείμενα των ακολουθιών της ημέρας, όπως ψάλλονται στον ναό: Εσπερινός, Όρθρος, Θεία Λειτουργία, αναγνώσματα και νηστεία." />
+    <meta property="og:image" content="https://akolouthos.gr/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ακόλουθος: οι ορθόδοξες ακολουθίες της ημέρας" />
+    <meta name="twitter:card" content="summary_large_image" />
+
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,10 +34,38 @@
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <title>Ακόλουθος</title>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Ακόλουθος",
+        "url": "https://akolouthos.gr/",
+        "description": "Τα κείμενα των ορθοδόξων ακολουθιών της ημέρας (Εσπερινός, Όρθρος, Θεία Λειτουργία, Απόδειπνο, Παρακλήσεις), με τα αναγνώσματα και τη νηστεία, για παρακολούθηση στον ναό.",
+        "inLanguage": "el",
+        "applicationCategory": "ReferenceApplication",
+        "operatingSystem": "Οποιοδήποτε (εφαρμογή ιστού, λειτουργεί και χωρίς σύνδεση)",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "image": "https://akolouthos.gr/og-image.png"
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Περιεχόμενο για μηχανές αναζήτησης και για όσους δεν έχουν JavaScript· η εφαρμογή το αντικαθιστά. -->
+    <div id="root">
+      <main style="max-width: 40rem; margin: 0 auto; padding: 3rem 1rem; font-family: system-ui, sans-serif; color: #2a2016; background: #f7f2e8; line-height: 1.5">
+        <h1 style="font-family: Georgia, serif; color: #8c5a12">Ακόλουθος</h1>
+        <p>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στον ναό.</p>
+        <p>
+          Ο Ακόλουθος δείχνει, για κάθε ημέρα του έτους, τα κείμενα του Εσπερινού, του Όρθρου, της Θείας Λειτουργίας, του
+          Αποδείπνου και των Παρακλητικών Κανόνων: απολυτίκια, κοντάκια, στιχηρά, κανόνες, αναγνώσματα (Απόστολο και
+          Ευαγγέλιο), από το Μηναίο, το Τριώδιο, το Πεντηκοστάριο και την Οκτώηχο, κατά το Τυπικό. Δείχνει επίσης τη νηστεία
+          κάθε ημέρας και το εορτολόγιο. Λειτουργεί και χωρίς σύνδεση στο διαδίκτυο.
+        </p>
+        <noscript><p><strong>Για να χρησιμοποιήσετε την εφαρμογή, ενεργοποιήστε τη JavaScript.</strong></p></noscript>
+      </main>
+    </div>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>
