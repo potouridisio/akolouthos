@@ -160,7 +160,7 @@ export function Choice<T extends string>({
 }
 
 /** Κάρτα ομάδας ρυθμίσεων. */
-export function Card({ title, children, className = 'mb-4' }: { title: string; children: ReactNode; className?: string }) {
+export function Card({ title, children, className = 'mb-4 last:mb-0' }: { title: string; children: ReactNode; className?: string }) {
   return (
     <section className={`rounded-2xl border bg-card p-4 shadow-xs ${className}`}>
       <h3 className="mb-2 font-serif text-lg font-bold">{title}</h3>
