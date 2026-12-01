@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { el } from 'date-fns/locale';
-import { CalendarDays, RotateCcw } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -44,38 +44,39 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
 
       <Card title="Ημερομηνία">
         {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
-        <Popover open={pickDate} onOpenChange={setPickDate}>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className="w-full justify-start bg-card font-normal">
-              <CalendarDays className="size-4 text-muted-foreground" strokeWidth={1.75} />
-              <span className="truncate">{formatLong(day)}</span>
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="single"
-              locale={el}
-              selected={day}
-              defaultMonth={day}
-              onSelect={(date) => {
-                if (date) onPickDate(date);
-                setPickDate(false);
-              }}
-            />
-          </PopoverContent>
-        </Popover>
-        {/* Επιστροφή στη σημερινή ημέρα: μόνο όταν έχει επιλεγεί άλλη, στην ίδια γραμμή με την εξήγηση. */}
-        {pinned ? (
-          <div className="flex items-center justify-between gap-4">
-            <Hint>Δείχνει άλλη ημέρα από τη σημερινή.</Hint>
-            <Button variant="ghost" className="-my-2 flex-none text-primary" onClick={onToday}>
-              <RotateCcw className="size-4" strokeWidth={1.75} />
+        <div className="flex gap-2">
+          <Popover open={pickDate} onOpenChange={setPickDate}>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="min-w-0 flex-1 justify-start bg-card font-normal">
+                <CalendarDays className="size-4 text-muted-foreground" strokeWidth={1.75} />
+                <span className="truncate">{formatLong(day)}</span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                locale={el}
+                selected={day}
+                defaultMonth={day}
+                onSelect={(date) => {
+                  if (date) onPickDate(date);
+                  setPickDate(false);
+                }}
+              />
+            </PopoverContent>
+          </Popover>
+          {/* Επιστροφή στη σημερινή ημέρα: όπως η «Αλλαγή» του ναού, στην ίδια γραμμή. */}
+          {pinned && (
+            <Button onClick={onToday} className="flex-none">
               Σήμερα
             </Button>
-          </div>
-        ) : (
-          <Hint>Ακολουθεί την τρέχουσα ημέρα και ώρα· διαλέξτε άλλη ημέρα για να δείτε τις ακολουθίες της.</Hint>
-        )}
+          )}
+        </div>
+        <Hint>
+          {pinned
+            ? 'Δείχνει άλλη ημέρα από τη σημερινή.'
+            : 'Ακολουθεί την τρέχουσα ημέρα και ώρα· διαλέξτε άλλη ημέρα για να δείτε τις ακολουθίες της.'}
+        </Hint>
       </Card>
 
       <Card title="Ανάγνωση">
