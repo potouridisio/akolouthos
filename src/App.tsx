@@ -355,7 +355,7 @@ export default function App() {
         <div className="mx-auto w-full max-w-3xl flex-1">
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
-        {/* Χαμηλή μπάρα 96px (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 12 + chips 32 + 16. Ορατά κενά ~16–17px παντού. */}
+        {/* Χαμηλή μπάρα 92px (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 8 + chips 32 + 16. */}
         <div className="sticky top-0 z-10 px-4 pb-4 pt-3 print:hidden">
           {/* Φόντο με τη λεπτή γραμμή από κάτω: στο κινητό σε όλο το πλάτος· σε μεγάλη οθόνη λίγο φαρδύτερο από τη στήλη και σβήνει στις άκρες (.reading-fade). */}
           <div
@@ -364,7 +364,7 @@ export default function App() {
           />
           {/* Μία γραμμή, κεντραρισμένα κάθετα (όλα σε ύψος 24px): ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
-          <div className="mb-3 flex h-6 items-center gap-4">
+          <div className="mb-2 flex h-6 items-center gap-4">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
               {/* Η μνήμη και το βιβλίο κόβονται με «…»· ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
