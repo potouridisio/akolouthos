@@ -44,7 +44,7 @@ export function FastCalendar({ now, onClose }: Props) {
           <IconButton aria-label="Προηγούμενος μήνας" onClick={() => shift(-1)}>
             <IconChevronLeft />
           </IconButton>
-          <p className="font-serif text-lg font-bold">
+          <p className="font-display text-lg font-bold">
             {MONTHS[month.getMonth()]} {month.getFullYear()}
           </p>
           <IconButton aria-label="Επόμενος μήνας" onClick={() => shift(1)}>

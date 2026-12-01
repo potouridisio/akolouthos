@@ -65,7 +65,7 @@ export function VariableBlock({
                 {labelled ? (
                   <>
                     <span
-                      className={`mb-2 block font-serif text-lg font-bold text-brand ${i > 0 ? "mt-6 border-t border-line pt-4" : "mt-1"}`}
+                      className={`mb-2 block font-display text-lg font-bold text-brand ${i > 0 ? "mt-6 border-t border-line pt-4" : "mt-1"}`}
                     >
                       {labelled[1]}
                     </span>

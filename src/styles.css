@@ -186,7 +186,7 @@
 
 @theme {
   /* Τίτλοι: Source Serif 4 (σύγχρονο serif, ταιριάζει με την Inter)· κείμενο: Inter. */
-  --font-serif: 'GFS Didot', Georgia, serif;
+  --font-display: 'Manrope Variable', 'Inter Variable', system-ui, sans-serif;
   --font-sans: 'Keraia', 'Inter Variable', system-ui, sans-serif;
   --animate-book-in: book-in 0.2s ease-out;
 
@@ -245,7 +245,3 @@
   background-size: auto, 80px 80px;
 }
 
-/* Η GFS Didot έχει ένα βάρος (400): χωρίς τεχνητά έντονα, οι τίτλοι στο φυσικό της βάρος (υψηλή αντίθεση γραμμών). */
-.font-serif {
-  font-synthesis: none;
-}

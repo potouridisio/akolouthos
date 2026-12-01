@@ -28,7 +28,7 @@ export function Modal({ title, onClose, children, size = 'wide' }: Props) {
       >
         <div className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-border sm:hidden" />
         <div className="flex flex-none items-center justify-between gap-4 px-4 pb-2 pt-4">
-          <DialogTitle className="font-serif text-xl font-bold">{title}</DialogTitle>
+          <DialogTitle className="font-display text-xl font-bold">{title}</DialogTitle>
           <DialogDescription className="sr-only">{title}</DialogDescription>
           <DialogClose asChild>
             <IconButton aria-label="Κλείσιμο">

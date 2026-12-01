@@ -16,7 +16,6 @@ import { FastCalendar } from './components/FastCalendar';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { DayInfo } from './components/DayInfo';
-import { IconButton, IconSliders } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
@@ -132,8 +131,8 @@ export default function App() {
     jumpLock.current = null;
   }, [service.id, ctx.date.getTime()]);
 
-  // Η γραμμή εφαρμογής (με τις ρυθμίσεις) έχει φύγει από την οθόνη: οι ρυθμίσεις εμφανίζονται στη σταθερή μπάρα.
-  const [barSettings, setBarSettings] = useState(false);
+  // Στην ανάγνωση (η σταθερή μπάρα έχει «κολλήσει» πάνω): εμφανίζονται τα πλωτά κουμπιά (ρυθμίσεις, ‹ ›).
+  const [reading, setReading] = useState(false);
 
   const visible = useMemo(
     () =>
@@ -212,8 +211,7 @@ export default function App() {
       cancelAnimationFrame(raf.current);
       raf.current = requestAnimationFrame(() => {
         measure();
-        // (64px: το ύψος της γραμμής εφαρμογής.)
-        setBarSettings((scroller.current?.scrollTop ?? 0) > 64);
+        setReading((scroller.current?.scrollTop ?? 0) >= (readingStart.current?.offsetTop ?? 0) - 1);
       });
     };
     measure();
@@ -323,19 +321,13 @@ export default function App() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-line bg-card/90 backdrop-blur-xl" />
           <div className="mb-3 flex items-center gap-4">
             {/* Ακολουθία και μνήμη: ανοίγουν την καρτέλα «Σήμερα» (μνήμη, ήχος, νηστεία, ανάγνωσμα, ναός). */}
-            <button type="button" onClick={() => setShowDay(true)} aria-label="Η ημέρα" className="flex h-10 min-w-0 flex-1 flex-col justify-center text-left">
+            <button type="button" onClick={() => setShowDay(true)} aria-label="Η ημέρα" className="flex min-w-0 flex-1 flex-col justify-center text-left">
               <p className="truncate text-base font-bold leading-tight">
-                <span className="font-serif text-lg">{service.title}</span>
+                <span className="font-display text-lg">{service.title}</span>
                 <span className="ml-2 text-xs font-semibold text-brand">{nav.book || service.fixedBook}</span>
               </p>
               <p className="truncate text-xs font-medium text-ink-soft">{ctx.commemorations.join(' · ')}</p>
             </button>
-            {/* Οι ρυθμίσεις μένουν προσβάσιμες στην ανάγνωση: εδώ μόνο όταν η γραμμή εφαρμογής έχει κυλήσει έξω. */}
-            {barSettings && (
-              <IconButton onClick={() => setShowSettings(true)} aria-label="Ρυθμίσεις">
-                <IconSliders />
-              </IconButton>
-            )}
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
@@ -362,7 +354,7 @@ export default function App() {
           </p>
         </main>
 
-        <BottomBar nextLabel={nextLabel} prevLabel={prevLabel} onPrev={() => goTo(nav.prev)} onNext={() => goTo(nav.next)} />
+        <BottomBar visible={reading} nextLabel={nextLabel} prevLabel={prevLabel} onPrev={() => goTo(nav.prev)} onNext={() => goTo(nav.next)} onSettings={() => setShowSettings(true)} />
 
         {toast && (
           <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">

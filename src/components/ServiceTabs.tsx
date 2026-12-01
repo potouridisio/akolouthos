@@ -51,7 +51,7 @@ export function ServiceTabs({ active, current, onSelect, notes = {} }: Props) {
               )}
             </span>
             <span className="flex flex-col">
-              <span className="font-serif text-lg font-bold leading-tight">{SERVICE_NAMES[id]}</span>
+              <span className="font-display text-lg font-bold leading-tight">{SERVICE_NAMES[id]}</span>
               {notes[id] && <span className={`text-xs font-medium ${on ? 'text-byz-ink/80' : 'text-ink-soft'}`}>{notes[id]}</span>}
             </span>
           </button>
