@@ -94,8 +94,7 @@ export function VariableBlock({
             <p className="m-0 text-sm italic text-ink-soft">Δεν έχει επιλεγεί ναός· εδώ λέγεται το απολυτίκιο του Ναού.</p>
             {onChurch && (
               <Button
-                variant="outline"
-                className="flex-none bg-card"
+                className="flex-none"
                 onClick={(e) => {
                   e.stopPropagation();
                   onChurch();

@@ -37,7 +37,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         <div className="flex gap-2">
           <Popover open={pickDate} onOpenChange={setPickDate}>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="min-w-0 flex-1 justify-start bg-card font-normal">
+              <Button className="min-w-0 flex-1 justify-start font-normal">
                 <IconCalendar className="text-muted-foreground" />
                 <span className="truncate">{formatLong(day)}</span>
               </Button>
@@ -69,7 +69,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
 
       <Card title="Ναός" className="">
         <div className="flex gap-2">
-          <Button variant="outline" onClick={onChurch} className="min-w-0 flex-1 justify-start bg-card font-normal">
+          <Button onClick={onChurch} className="min-w-0 flex-1 justify-start font-normal">
             <IconChurch className="text-muted-foreground" />
             <span className="truncate">{settings.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</span>
           </Button>

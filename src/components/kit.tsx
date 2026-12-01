@@ -68,11 +68,9 @@ export const IconParaklesis = ph(Flame);
 
 // ───────────── Κουμπιά ─────────────
 
-type Variant = 'primary' | 'secondary' | 'outline' | 'ghost';
-const VARIANT = { primary: 'default', secondary: 'secondary', outline: 'outline', ghost: 'ghost' } as const;
-
-export function Button({ variant = 'secondary', ...props }: Omit<ComponentProps<typeof UIButton>, 'variant'> & { variant?: Variant }) {
-  return <UIButton type="button" variant={VARIANT[variant]} {...props} />;
+/** Ένα στυλ κουμπιού για κάθε ενέργεια στην εφαρμογή: περίγραμμα σε λευκό φόντο (h-10). */
+export function Button({ className, ...props }: Omit<ComponentProps<typeof UIButton>, 'variant'>) {
+  return <UIButton type="button" variant="outline" className={cn('bg-card', className)} {...props} />;
 }
 
 /**

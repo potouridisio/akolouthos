@@ -104,7 +104,7 @@ export function ChurchPicker({ current, onSelect, onClose }: Props) {
             <p className={`truncate ${NOTE}`}>{feastLabel(current)}</p>
           </div>
           {/* Καταργεί την επιλογή: χωρίς απολυτίκιο/κοντάκιο Ναού και θρονική εορτή. */}
-          <Button variant="ghost" onClick={() => onSelect(null)}>
+          <Button onClick={() => onSelect(null)}>
             Αφαίρεση
           </Button>
         </div>
@@ -113,7 +113,7 @@ export function ChurchPicker({ current, onSelect, onClose }: Props) {
       <Group
         title="Κοντά σας"
         action={
-          <Button variant="outline" className="bg-card" onClick={() => void findNearby()} disabled={loading}>
+          <Button onClick={() => void findNearby()} disabled={loading}>
             <IconPin />
             {loading ? "Αναζήτηση…" : nearby ? "Ξανά" : "Αναζήτηση"}
           </Button>

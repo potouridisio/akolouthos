@@ -94,7 +94,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
         </div>
         {testMode && <span className={`mt-2 flex-none ${BADGE}`}>δοκιμή</span>}
         {pinned && (
-          <Button variant="outline" data-part="today" onClick={onToday} className="flex-none bg-card">
+          <Button data-part="today" onClick={onToday} className="flex-none">
             Σήμερα
           </Button>
         )}
