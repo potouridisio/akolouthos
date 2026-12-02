@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Block, ServiceId } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
-import { parseRoute, parseTodayRoute, routeMoment, routePath, SERVICE_SLUGS, type Route } from './lib/route';
+import { parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
 import { useSettings, episkoposText } from './hooks/useSettings';
 import { useNow } from './hooks/useNow';
 import { useNearestChurch } from './hooks/useNearestChurch';
@@ -65,7 +65,8 @@ export default function App() {
   const otherDay = !!route && liturgicalDate(serviceId, liveNow).getTime() !== route.date.getTime();
   const liveId = serviceForTime(liveNow);
   const selectService = (id: ServiceId) => {
-    if (route) navigate({ date: route.date, service: id });
+    // Ίδια ημέρα τέλεσης (κεφαλίδα): ο Εσπερινός της ημέρας αυτής ανήκει λειτουργικά στην επόμενη.
+    if (route) navigate(routeOn(servedDay(route), id));
     else {
       setManual({ id, forAuto: autoId });
       // Σε σελίδα «σήμερα» (π.χ. «/orthros/»): η διεύθυνση ακολουθεί την επιλεγμένη ακολουθία.
@@ -98,9 +99,9 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [serviceId, minuteKey, route?.date.getTime(), settings.church],
   );
-  // Η κεφαλίδα δείχνει πάντα την ημέρα (σήμερα ή την επιλεγμένη), όχι τη λειτουργική ημέρα της ακολουθίας:
+  // Η κεφαλίδα δείχνει πάντα την ημέρα τέλεσης (σήμερα ή την επιλεγμένη), όχι τη λειτουργική ημέρα της ακολουθίας:
   // ο Εσπερινός ανήκει στην επόμενη ημέρα, αλλά η κεφαλίδα μένει στη σημερινή (η μπάρα ανάγνωσης δείχνει της ακολουθίας).
-  const heroDate = route ? route.date : startOfDay(liveNow);
+  const heroDate = route ? servedDay(route) : startOfDay(liveNow);
   const heroCtx = useMemo(
     () => buildDay(heroDate, { church: settings.church }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -573,12 +574,13 @@ export default function App() {
           <Settings
             settings={settings}
             update={update}
-            day={route ? route.date : startOfDay(liveNow)}
+            day={heroDate}
             pinned={otherDay || !!settings.testDateTime}
             onPickDate={(date) => {
               if (settings.testDateTime) update({ testDateTime: null });
               // Η σημερινή ημέρα: πίσω στο «τώρα» (χωρίς καρφωμένη διεύθυνση).
-              navigate(date.getTime() === startOfDay(liveNow).getTime() ? null : { date, service: serviceId });
+              // Αλλιώς η ακολουθία που τελείται εκείνη την ημέρα (ο Εσπερινός της ανήκει λειτουργικά στην επόμενη).
+              navigate(date.getTime() === startOfDay(liveNow).getTime() ? null : routeOn(date, serviceId));
               setShowSettings(false);
             }}
             onToday={() => {

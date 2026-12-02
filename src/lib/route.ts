@@ -10,6 +10,16 @@ export const SERVICE_SLUGS: Record<ServiceId, string> = {
   paraklisi: 'paraklisi',
 };
 
+/** Εσπερινός και Απόδειπνο τελούνται την παραμονή της λειτουργικής τους ημέρας. */
+const EVENING = (s: ServiceId | null) => s === 'vespers' || s === 'compline';
+const shift = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+/** Η ημέρα που τελείται η ακολουθία της διεύθυνσης (ο Εσπερινός της 11/12 τελείται στις 10/12): αυτή δείχνει η κεφαλίδα. */
+export const servedDay = (r: Route): Date => (EVENING(r.service) ? shift(r.date, -1) : r.date);
+
+/** Η διεύθυνση της ακολουθίας που τελείται την ημέρα day (Εσπερινός 10/12 → «/2026-12-11/esperinos/»). */
+export const routeOn = (day: Date, service: ServiceId): Route => ({ date: EVENING(service) ? shift(day, 1) : day, service });
+
 const BY_SLUG = Object.fromEntries(Object.entries(SERVICE_SLUGS).map(([id, slug]) => [slug, id as ServiceId]));
 
 export interface Route {
