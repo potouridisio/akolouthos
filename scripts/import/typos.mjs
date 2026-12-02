@@ -9,9 +9,57 @@ export const TYPOS = [
   ['theotokia.json', 'Παρτένε', 'Παρθένε', 1],
   ['theotokia.json', 'Χριτού', 'Χριστού', 1],
   ['theotokia.json', 'Θεοκτόκε', 'Θεοτόκε', 1],
+
+  // Λατινικοί χαρακτήρες (και µ, U+00B5) που μοιάζουν με ελληνικούς, από το OCR των πηγών.
+  ['menaion.json', 'lσραήλ', 'Ισραήλ', 8],
+  ['menaion.json', 'Δέσποιvα', 'Δέσποινα', 4],
+  ['menaion.json', 'Οσiου', 'Οσίου', 3],
+  ['menaion.json', 'lερουργέ', 'ιερουργέ', 2],
+  ['menaion.json', 'lερέως', 'ιερέως', 2],
+  ['menaion.json', 'Tον', 'Τον', 1],
+  ['menaion.json', 'Tην', 'Την', 1],
+  ['menaion.json', 'Tύπον', 'Τύπον', 1],
+  ['menaion.json', 'τελειoύται', 'τελειούται', 1],
+  ['menaion.json', 'lωνάν', 'Ιωνάν', 1],
+  ['menaion.json', 'βυθoυ', 'βυθού', 1],
+  ['menaion.json', 'lουδαίας', 'Ιουδαίας', 1],
+  ['menaion.json', 'lσίδωρον', 'Ισίδωρον', 1],
+  ['menaion.json', 'lδιόμελα', 'Ιδιόμελα', 1],
+  ['menaion.json', 'nεριποιείσθαι', 'περιποιείσθαι', 1],
+  ['menaion.json', 'lωακείμ', 'Ιωακείμ', 1],
+  ['menaion.json', 'lούδα', 'Ιούδα', 1],
+  ['menaion.json', 'τoυ', 'του', 1],
+  ['menaion.json', 'Ειρμόςv', 'Ειρμός', 1],
+  ['menaion.json', 'καινoυ', 'καινού', 1],
+  ['menaion.json', 'lακωβ', 'Ιακώβ', 1],
+  ['menaion.json', 'Ανάµνησιν', 'Ανάμνησιν', 1],
+  ['menaion.json', 'επιτελούµεν', 'επιτελούμεν', 1],
+  ['menaion.json', 'ηµων', 'ημών', 1],
+  ['menaion.json', 'προσόµοια', 'προσόμοια', 1],
+  ['menaion.json', 'lερόθεε', 'Ιερόθεε', 1],
+  ['lectionary.json', 'eίδομεν', 'είδομεν', 1],
+  ['octoechos.json', 'αχώρnτος', 'αχώρητος', 1],
+  ['octoechos.json', 'αλnθους', 'αληθούς', 1],
+  // Μεγαλυνάριο (Λουκ. 1, 46–56) στην Παράκληση: και ένα διπλό «το».
+  ['paraklesis.json', 'το το οvομα', 'το όνομα', 1],
+  ['paraklesis.json', 'πvεύμα', 'πνεύμα', 1],
+  ['paraklesis.json', 'τηv', 'την', 1],
+  ['paraklesis.json', 'ταπείvωσιν', 'ταπείνωσιν', 1],
+  ['paraklesis.json', 'νυv', 'νυν', 1],
+  ['paraklesis.json', 'γεvεαί', 'γενεαί', 1],
+  ['paraklesis.json', 'δυvατός', 'δυνατός', 1],
+  ['paraklesis.json', 'άγιοv', 'άγιον', 1],
+  ['paraklesis.json', 'συv', 'συν', 1],
+  ['paraklesis.json', 'μηvας', 'μήνας', 1],
+  ['paraklesis.json', 'οίκοv', 'οίκον', 1],
+  ['triodion.json', 'hμων', 'ημών', 2],
+  ['triodion.json', 'Μωσiως', 'Μωσέως', 1],
+  ['triodion.json', 'εiσωκίσθημεν', 'εισωκίσθημεν', 1],
+  ['triodion.json', 'hμας', 'ημάς', 1],
+  ['triodion.json', 'Αiγύπτιον', 'Αιγύπτιον', 1],
 ];
 
-const LETTER = 'Α-Ωα-ωΆ-ώϊϋΐΰ';
+const LETTER = 'Α-Ωα-ωΆ-ώϊϋΐΰA-Za-zµ';
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const byFile = new Map();
