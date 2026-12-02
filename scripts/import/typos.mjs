@@ -239,6 +239,12 @@ export const TYPOS = [
   ['triodion.json', 'βαϊοις', 'βαΐοις', 1],
   // Εφ. 2:3: «ανεστράφημέν ποτε εν ταις επιθυμίαις» (το «ποτε» είναι εγκλιτικό, χωρίς κόμματα).
   ['lectionary.json', 'ανεστράφημέν, ποτε,', 'ανεστράφημέν ποτε', 1],
+  // Διπλή στίξη, λατινικό «pl» αντί για «πλ», τελεία μετά από αριθμητικό μέσα σε πρόταση.
+  ['lectionary.json', 'αύτη;. 10', 'αύτη; 10', 2],
+  ['menaion.json', 'Ήχος pl.', 'Ήχος πλ.', 8],
+  ['menaion.json', 'α΄. στιχολογίαν', 'α΄ στιχολογίαν', 1],
+  ['menaion.json', 'β΄. στιχολογίαν', 'β΄ στιχολογίαν', 2],
+  ['menaion.json', 'γ΄. στιχολογίαν', 'γ΄ στιχολογίαν', 1],
 ];
 
 const LETTER = 'Α-Ωα-ωΆ-ώϊϋΐΰA-Za-zµ';
@@ -314,4 +320,26 @@ for (const file of ['lectionary.json', 'menaion.json', 'pentecostarion.json', 'p
   });
   if (t !== s) writeFileSync(path, t);
 }
-console.log(`typos: ${total} διορθώσεις, ${dots} διπλές τελείες, ${verses} αριθμοί στίχων, ${glued} κολλημένα σημάδια, ${marks} σημάδια πολυτονικού`);
+// Κεφαλαίο μετά από τελεία και ερωτηματικό («;» κλείνει πρόταση): η πρώτη λέξη της επόμενης πρότασης, και μετά από αριθμό
+// στίχου ή αλλαγή γραμμής. Όχι μετά από συντομογραφία (άτονη, ως 5 γράμματα, σε σύμφωνο εκτός από ν/ς: «πλ.», «κεφ.», «κ.λπ.»)
+// ή αριθμητικό («β΄.»), ούτε μετά από αποσιωπητικά. Μετά από «;» όχι όταν η πρόταση συνεχίζεται: ρήμα λόγου («Πού εστιν; λέγει…») ή διαζευκτικό «ή».
+const SPEECH = new Set(
+  'λέγει λέγουσι λέγουσιν λέγων λέγοντες λέγοντα απεκρίθη απεκρίθησαν αποκριθείς αποκριθέντες είπε είπεν είπον έλεγον έλεγε έλεγεν φησί φησίν φησι έφη ηρώτα ηρώτησαν εβόα εβόων κράζει έκραζον ελάλησε ελάλησεν ή'.split(' '),
+);
+let caps = 0;
+for (const file of ['lectionary.json', 'menaion.json', 'pentecostarion.json', 'psalter.json', 'triodion.json', 'octoechos.json', 'paraklesis.json', 'theotokia.json']) {
+  const path = `src/data/imported/${file}`;
+  const s = readFileSync(path, 'utf8');
+  const t = s.replace(
+    new RegExp(`([${LETTER}΄]*)([.;])((?:\\s|\\\\n)+(?:\\d+\\s+)?)([α-ωά-ώϊϋΐΰ][${LETTER}]*)`, 'g'),
+    (m, prev, p, gap, word, at) => {
+      if (p === '.' && (s[at - 1] === '.' || prev === '' || prev.endsWith('΄'))) return m;
+      if (p === '.' && prev.length <= 5 && !/[άέήίόύώΐΰ]/.test(prev) && /[^αεηιουωνςϊϋ΄]$/.test(prev)) return m;
+      if (p === ';' && SPEECH.has(word)) return m;
+      caps++;
+      return prev + p + gap + word[0].toUpperCase() + word.slice(1);
+    },
+  );
+  if (t !== s) writeFileSync(path, t);
+}
+console.log(`typos: ${total} διορθώσεις, ${dots} διπλές τελείες, ${verses} αριθμοί στίχων, ${glued} κολλημένα σημάδια, ${marks} σημάδια πολυτονικού, ${caps} κεφαλαία μετά από τελεία/ερωτηματικό`);
