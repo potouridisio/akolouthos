@@ -107,7 +107,8 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
   });
 
   it('οι παλιές ρυθμίσεις (analogio) μεταφέρονται στο νέο κλειδί', () => {
-    localStorage.setItem('analogio.settings.v1', JSON.stringify({ episkoposName: 'Ιερωνύμου', episkoposTitle: 'Αρχιεπισκόπου' }));
+    // (Σταθερή ώρα, Όρθρος με δεήσεις: αλλιώς το τεστ εξαρτάται από την ώρα που τρέχει, π.χ. Μικρό Απόδειπνο χωρίς Επίσκοπο.)
+    localStorage.setItem('analogio.settings.v1', JSON.stringify({ episkoposName: 'Ιερωνύμου', episkoposTitle: 'Αρχιεπισκόπου', testDateTime: '2026-12-02T07:00' }));
     const { container } = render(<App />);
     expect(container.textContent).toContain('Αρχιεπισκόπου ημών Ιερωνύμου');
     expect(localStorage.getItem('analogio.settings.v1')).toBeNull();
