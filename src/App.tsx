@@ -22,7 +22,7 @@ import { ScrollArea } from './components/ui/scroll-area';
 import Lenis from 'lenis';
 import { buildIndex, locate, type Match } from './lib/locate';
 import { speechSupported, useListen } from './hooks/useListen';
-import { TooltipProvider } from './components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
 interface VarTarget {
@@ -439,10 +439,13 @@ export default function App() {
                 text={
                   <>
                     {ctx.commemorations.join(' · ')}
-                    {/* Εσπερινός/Απόδειπνο: της επόμενης ημέρας, γι' αυτό η μνήμη διαφέρει από την κεφαλίδα. */}
+                    {/* Εσπερινός/Απόδειπνο: ανήκουν στην επόμενη ημέρα. Η εξήγηση μόνο όταν η ημέρα τους διαφέρει από την κεφαλίδα
+                        (σήμερα το απόγευμα)· σε επιλεγμένη ημέρα η κεφαλίδα είναι ήδη η ημέρα τους: τότε μόνο πότε τελούνται. */}
                     {(service.id === 'vespers' || service.id === 'compline') && (
                       <span className="mt-1 block">
-                        {service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα ({formatLong(ctx.date)}), γι' αυτό η μνήμη διαφέρει από την κεφαλίδα.
+                        {ctx.date.getTime() !== heroDate.getTime()
+                          ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι' αυτό η μνήμη διαφέρει από την κεφαλίδα.`
+                          : `${servedOnText(service.id, ctx.date)}.`}
                       </span>
                     )}
                   </>
@@ -492,13 +495,15 @@ export default function App() {
         <div
           ref={floating}
           aria-hidden={!showFloatingSettings}
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-20 translate-y-[calc((1-var(--float,0))*1rem)] pb-safe opacity-[var(--float,0)]"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-20 translate-y-[calc((1-var(--float,0))*1rem)] pb-safe opacity-(--float,0)"
         >
-          {/* «Πού είμαστε;» τέρμα αριστερά· δεξιά PDF, Ρυθμίσεις και «στην κορυφή» (στο κινητό μόνο εικονίδια). */}
+          {/* «Πού είμαστε;» τέρμα αριστερά· δεξιά PDF, Ρυθμίσεις και επιστροφή στην αρχή (στο κινητό μόνο εικονίδια). */}
           <div className="mx-auto flex max-w-3xl items-end justify-between gap-2 px-4 pb-4">
             <div className="flex">
               {/* «Πού είμαστε;» (beta): primary κουμπί· όσο ακούει, το εικονίδιο πάλλεται και ξαναπάτημα σταματά. */}
               {canListen && (
+                <Tooltip>
+                <TooltipTrigger asChild>
                 <Button
                   onClick={whereAreWe}
                   tabIndex={showFloatingSettings ? 0 : -1}
@@ -509,6 +514,12 @@ export default function App() {
                   {listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}
                   <span className="rounded-sm bg-byz-ink/20 px-1 text-xs font-medium leading-4">beta</span>
                 </Button>
+                </TooltipTrigger>
+                {/* Τι κάνει (όπως τα tooltip των άλλων κουμπιών). */}
+                <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="max-w-64 px-3 py-2 text-left">
+                  Ακούει για λίγα δευτερόλεπτα τι λέγεται στον ναό και σας πηγαίνει στο σημείο της ακολουθίας.
+                </TooltipContent>
+                </Tooltip>
               )}
             </div>
             <div className="flex gap-2">
@@ -539,10 +550,10 @@ export default function App() {
               >
                 <IconSettings />
               </IconButton>
-              {/* Τέρμα δεξιά, στη γωνία, όπως συνηθίζεται για το «στην κορυφή». */}
+              {/* Τέρμα δεξιά, στη γωνία, όπως συνηθίζεται για την επιστροφή στην αρχή. */}
               <IconButton
                 onClick={() => scrollPageTo(0, true)}
-                aria-label="Στην κορυφή"
+                aria-label="Επιστροφή στην αρχή"
                 tabIndex={showFloatingSettings ? 0 : -1}
                 className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
               >
