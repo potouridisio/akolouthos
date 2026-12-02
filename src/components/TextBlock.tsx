@@ -1,6 +1,7 @@
 import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
 import { CodeTag } from './Tags';
 import { Marked } from './Marked';
+import { DOXA_MARK, isDoxaHeading, splitDoxaHeading } from '../typikon/tips';
 import { FOCUS, MOTION, placeTip, SUBHEADING, TIP_CLASS, TIP_SIDE } from './kit';
 import { useRef, useState } from 'react';
 
@@ -90,6 +91,28 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
           {text}
         </p>
         </>
+      );
+    }
+    // «Δόξα… Και νυν…» (και «Δόξα… Και νυν… Θεοτοκίο»): όπως στα μεταβλητά, το «Δόξα…» ως κείμενο που λέγεται (με τη
+    // φράση της οδηγίας χρωματισμένη) και ο τίτλος από κάτω, όχι κουτί οδηγίας.
+    if (isDoxaHeading(text)) {
+      const split = splitDoxaHeading(text);
+      return (
+        <div data-part="rubric" data-code={code} className={`mb-2 ${first ? 'mt-2' : 'mt-6'}`}>
+          {checkMode && <CodeTag code={code} />}
+          {split ? (
+            <>
+              <span className="block">
+                <Marked text={split.said} mark={DOXA_MARK} />
+              </span>
+              {split.title && <span className={`mt-4 block leading-6 ${SUBHEADING}`}>{split.title}</span>}
+            </>
+          ) : (
+            <span className="block">
+              <Marked text={text} mark={DOXA_MARK} />
+            </span>
+          )}
+        </div>
       );
     }
     return (

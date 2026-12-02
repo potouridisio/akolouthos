@@ -187,6 +187,21 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       y += subtitleH(t, W) + 6;
       return;
     }
+    // «Δόξα… Και νυν…» (και «… Θεοτοκίο»): όπως στα μεταβλητά, κείμενο που λέγεται και ο τίτλος από κάτω, όχι κουτί.
+    if (isDoxaHeading(t)) {
+      const split = splitDoxaHeading(t);
+      const said = split ? split.said : t;
+      const title = split?.title ?? '';
+      ensure(40);
+      y += first ? 4 : 16;
+      drawMarked(said, PAGE.m, y, W, 'Inter', BODY, C.ink, DOXA_MARK, 'Inter-Bold');
+      y += height(said, 'Inter', BODY, W) + (title ? 8 : 6);
+      if (title) {
+        subtitle(title, PAGE.m, y, W);
+        y += subtitleH(title, W) + 6;
+      }
+      return;
+    }
     const h = height(t, 'Inter-Italic', 9.5, W - 24) + 14;
     ensure(h);
     y += 4;
