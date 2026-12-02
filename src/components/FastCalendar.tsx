@@ -6,6 +6,8 @@ import { fastFor, formatLong, startOfDay, type FastLevel } from '../calendar';
 
 const MONTHS = ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'];
 const WEEK = ['Δε', 'Τρ', 'Τε', 'Πε', 'Πα', 'Σα', 'Κυ'];
+/** Χωρίς νηστεία: ίδιο στο ημερολόγιο και στο υπόμνημα (λευκό με περίγραμμα, για να φαίνεται στο φόντο). */
+const NONE = 'border bg-card text-ink';
 
 /** Χρώμα ανά βαθμό νηστείας: μία κλίμακα του πετρόλ, πιο σκούρο όσο αυστηρότερη η νηστεία. */
 const LEVEL: Record<FastLevel, { cls: string; legend: string } | null> = {
@@ -52,8 +54,8 @@ export function FastCalendar({ now, onClose }: Props) {
       </div>
       {/* Τετράγωνα σε όλο το πλάτος (7 στήλες), με ίσα κενά (8px) οριζόντια και κάθετα. */}
       <div className="grid grid-cols-7 gap-2 text-center">
-        {WEEK.map((w, i) => (
-          <span key={w} className={cn('pb-1 text-xs font-medium text-muted-foreground', i >= 5 && 'font-bold text-ink')}>
+        {WEEK.map((w) => (
+          <span key={w} className="pb-1 text-xs font-medium text-muted-foreground">
             {w}
           </span>
         ))}
@@ -70,7 +72,7 @@ export function FastCalendar({ now, onClose }: Props) {
               className={cn(
                 'flex aspect-square w-full items-center justify-center rounded-lg text-sm font-medium',
                 FOCUS,
-                lv ? lv.cls : 'text-ink',
+                lv ? lv.cls : NONE,
                 same(d, today) && 'font-bold',
                 same(d, picked) && 'ring-2 ring-brand ring-offset-2 ring-offset-background',
               )}
@@ -94,7 +96,7 @@ export function FastCalendar({ now, onClose }: Props) {
             </li>
           ))}
         <li className="flex items-center gap-2">
-          <span className="size-4 flex-none rounded border" />
+          <span className={cn("size-4 flex-none rounded", NONE)} />
           Χωρίς νηστεία
         </li>
       </ul>
