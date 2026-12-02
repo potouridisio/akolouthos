@@ -12,7 +12,11 @@ export type FastLevel =
 
 export interface FastInfo {
   level: FastLevel;
+  /** Όλα μαζί σε μία γραμμή: «Νηστεία των Χριστουγέννων · Αυστηρή νηστεία». */
   label: string;
+  /** Η περίοδος (αν υπάρχει) και τι ισχύει, χωριστά (π.χ. για εμφάνιση σε γραμμές). */
+  period?: string;
+  text: string;
 }
 
 const LEVEL_TEXT: Record<FastLevel, string> = {
@@ -26,7 +30,7 @@ const LEVEL_TEXT: Record<FastLevel, string> = {
 
 function info(level: FastLevel, period?: string, why?: string): FastInfo {
   const text = why ? `${LEVEL_TEXT[level]} (${why})` : LEVEL_TEXT[level];
-  return { level, label: period ? `${period} · ${text}` : text };
+  return { level, label: period ? `${period} · ${text}` : text, period, text };
 }
 
 /** Η αιτία της κατάλυσης όταν δεν προκύπτει από την ημέρα της εβδομάδας. */

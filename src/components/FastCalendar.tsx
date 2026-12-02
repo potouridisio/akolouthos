@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Modal } from './Modal';
-import { FOCUS, HEADING, IconButton, IconChevron, IconChevronLeft, LABEL, VALUE } from './kit';
+import { FOCUS, HEADING, IconButton, IconChevron, IconChevronLeft } from './kit';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { fastFor, formatLong, startOfDay, type FastLevel } from '../calendar';
 
@@ -24,11 +25,49 @@ interface Props {
   onClose: () => void;
 }
 
-/** Ημερολόγιο νηστείας: ο μήνας με χρώμα ανά ημέρα. Με πάτημα σε ημέρα φαίνεται τι ισχύει. Χωράει χωρίς κύλιση. */
+/**
+ * Μία ημέρα του ημερολογίου: τι ισχύει φαίνεται σε tooltip του shadcn (έξω από το παράθυρο, ώστε να μην κόβεται).
+ * Ανοίγει με hover στον υπολογιστή και με πάτημα στο κινητό. Η ημέρα δεν επιλέγεται: δεν αλλάζει τίποτα στη σελίδα.
+ */
+function Day({ date, today }: { date: Date; today: boolean }) {
+  const fast = fastFor(date);
+  const cls = LEVEL[fast.level]?.cls ?? NONE;
+  const [open, setOpen] = useState(false);
+  return (
+    <Tooltip open={open} onOpenChange={setOpen}>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-label={`${formatLong(date)}: ${fast.label}`}
+          onClick={() => setOpen((o) => !o)}
+          className={cn(
+            'flex aspect-square w-full cursor-default items-center justify-center rounded-lg text-sm font-medium',
+            FOCUS,
+            cls,
+            // Η σημερινή ημέρα: έντονη, με περίγραμμα.
+            today && 'font-bold ring-2 ring-brand ring-offset-2 ring-offset-background',
+          )}
+        >
+          {date.getDate()}
+        </button>
+      </TooltipTrigger>
+      {/* Η ημερομηνία, η περίοδος και (με το χρώμα του υπομνήματος) τι ισχύει, σε γραμμές. */}
+      <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="flex max-w-64 flex-col gap-1 px-3 py-2 text-left">
+        <span className="font-semibold">{formatLong(date)}</span>
+        {fast.period && <span className="opacity-80">{fast.period}</span>}
+        <span className="flex items-center gap-2">
+          <span className={cn('size-3 flex-none rounded-sm', cls)} />
+          <span className="opacity-80">{fast.text}</span>
+        </span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** Ημερολόγιο νηστείας: ο μήνας με χρώμα ανά ημέρα. Τι ισχύει κάθε ημέρα φαίνεται σε tooltip. Χωράει χωρίς κύλιση. */
 export function FastCalendar({ now, onClose }: Props) {
   const today = startOfDay(now);
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
-  const [picked, setPicked] = useState<Date>(today);
   const first = (month.getDay() + 6) % 7; // Δευτέρα πρώτη
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const cells: (Date | null)[] = [
@@ -37,7 +76,6 @@ export function FastCalendar({ now, onClose }: Props) {
   ];
   const shift = (n: number) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + n, 1));
   const same = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-  const pickedFast = fastFor(picked);
 
   return (
     <Modal title="Νηστεία" onClose={onClose} size="narrow">
@@ -61,30 +99,8 @@ export function FastCalendar({ now, onClose }: Props) {
         ))}
         {cells.map((d, i) => {
           if (!d) return <span key={`e${i}`} />;
-          const lv = LEVEL[fastFor(d).level];
-          return (
-            <button
-              key={d.getDate()}
-              type="button"
-              onClick={() => setPicked(d)}
-              aria-label={formatLong(d)}
-              aria-pressed={same(d, picked)}
-              className={cn(
-                'flex aspect-square w-full items-center justify-center rounded-lg text-sm font-medium',
-                FOCUS,
-                lv ? lv.cls : NONE,
-                same(d, today) && 'font-bold',
-                same(d, picked) && 'ring-2 ring-brand ring-offset-2 ring-offset-background',
-              )}
-            >
-              {d.getDate()}
-            </button>
-          );
+          return <Day key={d.getDate()} date={d} today={same(d, today)} />;
         })}
-      </div>
-      <div className="mt-4 rounded-lg bg-paper-2 px-4 py-2">
-        <p className={LABEL}>{formatLong(picked)}</p>
-        <p className={`mt-1 ${VALUE}`}>{pickedFast.label}</p>
       </div>
       <ul className="mt-4 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
         {Object.values(LEVEL)
