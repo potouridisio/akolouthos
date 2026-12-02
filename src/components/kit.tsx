@@ -274,6 +274,8 @@ export function TapTip({
   children,
   align = 'left',
   inline = false,
+  onlyIfTruncated = false,
+  note,
   className,
 }: {
   title: string;
@@ -282,16 +284,33 @@ export function TapTip({
   align?: 'left' | 'right';
   /** Μέσα σε κείμενο (π.χ. εικονίδιο πληροφορίας δίπλα σε συντομογραφία). */
   inline?: boolean;
+  /** Μόνο όταν το κείμενο (το στοιχείο .truncate) κόβεται με «…» ή δεν φαίνεται (π.χ. μόνο εικονίδιο στο κινητό). */
+  onlyIfTruncated?: boolean;
+  /** Εξήγηση που φαίνεται πάντα (με onlyIfTruncated το text φαίνεται μόνο όταν κόβεται). */
+  note?: ReactNode;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  // Χωρίς tooltip όταν το κείμενο φαίνεται ολόκληρο (μετριέται στο hover/εστίαση/πάτημα).
+  const [skip, setSkip] = useState(false);
+  const [full, setFull] = useState(false);
+  const measureSkip = () => {
+    if (!onlyIfTruncated) return false;
+    const t = root.current?.querySelector<HTMLElement>('.truncate');
+    const full = !!t && t.offsetParent !== null && t.scrollWidth <= t.clientWidth;
+    setFull(full);
+    // Χωρίς tooltip μόνο αν δεν έχει τίποτα να πει: το κείμενο φαίνεται ολόκληρο και δεν υπάρχει εξήγηση.
+    const none = full && !note;
+    setSkip(none);
+    return none;
+  };
   const root = useRef<HTMLSpanElement>(null);
   const tip = useRef<HTMLSpanElement>(null);
   // Θέση (σε px, ως προς το στοιχείο) ώστε το tooltip να μένει μέσα στην οθόνη (περιθώριο 8px)· το βελάκι δείχνει το στοιχείο.
   const [pos, setPos] = useState<{ left: number; width: number; arrow: number } | null>(null);
   const place = () => {
     const el = root.current;
-    if (!el) return;
+    if (!el || measureSkip()) return;
     const r = el.getBoundingClientRect();
     const vw = document.documentElement.clientWidth;
     const max = Math.min(256, vw - 16);
@@ -317,6 +336,7 @@ export function TapTip({
         aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
+          if (measureSkip()) return;
           setOpen((o) => !o);
         }}
         onFocus={place}
@@ -326,6 +346,7 @@ export function TapTip({
       >
         {children}
       </button>
+      {!skip && (
       <span
         ref={tip}
         role="tooltip"
@@ -337,14 +358,21 @@ export function TapTip({
           !pos && (align === 'right' ? 'right-0' : 'left-0'),
         )}
       >
-        <span className="font-semibold">{title}</span>
-        <span className="opacity-80">{text}</span>
+        {/* Ο τίτλος μαζί με το κείμενο που περιγράφει· αν φαίνεται μόνο η εξήγηση (note), χωρίς τίτλο. */}
+        {!(onlyIfTruncated && full) && (
+          <>
+            <span className="font-semibold">{title}</span>
+            <span className="opacity-80">{text}</span>
+          </>
+        )}
+        {note && <span className="opacity-80">{note}</span>}
         <span
           aria-hidden="true"
           style={pos ? { left: pos.arrow } : undefined}
           className={cn('absolute bottom-full size-2.5 translate-y-1/2 rotate-45 rounded-xs bg-foreground', !pos && (align === 'right' ? 'right-2' : 'left-2'))}
         />
       </span>
+      )}
     </span>
   );
 }

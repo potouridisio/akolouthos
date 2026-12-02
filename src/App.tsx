@@ -164,9 +164,10 @@ export default function App() {
     jumpLock.current = null;
   }, [service.id, ctx.date.getTime()]);
 
-  // Πλωτά κουμπιά (κάτω δεξιά): εμφανίζονται μαζί με την κύλιση όσο μικραίνει η μπάρα, και σβήνουν καθώς έρχεται το
-  // υποσέλιδο (που έχει τις ίδιες ενέργειες). Η εμφάνιση με CSS μεταβλητή (--float, 0→1)· εδώ μόνο αν είναι πατήσιμα.
+  // Πλωτά κουμπιά (κάτω): εμφανίζονται μόλις η μπάρα κολλήσει πάνω και κρύβονται όταν φαίνεται το υποσέλιδο (που έχει
+  // τις ίδιες ενέργειες), με μετάβαση. Η μπάρα μικραίνει όταν κολλήσει (barStuck).
   const floating = useRef<HTMLDivElement>(null);
+  const [barStuck, setBarStuck] = useState(false);
   const [floatOn, setFloatOn] = useState(false);
   const showFloatingSettings = floatOn;
 
@@ -260,16 +261,13 @@ export default function App() {
         const sc = scroller.current;
         const top = sc?.scrollTop ?? 0;
         const start = readingStart.current?.offsetTop ?? 0;
-        const clamp = (x: number) => Math.min(1, Math.max(0, x));
-        // Η μπάρα μικραίνει μαζί με την κύλιση: 0 πριν κολλήσει, 1 μετά από 96px (όσο χάνει σε ύψος· χωρίς re-render: CSS μεταβλητή).
-        const shrink = clamp((top - start) / 96);
-        bar.current?.style.setProperty('--shrink', String(shrink));
-        // Πλωτά κουμπιά: εμφανίζονται στα ίδια 96px και σβήνουν στα πρώτα 96px του υποσέλιδου που μπαίνουν στην οθόνη.
+        // Η μπάρα κόλλησε πάνω (αρχή του κειμένου): μικραίνει, με μετάβαση (όχι δεμένη με την κύλιση).
+        const stuck = top >= start - 1;
+        setBarStuck(stuck);
+        // Πλωτά κουμπιά: όσο η μπάρα είναι κολλημένη και δε φαίνεται το υποσέλιδο (που έχει τις ίδιες ενέργειες).
         const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
-        const footerIn = footer && sc ? clamp((sc.getBoundingClientRect().bottom - footer.getBoundingClientRect().top) / 96) : 0;
-        const show = shrink * (1 - footerIn);
-        floating.current?.style.setProperty('--float', String(show));
-        setFloatOn(show > 0.5);
+        const footerVisible = !!footer && !!sc && footer.getBoundingClientRect().top < sc.getBoundingClientRect().bottom;
+        setFloatOn(stuck && !footerVisible);
       });
     };
     measure();
@@ -403,11 +401,11 @@ export default function App() {
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
         {/* Μπάρα (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 8 + chips 32 + 20 = 96px (h-24). Σε μεγάλη οθόνη, στη θέση της,
-            64 + 24 + 8 + 32 + 64 = 192px (h-48), και μικραίνει μαζί με την κύλιση σε 96 (--shrink: 0→1 στα πρώτα 96px μετά το
-            κόλλημα, από τον χειριστή της κύλισης). Όσο μικραίνει, μεγαλώνει ισόποσα το κενό από κάτω: το κείμενο δεν «πηδά». */}
+            64 + 24 + 8 + 32 + 64 = 192px (h-48), και μόλις κολλήσει πάνω μικραίνει σε 96 με μετάβαση. Τα 96px που χάνει
+            γίνονται κενό από κάτω (mb-24): το κείμενο δεν «πηδά». */}
         <div
           ref={bar}
-          className="sticky top-0 z-10 px-4 pb-5 pt-3 sm:mb-[calc(6rem*var(--shrink,0))] sm:pb-[calc(4rem-2.75rem*var(--shrink,0))] sm:pt-[calc(4rem-3.25rem*var(--shrink,0))] print:hidden"
+          className={`sticky top-0 z-10 px-4 pb-5 pt-3 transition-[padding,margin] duration-300 print:hidden ${barStuck ? 'sm:mb-24' : 'sm:pb-16 sm:pt-16'}`}
         >
           {/* Φόντο με τη λεπτή γραμμή από κάτω: στο κινητό σε όλο το πλάτος· σε μεγάλη οθόνη λίγο φαρδύτερο από τη στήλη και σβήνει στις άκρες (.reading-fade). */}
           <div
@@ -422,26 +420,24 @@ export default function App() {
               {/* Η μνήμη και το βιβλίο κόβονται με «…»· ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
               <TapTip
                 title="Μνήμη"
-                text={
-                  <>
-                    {ctx.commemorations.join(' · ')}
-                    {/* Εσπερινός/Απόδειπνο: ανήκουν στην επόμενη ημέρα. Η εξήγηση μόνο όταν η ημέρα τους διαφέρει από την κεφαλίδα
-                        (σήμερα το απόγευμα)· σε επιλεγμένη ημέρα η κεφαλίδα είναι ήδη η ημέρα τους: τότε μόνο πότε τελούνται. */}
-                    {(service.id === 'vespers' || service.id === 'compline') && (
-                      <span className="mt-1 block">
-                        {ctx.date.getTime() !== heroDate.getTime()
-                          ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι' αυτό η μνήμη διαφέρει από την κεφαλίδα.`
-                          : `${servedOnText(service.id, ctx.date)}.`}
-                      </span>
-                    )}
-                  </>
+                // Η μνήμη στο tooltip μόνο όταν κόβεται με «…»· η εξήγηση (Εσπερινός/Απόδειπνο) πάντα.
+                text={ctx.commemorations.join(' · ')}
+                onlyIfTruncated
+                note={
+                  // Εσπερινός/Απόδειπνο: ανήκουν στην επόμενη ημέρα. Η εξήγηση όταν η ημέρα τους διαφέρει από την κεφαλίδα
+                  // (σήμερα το απόγευμα)· αλλιώς μόνο πότε τελούνται.
+                  service.id === 'vespers' || service.id === 'compline'
+                    ? ctx.date.getTime() !== heroDate.getTime()
+                      ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι' αυτό η μνήμη διαφέρει από την κεφαλίδα.`
+                      : `${servedOnText(service.id, ctx.date)}.`
+                    : undefined
                 }
               >
                 <span className={`min-w-0 truncate ${NOTE} text-base leading-6`}>{ctx.commemorations.join(' · ')}</span>
               </TapTip>
             </div>
             {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
-            <TapTip title="Βιβλίο" text={nav.book || service.fixedBook} align="right" className="max-w-[40%]">
+            <TapTip title="Βιβλίο" text={nav.book || service.fixedBook} align="right" onlyIfTruncated className="max-w-[40%]">
               <IconBook className={`size-4 flex-none ${NOTE}`} />
               <span className={`hidden min-w-0 truncate sm:inline ${NOTE} text-sm leading-6`}>{nav.book || service.fixedBook}</span>
             </TapTip>
@@ -481,7 +477,7 @@ export default function App() {
         <div
           ref={floating}
           aria-hidden={!showFloatingSettings}
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-20 translate-y-[calc((1-var(--float,0))*1rem)] pb-safe opacity-(--float,0)"
+          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
           {/* «Πού είμαστε;» τέρμα αριστερά· δεξιά PDF, Ρυθμίσεις και επιστροφή στην αρχή (στο κινητό μόνο εικονίδια). */}
           <div className="mx-auto flex max-w-3xl items-end justify-between gap-2 px-4 pb-4">
