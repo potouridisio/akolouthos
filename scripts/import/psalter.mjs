@@ -1,6 +1,9 @@
 // Εισαγωγή του Λειτουργικού Ψαλτηρίου (azbyka.ru) → src/data/imported/psalter.json
 // Δομή: kathismata[1…20] = [στάση α΄, β΄, γ΄], κάθε στάση = [{ psalm, verses[] }].
 import { readFileSync, writeFileSync } from 'node:fs';
+
+/** Το πρώτο γράμμα του στίχου κεφαλαίο (μετά από τυχόν «, ( κ.λπ.). */
+export const capitalizeVerse = (v) => v.replace(/^([^\p{L}]*)(\p{L})/u, (_, pre, ch) => pre + ch.toUpperCase());
 import { toMonotonic } from './monotonic.mjs';
 
 const FILE = '.cache/azbyka/bogosluzhebnaja-psaltir-i-biblejskie-pesni-na-grecheskom-jazyke.html';
@@ -56,7 +59,8 @@ for (const p of paras) {
     psalm = null;
     continue;
   }
-  if (psalm && p.text) psalm.verses.push(toMonotonic(p.text));
+  // Κάθε στίχος με κεφαλαίο, όπως στα λειτουργικά βιβλία (η έκδοση των Ο΄ γράφει πεζό μετά την τελεία).
+  if (psalm && p.text) psalm.verses.push(capitalizeVerse(toMonotonic(p.text)));
 }
 // Κενές τελικές στάσεις (μετά το τελευταίο «Δόξα»).
 for (const n of Object.keys(kathismata)) kathismata[n] = kathismata[n].filter((s) => s.length);
