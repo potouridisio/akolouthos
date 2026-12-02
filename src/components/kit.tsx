@@ -143,7 +143,7 @@ export function Chip({ gold, active, children, onClick }: { gold?: boolean; acti
 export function Check({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   const id = useId();
   return (
-    <div className="flex items-start gap-3 py-2">
+    <div className="flex items-start gap-3">
       <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} className="mt-1" />
       <Label htmlFor={id} className="flex-col items-start gap-1 font-normal leading-snug">
         <span>{label}</span>
