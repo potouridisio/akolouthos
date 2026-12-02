@@ -32,14 +32,18 @@ interface Props {
 function Day({ date, today }: { date: Date; today: boolean }) {
   const fast = fastFor(date);
   const cls = LEVEL[fast.level]?.cls ?? NONE;
-  const [open, setOpen] = useState(false);
+  // Ανοιχτό με hover (το διαχειρίζεται το Radix) ή «καρφωμένο» με πάτημα, ώσπου να πατηθεί κάτι άλλο. (Το Radix κλείνει
+  // το tooltip στο πάτημα του κουμπιού: χωρίς το «καρφωμένο» θα άνοιγε και θα έκλεινε αμέσως.)
+  const [hover, setHover] = useState(false);
+  const [pinned, setPinned] = useState(false);
   return (
-    <Tooltip open={open} onOpenChange={setOpen}>
+    <Tooltip open={hover || pinned} onOpenChange={setHover}>
       <TooltipTrigger asChild>
         <button
           type="button"
           aria-label={`${formatLong(date)}: ${fast.label}`}
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => setPinned((p) => !p)}
+          onBlur={() => setPinned(false)}
           className={cn(
             'flex aspect-square w-full cursor-default items-center justify-center rounded-lg text-sm font-medium',
             FOCUS,

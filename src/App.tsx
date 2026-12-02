@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Block, ServiceId } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
@@ -445,6 +446,7 @@ export default function App() {
     const el = scroller.current;
     if (!el) return;
     const speed = SCROLL_SPEED[settings.scrollSpeed] * Math.min(1.5, Math.max(0.85, settings.fontScale));
+    // Δική της θέση, με κλάσματα του pixel (η σελίδα στρογγυλεύει στο ακέραιο και τα μικρά βήματα θα χάνονταν).
     let pos = el.scrollTop;
     let last = performance.now();
     let id = 0;
@@ -456,18 +458,28 @@ export default function App() {
     };
     document.addEventListener('pointerover', over, { passive: true });
     const tick = (now: number) => {
-      if (!hovering) pos += (speed * Math.min(100, now - last)) / 1000;
+      const dt = Math.min(100, now - last);
       last = now;
       const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
       if (footer && footer.getBoundingClientRect().top < el.getBoundingClientRect().bottom) return setAutoScroll(false);
-      if (lenis.current) lenis.current.scrollTo(pos, { immediate: true, force: true });
-      else el.scrollTop = pos;
+      // Αν τη σελίδα τη μετακίνησε κάτι άλλο (π.χ. άλμα του «Πού είμαστε;»), συνεχίζει από εκεί. Όσο γίνεται ομαλό
+      // άλμα, περιμένει να τελειώσει.
+      const l = lenis.current;
+      const actual = l ? l.animatedScroll : el.scrollTop;
+      if (l && l.isScrolling === 'smooth') pos = actual;
+      else {
+        if (Math.abs(actual - pos) > 3) pos = actual;
+        if (!hovering) pos += (speed * dt) / 1000;
+        if (l) l.scrollTo(pos, { immediate: true, force: true });
+        else el.scrollTop = pos;
+      }
       id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick);
-    // (Το κουμπί της και το πάτημα σε tooltip δεν τη σταματούν: το tooltip ανοίγει και κυλά μαζί με το κείμενο.)
+    // (Τα πλωτά κουμπιά και το πάτημα σε tooltip δεν τη σταματούν: το tooltip ανοίγει και κυλά μαζί με το κείμενο.
+    // Τη σταματούν μόνο όπου έχει νόημα: η παύση, η επιστροφή στην αρχή, ένας διάλογος.)
     const stop = (e: Event) => {
-      if ((e.target as Element | null)?.closest?.(`[data-autoscroll], ${TIP_TRIGGER}`)) return;
+      if ((e.target as Element | null)?.closest?.(`[data-floating], ${TIP_TRIGGER}`)) return;
       setAutoScroll(false);
     };
     const opts = { passive: true, capture: true } as const;
@@ -686,9 +698,12 @@ export default function App() {
         </main>
 
 
-        {/* Ρυθμίσεις στην ανάγνωση: πλωτό κουμπί κάτω δεξιά, μόλις η σταθερή μπάρα κολλήσει πάνω. */}
+        {/* Ρυθμίσεις στην ανάγνωση: πλωτό κουμπί κάτω δεξιά, μόλις η σταθερή μπάρα κολλήσει πάνω. Έξω από την περιοχή
+            κύλισης (portal): αλλιώς κάθε κίνηση της σελίδας, και η αυτόματη κύλιση, κλείνει τα tooltip τους. */}
+        {createPortal(
         <div
           ref={floating}
+          data-floating
           aria-hidden={!showFloatingSettings}
           className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
@@ -765,7 +780,10 @@ export default function App() {
               </IconButton>
               {/* Τέρμα δεξιά, στη γωνία, όπως συνηθίζεται για την επιστροφή στην αρχή. */}
               <IconButton
-                onClick={() => scrollPageTo(0, true)}
+                onClick={() => {
+                  setAutoScroll(false);
+                  scrollPageTo(0, true);
+                }}
                 aria-label="Επιστροφή στην αρχή"
                 tabIndex={showFloatingSettings ? 0 : -1}
                 className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
@@ -774,7 +792,9 @@ export default function App() {
               </IconButton>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
+        )}
 
         {toast && (
           <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">
