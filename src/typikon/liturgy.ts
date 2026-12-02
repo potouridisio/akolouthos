@@ -1,4 +1,4 @@
-﻿import type { Block, Section, Service } from '../data/types';
+import type { Block, Section, Service } from '../data/types';
 import { r, t, v } from '../data/build';
 import { EKPH, ekteni, greatLitany, smallLitany } from '../data/horologion';
 import {
