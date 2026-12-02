@@ -5,10 +5,10 @@ import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Modal } from './Modal';
-import { Button, Card, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconChurch } from './kit';
+import { Button, Card, Check, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconChurch } from './kit';
 import { formatLong } from '../calendar';
-import type { EpiskoposTitle, Settings as S, Theme } from '../hooks/useSettings';
-import { episkoposText } from '../hooks/useSettings';
+import type { EpiskoposTitle, Ethnos, Settings as S, Theme } from '../hooks/useSettings';
+import { episkoposText, stratosText } from '../hooks/useSettings';
 
 /** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
 const TAB =
@@ -120,6 +120,30 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
           </FieldLabel>
         </div>
         <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
+      </Card>
+
+      <Card title="Έθνος (στις δεήσεις)" className="">
+        <FieldLabel label="Μορφή">
+          <Choice<Ethnos>
+            value={settings.ethnos}
+            onChange={(ethnos) => update({ ethnos })}
+            options={[
+              { value: 'short', label: 'Σύντομη (όπως στο Ιερατικό)' },
+              { value: 'army', label: 'Με τον στρατό' },
+              { value: 'security', label: 'Με τον στρατό και τα σώματα ασφαλείας' },
+            ]}
+          />
+        </FieldLabel>
+        <Hint>Θα ακούγεται: «…πάσης αρχής και εξουσίας εν αυτώ{stratosText(settings)}, του Κυρίου δεηθώμεν.»</Hint>
+      </Card>
+
+      <Card title="Όρθρος" className="">
+        <Check
+          label="Βασιλικοί ψαλμοί (19, 20)"
+          hint="Στην αρχή του Όρθρου. Συχνά παραλείπονται στις ενορίες."
+          checked={settings.royalPsalms}
+          onChange={(royalPsalms) => update({ royalPsalms })}
+        />
       </Card>
       </Tabs.Content>
 

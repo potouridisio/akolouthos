@@ -3,6 +3,8 @@ import type { Church } from '../data/types';
 
 export type EpiskoposTitle = 'Αρχιεπισκόπου' | 'Μητροπολίτου' | 'Επισκόπου';
 export type Theme = 'auto' | 'light' | 'dark';
+/** Η δέηση για το έθνος: σύντομη (όπως στο Ιερατικό), με τον στρατό, ή και με τα σώματα ασφαλείας (τοπική πρακτική). */
+export type Ethnos = 'short' | 'army' | 'security';
 
 export interface Settings {
   /** «YYYY-MM-DDTHH:mm» για δοκιμή (μόνο από τη διεύθυνση «?t=…» ή τα τεστ). Null = πραγματική ώρα. */
@@ -10,6 +12,9 @@ export interface Settings {
   fontScale: number;
   episkoposTitle: EpiskoposTitle;
   episkoposName: string;
+  ethnos: Ethnos;
+  /** Οι Βασιλικοί ψαλμοί (19, 20) στην αρχή του Όρθρου: συχνά παραλείπονται στις ενορίες, γι' αυτό κρυφοί αρχικά. */
+  royalPsalms: boolean;
   /** Λειτουργία ελέγχου (διορθώσεις κειμένων): μόνο από τη διεύθυνση «?check=1». */
   checkMode: boolean;
   theme: Theme;
@@ -25,6 +30,8 @@ export const DEFAULT_SETTINGS: Settings = {
   fontScale: 1,
   episkoposTitle: 'Μητροπολίτου',
   episkoposName: '',
+  ethnos: 'short',
+  royalPsalms: false,
   checkMode: false,
   theme: 'auto',
   church: null,
@@ -90,6 +97,13 @@ export function useSettings(): [Settings, (patch: Partial<Settings>) => void] {
 }
 
 /** Κείμενο που μπαίνει στη θέση του {EPISKOPOS}. */
+/** Η προσθήκη στη δέηση για το έθνος, μετά το «…εν αυτώ». */
+export function stratosText(s: Settings): string {
+  if (s.ethnos === 'short') return '';
+  const army = ', και του κατά ξηράν, θάλασσαν και αέρα φιλοχρίστου ημών στρατού';
+  return s.ethnos === 'security' ? `${army} και των σωμάτων ασφαλείας` : army;
+}
+
 export function episkoposText(s: Settings): string {
   const name = s.episkoposName.trim() || '(του δείνος)';
   return `${s.episkoposTitle} ημών ${name}`;

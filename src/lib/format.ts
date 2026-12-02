@@ -5,8 +5,9 @@ export function refText(r: Ref): string {
 }
 
 /** Αντικατάσταση του {EPISKOPOS} με το όνομα από τις ρυθμίσεις. */
-export function substitute(text: string, episkopos: string): string {
-  return text.split('{EPISKOPOS}').join(episkopos);
+/** Τα μέρη των δεήσεων που ορίζει ο χρήστης: ο επίσκοπος και (στη δέηση για το έθνος) η προσθήκη για τον στρατό. */
+export function substitute(text: string, episkopos: string, stratos = ''): string {
+  return text.split('{EPISKOPOS}').join(episkopos).split('{STRATOS}').join(stratos);
 }
 
 /** Οι πρώτες λέξεις ενός κειμένου (για τη Λειτουργία ελέγχου). */

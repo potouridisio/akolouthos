@@ -3,7 +3,7 @@ import type { Block, ServiceId } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
 import { parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
-import { useSettings, episkoposText } from './hooks/useSettings';
+import { useSettings, episkoposText, stratosText } from './hooks/useSettings';
 import { useNow } from './hooks/useNow';
 import { useNearestChurch } from './hooks/useNearestChurch';
 import { isOrthodoxChurch } from './lib/overpass';
@@ -151,10 +151,15 @@ export default function App() {
   });
 
   const minuteKey = Math.floor(now.getTime() / 60_000);
-  const { ctx, service } = useMemo(
+  const { ctx, service: built } = useMemo(
     () => composeAt(serviceId, now, { church: settings.church }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [serviceId, minuteKey, route?.date.getTime(), settings.church],
+  );
+  // Οι Βασιλικοί ψαλμοί μόνο αν τους έχει επιλέξει ο χρήστης (στην εφαρμογή και στο PDF).
+  const service = useMemo(
+    () => (settings.royalPsalms ? built : { ...built, sections: built.sections.filter((s) => s.id !== 'vasilikoi') }),
+    [built, settings.royalPsalms],
   );
   // Η κεφαλίδα δείχνει πάντα την ημέρα τέλεσης (σήμερα ή την επιλεγμένη), όχι τη λειτουργική ημέρα της ακολουθίας:
   // ο Εσπερινός ανήκει στην επόμενη ημέρα, αλλά η κεφαλίδα μένει στη σημερινή (η μπάρα ανάγνωσης δείχνει της ακολουθίας).
@@ -165,13 +170,14 @@ export default function App() {
     [heroDate.getTime(), settings.church],
   );
   const episkopos = episkoposText(settings);
+  const stratos = stratosText(settings);
   // PDF της επιλεγμένης ακολουθίας, φτιαγμένο από την εφαρμογή (το pdfmake φορτώνεται μόνο τότε).
   const [pdfBusy, setPdfBusy] = useState(false);
   const downloadPdf = async () => {
     setPdfBusy(true);
     try {
       const { downloadServicePdf } = await import('./lib/pdf');
-      await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, episkopos });
+      await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, episkopos, stratos });
     } catch {
       showToast('Δεν ήταν δυνατή η δημιουργία του PDF');
     } finally {
@@ -429,7 +435,7 @@ export default function App() {
     const isHere = here === blockCode;
     const tip = b.tip ? <TipLine tip={b.tip} /> : null;
     if (b.kind === 'var') {
-      const text = b.text ? substitute(b.text, episkopos) : undefined;
+      const text = b.text ? substitute(b.text, episkopos, stratos) : undefined;
       return (
         <li key={bi}>
         {tip}
@@ -448,7 +454,7 @@ export default function App() {
         </li>
       );
     }
-    const text = substitute(b.text, episkopos);
+    const text = substitute(b.text, episkopos, stratos);
     return (
       <li key={bi} data-book={service.fixedBook}>
         {tip}
