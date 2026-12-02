@@ -1,6 +1,6 @@
 // Θεοτοκία των απολυτικίων ανά ήχο και ημέρα (Οκτώηχος, «Θεοτοκία εις έκαστον ήχον») → src/data/imported/theotokia.json
 // Κλειδί ημέρας: η λειτουργική ημέρα (1 = Δευτέρα: «Τη Κυριακή εσπέρας και τη Δευτέρα πρωί» … 6 = Σάββατο).
-// theosKyrios: μετά τα απολυτίκια στον Εσπερινό και στο «Θεός Κύριος»· endOrthros: στο τέλος του Όρθρου.
+// theosKyrios: μετά τα απολυτίκια στον Εσπερινό και στο «Θεός Κύριος». EndOrthros: στο τέλος του Όρθρου.
 import { writeFileSync } from 'node:fs';
 import { parsePage } from './parse-azbyka.mjs';
 import { toMonotonic } from './monotonic.mjs';

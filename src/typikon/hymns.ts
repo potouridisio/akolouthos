@@ -165,7 +165,7 @@ export function theotokionPick(ctx: DayContext, picks: HymnPick[], end = false):
   const last = picks[picks.length - 1];
   const tone = ctx.isSunday && ctx.tone && !hasSaint ? ctx.tone : asTone(last?.hymn.tone ?? ctx.tone ?? 1);
   const label = ctx.isSunday && !hasSaint ? 'Θεοτοκίο αναστάσιμο' : 'Θεοτοκίο';
-  // Καθημερινή: το θεοτοκίο της ημέρας από την Οκτώηχο («Θεοτοκία εις έκαστον ήχον»)· στο τέλος του
+  // Καθημερινή: το θεοτοκίο της ημέρας από την Οκτώηχο («Θεοτοκία εις έκαστον ήχον»). Στο τέλος του
   // Όρθρου το δικό του. Κυριακή: το αναστάσιμο.
   const daily = !ctx.isSunday ? THEOTOKIA.tones[String(tone)]?.[String(ctx.weekday)] : undefined;
   const dailyText = daily ? (end ? daily.endOrthros : daily.theosKyrios) ?? daily.theosKyrios : undefined;

@@ -270,7 +270,7 @@ export function Logo({ className = 'size-6' }: { className?: string }) {
  * (όπου τα tooltip του Radix δεν ανοίγουν), κλείνει με πάτημα αλλού. Ανοίγει από κάτω (για τη σταθερή μπάρα).
  */
 /**
- * Θέση των δικών μας tooltip, όπως του shadcn: από πάνω και στο κέντρο του στοιχείου· από κάτω μόνο όταν δε χωρούν πάνω,
+ * Θέση των δικών μας tooltip, όπως του shadcn: από πάνω και στο κέντρο του στοιχείου. Από κάτω μόνο όταν δε χωρούν πάνω,
  * και μετακινημένα μόνο όσο χρειάζεται για να μένουν μέσα στην οθόνη (περιθώριο 8px). left: ως προς το στοιχείο.
  * (Μετρά το πραγματικό μέγεθος του tooltip, που υπάρχει και όσο είναι αόρατο.)
  */
@@ -303,7 +303,7 @@ export function TapTip({
   note,
   className,
 }: {
-  /** Τίτλος του tooltip· χωρίς τίτλο φαίνεται μόνο το κείμενο. */
+  /** Τίτλος του tooltip. Χωρίς τίτλο φαίνεται μόνο το κείμενο. */
   title?: string;
   text: ReactNode;
   children: ReactNode;
@@ -390,7 +390,7 @@ export function TapTip({
           open ? 'visible translate-y-0 scale-100 opacity-100' : `invisible ${TIP_SIDE[pos?.side ?? 'top'].from} scale-95 opacity-0`,
         )}
       >
-        {/* Ο τίτλος μαζί με το κείμενο που περιγράφει· αν φαίνεται μόνο η εξήγηση (note), χωρίς τίτλο. */}
+        {/* Ο τίτλος μαζί με το κείμενο που περιγράφει. Αν φαίνεται μόνο η εξήγηση (note), χωρίς τίτλο. */}
         {!(onlyIfTruncated && full) && (
           <>
             {title && <span className="font-semibold">{title}</span>}

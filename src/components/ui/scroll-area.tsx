@@ -5,7 +5,7 @@ import { ScrollArea as ScrollAreaPrimitive } from "radix-ui"
 /**
  * shadcn/ui ScrollArea με δύο προσθήκες για την εφαρμογή:
  * `viewportRef`/`viewportClassName` (ο κυλιόμενος κόμβος, π.χ. για scrollTo ή max-h)
- * και `orientation` (κάθετη ή οριζόντια κύλιση· `hideScrollbar` για λωρίδες chips).
+ * και `orientation` (κάθετη ή οριζόντια κύλιση, `hideScrollbar` για λωρίδες chips).
  */
 function ScrollArea({
   className,

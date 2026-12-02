@@ -25,7 +25,7 @@ const BY_SLUG = Object.fromEntries(Object.entries(SERVICE_SLUGS).map(([id, slug]
 export interface Route {
   /** Λειτουργική ημέρα (μεσάνυχτα, τοπική ώρα). */
   date: Date;
-  /** Η ακολουθία· null για τη σελίδα της ημέρας. */
+  /** Η ακολουθία. Null για τη σελίδα της ημέρας. */
   service: ServiceId | null;
 }
 
@@ -35,7 +35,7 @@ export function isoDate(d: Date): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-/** «/2026-11-09/orthros/» → Route· οτιδήποτε άλλο → null. */
+/** «/2026-11-09/orthros/» → Route. Οτιδήποτε άλλο → null. */
 export function parseRoute(pathname: string): Route | null {
   const m = /^\/(\d{4})-(\d{2})-(\d{2})(?:\/([a-z]+))?\/?$/.exec(pathname);
   if (!m) return null;

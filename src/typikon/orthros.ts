@@ -78,7 +78,7 @@ function heirmos(src: DayTexts | null, n: OdeNumber): string | undefined {
 
 function katavasiaBlock(ctx: DayContext, n: OdeNumber): Block {
   const k = ctx.katavasia;
-  // Του Τριωδίου: «Υγράν διοδεύσας» (Ειρμολόγιο)· των εορτών: οι ειρμοί του κανόνα της εορτής.
+  // Του Τριωδίου: «Υγράν διοδεύσας» (Ειρμολόγιο). Των εορτών: οι ειρμοί του κανόνα της εορτής.
   const text = k.odes[n] ?? (k.id === 'triodion' ? KATAVASIAI_TRIODION.odes[String(n)] : undefined) ?? heirmos(KATAVASIA_SOURCE[k.id]?.() ?? null, n);
   return v(`Καταβασία ${greekNumeral(n)} ωδής · «${k.name}»`, { book: k.book, path: [odeName(n)] }, text);
 }
@@ -261,7 +261,7 @@ export function buildOrthros(ctx: DayContext): Service {
     st.push(v(`Στιχολογία · ${k}`, ref('Ψαλτήριο', k), kathismaText(k), { note: 'Στις ενορίες συχνά παραλείπεται.' }));
     st.push(...smallLitany(i === 0 ? EKPH.kratos : EKPH.agathos));
     const kSrc = sunday ? seasonRef(ctx, 'Όρθρος', `Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`) : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', `Καθίσματα ${greekNumeral(i + 1)}`);
-    // Οκτώηχος (Κυριακή ή απλή καθημερινή)· στις εορτές του Μηναίου/της εορτής· αλλιώς της περιόδου.
+    // Οκτώηχος (Κυριακή ή απλή καθημερινή). Στις εορτές του Μηναίου/της εορτής. Αλλιώς της περιόδου.
     const kSrcFeast = f.main ?? f.afterfeast?.feast ?? f.saint;
     const kOwn = ctx.festal ? (kSrcFeast ? feastTexts(kSrcFeast, ctx) : menaionDay(ctx))?.orthros?.kathismata?.[i] : undefined;
     const kOct =
@@ -312,7 +312,7 @@ export function buildOrthros(ctx: DayContext): Service {
     sections.push({ id: 'evangelio', title: 'Ευλογητάρια · Εωθινό Ευαγγέλιο', blocks: ev });
   } else {
     const feast = f.main ?? (rankValue(f.saint) >= RANK_ORDER.polyeleos ? f.saint : null);
-    // Κινητή εορτή: το Τριώδιο/Πεντηκοστάριο τυπώνει ολόκληρη την ακολουθία· χωρίς προκείμενο και ευαγγέλιο
+    // Κινητή εορτή: το Τριώδιο/Πεντηκοστάριο τυπώνει ολόκληρη την ακολουθία. Χωρίς προκείμενο και ευαγγέλιο
     // στο βιβλίο, η ημέρα δεν έχει (π.χ. Σάββατο του Λαζάρου, Μεσοπεντηκοστή). (Η Μ. Παρασκευή έχει τα δικά της.)
     const movableNoGospel =
       !!feast && /^m-/.test(feast.id) && ctx.offset !== -2 && !feastTexts(feast, ctx)?.orthros?.prokeimenon && !orthrosGospel(ctx);
@@ -377,14 +377,14 @@ export function buildOrthros(ctx: DayContext): Service {
   for (const n of ODES) {
     if (n === 9) {
       if (greatFeast) {
-        // Όπως το Μηναίο: «Η Τιμιωτέρα ου στιχολογείται»· ψάλλεται η θ΄ ωδή της εορτής (τα τροπάριά της ακολουθούν).
+        // Όπως το Μηναίο: «Η Τιμιωτέρα ου στιχολογείται». Ψάλλεται η θ΄ ωδή της εορτής (τα τροπάριά της ακολουθούν).
         canon.push(r('Η Τιμιωτέρα ου στιχολογείται. Ψάλλεται η θ΄ ωδή της εορτής.'));
       } else {
         canon.push(t('Την Θεοτόκον και Μητέρα του Φωτός εν ύμνοις τιμώντες μεγαλύνομεν.', 'I'));
         for (const verse of MEGALYNEI.verses) canon.push(t(verse, 'St'), t(MEGALYNEI.refrain, 'X'));
       }
     }
-    // Μεγάλη Εβδομάδα: ψάλλονται μόνο οι ωδές του Τριωδίου (τριώδια/τετραώδια)· οι άλλες χωρίς κανόνα.
+    // Μεγάλη Εβδομάδα: ψάλλονται μόνο οι ωδές του Τριωδίου (τριώδια/τετραώδια). Οι άλλες χωρίς κανόνα.
     const cb = canonsBlock(ctx, n);
     if (!(ctx.period === 'holyweek' && cb.kind === 'var' && !cb.text)) canon.push(cb);
     if (n === 8) canon.push(t('Αινούμεν, ευλογούμεν και προσκυνούμεν τον Κύριον.', 'X'));
@@ -441,7 +441,7 @@ export function buildOrthros(ctx: DayContext): Service {
     );
   }
   const exSrc = f.main ?? f.afterfeast?.feast ?? f.saint;
-  // Τα εξαποστειλάρια της βάσης· το θεοτοκίο (με την ετικέτα του) χωριστά.
+  // Τα εξαποστειλάρια της βάσης. Το θεοτοκίο (με την ετικέτα του) χωριστά.
   const exAll = (exSrc ? feastTexts(exSrc, ctx) : (seasonDay(ctx) ?? menaionDay(ctx)))?.orthros?.exaposteilaria ?? [];
   const isTheotokion = (h: { label?: string }) => /[Θθ]εοτοκ/.test(h.label ?? '');
   const exMarked = exAll.find(isTheotokion) ?? (exSrc ? seasonDay(ctx)?.orthros?.exaposteilaria?.find(isTheotokion) : undefined);
@@ -455,8 +455,8 @@ export function buildOrthros(ctx: DayContext): Service {
   const dayExTheotokion = !exTheotokion && exOwn.length === 1 && !sunday && !f.main && !f.afterfeast && ctx.weekday >= 1
     ? OCTOECHOS_APPENDIX.exaposteilaria[String(ctx.weekday)]?.theotokion
     : undefined;
-  // Καθημερινή: το εξαποστειλάριο «της όλης εβδομάδος» (Οκτώηχος)· στη Σαρακοστή το Φωταγωγικό του ήχου (εκ γ΄).
-  // Εβδομάδα της Τυρινής: Τετάρτη και Παρασκευή όπως στη Σαρακοστή (Αλληλούια, φωταγωγικό)· τις άλλες ημέρες της Οκτωήχου.
+  // Καθημερινή: το εξαποστειλάριο «της όλης εβδομάδος» (Οκτώηχος). Στη Σαρακοστή το Φωταγωγικό του ήχου (εκ γ΄).
+  // Εβδομάδα της Τυρινής: Τετάρτη και Παρασκευή όπως στη Σαρακοστή (Αλληλούια, φωταγωγικό). Τις άλλες ημέρες της Οκτωήχου.
   const cheesefare = ctx.period === 'triodion' && !sunday && ctx.offset >= -55 && ctx.offset <= -50;
   const cheesefareFast = ctx.offset === -53 || ctx.offset === -51;
   const weekdayEx =
@@ -481,7 +481,7 @@ export function buildOrthros(ctx: DayContext): Service {
     );
   }
   const eoTheotokion = sunday && ctx.eothinon && !f.saint && !f.afterfeast ? importedEothinon(ctx.eothinon)?.exaposteilarionTheotokion : undefined;
-  // Σαρακοστή: το Φωταγωγικό ψάλλεται εκ γ΄ (και ως «Δόξα… Και νυν…»)· χωριστό θεοτοκίο μόνο αν το δίνει το βιβλίο.
+  // Σαρακοστή: το Φωταγωγικό ψάλλεται εκ γ΄ (και ως «Δόξα… Και νυν…»). Χωριστό θεοτοκίο μόνο αν το δίνει το βιβλίο.
   const feastExNoTheotokion = !exTheotokion && !eoTheotokion && !weekdayEx?.theotokion && !dayExTheotokion && !!(f.main || f.afterfeast) && exOwn.length > 0;
   if ((lentPhotagogikon && !exTheotokion) || feastExNoTheotokion) {
     sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
@@ -597,7 +597,7 @@ export function buildOrthros(ctx: DayContext): Service {
         label: ctx.period === 'ordinary' || triodionWithOctoechos(ctx) ? 'της Οκτωήχου' : 'της περιόδου',
         count: 3,
         ref: seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', 'Απόστιχα'),
-        // Οκτώηχος· αλλιώς της περιόδου· αλλιώς «τα κατά τον τυχόντα ήχον» (Οκτώηχος του ήχου της εβδομάδας).
+        // Οκτώηχος. Αλλιώς της περιόδου. Αλλιώς «τα κατά τον τυχόντα ήχον» (Οκτώηχος του ήχου της εβδομάδας).
         texts:
           wo?.orthros.aposticha.slice(0, 3).map((h) => h.text) ??
           apostichaTexts(seasonDay(ctx)?.orthros?.aposticha) ??

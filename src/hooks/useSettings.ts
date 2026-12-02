@@ -5,7 +5,7 @@ export type EpiskoposTitle = 'Αρχιεπισκόπου' | 'Μητροπολί�
 export type Theme = 'auto' | 'light' | 'dark';
 
 export interface Settings {
-  /** «YYYY-MM-DDTHH:mm» για δοκιμή (μόνο από τη διεύθυνση «?t=…» ή τα τεστ)· null = πραγματική ώρα. */
+  /** «YYYY-MM-DDTHH:mm» για δοκιμή (μόνο από τη διεύθυνση «?t=…» ή τα τεστ). Null = πραγματική ώρα. */
   testDateTime: string | null;
   fontScale: number;
   episkoposTitle: EpiskoposTitle;

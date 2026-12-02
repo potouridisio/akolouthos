@@ -122,7 +122,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   // Χωρίς δικά τους: των Κυριακών κατά τον ήχο, ή της καθημερινής (Ασωμάτων, Προδρόμου κ.λπ.).
   const toneVerses = lect.source === 'day' ? (ctx.isSunday ? sundayToneVerses(ctx.tone) : weekdayVerses(ctx.weekday)) : undefined;
   // Απλή Κυριακή της κοινής περιόδου: του ήχου της εβδομάδας (το βιβλίο τυπώνει για έναν «υποθετικό» ήχο).
-  // (Οι Κυριακές προ/μετά της Υψώσεως ακολουθούν κι αυτές τον ήχο· δικά τους έχουν Χριστούγεννα, Φώτα, Προπάτορες, Πατέρες.)
+  // (Οι Κυριακές προ/μετά της Υψώσεως ακολουθούν κι αυτές τον ήχο, δικά τους έχουν Χριστούγεννα, Φώτα, Προπάτορες, Πατέρες.)
   const sk = cycleKeys(ctx.date).apostle[0]!;
   const toneFirst = ctx.isSunday && lect.source === 'day' && ctx.period === 'ordinary' && (!sk.startsWith('S:') || /cross/.test(sk));
   const bookPk = toneFirst ? (toneVerses?.prokeimenon ?? lect.apostle?.prokeimenon) : (lect.apostle?.prokeimenon ?? toneVerses?.prokeimenon);

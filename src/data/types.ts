@@ -55,7 +55,7 @@ export interface VariableBlock {
   ref: Ref;
   /** Ήχος, όπου έχει νόημα (π.χ. «Ήχος δ΄»). */
   tone?: string;
-  /** Το κείμενο, αν υπάρχει στη βάση· αλλιώς φαίνεται μόνο η παραπομπή. */
+  /** Το κείμενο, αν υπάρχει στη βάση. Αλλιώς φαίνεται μόνο η παραπομπή. */
   text?: string;
   role?: Role;
   /** Μικρή σημείωση (π.χ. «αν υπάρχει»). */
@@ -87,7 +87,7 @@ export interface Service {
   notes: string[];
 }
 
-/** Ύμνος με ήχο· το κείμενο λείπει όταν δεν είναι βέβαιο. */
+/** Ύμνος με ήχο. Το κείμενο λείπει όταν δεν είναι βέβαιο. */
 export interface Hymn {
   tone?: number;
   text?: string;
@@ -148,7 +148,7 @@ export interface Feast {
   genitive: string;
   rank: FeastRank;
   category: SaintCategory;
-  /** Λέξεις-κλειδιά (ρίζες) για αναγνώριση ναού· κάθε στοιχείο: όλες οι ρίζες πρέπει να υπάρχουν. */
+  /** Λέξεις-κλειδιά (ρίζες) για αναγνώριση ναού. Κάθε στοιχείο: όλες οι ρίζες πρέπει να υπάρχουν. */
   keywords?: string[][];
   apolytikion?: Hymn;
   kontakion?: Hymn;

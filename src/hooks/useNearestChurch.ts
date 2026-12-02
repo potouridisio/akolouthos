@@ -4,7 +4,7 @@ import { fetchNearestChurches } from '../lib/overpass';
 
 /**
  * Αυτόματος ναός: όσο είναι ενεργό, σε κάθε άνοιγμα βρίσκει τη θέση και διαλέγει τον κοντινότερο ναό.
- * Την πρώτη φορά ο browser ζητά άδεια τοποθεσίας· αν αρνηθεί κανείς, δεν ξαναρωτά (ο ναός διαλέγεται με το χέρι).
+ * Την πρώτη φορά ο browser ζητά άδεια τοποθεσίας. Αν αρνηθεί κανείς, δεν ξαναρωτά (ο ναός διαλέγεται με το χέρι).
  */
 export function useNearestChurch(enabled: boolean, current: Church | null, onFound: (c: Church) => void): void {
   useEffect(() => {

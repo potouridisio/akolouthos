@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 
 // Αναγνώριση ομιλίας του browser (Web Speech API, ελληνικά). Στο Chrome/Edge/Safari ο ήχος επεξεργάζεται από την
-// υπηρεσία του browser (θέλει σύνδεση)· όπου δεν υπάρχει (π.χ. Firefox), το «Πού είμαστε;» δεν εμφανίζεται.
+// υπηρεσία του browser (θέλει σύνδεση). Όπου δεν υπάρχει (π.χ. Firefox), το «Πού είμαστε;» δεν εμφανίζεται.
 type Recognition = {
   lang: string;
   continuous: boolean;

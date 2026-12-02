@@ -45,7 +45,7 @@ function Group({ title, action, children }: { title: string; action?: ReactNode;
 }
 
 /**
- * Επιλογή ναού: ο επιλεγμένος (με «Αφαίρεση») και οι κοντινοί ναοί· η αναζήτηση είναι η τελευταία γραμμή της λίστας.
+ * Επιλογή ναού: ο επιλεγμένος (με «Αφαίρεση») και οι κοντινοί ναοί. Η αναζήτηση είναι η τελευταία γραμμή της λίστας.
  */
 export function ChurchPicker({ current, onSelect, onClose }: Props) {
   const [nearby, setNearby] = useState<Church[] | null>(null);

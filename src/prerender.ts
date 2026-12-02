@@ -1,5 +1,5 @@
 // Στατικές σελίδες (κατά το build) για τις μηχανές αναζήτησης: μία ανά ημέρα και μία ανά ακολουθία.
-// Παράγει απλό, σημασιολογικό HTML με τα κείμενα· η εφαρμογή το αντικαθιστά μόλις φορτώσει.
+// Παράγει απλό, σημασιολογικό HTML με τα κείμενα. Η εφαρμογή το αντικαθιστά μόλις φορτώσει.
 // Χρήση: vite build --ssr src/prerender.ts → scripts/prerender.mjs
 import type { Block, ServiceId } from './data/types';
 import { ROLE_LABELS } from './data/types';
@@ -115,7 +115,7 @@ export function dayPage(date: Date): Page {
   return { path: routePath(date, null), title, description, body };
 }
 
-// ───────────── Σελίδες «σήμερα» (σταθερή διεύθυνση, περιεχόμενο της ημέρας· ξαναχτίζονται καθημερινά) ─────────────
+// ───────────── Σελίδες «σήμερα» (σταθερή διεύθυνση, περιεχόμενο της ημέρας, ξαναχτίζονται καθημερινά) ─────────────
 
 /** Διεύθυνση της σελίδας «σήμερα» μιας ακολουθίας (π.χ. «/esperinos/») ή της νηστείας («/nisteia/»). */
 export function todayPath(what: ServiceId | 'nisteia'): string {

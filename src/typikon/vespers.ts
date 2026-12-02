@@ -94,7 +94,7 @@ export function kekragarionPlan(ctx: DayContext): StichiraGroup[] {
 
 /**
  * Τριώδιο/Πεντηκοστάριο: όταν το βιβλίο τυπώνει λιγότερα στιχηρά από τις θέσεις (μαζί με τα «δις») και δεν
- * ορίζει ποιο επαναλαμβάνεται, ψάλλονται όσα τυπώνει· όχι κενές θέσεις.
+ * ορίζει ποιο επαναλαμβάνεται, ψάλλονται όσα τυπώνει. Όχι κενές θέσεις.
  */
 function trimToBook(plan: StichiraGroup[]): StichiraGroup[] {
   return plan.map((g) => {
@@ -117,7 +117,7 @@ function kekragarionPlanRaw(ctx: DayContext): StichiraGroup[] {
   const st = src?.vespers?.stichera;
   const season = seasonDay(ctx);
 
-  // Διακαινήσιμος: δεν ψάλλεται Μηναίο· τα στιχηρά όπως τα τυπώνει το Πεντηκοστάριο.
+  // Διακαινήσιμος: δεν ψάλλεται Μηναίο. Τα στιχηρά όπως τα τυπώνει το Πεντηκοστάριο.
   if (isBrightEve(ctx) && season?.vespers?.stichera?.length) {
     const n = Math.min(withRepeats(season.vespers.stichera)!.length, 10);
     return [{ label: 'του Πεντηκοσταρίου', count: n, ref: seasonPlace, texts: fillSlots(season.vespers.stichera, n) }];
@@ -152,7 +152,7 @@ function kekragarionPlanRaw(ctx: DayContext): StichiraGroup[] {
     return [{ label: `της εορτής (απόδοση)`, count: n, ref: seasonPlace, texts: fillSlots(apodosis, n) }];
   }
   const top = Math.max(rankValue(f.main), rankValue(f.saint));
-  // Ο αριθμός των στίχων από το ίδιο το βιβλίο, αν τον ορίζει· αλλιώς κατά την τάξη της εορτής.
+  // Ο αριθμός των στίχων από το ίδιο το βιβλίο, αν τον ορίζει. Αλλιώς κατά την τάξη της εορτής.
   const fromBook = rubricVerses(st?.[0]?.label);
   if (top >= RANK_ORDER.polyeleos || f.main) {
     // Τρία προσόμοια χωρίς αριθμό στίχων στο βιβλίο: «δευτερούντες» σε στίχους ς΄ (οι η΄ δεν γεμίζουν).
@@ -169,7 +169,7 @@ function kekragarionPlanRaw(ctx: DayContext): StichiraGroup[] {
   const seasonLabel =
     ctx.period === 'ordinary' || triodionWithOctoechos(ctx) || cheesefareOcto ? 'της Οκτωήχου' : ctx.period === 'pentecostarion' ? 'του Πεντηκοσταρίου' : 'του Τριωδίου';
   // Η «εορτή» είναι η ίδια η ημέρα του Τριωδίου/Πεντηκοσταρίου (Ψυχοσάββατα, Καθαρά Δευτέρα, Ακάθιστος):
-  // τα δικά της στιχηρά στη δεύτερη τριάδα· στην πρώτη, τα προηγούμενα του βιβλίου (π.χ. «Μαρτυρικά της
+  // τα δικά της στιχηρά στη δεύτερη τριάδα. Στην πρώτη, τα προηγούμενα του βιβλίου (π.χ. «Μαρτυρικά της
   // Οκτωήχου γ΄… και των κεκοιμημένων γ΄») ή, αν το βιβλίο δίνει μόνο τρία, της Οκτωήχου του ήχου.
   if (src === season && season?.vespers?.stichera?.length) {
     const all = withRepeats(season.vespers.stichera)!;
@@ -262,7 +262,7 @@ export function buildVespers(ctx: DayContext): Service {
     t(DOXA, 'X'),
   ];
   const doxSource = f.main ?? afterfeastOf(ctx) ?? f.saint ?? f.movable;
-  // Κείμενα της ημέρας από τη βάση: της εορτής/του Αγίου, αλλιώς του Μηναίου· στο Τριώδιο/Πεντηκοστάριο και της περιόδου.
+  // Κείμενα της ημέρας από τη βάση: της εορτής/του Αγίου, αλλιώς του Μηναίου. Στο Τριώδιο/Πεντηκοστάριο και της περιόδου.
   const dayTexts = doxSource ? feastTexts(doxSource, ctx) : menaionDay(ctx);
   const seasonTexts = seasonDay(ctx);
   const bright = isBrightEve(ctx) && !!seasonTexts?.vespers?.stichera?.length;
@@ -427,7 +427,7 @@ export function buildVespers(ctx: DayContext): Service {
   // 8. Απόστιχα
   const ap: Block[] = [];
   // Μεθέορτα/απόδοση (σταθερής εορτής): τα Απόστιχα (προσόμοια της εορτής), το δοξαστικό και το θεοτοκίο
-  // τα τυπώνει το Μηναίο της ημέρας· η Οκτώηχος δεν ψάλλεται.
+  // τα τυπώνει το Μηναίο της ημέρας. Η Οκτώηχος δεν ψάλλεται.
   const afterDay = !f.main && doxSource && doxSource === afterfeastOf(ctx) && !/^m-/.test(doxSource.id) ? menaionDay(ctx)?.vespers : undefined;
   if (isBrightEve(ctx)) {
     // Διακαινήσιμος: το αναστάσιμο απόστιχο της Οκτωήχου, τα στιχηρά του Πάσχα με τους στίχους τους,

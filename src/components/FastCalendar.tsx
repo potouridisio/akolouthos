@@ -24,7 +24,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Ημερολόγιο νηστείας: ο μήνας με χρώμα ανά ημέρα· με πάτημα σε ημέρα φαίνεται τι ισχύει. Χωράει χωρίς κύλιση. */
+/** Ημερολόγιο νηστείας: ο μήνας με χρώμα ανά ημέρα. Με πάτημα σε ημέρα φαίνεται τι ισχύει. Χωράει χωρίς κύλιση. */
 export function FastCalendar({ now, onClose }: Props) {
   const today = startOfDay(now);
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));

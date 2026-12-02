@@ -83,7 +83,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
       return (
         // Τίτλος (όχι κείμενο που λέγεται): δεν παίρνει το «είμαι εδώ».
         <>
-        {/* Υπότιτλος: 32px από το προηγούμενο κείμενο (8 του κομματιού + 24), 16 από τον τίτλο της ενότητας· 16 ώς το κείμενο. */}
+        {/* Υπότιτλος: 32px από το προηγούμενο κείμενο (8 του κομματιού + 24), 16 από τον τίτλο της ενότητας. 16 ώς το κείμενο. */}
         <p data-part="rubric" data-code={code} className={`mb-2 ${first ? 'mt-2' : 'mt-6'} leading-6 ${SUBHEADING}`}>
 
           {checkMode && <CodeTag code={code} />}
@@ -107,7 +107,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
   const sp = block.role ? SPEAKER[block.role] : null;
   return (
     <div data-part="piece" data-code={code} onClick={onTap} className={`-mx-2 flex gap-4 rounded-lg px-2 py-2 ${MOTION} ${here ? HERE : ''}`}>
-      {/* Σε συνέχεια του ίδιου ομιλητή το σήμα εννοείται· φαίνεται όταν η γραμμή είναι τονισμένη («είμαι εδώ»). */}
+      {/* Σε συνέχεια του ίδιου ομιλητή το σήμα εννοείται. Φαίνεται όταν η γραμμή είναι τονισμένη («είμαι εδώ»). */}
       {block.role && sp ? <RoleBadge role={block.role} faded={continued && !here} /> : <span className="w-6 flex-none" aria-hidden="true" />}
       {/* text-wrap: pretty: χωρίς μοναχικές λέξεις στην τελευταία γραμμή. */}
       <p className="m-0 min-w-0 flex-1 text-pretty">

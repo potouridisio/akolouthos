@@ -54,7 +54,7 @@ export function serviceForTime(now: Date): ServiceId {
 
 /**
  * Λειτουργική ημέρα της ακολουθίας. Ο Εσπερινός και το Απόδειπνο ανήκουν
- * στην ΕΠΟΜΕΝΗ ημέρα· μετά τα μεσάνυχτα (πριν τις 04:00) η «επόμενη» είναι ήδη η σημερινή.
+ * στην ΕΠΟΜΕΝΗ ημέρα. Μετά τα μεσάνυχτα (πριν τις 04:00) η «επόμενη» είναι ήδη η σημερινή.
  */
 export function liturgicalDate(service: ServiceId, now: Date): Date {
   const day = startOfDay(now);

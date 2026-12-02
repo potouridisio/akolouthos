@@ -146,7 +146,7 @@ export default function App() {
   const scroller = useRef<HTMLDivElement>(null);
   /** Η ενότητα του τελευταίου άλματος (chip/βέλη): ενεργή ώσπου να κυλήσει κανείς μόνος του. */
   const jumpLock = useRef<string | null>(null);
-  // Ομαλή κύλιση (Lenis) στον τροχό και στα άλματα· στο κινητό μένει η φυσική κύλιση της αφής.
+  // Ομαλή κύλιση (Lenis) στον τροχό και στα άλματα. Στο κινητό μένει η φυσική κύλιση της αφής.
   // Όχι για όσους έχουν ζητήσει λιγότερη κίνηση (και όχι στα τεστ, όπου δεν υπάρχει matchMedia).
   const lenis = useRef<Lenis | null>(null);
   useEffect(() => {
@@ -186,7 +186,7 @@ export default function App() {
   const floating = useRef<HTMLDivElement>(null);
   const [floatOn, setFloatOn] = useState(false);
   const showFloatingSettings = floatOn;
-  // Το βιβλίο στη μπάρα: μόνο το όνομά του («Οκτώηχος», «Ωρολόγιο»)· η πλήρης παραπομπή είναι στο πλαίσιο του μεταβλητού.
+  // Το βιβλίο στη μπάρα: μόνο το όνομά του («Οκτώηχος», «Ωρολόγιο»). Η πλήρης παραπομπή είναι στο πλαίσιο του μεταβλητού.
   const barBook = (nav.book || service.fixedBook).split(' · ')[0] ?? service.fixedBook;
 
   const visible = useMemo(
@@ -281,7 +281,7 @@ export default function App() {
         const start = readingStart.current?.offsetTop ?? 0;
         // Η μπάρα κόλλησε πάνω (αρχή του κειμένου).
         const stuck = top >= start - 1;
-        // Σε μεγάλη οθόνη μικραίνει μαζί με την κύλιση: 0 πριν κολλήσει, 1 μετά από 96px (όσο χάνει σε ύψος· CSS μεταβλητή).
+        // Σε μεγάλη οθόνη μικραίνει μαζί με την κύλιση: 0 πριν κολλήσει, 1 μετά από 96px (όσο χάνει σε ύψος, CSS μεταβλητή).
         bar.current?.style.setProperty('--shrink', String(Math.min(1, Math.max(0, (top - start) / 96))));
         // Πλωτά κουμπιά: όσο η μπάρα είναι κολλημένη και δε φαίνεται το υποσέλιδο (που έχει τις ίδιες ενέργειες).
         const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
@@ -416,7 +416,7 @@ export default function App() {
     <TooltipProvider delayDuration={300}>
     <ScrollArea className="h-dvh" viewportRef={scroller}>
       <div className="flex min-h-dvh flex-col">
-        {/* Η κεφαλίδα σε όλο το πλάτος· τα κείμενα στη στήλη τους. */}
+        {/* Η κεφαλίδα σε όλο το πλάτος. Τα κείμενα στη στήλη τους. */}
         <Header
           service={service}
           ctx={heroCtx}
@@ -441,7 +441,7 @@ export default function App() {
           className="sticky top-0 z-10 px-4 pb-5 pt-3 sm:mb-[calc(6rem*var(--shrink,0))] sm:pb-[calc(4rem-2.75rem*var(--shrink,0))] sm:pt-[calc(4rem-3.25rem*var(--shrink,0))] print:hidden"
         >
           {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω
-              Separator λίγο πέρα από το κείμενο (32px σε κάθε πλευρά· στο κινητό από άκρη σε άκρη), χωρίς σβήσιμο. */}
+              Separator λίγο πέρα από το κείμενο (32px σε κάθε πλευρά, στο κινητό από άκρη σε άκρη), χωρίς σβήσιμο. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-paper sm:-inset-x-24" />
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
             <Separator />
@@ -451,15 +451,15 @@ export default function App() {
           <div className="mb-2 flex h-6 items-center gap-4">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
-              {/* Η μνήμη και το βιβλίο κόβονται με «…»· ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
+              {/* Η μνήμη και το βιβλίο κόβονται με «…». Ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
               <TapTip
                 title="Μνήμη"
-                // Η μνήμη στο tooltip μόνο όταν κόβεται με «…»· η εξήγηση (Εσπερινός/Απόδειπνο) πάντα.
+                // Η μνήμη στο tooltip μόνο όταν κόβεται με «…». Η εξήγηση (Εσπερινός/Απόδειπνο) πάντα.
                 text={ctx.commemorations.join(' · ')}
                 onlyIfTruncated
                 note={
                   // Εσπερινός/Απόδειπνο: ανήκουν στην επόμενη ημέρα. Η εξήγηση όταν η ημέρα τους διαφέρει από την κεφαλίδα
-                  // (σήμερα το απόγευμα)· αλλιώς μόνο πότε τελούνται.
+                  // (σήμερα το απόγευμα). Αλλιώς μόνο πότε τελούνται.
                   service.id === 'vespers' || service.id === 'compline'
                     ? ctx.date.getTime() !== heroDate.getTime()
                       ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι' αυτό η μνήμη διαφέρει από την κεφαλίδα.`
@@ -513,10 +513,10 @@ export default function App() {
           aria-hidden={!showFloatingSettings}
           className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
-          {/* «Πού είμαστε;» τέρμα αριστερά· δεξιά PDF, Ρυθμίσεις και επιστροφή στην αρχή (στο κινητό μόνο εικονίδια). */}
+          {/* «Πού είμαστε;» τέρμα αριστερά. Δεξιά PDF, Ρυθμίσεις και επιστροφή στην αρχή (στο κινητό μόνο εικονίδια). */}
           <div className="mx-auto flex max-w-3xl items-end justify-between gap-2 px-4 pb-4">
             <div className="flex">
-              {/* «Πού είμαστε;» (beta): primary κουμπί· όσο ακούει, το εικονίδιο πάλλεται και ξαναπάτημα σταματά. */}
+              {/* «Πού είμαστε;» (beta): primary κουμπί. Όσο ακούει, το εικονίδιο πάλλεται και ξαναπάτημα σταματά. */}
               {canListen && (
                 <Tooltip>
                 <TooltipTrigger asChild>
@@ -539,7 +539,7 @@ export default function App() {
               )}
             </div>
             <div className="flex gap-2">
-              {/* PDF της ακολουθίας που διαβάζεται· στην προετοιμασία γυρίζει μόνο το εικονίδιο. Στο κινητό μόνο εικονίδιο. */}
+              {/* PDF της ακολουθίας που διαβάζεται. Στην προετοιμασία γυρίζει μόνο το εικονίδιο. Στο κινητό μόνο εικονίδιο. */}
               <Button
                 onClick={() => void downloadPdf()}
                 disabled={pdfBusy}

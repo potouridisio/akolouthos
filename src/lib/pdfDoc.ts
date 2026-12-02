@@ -80,7 +80,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     doc.font(font).fontSize(size).fillColor(color).text(text, x, y, { width, lineGap: gap });
     y += height(text, font, size, width, gap);
   };
-  /** Κείμενο με τη φράση μιας οδηγίας (π.χ. όπου κάνουμε το σταυρό) στο χρώμα της οδηγίας· χωρίς φράση, όπως είναι. */
+  /** Κείμενο με τη φράση μιας οδηγίας (π.χ. όπου κάνουμε το σταυρό) στο χρώμα της οδηγίας. Χωρίς φράση, όπως είναι. */
   const drawMarked = (t: string, x: number, top: number, width: number, font: string, size: number, color: string, mark: RegExp | undefined, markFont: string, gap = GAP) => {
     const m = mark ? new RegExp(mark.source).exec(t) : null;
     const all: [string, string, string][] = m
@@ -181,7 +181,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     const heading = t.length <= 40 && !/[.·;!…]$/.test(t.trim());
     if (heading) {
       ensure(60);
-      // Υπότιτλος (όπως στην εφαρμογή): μικρά κεφαλαία σε petrol, χωρίς γραμμή· κενό από το προηγούμενο κείμενο.
+      // Υπότιτλος (όπως στην εφαρμογή): μικρά κεφαλαία σε petrol, χωρίς γραμμή. Κενό από το προηγούμενο κείμενο.
       y += first ? 4 : 16;
       subtitle(t, PAGE.m, y, W);
       y += subtitleH(t, W) + 6;
@@ -237,7 +237,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     return { h, draw };
   }
 
-  /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο· αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */
+  /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο. Αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */
   const variable = (b: Extract<Block, { kind: 'var' }>) => {
     const pad = 14;
     const iw = W - 2 * pad;

@@ -54,7 +54,7 @@ export function VariableBlock({
       data-book={refText(block.ref)}
       className="my-2 gap-0 rounded-2xl px-4 py-4 shadow-none"
     >
-      {/* Μία σειρά: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά· αν δε χωρά, κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
+      {/* Μία σειρά: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά. Αν δε χωρά, κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
       {/* (Οι στροφές έχουν δικό τους padding 8px: το κενό γύρω τους μένει 16px, όπως πάνω από την ετικέτα.) */}
       <div className={`${lines.length > 0 ? "mb-2" : "mb-4"} flex items-center gap-4 font-sans`}>
         <div className="flex min-w-0 flex-none flex-wrap items-center gap-2">

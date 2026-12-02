@@ -42,7 +42,7 @@ export function useGeolocation(): {
     setError(null);
     let p: GeolocationPosition;
     try {
-      // Πρώτα γρήγορη θέση από δίκτυο/Wi-Fi (αρκεί για ναούς σε ακτίνα χιλιομέτρων)· το GPS μέσα σε κτίριο αργεί.
+      // Πρώτα γρήγορη θέση από δίκτυο/Wi-Fi (αρκεί για ναούς σε ακτίνα χιλιομέτρων). Το GPS μέσα σε κτίριο αργεί.
       p = await getPosition({ enableHighAccuracy: false, timeout: 8_000, maximumAge: 300_000 });
     } catch (e) {
       if ((e as GeolocationPositionError).code === 1) return fail(message(e));

@@ -28,7 +28,7 @@ interface Props {
 
 /** Ένα στοιχείο της ημέρας: εικονίδιο, μικρή ετικέτα και τιμή (κουμπί όταν ανοίγει κάτι). */
 function Fact({ icon: Icon, caption, children, onClick, part }: { icon: ComponentType<{ className?: string }>; caption: string; children: ReactNode; onClick?: () => void; part?: string }) {
-  // Ετικέτα και τιμή· τα κελιά της ίδιας σειράς έχουν ίσο ύψος (το grid τα τεντώνει).
+  // Ετικέτα και τιμή. Τα κελιά της ίδιας σειράς έχουν ίσο ύψος (το grid τα τεντώνει).
   const body = (
     <>
       {/* Το εικονίδιο κεντραρισμένο στη γραμμή της ετικέτας (20px). */}
@@ -83,9 +83,9 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
 
       {/* Η ημέρα και οι ακολουθίες: ζώνη σε όλο το πλάτος, με το περιεχόμενο στη στήλη των κειμένων. */}
       <div className="hero-pattern border-b border-line bg-paper-2">
-      {/* Ίδιο κενό πάνω και κάτω (48px, 64px σε μεγάλη οθόνη)· ανάμεσα στα μέρη πολλαπλάσια του 8. */}
+      {/* Ίδιο κενό πάνω και κάτω (48px, 64px σε μεγάλη οθόνη). Ανάμεσα στα μέρη πολλαπλάσια του 8. */}
       <div className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
-      {/* Επικεφαλίδα: η ημέρα σε μία γραμμή («Τρίτη 1 Δεκεμβρίου»), από κάτω οι μνήμες· δεξιά η επιστροφή στο σήμερα. */}
+      {/* Επικεφαλίδα: η ημέρα σε μία γραμμή («Τρίτη 1 Δεκεμβρίου»), από κάτω οι μνήμες. Δεξιά η επιστροφή στο σήμερα. */}
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl">
@@ -102,7 +102,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
       </div>
 
       {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}
-      {/* Μία κάρτα με τέσσερα κελιά· μία λεπτή γραμμή ανάμεσα, όχι διπλή. Τα γωνιακά κελιά έχουν τη στρογγύλευση της κάρτας,
+      {/* Μία κάρτα με τέσσερα κελιά. Μία λεπτή γραμμή ανάμεσα, όχι διπλή. Τα γωνιακά κελιά έχουν τη στρογγύλευση της κάρτας,
           ώστε ο δακτύλιος εστίασης να μην κόβεται στις γωνίες. */}
       <Card className="mt-6 grid grid-cols-1 gap-0 rounded-2xl border-line py-0 shadow-none *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl sm:*:nth-3:rounded-bl-2xl sm:*:last:rounded-bl-none">
         <Fact icon={IconMusic} caption="Ήχος">

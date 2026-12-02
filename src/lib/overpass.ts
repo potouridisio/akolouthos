@@ -3,7 +3,7 @@ import { matchChurchFeast } from '../typikon/church';
 
 /**
  * Διακομιστές Overpass, με σειρά προτίμησης. Ο κεντρικός overpass-api.de απορρίπτει (406)
- * αιτήματα χωρίς δικό τους User-Agent, που ο browser δεν μπορεί να ορίσει· γι' αυτό πρώτο είναι το mirror.
+ * αιτήματα χωρίς δικό τους User-Agent, που ο browser δεν μπορεί να ορίσει. Γι' αυτό πρώτο είναι το mirror.
  */
 const OVERPASS_ENDPOINTS = [
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
@@ -150,7 +150,7 @@ async function viaNominatim(lat: number, lon: number, radius: number): Promise<C
 }
 
 /** Τελευταία αναζήτηση (για άμεση απάντηση στο ίδιο σημείο): ναοί σπάνια αλλάζουν. */
-// (v2: φίλτρο ορθόδοξων ναών· τα παλιά αποτελέσματα περιείχαν τζαμιά.)
+// (v2: φίλτρο ορθόδοξων ναών, τα παλιά αποτελέσματα περιείχαν τζαμιά.)
 const CACHE_KEY = 'analogion.nearby.v2';
 const CACHE_DAYS = 14;
 const CACHE_METERS = 300;

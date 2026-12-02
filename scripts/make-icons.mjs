@@ -82,12 +82,12 @@ function segDist(x, y, [x1, y1], [x2, y2]) {
   const t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / l));
   return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy));
 }
-/** Ανοιχτόχρωμη η γραμμή του «α» (απόσταση από την καμπύλη ≤ μισό πάχος· στρογγυλά άκρα). */
+/** Ανοιχτόχρωμη η γραμμή του «α» (απόσταση από την καμπύλη ≤ μισό πάχος, στρογγυλά άκρα). */
 function glyph(x, y) {
   for (let i = 1; i < PATH.length; i++) if (segDist(x, y, PATH[i - 1], PATH[i]) <= HALF) return true;
   return false;
 }
-/** `pad` = περιθώριο για maskable· `n` = δείγματα ανά άξονα (εξομάλυνση). */
+/** `pad` = περιθώριο για maskable. `n` = δείγματα ανά άξονα (εξομάλυνση). */
 function draw(pad, rounded, size) {
   const mix = (a, b, t) => a.map((v, i) => Math.round(v * (1 - t) + b[i] * t));
   const n = 4;

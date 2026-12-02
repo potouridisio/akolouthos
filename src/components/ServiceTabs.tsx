@@ -6,7 +6,7 @@ import { ScrollArea } from './ui/scroll-area';
 
 interface Props {
   active: ServiceId;
-  /** Η ακολουθία που τελείται τώρα· null όταν φαίνεται άλλη ημέρα. */
+  /** Η ακολουθία που τελείται τώρα. Null όταν φαίνεται άλλη ημέρα. */
   current: ServiceId | null;
   onSelect: (id: ServiceId) => void;
 }
@@ -69,7 +69,7 @@ interface ChipsProps {
   onJump: (id: string) => void;
 }
 
-/** Λίστα ενοτήτων· χρυσές όσες έχουν μεταβλητά, τονισμένη η τρέχουσα. */
+/** Λίστα ενοτήτων. Χρυσές όσες έχουν μεταβλητά, τονισμένη η τρέχουσα. */
 export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
   const bar = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: true });

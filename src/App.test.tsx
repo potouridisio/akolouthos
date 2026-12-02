@@ -45,7 +45,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
         });
         const text = container.textContent ?? '';
         expect(text).not.toMatch(/undefined|NaN|\bnull\b|\[object/);
-        // Οι Ώρες του Πάσχα (αντί Αποδείπνου) έχουν μία ενότητα· οι άλλες πολλές.
+        // Οι Ώρες του Πάσχα (αντί Αποδείπνου) έχουν μία ενότητα. Οι άλλες πολλές.
         expect(container.querySelectorAll('[data-part="section"]').length).toBeGreaterThan(0);
         expect(container.querySelectorAll('[data-part="piece"]').length).toBeGreaterThan(5);
         for (const v of container.querySelectorAll('[data-part="var"]')) {
