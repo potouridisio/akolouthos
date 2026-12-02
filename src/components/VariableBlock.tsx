@@ -1,7 +1,7 @@
 import { ROLE_LABELS, type VariableBlock as VB } from "../data/types";
 import { refText } from "../lib/format";
 import { CodeTag, RoleTag } from "./Tags";
-import { Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, VAR_BADGE } from "./kit";
+import { Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, TapTip, VAR_BADGE } from "./kit";
 import { WithAbbreviations } from "./Abbrev";
 import { TipLine } from "./TipLine";
 import { Marked } from "./Marked";
@@ -40,24 +40,25 @@ export function VariableBlock({
       onClick={onTap}
       className={`my-4 rounded-2xl px-4 py-4 ring-1 ${MOTION} ${here ? "bg-here ring-brand" : "bg-card ring-gold-line"}`}
     >
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-2 font-sans">
-        {checkMode && <CodeTag code={code} />}
-        <span className={VAR_BADGE}>
-          {block.label}
-        </span>
-        {block.tone && (
-          <span className={NOTE}>
-            {block.tone}
+      {/* Μία σειρά: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά· αν δε χωρά, κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
+      <div className="mb-4 flex items-center gap-4 font-sans">
+        <div className="flex min-w-0 flex-none flex-wrap items-center gap-2">
+          {checkMode && <CodeTag code={code} />}
+          <span className={VAR_BADGE}>
+            {block.label}
           </span>
-        )}
-      </div>
-      <div
-        data-part="var-ref"
-        className="mb-2 mt-2 flex items-start gap-2 text-xs leading-4 text-ink-soft"
-      >
-        {/* Εικονίδιο ίσο με το ύψος γραμμής (16px): στοιχίζεται με την πρώτη γραμμή και όταν η παραπομπή αναδιπλώνεται. */}
-        <IconBook className="size-4 flex-none" />
-        <span className="min-w-0">{refText(block.ref)}</span>
+          {block.tone && (
+            <span className={NOTE}>
+              {block.tone}
+            </span>
+          )}
+        </div>
+        <TapTip title="Βιβλίο" text={refText(block.ref)} align="right" className="ml-auto min-w-0">
+          <span data-part="var-ref" className="flex min-w-0 items-center gap-2 text-xs leading-4 text-ink-soft">
+            <IconBook className="size-4 flex-none" />
+            <span className="min-w-0 truncate">{refText(block.ref)}</span>
+          </span>
+        </TapTip>
       </div>
       {lines.length > 0 ? (
         <div className="space-y-2">
@@ -77,7 +78,7 @@ export function VariableBlock({
                       const head = labelled[1] ?? '';
                       const split = splitDoxaHeading(head);
                       return (
-                        <span className={`mb-2 block ${i > 0 ? "fade-divider-inset mt-6 pt-4" : "mt-1"}`}>
+                        <span className={`mb-2 block ${i > 0 ? "fade-divider-inset mt-4 pt-6" : "mt-1"}`}>
                           {isDoxaHeading(head) && <TipLine tip={DOXA_TIP} className="mb-4 mt-2" />}
                           {split ? (
                             <>
