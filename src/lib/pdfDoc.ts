@@ -241,20 +241,34 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   const variable = (b: Extract<Block, { kind: 'var' }>) => {
     const pad = 14;
     const iw = W - 2 * pad;
-    type Item = { h: number; draw: (top: number) => void };
+    // after: το κενό κάτω από το κομμάτι (δεν μετρά στο τελευταίο της κάρτας: ίδιο κενό πάνω και κάτω).
+    type Item = { h: number; after?: number; draw: (top: number) => void };
     const items: Item[] = [];
-    // Ετικέτα και ήχος.
+    // Μία σειρά, όπως στην εφαρμογή: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά (κομμένο με «…» αν δε χωρά).
     items.push({
       h: 22,
       draw: (top) => {
         const x = PAGE.m + pad;
         const w = badge(b.label, x, top, C.tint, C.brand, 8);
-        if (b.tone) doc.font('Inter').fontSize(8.5).fillColor(C.inkSoft).text(b.tone, x + w + 8, top + 3.2, { lineBreak: false });
+        let used = w;
+        if (b.tone) {
+          doc.font('Inter').fontSize(8.5).fillColor(C.inkSoft).text(b.tone, x + w + 8, top + 3.2, { lineBreak: false });
+          used += 8 + doc.widthOfString(b.tone);
+        }
+        const room = iw - used - 16;
+        let book = [b.ref.book, ...b.ref.path].join(' · ');
+        doc.font('Inter').fontSize(8);
+        if (doc.widthOfString(book) > room) {
+          while (book.length > 1 && doc.widthOfString(`${book}…`) > room) book = book.slice(0, -1);
+          book = `${book.trimEnd()}…`;
+        }
+        doc.fillColor(C.inkSoft).text(book, x + iw - doc.widthOfString(book), top + 3.6, { lineBreak: false });
       },
     });
     const lines = b.text ? sub(b.text).split('\n') : [];
-    const para = (t: string, font = 'Inter', size = BODY, color = C.ink, after = 5) => ({
+    const para = (t: string, font = 'Inter', size = BODY, color = C.ink, after = 5): Item => ({
       h: height(t, font, size, iw) + after,
+      after,
       draw: (top: number) => drawMarked(t, PAGE.m + pad, top, iw, font, size, color, DOXA_MARK, 'Inter-Bold'),
     });
     // Η στροφή: το σήμα του ρόλου αριστερά και το κείμενο μετά από αυτό (όπως τα σταθερά κείμενα). Ίδιος ομιλητής με την
@@ -267,6 +281,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       const w = iw - 28;
       return {
         h: height(t, 'Inter', BODY, w) + 5,
+        after: 5,
         draw: (top: number) => {
           if (mark) roleMark(role!, PAGE.m + pad, top);
           drawMarked(t, x, top, w, 'Inter', BODY, C.ink, DOXA_MARK, 'Inter-Bold');
@@ -317,7 +332,6 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
         ),
       );
     }
-    items.push(para([b.ref.book, ...b.ref.path].join(' · '), 'Inter', 8, C.inkSoft, 0));
     if (b.note) items.push(para(b.note, 'Inter-Italic', 8, C.brand, 0));
 
     y += 4;
@@ -326,7 +340,9 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       // Πόσα κομμάτια χωρούν σε αυτή τη σελίδα (τουλάχιστον ένα, σε καινούργια σελίδα).
       let h = pad;
       let j = i;
-      while (j < items.length && y + h + items[j]!.h + pad <= bottom) h += items[j++]!.h;
+      while (j < items.length && y + h + items[j]!.h - (items[j]!.after ?? 0) + pad <= bottom) h += items[j++]!.h;
+      // Η ετικέτα όχι μόνη της στο τέλος της σελίδας: μαζί με την πρώτη στροφή στην επόμενη.
+      if (i === 0 && j === 1 && items.length > 1 && y > PAGE.m + 1) j = 0;
       if (j === i) {
         if (y > PAGE.m + 1) {
           newPage();
@@ -334,7 +350,8 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
         }
         h += items[j++]!.h;
       }
-      h += pad;
+      // Το κενό του τελευταίου κομματιού δεν μετρά: ίδιο κενό (pad) πάνω και κάτω.
+      h += pad - (items[j - 1]!.after ?? 0);
       doc.save().roundedRect(PAGE.m, y, W, h, 12).fillAndStroke(C.card, C.tintLine).restore();
       let t = y + pad;
       for (let k = i; k < j; k++) {
