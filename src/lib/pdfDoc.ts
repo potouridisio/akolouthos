@@ -175,7 +175,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     if (heading) {
       ensure(60);
       y += 10;
-      fadeLine(PAGE.m + W / 4, y, W / 2);
+      fadeLine(PAGE.m + W / 6, y, (W * 2) / 3);
       y += 12;
       write(t, PAGE.m, 'Manrope', 12, C.brand, W, 2);
       y += 6;
@@ -189,31 +189,33 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     y += h + 10;
   };
 
-  /** Οδηγία για τους πιστούς: σαν γραμμή του διαλόγου (σήμα στη στήλη των ρόλων, κείμενο στη στήλη του κειμένου). */
+  /** Οδηγία για τους πιστούς: μπλοκ στο κέντρο, κείμενο αριστερά, λάμπα δίπλα στην πρώτη γραμμή (όπως στην εφαρμογή). */
   const tipLine = (t: string) => {
     const { h, draw } = tipLayout(t, PAGE.m, W);
-    ensure(h + 16);
-    y += 10;
+    ensure(h + 24);
+    y += 14;
     draw(y);
-    y += h + 6;
+    y += h + 8;
   };
 
   /** Μέτρηση και σχεδίαση μιας οδηγίας (ύψος χωρίς κενά): απαλό σήμα 16×16 με τη λάμπα, κείμενο σε ανοιχτό petrol. */
   function tipLayout(t: string, x0: number, width: number): { h: number; draw: (top: number) => void } {
-    const tx = x0 + 28;
-    const tw = width - 28;
-    const textH = height(t, 'Inter-Bold', 9.5, tw);
-    const h = Math.max(16, textH);
+    // Μπλοκ στο κέντρο, κείμενο στοιχισμένο αριστερά, η λάμπα μόνο δίπλα στην πρώτη γραμμή (όπως στην εφαρμογή).
+    const ICON = 10;
+    const GAP_ICON = 6;
+    doc.font('Inter-Bold').fontSize(9.5);
+    const max = Math.min(width - 40, 320) - ICON - GAP_ICON;
+    const th = height(t, 'Inter-Bold', 9.5, max);
+    // Το πλάτος του μπλοκ: όσο η μεγαλύτερη γραμμή (μία γραμμή: όσο το κείμενο).
+    const one = doc.widthOfString(t);
+    const tw = one <= max ? one + 1 : max;
+    const bw = ICON + GAP_ICON + tw;
+    const bx = x0 + (width - bw) / 2;
     const draw = (top: number) => {
-      // Το σήμα στο κέντρο της πρώτης γραμμής (όπως τα σήματα των ρόλων).
-      doc.font('Inter-Bold').fontSize(9.5);
-      const line = doc.currentLineHeight(true) + GAP;
-      const bt = top + (line - 16) / 2 - 2;
-      doc.save().roundedRect(x0, bt, 16, 16, 4).fill(C.tint).restore();
-      doc.save().translate(x0 + 3, bt + 3).scale(10 / 256).path(LIGHTBULB).fill(C.brandSoft).restore();
-      doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(t, tx, top, { width: tw, lineGap: GAP });
+      doc.save().translate(bx, top + 1).scale(ICON / 256).path(LIGHTBULB).fill(C.brandSoft).restore();
+      doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(t, bx + ICON + GAP_ICON, top, { width: tw, lineGap: GAP });
     };
-    return { h, draw };
+    return { h: th, draw };
   }
 
   /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο· αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */
@@ -253,7 +255,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
             draw: (top) => {
               let t = top;
               if (i > 0) {
-                fadeLine(PAGE.m + W / 4, t + 6, W / 2);
+                fadeLine(PAGE.m + W / 6, t + 6, (W * 2) / 3);
                 t += 14;
               } else t += 2;
               if (tl) {
