@@ -9,6 +9,7 @@ import { buildParaklesis, type ParaklesisKind } from './paraklesis';
 import { inRangeMMDD } from '../calendar';
 import { FEAST_KAI_NYN } from '../data/imported';
 import { applyTips } from './tips';
+import { applyRoles } from './roles';
 
 export * from './context';
 export * from './hymns';
@@ -68,7 +69,7 @@ export interface ServiceOptions extends BuildOptions {
 }
 
 export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOptions = {}): Service {
-  return applyTips(relabelFeastKaiNyn(buildServiceRaw(id, ctx, opts)), ctx);
+  return applyTips(applyRoles(relabelFeastKaiNyn(buildServiceRaw(id, ctx, opts))), ctx);
 }
 
 /** Το «Και νυν» που το βιβλίο ορίζει «Της εορτής» δεν είναι θεοτοκίο: διορθώνεται η ετικέτα. */

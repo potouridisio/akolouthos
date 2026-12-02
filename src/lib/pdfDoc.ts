@@ -246,8 +246,16 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     items.push({
       h: 22,
       draw: (top) => {
-        const w = badge(b.label, PAGE.m + pad, top, C.tint, C.brand, 8);
-        if (b.tone) doc.font('Inter').fontSize(8.5).fillColor(C.inkSoft).text(b.tone, PAGE.m + pad + w + 8, top + 3.2, { lineBreak: false });
+        // Ποιος το λέει (όπως στα σταθερά κείμενα): το σήμα μπροστά από την ετικέτα.
+        let x = PAGE.m + pad;
+        if (b.role) {
+          const r = ROLE[b.role];
+          doc.save().roundedRect(x, top, 16, 16, 4).fill(r.fill).restore();
+          doc.font('Inter-Bold').fontSize(8.5).fillColor(r.color).text(r.letter, x, top + 3, { width: 16, align: 'center', lineBreak: false });
+          x += 16 + 8;
+        }
+        const w = badge(b.label, x, top, C.tint, C.brand, 8);
+        if (b.tone) doc.font('Inter').fontSize(8.5).fillColor(C.inkSoft).text(b.tone, x + w + 8, top + 3.2, { lineBreak: false });
       },
     });
     const lines = b.text ? sub(b.text).split('\n') : [];

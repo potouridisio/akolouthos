@@ -28,7 +28,7 @@ const SPEAKER: Record<Role, { letter: string; name: string; hint: string; cls: s
 };
 
 /** Σήμα ρόλου με εξήγηση: με hover στον υπολογιστή, με πάτημα στο κινητό (όπου το tooltip δεν ανοίγει μόνο του). */
-function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean }) {
+export function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean }) {
   const sp = SPEAKER[role];
   // Ελαφρύ tooltip (όχι Radix): μια ακολουθία έχει εκατοντάδες σήματα. Hover στον υπολογιστή, πάτημα στο κινητό.
   const [open, setOpen] = useState(false);

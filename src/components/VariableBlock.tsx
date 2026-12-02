@@ -1,10 +1,11 @@
 import type React from "react";
-import { ROLE_LABELS, type VariableBlock as VB } from "../data/types";
+import type { VariableBlock as VB } from "../data/types";
 import { refText } from "../lib/format";
 import { CodeTag, RoleTag } from "./Tags";
 import { Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, TapTip, VAR_BADGE } from "./kit";
 import { WithAbbreviations } from "./Abbrev";
 import { TipLine } from "./TipLine";
+import { RoleBadge } from "./TextBlock";
 import { Marked } from "./Marked";
 import { Card } from "@/components/ui/card";
 import { DOXA_MARK, DOXA_TIP, isDoxaHeading, splitDoxaHeading } from "../typikon/tips";
@@ -40,13 +41,15 @@ export function VariableBlock({
       id={id}
       data-part="var"
       data-book={refText(block.ref)}
-      className="my-2 gap-0 rounded-2xl border-gold-line px-4 py-4 shadow-none"
+      className="my-2 gap-0 rounded-2xl px-4 py-4 shadow-none"
     >
       {/* Μία σειρά: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά· αν δε χωρά, κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
       {/* (Οι στροφές έχουν δικό τους padding 8px: το κενό γύρω τους μένει 16px, όπως πάνω από την ετικέτα.) */}
       <div className={`${lines.length > 0 ? "mb-2" : "mb-4"} flex items-center gap-4 font-sans`}>
         <div className="flex min-w-0 flex-none flex-wrap items-center gap-2">
           {checkMode && <CodeTag code={code} />}
+          {/* Ποιος το λέει (όπως στα σταθερά κείμενα), μπροστά από την ετικέτα. */}
+          {block.role && <RoleBadge role={block.role} />}
           <span className={VAR_BADGE}>
             {block.label}
           </span>
@@ -83,7 +86,6 @@ export function VariableBlock({
                 }
                 className={`-mx-2 rounded-lg px-2 py-2 ${MOTION} ${hereLine === i ? "bg-here" : ""}`}
               >
-                {i === 0 && block.role && <RoleTag label={ROLE_LABELS[block.role]} />}
                 {content}
               </div>
             );
