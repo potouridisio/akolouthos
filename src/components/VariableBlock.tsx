@@ -43,7 +43,8 @@ export function VariableBlock({
       className="my-2 gap-0 rounded-2xl border-gold-line px-4 py-4 shadow-none"
     >
       {/* Μία σειρά: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά· αν δε χωρά, κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
-      <div className="mb-4 flex items-center gap-4 font-sans">
+      {/* (Οι στροφές έχουν δικό τους padding 8px: το κενό γύρω τους μένει 16px, όπως πάνω από την ετικέτα.) */}
+      <div className={`${lines.length > 0 ? "mb-2" : "mb-4"} flex items-center gap-4 font-sans`}>
         <div className="flex min-w-0 flex-none flex-wrap items-center gap-2">
           {checkMode && <CodeTag code={code} />}
           <span className={VAR_BADGE}>
@@ -63,7 +64,7 @@ export function VariableBlock({
         </TapTip>
       </div>
       {lines.length > 0 ? (
-        <ol className="m-0 list-none p-0">
+        <ol className="-mb-2 mt-0 list-none p-0">
           {lines.map((l, i) => {
             // «[[ετικέτα]] κείμενο»: κόκκινη επικεφαλίδα του βιβλίου (π.χ. «Ο Ειρμός», «Θεοτοκίον»).
             const labelled = /^\[\[(.+?)\]\]\s*([\s\S]*)$/.exec(l);
@@ -159,7 +160,7 @@ export function VariableBlock({
         )
       )}
       {block.note && (
-        <p className="mb-0 mt-2 text-xs italic text-rubric">{block.note}</p>
+        <p className="mb-0 mt-4 text-xs italic text-rubric">{block.note}</p>
       )}
     </Card>
   );
