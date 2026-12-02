@@ -201,7 +201,7 @@ export function Choice<T extends string>({
  *  · NOTE: δευτερεύον κείμενο (εξηγήσεις, μνήμες στη μπάρα)
  *  · BADGE: μικρή ετικέτα σε πλαίσιο (αρίθμηση, «Απολυτίκιο», «δοκιμή»)
  */
-export const DIALOG_TITLE = 'font-display text-xl font-bold';
+export const DIALOG_TITLE = 'font-display text-lg font-semibold';
 export const HEADING = 'font-display text-lg font-bold';
 /** Υπότιτλος μέσα στο κείμενο μιας ενότητας (π.χ. «Ψαλμός 46»): μικρότερος από τον τίτλο της ενότητας. */
 export const SUBHEADING = 'font-display text-sm font-semibold uppercase tracking-wide text-brand';

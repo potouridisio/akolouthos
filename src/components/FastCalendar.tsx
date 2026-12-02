@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Modal } from './Modal';
-import { FOCUS, HEADING, IconButton, IconChevron, IconChevronLeft } from './kit';
+import { FOCUS, IconButton, IconChevron, IconChevronLeft } from './kit';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { fastFor, formatLong, startOfDay, type FastLevel } from '../calendar';
@@ -87,7 +87,7 @@ export function FastCalendar({ now, onClose }: Props) {
         <IconButton aria-label="Προηγούμενος μήνας" onClick={() => shift(-1)}>
           <IconChevronLeft />
         </IconButton>
-        <p className={HEADING}>
+        <p className="font-display text-base font-semibold">
           {MONTHS[month.getMonth()]} {month.getFullYear()}
         </p>
         <IconButton aria-label="Επόμενος μήνας" onClick={() => shift(1)}>
