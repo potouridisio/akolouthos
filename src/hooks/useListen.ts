@@ -23,7 +23,7 @@ const ctor = (): RecognitionCtor | undefined => {
 export const speechSupported = () => !!ctor();
 
 /** Πόσο ακούει το πολύ, αν δεν βρεθεί νωρίτερα το σημείο. */
-const MAX_MS = 12_000;
+const MAX_MS = 8_000;
 
 /**
  * Ακούει μία φορά (όχι συνεχώς): onText με όλο το κείμενο ως τώρα (true = βρέθηκε, σταματά),

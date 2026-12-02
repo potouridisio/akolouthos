@@ -41,7 +41,8 @@ export interface Match {
  * Σε ισοβαθμία, το πιο κοντινό στη θέση ανάγνωσης (near: δείκτης κομματιού). null αν δεν φτάνει το minScore.
  */
 export function locate(index: PieceIndex, heard: string, near = 0, minScore = 5): Match | null {
-  const t = tokens(heard).slice(-30);
+  // Μόνο τα πιο πρόσφατα λόγια (όχι όλα όσα ακούστηκαν): εκεί είναι η ακολουθία τώρα.
+  const t = tokens(heard).slice(-12);
   if (t.length < 2) return null;
   const hw = new Set(t);
   const hp = new Set(t.slice(1).map((w, i) => `${t[i]} ${w}`));
@@ -52,8 +53,9 @@ export function locate(index: PieceIndex, heard: string, near = 0, minScore = 5)
     for (const p of hp) if (index.pairs[i]!.has(p)) score += 2;
     for (const w of hw) if (index.words[i]!.has(w)) score += 1;
     if (score < minScore) continue;
-    // (Η απόσταση μετρά λίγο: μόνο για να ξεχωρίσει ίδια κείμενα, π.χ. τα πολλά «Κύριε, ελέησον».)
-    const rank = score - Math.abs(i - near) * 0.001;
+    // (Η απόσταση μετρά λίγο: μόνο για να ξεχωρίσει ίδια κείμενα, π.χ. τα πολλά «Κύριε, ελέησον». Η ακολουθία
+    // προχωρά: προτιμάται ό,τι είναι μετά από τη θέση ανάγνωσης, όχι πριν.)
+    const rank = score - (i >= near ? (i - near) * 0.001 : (near - i) * 0.01);
     if (rank > bestRank) {
       bestRank = rank;
       best = { code: index.codes[i]!, score };

@@ -333,11 +333,15 @@ export default function App() {
       scrollToEl(document.querySelector<HTMLElement>(`main [data-code="${m.code}"]`));
       setHere(m.code);
     };
+    // Σταθερό αποτέλεσμα: πηγαίνει όταν δύο διαδοχικές αναγνώσεις (των πιο πρόσφατων λέξεων) δείχνουν το ίδιο σημείο.
+    let last: string | null = null;
     listen.start(
       (text) => {
         const m = locate(index, text, near, 8);
-        if (m) go(m);
-        return !!m;
+        const stable = !!m && m.code === last;
+        last = m?.code ?? null;
+        if (stable && m) go(m);
+        return stable;
       },
       (found, text, error) => {
         if (found) return;
