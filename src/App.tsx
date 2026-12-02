@@ -696,16 +696,19 @@ export default function App() {
                   onClick={whereAreWe}
                   tabIndex={showFloatingSettings ? 0 : -1}
                   aria-pressed={listen.listening}
-                  className={`border-brand bg-brand text-byz-ink shadow-lg hover:bg-rubric hover:text-byz-ink dark:border-brand dark:bg-brand dark:hover:bg-role-d ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+                  aria-label={listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}
+                  // Στο κινητό μόνο το εικονίδιο (40×40, όπως τα άλλα πλωτά): αλλιώς δε χωρούν όλα τα κουμπιά.
+                  className={`border-brand bg-brand text-byz-ink shadow-lg hover:bg-rubric hover:text-byz-ink max-sm:size-10 max-sm:px-0 dark:border-brand dark:bg-brand dark:hover:bg-role-d ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
                 >
                   <IconListen className={listen.listening ? 'animate-pulse' : ''} />
-                  {listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}
-                  <span className="rounded-sm bg-byz-ink/20 px-1 text-xs font-medium leading-4">beta</span>
+                  <span className="max-sm:hidden">{listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}</span>
+                  <span className="rounded-sm bg-byz-ink/20 px-1 text-xs font-medium leading-4 max-sm:hidden">beta</span>
                 </Button>
                 </TooltipTrigger>
                 {/* Τι κάνει (όπως τα tooltip των άλλων κουμπιών). */}
-                <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="max-w-64 px-3 py-2 text-left">
-                  Ακούει για λίγα δευτερόλεπτα τι λέγεται στον ναό και σας πηγαίνει στο σημείο της ακολουθίας.
+                <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="flex max-w-64 flex-col gap-1 px-3 py-2 text-left">
+                  <span className="font-semibold">Πού είμαστε; (beta)</span>
+                  <span className="opacity-80">Ακούει για λίγα δευτερόλεπτα τι λέγεται στον ναό και σας πηγαίνει στο σημείο της ακολουθίας.</span>
                 </TooltipContent>
                 </Tooltip>
               )}
