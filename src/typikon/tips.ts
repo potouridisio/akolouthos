@@ -252,6 +252,7 @@ export const TIP_RULES: TipRule[] = [
     }),
   ),
   ...ALL.map((service): TipRule => ({ service, starts: 'Της Παναγίας, αχράντου', every: true, tip: CROSS })),
+  ...ALL.map((service): TipRule => ({ service, starts: 'Άγιος ο Θεός, Άγιος ισχυρός', every: true, tip: CROSS })),
   ...(['vespers', 'compline'] as const).map(
     (service): TipRule => ({
       service,
