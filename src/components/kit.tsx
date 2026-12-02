@@ -324,6 +324,25 @@ export function TapTip({
     const x = Math.max(8, Math.min(wanted, vw - 8 - width));
     setPos({ left: x - r.left, width: max, arrow: Math.max(8, Math.min(anchor - x - 5, width - 18)) });
   };
+  // Από πριν (όχι στο hover, που θα το έδειχνε για μια στιγμή): αν το κείμενο κόβεται, κάθε φορά που αλλάζει μέγεθος.
+  useLayoutEffect(() => {
+    if (!onlyIfTruncated) return;
+    measureSkip();
+    const el = root.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => measureSkip());
+    ro.observe(el);
+    const t = el.querySelector<HTMLElement>('.truncate');
+    if (t) ro.observe(t);
+    // (Οι γραμματοσειρές αλλάζουν το πλάτος του κειμένου όταν φορτώσουν.)
+    let alive = true;
+    void document.fonts?.ready.then(() => alive && measureSkip());
+    return () => {
+      alive = false;
+      ro.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onlyIfTruncated, text, note]);
   // Στο πάτημα (κινητό): μέτρηση αφού εμφανιστεί.
   useLayoutEffect(() => {
     if (open) place();
