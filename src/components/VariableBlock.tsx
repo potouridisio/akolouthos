@@ -4,7 +4,8 @@ import { CodeTag, RoleTag } from "./Tags";
 import { Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, VAR_BADGE } from "./kit";
 import { WithAbbreviations } from "./Abbrev";
 import { TipLine } from "./TipLine";
-import { DOXA_TIP, isDoxaHeading } from "../typikon/tips";
+import { Marked } from "./Marked";
+import { DOXA_MARK, DOXA_TIP, isDoxaHeading, splitDoxaHeading } from "../typikon/tips";
 
 interface Props {
   block: VB;
@@ -70,14 +71,34 @@ export function VariableBlock({
                 )}
                 {labelled ? (
                   <>
-                    {/* Η γραμμή, μετά (σε «Δόξα…») η οδηγία του σταυρού, μετά ο υπότιτλος. */}
-                    <span className={`mb-2 block ${i > 0 ? "fade-divider-inset mt-6 pt-4" : "mt-1"}`}>
-                      {isDoxaHeading(labelled[1] ?? '') && <TipLine tip={DOXA_TIP} className="mb-4 mt-2" />}
-                      <span className={`block ${SUBHEADING} text-brand`}>
-                        <WithAbbreviations text={labelled[1] ?? ""} />
-                      </span>
-                    </span>
-                    <WithAbbreviations text={labelled[2] ?? ''} />
+                    {/* Η γραμμή, μετά (σε «Δόξα…») η οδηγία του σταυρού, μετά ο υπότιτλος. Στο «Δόξα… Και νυν… Σταυροθεοτοκίο»
+                        το «Δόξα… Και νυν…» λέγεται (κείμενο, με το «Δόξα…» χρωματισμένο) και μόνο το «Σταυροθεοτοκίο» είναι τίτλος. */}
+                    {(() => {
+                      const head = labelled[1] ?? '';
+                      const split = splitDoxaHeading(head);
+                      return (
+                        <span className={`mb-2 block ${i > 0 ? "fade-divider-inset mt-6 pt-4" : "mt-1"}`}>
+                          {isDoxaHeading(head) && <TipLine tip={DOXA_TIP} className="mb-4 mt-2" />}
+                          {split ? (
+                            <>
+                              <span className="block">
+                                <Marked text={split.said} mark={DOXA_MARK} />
+                              </span>
+                              {split.title && (
+                                <span className={`mt-4 block ${SUBHEADING} text-brand`}>
+                                  <WithAbbreviations text={split.title} />
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span className={`block ${SUBHEADING} text-brand`}>
+                              <WithAbbreviations text={head} />
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })()}
+                    <Marked text={labelled[2] ?? ''} mark={DOXA_MARK} />
                   </>
                 ) : l.startsWith("Στίχ. ") ? (
                   <>
@@ -85,7 +106,7 @@ export function VariableBlock({
                     <WithAbbreviations text={l.slice(6)} />
                   </>
                 ) : (
-                  <WithAbbreviations text={l} />
+                  <Marked text={l} mark={DOXA_MARK} />
                 )}
               </p>
             );

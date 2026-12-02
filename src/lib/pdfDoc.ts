@@ -4,7 +4,7 @@
 // «Manrope» καταχωρίζονται από όποιον το καλεί.
 import type { Block, Role, Service } from '../data/types';
 import { substitute } from './format';
-import { DOXA_TIP, isDoxaHeading } from '../typikon/tips';
+import { DOXA_MARK, DOXA_TIP, isDoxaHeading, splitDoxaHeading } from '../typikon/tips';
 
 export interface ServicePdfInput {
   service: Service;
@@ -80,6 +80,25 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     doc.font(font).fontSize(size).fillColor(color).text(text, x, y, { width, lineGap: gap });
     y += height(text, font, size, width, gap);
   };
+  /** Κείμενο με τη φράση μιας οδηγίας (π.χ. όπου κάνουμε το σταυρό) στο χρώμα της οδηγίας· χωρίς φράση, όπως είναι. */
+  const drawMarked = (t: string, x: number, top: number, width: number, font: string, size: number, color: string, mark: RegExp | undefined, markFont: string, gap = GAP) => {
+    const m = mark ? new RegExp(mark.source).exec(t) : null;
+    const all: [string, string, string][] = m
+      ? [
+          [t.slice(0, m.index), font, color],
+          [m[0], markFont, C.brandSoft],
+          [t.slice(m.index + m[0].length), font, color],
+        ]
+      : [[t, font, color]];
+    const parts = all.filter(([p]) => p);
+    doc.fontSize(size);
+    parts.forEach(([p, f, c], i) => {
+      const o = { width, lineGap: gap, continued: i < parts.length - 1 };
+      doc.font(f).fillColor(c);
+      if (i === 0) doc.text(p, x, top, o);
+      else doc.text(p, o);
+    });
+  };
   /** Ετικέτα σε στρογγυλεμένο πλαίσιο (BADGE): επιστρέφει το πλάτος. */
   const badge = (text: string, x: number, top: number, fill: string, color: string, size = 8) => {
     doc.font('Inter-Bold').fontSize(size);
@@ -144,7 +163,9 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       doc.save().roundedRect(PAGE.m, top, 16, 16, 4).fill(r.fill).restore();
       doc.font('Inter-Bold').fontSize(8.5).fillColor(r.color).text(r.letter, PAGE.m, top + 3, { width: 16, align: 'center', lineBreak: false });
     }
-    write(t, x, 'Inter', BODY, C.ink, w);
+    // Η φράση της οδηγίας (π.χ. όπου κάνουμε το σταυρό) στο χρώμα της οδηγίας, όπως στην εφαρμογή.
+    drawMarked(t, x, y, w, 'Inter', BODY, C.ink, b.tip?.mark, 'Inter-Bold');
+    y += height(t, 'Inter', BODY, w);
     y += 7;
   };
 
@@ -226,7 +247,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     const lines = b.text ? sub(b.text).split('\n') : [];
     const para = (t: string, font = 'Inter', size = BODY, color = C.ink, after = 5) => ({
       h: height(t, font, size, iw) + after,
-      draw: (top: number) => doc.font(font).fontSize(size).fillColor(color).text(t, PAGE.m + pad, top, { width: iw, lineGap: GAP }),
+      draw: (top: number) => drawMarked(t, PAGE.m + pad, top, iw, font, size, color, DOXA_MARK, 'Inter-Bold'),
     });
     if (lines.length) {
       lines.forEach((l, i) => {
@@ -236,8 +257,13 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
           // Υπότιτλος «Δόξα…»: η οδηγία του σταυρού πριν από αυτόν, μετά τη γραμμή (όπως στην εφαρμογή).
           const tl = isDoxaHeading(head) ? tipLayout(DOXA_TIP.text) : null;
           const tipH = tl ? tl.h + 14 : 0;
+          // «Δόξα… Και νυν… Σταυροθεοτοκίο»: το «Δόξα… Και νυν…» λέγεται (κείμενο), μόνο το υπόλοιπο είναι τίτλος.
+          const split = splitDoxaHeading(head);
+          const saidH = split ? height(split.said, 'Inter', BODY, iw) + (split.title ? 8 : 0) : 0;
+          const title = split ? split.title : head;
+          const titleH = title ? height(title, 'Manrope', 11, iw, 2) : 0;
           items.push({
-            h: (i > 0 ? 14 : 2) + tipH + height(head, 'Manrope', 11, iw, 2) + 4,
+            h: (i > 0 ? 14 : 2) + tipH + saidH + titleH + 4,
             draw: (top) => {
               let t = top;
               if (i > 0) {
@@ -248,7 +274,11 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
                 tl.draw(t + 4);
                 t += tipH;
               }
-              doc.font('Manrope').fontSize(11).fillColor(C.brand).text(head, PAGE.m + pad, t, { width: iw, lineGap: 2 });
+              if (split) {
+                drawMarked(split.said, PAGE.m + pad, t, iw, 'Inter', BODY, C.ink, DOXA_MARK, 'Inter-Bold');
+                t += saidH;
+              }
+              if (title) doc.font('Manrope').fontSize(11).fillColor(C.brand).text(title, PAGE.m + pad, t, { width: iw, lineGap: 2 });
             },
           });
           if (labelled[2]) items.push(para(labelled[2]));

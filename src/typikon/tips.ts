@@ -52,9 +52,28 @@ const and = (...s: string[]) => s.join('· ');
 const ALL = ['liturgy', 'vespers', 'orthros', 'compline', 'paraklisi'] as const;
 /** Ο σταυρός (Τριαδικές εκφωνήσεις, «Δόξα Πατρί», «Της Παναγίας»): η ίδια σύντομη οδηγία κάθε φορά. */
 const CROSS: Tip = { text: 'Κάνουμε το σταυρό μας.', source: STAVROS };
+/** Ο σταυρός, με τη φράση όπου γίνεται (χρωματίζεται στο κείμενο). */
+const cross = (mark: RegExp): Tip => ({ ...CROSS, mark });
+
+// Οι φράσεις όπου κάνουμε το σταυρό μας (χρωματίζονται στο κείμενο).
+const M_TRIAD = /του Πατρός και του Υιού και του Αγίου Πνεύματος|τω Πατρί και τω Υιώ και τω Αγίω Πνεύματι/;
+const M_DOXA = /Δόξα Πατρί και Υιώ και Αγίω Πνεύματι/;
+const M_TRISAGION = /Άγιος ο Θεός, Άγιος ισχυρός, Άγιος αθάνατος, ελέησον ημάς/;
+const M_PANAGIA = /Της Παναγίας, αχράντου[^.]*?Μαρίας/;
+const M_START = /Ευλογητός ο Θεός ημών/;
 
 /** Για τους υπότιτλους «Δόξα… Και νυν…» μέσα στα μεταβλητά (π.χ. στα καθίσματα): ο σταυρός, όπως σε κάθε «Δόξα Πατρί». */
 export const DOXA_TIP = CROSS;
+/** Μέσα στα μεταβλητά (υπότιτλοι και κείμενο): η φράση του σταυρού, «Δόξα…» ή «Δόξα Πατρί και Υιώ και Αγίω Πνεύματι». */
+export const DOXA_MARK = /Δόξα Πατρί και Υιώ και Αγίω Πνεύματι|^Δόξα…/;
+/**
+ * Υπότιτλος που αρχίζει με «Δόξα… Και νυν…» (π.χ. «Δόξα… Και νυν… Σταυροθεοτοκίο»): το «Δόξα… Και νυν…» λέγεται
+ * (είναι κείμενο), ο υπόλοιπος είναι τίτλος (το είδος του ύμνου). null αν δεν αρχίζει έτσι.
+ */
+export function splitDoxaHeading(h: string): { said: string; title: string } | null {
+  const m = /^(Δόξα…(?:\s*Και νυν…)?)\s*(.*)$/s.exec(h.trim());
+  return m ? { said: m[1] ?? '', title: (m[2] ?? '').replace(/^·\s*/, '') } : null;
+}
 /** Υπότιτλος που είναι «Δόξα Πατρί» (ολόκληρο ή συντομευμένο «Δόξα…»), όχι «Δόξα σοι…». */
 export const isDoxaHeading = (h: string) => /^Δόξα(…| Πατρί)/.test(h.trim());
 
@@ -67,7 +86,7 @@ export const TIP_RULES: TipRule[] = [
   {
     service: 'liturgy',
     starts: 'Ευλογημένη η Βασιλεία',
-    tip: { text: 'Όρθιοι. Στο «του Πατρός και του Υιού και του Αγίου Πνεύματος» κάνουμε το σταυρό μας.', source: and(ORTHIOI, STAVROS) },
+    tip: { text: 'Όρθιοι. Στο «του Πατρός και του Υιού και του Αγίου Πνεύματος» κάνουμε το σταυρό μας.', source: and(ORTHIOI, STAVROS), mark: M_TRIAD },
   },
   {
     service: 'liturgy',
@@ -85,7 +104,7 @@ export const TIP_RULES: TipRule[] = [
     service: 'liturgy',
     section: 'trisagio',
     starts: 'Άγιος ο Θεός, Άγιος ισχυρός',
-    tip: { text: 'Όρθιοι· κάνουμε το σταυρό μας.', source: and(ORTHIOI, STAVROS) },
+    tip: { text: 'Όρθιοι· κάνουμε το σταυρό μας.', source: and(ORTHIOI, STAVROS), mark: M_TRISAGION },
   },
   {
     service: 'liturgy',
@@ -158,7 +177,7 @@ export const TIP_RULES: TipRule[] = [
   {
     service: 'vespers',
     starts: 'Ευλογητός ο Θεός ημών',
-    tip: { text: 'Όρθιοι ώς το τέλος του Προοιμιακού· στην αρχή κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, STAVROS) },
+    tip: { text: 'Όρθιοι ώς το τέλος του Προοιμιακού· στην αρχή κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, STAVROS), mark: M_START },
   },
   {
     service: 'vespers',
@@ -182,14 +201,14 @@ export const TIP_RULES: TipRule[] = [
   {
     service: 'vespers',
     starts: 'Νυν απολύεις τον δούλόν σου',
-    tip: { text: 'Όρθιοι ώς το τέλος του Εσπερινού· κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, STAVROS) },
+    tip: { text: 'Όρθιοι ώς το τέλος του Εσπερινού· κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, STAVROS), mark: /Νυν απολύεις/ },
   },
 
   // ── Όρθρος: στάση ──
   {
     service: 'orthros',
     starts: 'Ευλογητός ο Θεός ημών',
-    tip: { text: 'Όρθιοι ώς το τέλος του Εξάψαλμου· στην αρχή κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, KOUG_SYMVOLI, STAVROS) },
+    tip: { text: 'Όρθιοι ώς το τέλος του Εξάψαλμου· στην αρχή κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, KOUG_SYMVOLI, STAVROS), mark: M_START },
   },
   {
     service: 'orthros',
@@ -212,7 +231,7 @@ export const TIP_RULES: TipRule[] = [
     service: 'orthros',
     starts: 'Την τιμιωτέραν των Χερουβείμ',
     every: true,
-    tip: { text: 'Όρθιοι· κάνουμε το σταυρό μας, καλύτερα στο «την όντως Θεοτόκον».', source: and(ORTHIOI_AKOL, KOUG_SYMVOLI, STAVROS) },
+    tip: { text: 'Όρθιοι· κάνουμε το σταυρό μας, καλύτερα στο «την όντως Θεοτόκον».', source: and(ORTHIOI_AKOL, KOUG_SYMVOLI, STAVROS), mark: /την όντως Θεοτόκον/ },
   },
   {
     service: 'orthros',
@@ -235,12 +254,12 @@ export const TIP_RULES: TipRule[] = [
 
   // ── Εσπερινός, Όρθρος, Απόδειπνο, Παράκληση (σταυρός: Κουγιουμτζόγλου) ──
   ...(['compline', 'paraklisi'] as const).map(
-    (service): TipRule => ({ service, starts: 'Ευλογητός ο Θεός ημών', tip: { text: 'Στην αρχή της ακολουθίας κάνουμε το σταυρό μας.', source: STAVROS } }),
+    (service): TipRule => ({ service, starts: 'Ευλογητός ο Θεός ημών', tip: { text: 'Στην αρχή της ακολουθίας κάνουμε το σταυρό μας.', source: STAVROS, mark: M_START } }),
   ),
   // Επαναλαμβανόμενα: η ίδια σύντομη οδηγία σε κάθε εμφάνιση (όχι στον Εξάψαλμο, όπου δεν κάνουμε σταυρό).
-  ...ALL.map((service): TipRule => ({ service, re: /^Δόξα Πατρί και Υιώ/, every: true, skip: ['exapsalmos'], tip: CROSS })),
+  ...ALL.map((service): TipRule => ({ service, re: /^Δόξα Πατρί και Υιώ/, every: true, skip: ['exapsalmos'], tip: cross(M_DOXA) })),
   // (Στην Παράκληση το «Δόξα…» είναι συντομογραφία· όχι το «Δόξα σοι, Κύριε».)
-  { service: 'paraklisi', re: /^Δόξα…/, every: true, tip: CROSS },
+  { service: 'paraklisi', re: /^Δόξα…/, every: true, tip: cross(/Δόξα…/) },
   // Τριαδικές εκφωνήσεις («…του Πατρός και του Υιού και του Αγίου Πνεύματος», «…τω Πατρί και τω Υιώ και τω Αγίω Πνεύματι»).
   ...ALL.map(
     (service): TipRule => ({
@@ -248,17 +267,17 @@ export const TIP_RULES: TipRule[] = [
       re: /του Πατρός και του Υιού και του Αγίου Πνεύματος|τω Πατρί και τω Υιώ και τω Αγίω Πνεύματι/,
       every: true,
       skip: ['exapsalmos'],
-      tip: CROSS,
+      tip: cross(M_TRIAD),
     }),
   ),
-  ...ALL.map((service): TipRule => ({ service, starts: 'Της Παναγίας, αχράντου', every: true, tip: CROSS })),
-  ...ALL.map((service): TipRule => ({ service, starts: 'Άγιος ο Θεός, Άγιος ισχυρός', every: true, tip: CROSS })),
+  ...ALL.map((service): TipRule => ({ service, starts: 'Της Παναγίας, αχράντου', every: true, tip: cross(M_PANAGIA) })),
+  ...ALL.map((service): TipRule => ({ service, starts: 'Άγιος ο Θεός, Άγιος ισχυρός', every: true, tip: cross(M_TRISAGION) })),
   ...(['vespers', 'compline'] as const).map(
     (service): TipRule => ({
       service,
       starts: 'Δεύτε προσκυνήσωμεν',
       every: true,
-      tip: { text: 'Κάνουμε το σταυρό μας και μια μικρή μετάνοια.', source: STAVROS },
+      tip: { text: 'Κάνουμε το σταυρό μας και μια μικρή μετάνοια.', source: STAVROS, mark: /Δεύτε προσκυνήσωμεν/ },
     }),
   ),
   {
