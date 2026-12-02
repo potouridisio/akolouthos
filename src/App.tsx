@@ -493,9 +493,9 @@ export default function App() {
               {n}
             </p>
           ))}
-          {visible.map(({ s, si, blocks }, vi) => (
+          {visible.map(({ s, si, blocks }) => (
             <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-section={s.id} data-book={service.fixedBook}>
-              <Section id={`title-${si}`} index={vi + 1} total={visible.length} title={s.title} optional={s.optional}>
+              <Section id={`title-${si}`} title={s.title} optional={s.optional}>
                 {blocks.map(({ b, bi }) => renderBlock(b, si, bi))}
               </Section>
             </div>

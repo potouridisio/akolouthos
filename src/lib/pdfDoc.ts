@@ -99,6 +99,13 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       else doc.text(p, o);
     });
   };
+  /** Υπότιτλος: μικρά κεφαλαία (χωρίς τόνους, όπως γράφονται τα ελληνικά κεφαλαία) σε petrol, αραιό διάστιχο. */
+  const upper = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLocaleUpperCase('el').normalize('NFC');
+  const SUB = { font: 'Manrope', size: 8.5, spacing: 0.8 };
+  const subtitleH = (t: string, width: number) =>
+    doc.font(SUB.font).fontSize(SUB.size).heightOfString(upper(t), { width, lineGap: 2, characterSpacing: SUB.spacing });
+  const subtitle = (t: string, x: number, top: number, width: number) =>
+    doc.font(SUB.font).fontSize(SUB.size).fillColor(C.brand).text(upper(t), x, top, { width, lineGap: 2, characterSpacing: SUB.spacing });
   /** Ετικέτα σε στρογγυλεμένο πλαίσιο (BADGE): επιστρέφει το πλάτος. */
   const badge = (text: string, x: number, top: number, fill: string, color: string, size = 8) => {
     doc.font('Inter-Bold').fontSize(size);
@@ -173,14 +180,10 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     const heading = t.length <= 40 && !/[.·;!…]$/.test(t.trim());
     if (heading) {
       ensure(60);
-      // Η γραμμή χωρίζει από το προηγούμενο κείμενο· όχι στο πρώτο κομμάτι της ενότητας (όπως στην εφαρμογή).
-      if (!first) {
-        y += 10;
-        fadeLine(PAGE.m, y, W);
-        y += 12;
-      }
-      write(t, PAGE.m, 'Manrope', 12, C.brand, W, 2);
-      y += 6;
+      // Υπότιτλος (όπως στην εφαρμογή): μικρά κεφαλαία σε petrol, χωρίς γραμμή· κενό από το προηγούμενο κείμενο.
+      y += first ? 4 : 16;
+      subtitle(t, PAGE.m, y, W);
+      y += subtitleH(t, W) + 6;
       return;
     }
     const h = height(t, 'Inter-Italic', 9.5, W - 24) + 14;
@@ -264,15 +267,12 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
           const split = splitDoxaHeading(head);
           const saidH = split ? height(split.said, 'Inter', BODY, iw) + (split.title ? 8 : 0) : 0;
           const title = split ? split.title : head;
-          const titleH = title ? height(title, 'Manrope', 11, iw, 2) : 0;
+          const titleH = title ? subtitleH(title, iw) : 0;
           items.push({
             h: (i > 0 ? 14 : 2) + tipH + saidH + titleH + 4,
             draw: (top) => {
               let t = top;
-              if (i > 0) {
-                fadeLine(PAGE.m + pad, t + 6, iw);
-                t += 14;
-              } else t += 2;
+              t += i > 0 ? 14 : 2;
               if (tl) {
                 tl.draw(t + 4);
                 t += tipH;
@@ -281,7 +281,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
                 drawMarked(split.said, PAGE.m + pad, t, iw, 'Inter', BODY, C.ink, DOXA_MARK, 'Inter-Bold');
                 t += saidH;
               }
-              if (title) doc.font('Manrope').fontSize(11).fillColor(C.brand).text(title, PAGE.m + pad, t, { width: iw, lineGap: 2 });
+              if (title) subtitle(title, PAGE.m + pad, t, iw);
             },
           });
           if (labelled[2]) items.push(para(labelled[2]));
@@ -340,10 +340,10 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   service.sections.forEach((s, si) => {
     // Τίτλος ενότητας: όχι μόνος του στο τέλος της σελίδας.
     ensure(90);
-    y += si === 0 ? 24 : 28;
-    const w = badge(`${si + 1} / ${service.sections.length}`, PAGE.m, y + 2, C.paper2, C.inkSoft, 8);
-    doc.font('Manrope').fontSize(15).fillColor(C.ink).text(s.title, PAGE.m + w + 10, y, { width: W - w - 10, lineGap: 2 });
-    y += height(s.title, 'Manrope', 15, W - w - 10, 2) + 12;
+    y += si === 0 ? 24 : 40;
+    // Τίτλος ενότητας στο κέντρο, με περισσότερο κενό από κάτω (όπως στην εφαρμογή).
+    doc.font('Manrope').fontSize(15).fillColor(C.ink).text(s.title, PAGE.m, y, { width: W, lineGap: 2, align: 'center' });
+    y += height(s.title, 'Manrope', 15, W, 2) + 20;
     s.blocks.forEach((b, bi) => {
       // Η οδηγία πάντα πριν από το κομμάτι (και πριν από τυπική διάταξη, π.χ. «Δόξα… Και νυν…»).
       if (b.tip) tipLine(b.tip.text);

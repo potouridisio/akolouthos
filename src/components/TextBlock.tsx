@@ -1,7 +1,6 @@
 import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
 import { CodeTag } from './Tags';
 import { Marked } from './Marked';
-import { Separator } from '@/components/ui/separator';
 import { FOCUS, MOTION, SUBHEADING } from './kit';
 import { useState } from 'react';
 
@@ -77,9 +76,8 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
       return (
         // Τίτλος (όχι κείμενο που λέγεται): δεν παίρνει το «είμαι εδώ».
         <>
-        {/* Η γραμμή χωρίζει τον υπότιτλο από το προηγούμενο κείμενο· όχι στο πρώτο κομμάτι της ενότητας (κάτω από τον τίτλο της). */}
-        {!first && <Separator className="mb-8 mt-6 bg-line" />}
-        <p data-part="rubric" data-code={code} className={`mb-2 ${first ? 'mt-2' : ''} ${SUBHEADING} text-brand`}>
+        {/* Υπότιτλος: 32px από το προηγούμενο κείμενο (8 του κομματιού + 24), 16 από τον τίτλο της ενότητας· 16 ώς το κείμενο. */}
+        <p data-part="rubric" data-code={code} className={`mb-2 ${first ? 'mt-2' : 'mt-6'} leading-6 ${SUBHEADING}`}>
 
           {checkMode && <CodeTag code={code} />}
           {text}
