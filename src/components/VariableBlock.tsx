@@ -22,8 +22,6 @@ interface Props {
   onTapLine?: (i: number, text: string) => void;
   /** Ανοίγει την επιλογή ναού (για τη θέση του απολυτικίου του Ναού χωρίς επιλεγμένο ναό). */
   onChurch?: () => void;
-  /** Ίδιος ομιλητής με το προηγούμενο κομμάτι: η πρώτη στροφή χωρίς ορατό σήμα (όπως στα σταθερά κείμενα). */
-  continued?: boolean;
 }
 
 /** Μεταβλητό μέρος σε χρυσό πλαίσιο, πάντα με την παραπομπή. */
@@ -36,13 +34,13 @@ export function VariableBlock({
   hereLine = null,
   onTapLine,
   onChurch,
-  continued = false,
 }: Props) {
   const lines = text ? text.split("\n") : [];
   // Ο ρόλος κάθε στροφής (ο στίχος: Σ) και αν συνεχίζει τον ίδιο ομιλητή: τότε το σήμα κρύβεται και φαίνεται μόνο
-  // όταν τονίζεται η στροφή, όπως στα σταθερά κείμενα. Ένας υπότιτλος (π.χ. «Δόξα…») ξεκινά από την αρχή.
+  // όταν τονίζεται η στροφή, όπως στα σταθερά κείμενα. Η πρώτη στροφή της κάρτας έχει πάντα σήμα (ακόμη κι αν το
+  // προηγούμενο κομμάτι το λέει ο ίδιος), και ένας υπότιτλος (π.χ. «Δόξα…») ξεκινά από την αρχή.
   const speakers: { role?: Role; continued: boolean }[] = [];
-  let prev: Role | undefined = continued ? block.role : undefined;
+  let prev: Role | undefined;
   for (const l of lines) {
     if (l.startsWith("[[")) prev = undefined;
     const role: Role | undefined = l.startsWith("Στίχ. ") ? "St" : block.role;

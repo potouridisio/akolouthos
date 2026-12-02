@@ -238,7 +238,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   }
 
   /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο· αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */
-  const variable = (b: Extract<Block, { kind: 'var' }>, continued = false) => {
+  const variable = (b: Extract<Block, { kind: 'var' }>) => {
     const pad = 14;
     const iw = W - 2 * pad;
     type Item = { h: number; draw: (top: number) => void };
@@ -258,8 +258,8 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       draw: (top: number) => drawMarked(t, PAGE.m + pad, top, iw, font, size, color, DOXA_MARK, 'Inter-Bold'),
     });
     // Η στροφή: το σήμα του ρόλου αριστερά και το κείμενο μετά από αυτό (όπως τα σταθερά κείμενα). Ίδιος ομιλητής με την
-    // προηγούμενη στροφή: χωρίς σήμα. Ένας υπότιτλος (π.χ. «Δόξα…») ξεκινά από την αρχή.
-    let prev: Role | undefined = continued ? b.role : undefined;
+    // προηγούμενη στροφή: χωρίς σήμα. Η πρώτη στροφή έχει πάντα σήμα, και ένας υπότιτλος (π.χ. «Δόξα…») ξεκινά από την αρχή.
+    let prev: Role | undefined;
     const stanza = (t: string, role: Role | undefined) => {
       const mark = !!role && role !== prev;
       prev = role;
@@ -361,7 +361,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       // Ίδιος ομιλητής με το προηγούμενο: χωρίς σήμα (όπως στην εφαρμογή).
       if (b.kind === 'text') text(b, sameSpeaker(s.blocks[bi - 1], b));
       else if (b.kind === 'rubric') rubric(b, bi === 0);
-      else variable(b, sameSpeaker(s.blocks[bi - 1], b));
+      else variable(b);
     });
   });
 

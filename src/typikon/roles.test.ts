@@ -18,15 +18,18 @@ describe('Ρόλοι στα μεταβλητά', () => {
     for (const l of ['Προφητείας Ησαΐου το Ανάγνωσμα', 'Απόστολος', 'Κάθισμα Ψαλτηρίου', 'Στιχολογία']) expect(roleOf('liturgy', l)).toBe('An');
   });
 
-  it('Ευαγγέλιο: ο ιερέας (και με την περικοπή στην ετικέτα)', () => {
+  it('Ευαγγέλιο: του Όρθρου ο ιερέας, της Λειτουργίας ο διάκονος (και με την περικοπή στην ετικέτα)', () => {
     expect(roleOf('orthros', 'Εωθινό Ευαγγέλιο Α΄')).toBe('I');
-    expect(roleOf('liturgy', 'Ευαγγέλιο · Λουκάν ιδ΄ 16 – 24')).toBe('I');
+    expect(roleOf('liturgy', 'Ευαγγέλιο · Λουκάν ιδ΄ 16 – 24')).toBe('D');
+    expect(roleOf('vespers', 'Ευαγγέλιο')).toBeUndefined();
     expect(roleOf('liturgy', 'Απόστολος · Κολ. γ΄ 4 – 11')).toBe('An');
+    expect(roleOf('liturgy', 'Προκείμενο')).toBe('An');
   });
 
   it('ό,τι δεν καλύπτουν οι πηγές μένει χωρίς ρόλο· ό,τι ορίζει το βιβλίο δεν αλλάζει', () => {
     expect(roleOf('orthros', 'Συναξάριο')).toBeUndefined();
-    expect(roleOf('liturgy', 'Προκείμενο')).toBeUndefined();
+    expect(roleOf('vespers', 'Προκείμενο Τρίτη εσπέρας')).toBeUndefined();
+    for (const l of ['Υπακοή', 'Ωδή α΄', 'Αλληλουιάριο', 'Α΄, Β΄ και Γ΄ αντίφωνο της εορτής']) expect(roleOf('orthros', l)).toBeUndefined();
     expect(roleOf('vespers', 'Απόλυση', 'I')).toBe('I');
   });
 });
