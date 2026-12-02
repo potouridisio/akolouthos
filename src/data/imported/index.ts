@@ -130,7 +130,7 @@ export interface DayTexts {
     catechetical?: string;
     /** Προκείμενο του Όρθρου (εορτές). */
     prokeimenon?: { tone: string; text: string; verses: string[] };
-    /** Ιδιόμελο μετά τον Ν΄ ψαλμό. */
+    /** Ιδιόμελο μετά τον Ψαλμό 50. */
     idiomelon50?: ImportedHymn;
     /** Κάθισμα μετά την γ΄ ωδή (με δοξαστικό/θεοτοκίο). */
     kathisma3?: ImportedHymn[];

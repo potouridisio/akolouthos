@@ -653,6 +653,21 @@ for (const file of ['lectionary.json', 'menaion.json', 'pentecostarion.json', 'p
   });
   if (t !== s) writeFileSync(path, t);
 }
+// Οι ψαλμοί με αριθμό, όπως σε όλη την εφαρμογή: «Ν΄ Ψαλμός» / «ο Ν΄» / «τον Ν΄» → «Ψαλμός 50», «ΨΑΛΜΟΣ ΡΜΗ΄ (148)» →
+// «Ψαλμός 148», «Ψαλμός μστ΄ 46» → «Ψαλμός 46». Όχι αριθμοί κεφαλαίων («Κεφ. Ν΄») ή «οι Ν΄ Μάρτυρες».
+let psalms = 0;
+for (const file of ['lectionary.json', 'menaion.json', 'pentecostarion.json', 'psalter.json', 'triodion.json', 'octoechos.json', 'paraklesis.json', 'theotokia.json']) {
+  const path = `src/data/imported/${file}`;
+  const s = readFileSync(path, 'utf8');
+  const count = (r) => (...a) => (psalms++, r(...a));
+  const t = s
+    .replace(new RegExp(`(?<![${LETTER}])Ν΄ ([Ψψ])αλμ(ός|όν|ό)(?![${LETTER}])`, 'g'), count((_, p, e) => `${p}αλμ${e === 'ός' ? 'ός' : 'ό'} 50`))
+    .replace(new RegExp(`(?<![${LETTER}])(Ο|ο|τον|Τον) Ν΄(?![${LETTER}])(?! [Μμ]άρτυρ)`, 'g'), count((_, a) => `${a} ${/^[Οο]$/.test(a) ? 'Ψαλμός' : 'Ψαλμό'} 50`))
+    .replace(/ΨΑΛΜΟΣ [Α-Ω]{1,4}΄ \((\d+)\)( Ήχος)?/g, count((_, n, h) => `Ψαλμός ${n}${h ? `·${h}` : ''}`))
+    .replace(new RegExp(`Ψαλμός [α-ω]{1,4}΄ (\\d+)`, 'g'), count((_, n) => `Ψαλμός ${n}`));
+  if (t !== s) writeFileSync(path, t);
+}
+
 // Κεφαλαίο μετά από τελεία και ερωτηματικό («;» κλείνει πρόταση): η πρώτη λέξη της επόμενης πρότασης, και μετά από αριθμό
 // στίχου ή αλλαγή γραμμής. Όχι μετά από συντομογραφία (άτονη, ως 5 γράμματα, σε σύμφωνο εκτός από ν/ς: «πλ.», «κεφ.», «κ.λπ.»)
 // ή αριθμητικό («β΄.»), ούτε μετά από αποσιωπητικά. Μετά από «;» όχι όταν η πρόταση συνεχίζεται: ρήμα λόγου («Πού εστιν; λέγει…») ή διαζευκτικό «ή».
@@ -675,4 +690,4 @@ for (const file of ['lectionary.json', 'menaion.json', 'pentecostarion.json', 'p
   );
   if (t !== s) writeFileSync(path, t);
 }
-console.log(`typos: ${total} διορθώσεις, ${dots} διπλές τελείες, ${verses} αριθμοί στίχων, ${glued} κολλημένα σημάδια, ${marks} σημάδια πολυτονικού, ${caps} κεφαλαία μετά από τελεία/ερωτηματικό`);
+console.log(`typos: ${total} διορθώσεις, ${dots} διπλές τελείες, ${verses} αριθμοί στίχων, ${glued} κολλημένα σημάδια, ${marks} σημάδια πολυτονικού, ${caps} κεφαλαία μετά από τελεία/ερωτηματικό, ${psalms} ψαλμοί με αριθμό`);
