@@ -11,7 +11,7 @@
     "icons": "node scripts/make-icons.mjs",
     "og-image": "node scripts/make-og-image.mjs",
     "audit": "vitest run src/audit.test.ts",
-    "import:all": "node scripts/import/octoechos.mjs && node scripts/import/octoechos-patch.mjs && node scripts/import/triodion.mjs && node scripts/import/pentecostarion.mjs && node scripts/import/menaion.mjs && node scripts/import/paraklesis.mjs && node scripts/import/lectionary.mjs && node scripts/import/psalter.mjs && node scripts/import/theotokia.mjs && node scripts/import/octoechos-appendix.mjs && node scripts/import/katavasiai-triodion.mjs && node scripts/import/lxx.mjs && node scripts/import/melodos.mjs && node scripts/import/accents.mjs"
+    "import:all": "node scripts/import/octoechos.mjs && node scripts/import/octoechos-patch.mjs && node scripts/import/triodion.mjs && node scripts/import/pentecostarion.mjs && node scripts/import/menaion.mjs && node scripts/import/paraklesis.mjs && node scripts/import/lectionary.mjs && node scripts/import/psalter.mjs && node scripts/import/theotokia.mjs && node scripts/import/octoechos-appendix.mjs && node scripts/import/katavasiai-triodion.mjs && node scripts/import/lxx.mjs && node scripts/import/melodos.mjs && node scripts/import/accents.mjs && node scripts/import/typos.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
