@@ -442,6 +442,20 @@ const passion = passionGospels(`${CACHE}/bogosluzhebnoe-evangelie-na-grecheskom-
 console.log(`Ευαγγέλια των Παθών: ${passion.length}`, passion.map((p) => `${p.n}:${p.ref}:${p.text.length}`).join(' '));
 const apostle = parseBook(`${CACHE}/bogosluzhebnyj-apostol-na-grecheskom-jazyke.html`, 'apostle');
 
+// Η ελληνική τάξη, όπου διαφέρει από την πηγή (κείμενα από το ίδιο το Ευαγγελιστάριο, όχι νέα):
+// 27/7 Αγ. Παντελεήμων: Όρθρος Λκ. 21:12–19, Λειτουργία Ιω. 15:17–16:2 (ekklisiaonline.gr, «Ορθρινό Ευαγγέλιο … Αγίου
+// Παντελεήμονα» 2022/2026· agioskosmasoetolos.wordpress.com, Όρθρος και Θεία Λειτουργία της εορτής 2021).
+export function greekOrder(days) {
+  const d = days['F:07-27'];
+  const lk = d?.find((e) => e.service === 'liturgy' && /κα΄ 12/.test(e.ref ?? ''));
+  const jn = days['P:20']?.find((e) => /ιε΄ 17/.test(e.ref ?? ''));
+  if (lk && jn) {
+    lk.service = 'orthros';
+    d.push({ ...jn, service: 'liturgy' });
+  }
+}
+greekOrder(gospel.days);
+
 writeFileSync(
   OUT,
   JSON.stringify({
