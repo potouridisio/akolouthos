@@ -428,7 +428,9 @@ export default function App() {
           {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω
               Separator στο πλάτος της στήλης, χωρίς σβήσιμο στις άκρες. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-paper sm:-inset-x-24" />
-          <Separator className="absolute inset-x-4 bottom-0 w-auto bg-line" />
+          <div aria-hidden="true" className="absolute inset-x-4 bottom-0">
+            <Separator className="bg-line" />
+          </div>
           {/* Μία γραμμή, κεντραρισμένα κάθετα (όλα σε ύψος 24px): ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
           <div className="mb-2 flex h-6 items-center gap-4">
