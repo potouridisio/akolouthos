@@ -39,7 +39,7 @@ export function VariableBlock({
       data-code={code}
       data-book={refText(block.ref)}
       onClick={onTap}
-      className={`my-4 rounded-2xl px-4 py-4 ring-1 ${MOTION} ${here ? "bg-here ring-brand" : "bg-card ring-gold-line"}`}
+      className={`my-2 rounded-2xl px-4 py-4 ring-1 ${MOTION} ${here ? "bg-here ring-brand" : "bg-card ring-gold-line"}`}
     >
       {/* Μία σειρά: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά· αν δε χωρά, κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
       <div className="mb-4 flex items-center gap-4 font-sans">
@@ -79,7 +79,7 @@ export function VariableBlock({
                       const head = labelled[1] ?? '';
                       const split = splitDoxaHeading(head);
                       return (
-                        <div className={`mb-2 ${i > 0 ? "mt-6" : "mt-1"}`}>
+                        <div className={`mb-4 ${i > 0 ? "mt-6" : "mt-1"}`}>
                           {i > 0 && <Separator className="mb-8 bg-line" />}
                           {isDoxaHeading(head) && <TipLine tip={DOXA_TIP} className="mb-4 mt-0" />}
                           {split ? (

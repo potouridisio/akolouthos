@@ -15,8 +15,8 @@ interface Props {
 /** Ενότητα της ανάγνωσης: διαχωριστικό με αρίθμηση («3 / 12») και τίτλο, και από κάτω η ροή του διαλόγου. */
 export function Section({ id, index, total, title, optional, children }: Props) {
   return (
-    <section data-part="section" className="mt-10">
-      <div className="mb-4 flex items-center gap-4">
+    <section data-part="section" className="mt-6">
+      <div className="mb-2 flex items-center gap-4">
         <span className={`flex-none ${BADGE}`}>
           {index} / {total}
         </span>
@@ -25,7 +25,7 @@ export function Section({ id, index, total, title, optional, children }: Props) 
         </h2>
       </div>
       {optional && <p className={`-mt-2 mb-4 ${NOTE}`}>Συχνά παραλείπεται στις ενορίες.</p>}
-      <div className="space-y-1">{children}</div>
+      <div>{children}</div>
     </section>
   );
 }
