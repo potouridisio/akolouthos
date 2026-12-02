@@ -371,7 +371,7 @@ export default function App() {
     if (b.kind === 'var') {
       const text = b.text ? substitute(b.text, episkopos) : undefined;
       return (
-        <div key={bi}>
+        <li key={bi}>
         {tip}
         <VariableBlock
           key={bi}
@@ -385,12 +385,12 @@ export default function App() {
           onTapLine={(i, line) => onTapBlock(`${blockCode}#${i}`, line)}
           onChurch={() => setShowChurch(true)}
         />
-        </div>
+        </li>
       );
     }
     const text = substitute(b.text, episkopos);
     return (
-      <div key={bi} data-book={service.fixedBook}>
+      <li key={bi} data-book={service.fixedBook}>
         {tip}
         <TextBlock
           block={b}
@@ -402,7 +402,7 @@ export default function App() {
           continued={sameSpeaker(service.sections[si]?.blocks[bi - 1], b)}
           first={bi === 0}
         />
-      </div>
+      </li>
     );
   };
 

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Modal } from "./Modal";
+import { Card } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button, IconChurch, IconSpinner, MOTION, NOTE, SECTION_TITLE, VALUE } from "./kit";
 import type { Church } from "../data/types";
@@ -22,9 +23,11 @@ function feastLabel(c: Church): string {
 /** Λίστα ναών σε ScrollArea, με όριο ύψους. */
 function ChurchList({ children }: { children: ReactNode }) {
   return (
-    <ScrollArea className="rounded-2xl border bg-card" viewportClassName="h-auto max-h-80">
-      <ul className="m-0 list-none divide-y p-0">{children}</ul>
-    </ScrollArea>
+    <Card className="gap-0 overflow-hidden rounded-2xl py-0 shadow-none">
+      <ScrollArea viewportClassName="h-auto max-h-80">
+        <ul className="m-0 list-none divide-y p-0">{children}</ul>
+      </ScrollArea>
+    </Card>
   );
 }
 
@@ -97,7 +100,7 @@ export function ChurchPicker({ current, onSelect, onClose }: Props) {
     <Modal title="Ναός" onClose={onClose} size="narrow">
       {/* Ο επιλεγμένος ναός. */}
       {current && (
-        <div className="mb-4 flex items-center gap-4 rounded-2xl border bg-card p-4">
+        <Card className="mb-4 flex-row items-center gap-4 rounded-2xl p-4 shadow-none">
           <IconChurch className="size-6 text-brand" />
           <div className="min-w-0 flex-1">
             <p className={`truncate ${VALUE}`}>{current.name}</p>
@@ -107,7 +110,7 @@ export function ChurchPicker({ current, onSelect, onClose }: Props) {
           <Button onClick={() => onSelect(null)}>
             Αφαίρεση
           </Button>
-        </div>
+        </Card>
       )}
 
       {/* Πάντα λίστα: οι ναοί (αν βρέθηκαν) και, τελευταία, μια γραμμή με την κατάσταση και το κουμπί της αναζήτησης. */}

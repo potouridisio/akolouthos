@@ -25,6 +25,7 @@ import {
   type IconProps,
 } from '@phosphor-icons/react';
 import { Button as UIButton } from '@/components/ui/button';
+import { Card as UICard } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -216,10 +217,10 @@ export const VAR_BADGE = 'rounded-lg bg-gold-bg px-2 py-1 text-xs font-semibold 
 
 export function Card({ title, children, className = 'mb-4 last:mb-0' }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border bg-card p-4 ${className}`}>
+    <UICard className={cn('gap-0 rounded-2xl p-4 shadow-none', className)}>
       <h3 className={`mb-2 ${SECTION_TITLE}`}>{title}</h3>
       <div className="flex flex-col gap-2">{children}</div>
-    </section>
+    </UICard>
   );
 }
 

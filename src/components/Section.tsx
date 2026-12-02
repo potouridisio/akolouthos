@@ -17,7 +17,8 @@ export function Section({ id, title, optional, children }: Props) {
         {title}
       </h2>
       {optional && <p className={`-mt-2 mb-4 ${NOTE}`}>Συχνά παραλείπεται στις ενορίες.</p>}
-      <div>{children}</div>
+      {/* Τα κομμάτια της ενότητας ως λίστα (με τη σειρά τους). */}
+      <ol className="m-0 list-none p-0">{children}</ol>
     </section>
   );
 }

@@ -6,6 +6,7 @@ import { Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, TapTip, VAR_BAD
 import { WithAbbreviations } from "./Abbrev";
 import { TipLine } from "./TipLine";
 import { Marked } from "./Marked";
+import { Card } from "@/components/ui/card";
 import { DOXA_MARK, DOXA_TIP, isDoxaHeading, splitDoxaHeading } from "../typikon/tips";
 
 interface Props {
@@ -35,11 +36,11 @@ export function VariableBlock({
 }: Props) {
   const lines = text ? text.split("\n") : [];
   return (
-    <div
+    <Card
       id={id}
       data-part="var"
       data-book={refText(block.ref)}
-      className="my-2 rounded-2xl bg-card px-4 py-4 ring-1 ring-gold-line"
+      className="my-2 gap-0 rounded-2xl border-gold-line px-4 py-4 shadow-none"
     >
       {/* Μία σειρά: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά· αν δε χωρά, κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
       <div className="mb-4 flex items-center gap-4 font-sans">
@@ -62,7 +63,7 @@ export function VariableBlock({
         </TapTip>
       </div>
       {lines.length > 0 ? (
-        <div>
+        <ol className="m-0 list-none p-0">
           {lines.map((l, i) => {
             // «[[ετικέτα]] κείμενο»: κόκκινη επικεφαλίδα του βιβλίου (π.χ. «Ο Ειρμός», «Θεοτοκίον»).
             const labelled = /^\[\[(.+?)\]\]\s*([\s\S]*)$/.exec(l);
@@ -86,7 +87,7 @@ export function VariableBlock({
               </div>
             );
             return (
-              <div key={i} data-part="var-text">
+              <li key={i} data-part="var-text">
                 {labelled ? (
                   <>
                     {/* Η γραμμή, μετά (σε «Δόξα…») η οδηγία του σταυρού, μετά ο υπότιτλος. Στο «Δόξα… Και νυν… Σταυροθεοτοκίο»
@@ -128,10 +129,10 @@ export function VariableBlock({
                 ) : (
                   stanza(<Marked text={l} mark={DOXA_MARK} />)
                 )}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
       ) : (
         block.needsChurch ? (
           // Χωρίς επιλεγμένο ναό: εξήγηση και μικρό κουμπί για επιλογή (δεν «πατά» το ίδιο το κομμάτι).
@@ -160,6 +161,6 @@ export function VariableBlock({
       {block.note && (
         <p className="mb-0 mt-2 text-xs italic text-rubric">{block.note}</p>
       )}
-    </div>
+    </Card>
   );
 }

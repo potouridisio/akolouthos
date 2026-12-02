@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ComponentType } from 'react';
+import { Card } from '@/components/ui/card';
 import { BADGE, Button, HEADING, IconButton, IconCalendar, IconChevron, IconChurch, IconFast, IconMusic, IconSettings, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
 
 import { dayMonth, eothinonName, fastFor, startOfDay, toneName, weekdayName } from '../calendar';
@@ -103,7 +104,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
       {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}
       {/* Μία κάρτα με τέσσερα κελιά· μία λεπτή γραμμή ανάμεσα, όχι διπλή. Τα γωνιακά κελιά έχουν τη στρογγύλευση της κάρτας,
           ώστε ο δακτύλιος εστίασης να μην κόβεται στις γωνίες. */}
-      <div className="mt-6 grid grid-cols-1 rounded-2xl border border-line bg-card *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl sm:*:nth-3:rounded-bl-2xl sm:*:last:rounded-bl-none">
+      <Card className="mt-6 grid grid-cols-1 gap-0 rounded-2xl border-line py-0 shadow-none *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl sm:*:nth-3:rounded-bl-2xl sm:*:last:rounded-bl-none">
         <Fact icon={IconMusic} caption="Ήχος">
           {ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο'}
           {ctx.eothinon && <span className="font-normal text-ink-soft"> · {eothinonName(ctx.eothinon)}</span>}
@@ -123,7 +124,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
         <Fact icon={IconChurch} caption="Ναός" onClick={onChurch}>
           {ctx.church?.name ?? <span className="font-normal text-ink-soft">Επιλογή ναού</span>}
         </Fact>
-      </div>
+      </Card>
 
       <p className={`mb-2 mt-8 ${SECTION_TITLE}`}>Ακολουθίες</p>
       {tiles}
