@@ -310,7 +310,7 @@ export const norm = (s: string) =>
  * εννοείται και δεν επαναλαμβάνεται.
  */
 export const sameSpeaker = (prev: Block | undefined, b: Block) =>
-  b.kind === 'text' && !!b.role && !b.tip && prev?.kind === 'text' && prev.role === b.role;
+  (b.kind === 'text' || b.kind === 'var') && !!b.role && !b.tip && (prev?.kind === 'text' || prev?.kind === 'var') && prev.role === b.role;
 
 /** Η κανονικοποιημένη αρχή κάθε κανόνα, μία φορά. */
 const startsCache = new WeakMap<TipRule, string>();

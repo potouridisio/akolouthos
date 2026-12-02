@@ -154,21 +154,22 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   }
 
   // ── Κομμάτια ──
+  /** Το σήμα ρόλου (16×16) στο κέντρο της πρώτης γραμμής: στα σταθερά κείμενα και στις στροφές των μεταβλητών. */
+  const roleMark = (role: Role, x: number, lineTop: number) => {
+    const r = ROLE[role];
+    doc.font('Inter').fontSize(BODY);
+    const line = doc.currentLineHeight(true) + GAP;
+    const top = lineTop + (line - 16) / 2 - 2;
+    doc.save().roundedRect(x, top, 16, 16, 4).fill(r.fill).restore();
+    doc.font('Inter-Bold').fontSize(8.5).fillColor(r.color).text(r.letter, x, top + 3, { width: 16, align: 'center', lineBreak: false });
+  };
   const text = (b: Extract<Block, { kind: 'text' }>, continued = false) => {
     const t = sub(b.text);
     const x = PAGE.m + 28;
     const w = W - 28;
     const h = height(t, 'Inter', BODY, w);
     ensure(Math.min(h, 80) + 8);
-    if (b.role && !continued) {
-      const r = ROLE[b.role];
-      // Το σήμα (16×16) στο κέντρο της πρώτης γραμμής.
-      doc.font('Inter').fontSize(BODY);
-      const line = doc.currentLineHeight(true) + GAP;
-      const top = y + (line - 16) / 2 - 2;
-      doc.save().roundedRect(PAGE.m, top, 16, 16, 4).fill(r.fill).restore();
-      doc.font('Inter-Bold').fontSize(8.5).fillColor(r.color).text(r.letter, PAGE.m, top + 3, { width: 16, align: 'center', lineBreak: false });
-    }
+    if (b.role && !continued) roleMark(b.role, PAGE.m, y);
     // Η φράση της οδηγίας (π.χ. όπου κάνουμε το σταυρό) στο χρώμα της οδηγίας, όπως στην εφαρμογή.
     drawMarked(t, x, y, w, 'Inter', BODY, C.ink, b.tip?.mark, 'Inter-Bold');
     y += height(t, 'Inter', BODY, w);
@@ -237,7 +238,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   }
 
   /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο· αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */
-  const variable = (b: Extract<Block, { kind: 'var' }>) => {
+  const variable = (b: Extract<Block, { kind: 'var' }>, continued = false) => {
     const pad = 14;
     const iw = W - 2 * pad;
     type Item = { h: number; draw: (top: number) => void };
@@ -246,14 +247,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     items.push({
       h: 22,
       draw: (top) => {
-        // Ποιος το λέει (όπως στα σταθερά κείμενα): το σήμα μπροστά από την ετικέτα.
-        let x = PAGE.m + pad;
-        if (b.role) {
-          const r = ROLE[b.role];
-          doc.save().roundedRect(x, top, 16, 16, 4).fill(r.fill).restore();
-          doc.font('Inter-Bold').fontSize(8.5).fillColor(r.color).text(r.letter, x, top + 3, { width: 16, align: 'center', lineBreak: false });
-          x += 16 + 8;
-        }
+        const x = PAGE.m + pad;
         const w = badge(b.label, x, top, C.tint, C.brand, 8);
         if (b.tone) doc.font('Inter').fontSize(8.5).fillColor(C.inkSoft).text(b.tone, x + w + 8, top + 3.2, { lineBreak: false });
       },
@@ -263,10 +257,27 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       h: height(t, font, size, iw) + after,
       draw: (top: number) => drawMarked(t, PAGE.m + pad, top, iw, font, size, color, DOXA_MARK, 'Inter-Bold'),
     });
+    // Η στροφή: το σήμα του ρόλου αριστερά και το κείμενο μετά από αυτό (όπως τα σταθερά κείμενα). Ίδιος ομιλητής με την
+    // προηγούμενη στροφή: χωρίς σήμα. Ένας υπότιτλος (π.χ. «Δόξα…») ξεκινά από την αρχή.
+    let prev: Role | undefined = continued ? b.role : undefined;
+    const stanza = (t: string, role: Role | undefined) => {
+      const mark = !!role && role !== prev;
+      prev = role;
+      const x = PAGE.m + pad + 28;
+      const w = iw - 28;
+      return {
+        h: height(t, 'Inter', BODY, w) + 5,
+        draw: (top: number) => {
+          if (mark) roleMark(role!, PAGE.m + pad, top);
+          drawMarked(t, x, top, w, 'Inter', BODY, C.ink, DOXA_MARK, 'Inter-Bold');
+        },
+      };
+    };
     if (lines.length) {
       lines.forEach((l, i) => {
         const labelled = /^\[\[(.+?)\]\]\s*([\s\S]*)$/.exec(l);
         if (labelled) {
+          prev = undefined;
           const head = labelled[1] ?? '';
           // Υπότιτλος «Δόξα…»: η οδηγία του σταυρού πριν από αυτόν, μετά τη γραμμή (όπως στην εφαρμογή).
           const tl = isDoxaHeading(head) ? tipLayout(DOXA_TIP.text, PAGE.m + pad, iw) : null;
@@ -292,17 +303,9 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
               if (title) subtitle(title, PAGE.m + pad, t, iw);
             },
           });
-          if (labelled[2]) items.push(para(labelled[2]));
-        } else if (l.startsWith('Στίχ. ')) {
-          const rest = l.slice(6);
-          items.push({
-            h: height(`Στίχ. ${rest}`, 'Inter', BODY, iw) + 5,
-            draw: (top) => {
-              doc.font('Inter-Bold').fontSize(BODY).fillColor(C.brand).text('Στίχ. ', PAGE.m + pad, top, { width: iw, lineGap: GAP, continued: true });
-              doc.font('Inter').fillColor(C.ink).text(rest);
-            },
-          });
-        } else items.push(para(l));
+          if (labelled[2]) items.push(stanza(labelled[2], b.role));
+        } else if (l.startsWith('Στίχ. ')) items.push(stanza(l.slice(6), 'St'));
+        else items.push(stanza(l, b.role));
       });
     } else {
       items.push(
@@ -358,7 +361,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       // Ίδιος ομιλητής με το προηγούμενο: χωρίς σήμα (όπως στην εφαρμογή).
       if (b.kind === 'text') text(b, sameSpeaker(s.blocks[bi - 1], b));
       else if (b.kind === 'rubric') rubric(b, bi === 0);
-      else variable(b);
+      else variable(b, sameSpeaker(s.blocks[bi - 1], b));
     });
   });
 

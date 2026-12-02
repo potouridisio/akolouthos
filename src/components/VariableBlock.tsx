@@ -1,7 +1,7 @@
 import type React from "react";
-import type { VariableBlock as VB } from "../data/types";
+import type { Role, VariableBlock as VB } from "../data/types";
 import { refText } from "../lib/format";
-import { CodeTag, RoleTag } from "./Tags";
+import { CodeTag } from "./Tags";
 import { Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, TapTip, VAR_BADGE } from "./kit";
 import { WithAbbreviations } from "./Abbrev";
 import { TipLine } from "./TipLine";
@@ -22,6 +22,8 @@ interface Props {
   onTapLine?: (i: number, text: string) => void;
   /** Ανοίγει την επιλογή ναού (για τη θέση του απολυτικίου του Ναού χωρίς επιλεγμένο ναό). */
   onChurch?: () => void;
+  /** Ίδιος ομιλητής με το προηγούμενο κομμάτι: η πρώτη στροφή χωρίς ορατό σήμα (όπως στα σταθερά κείμενα). */
+  continued?: boolean;
 }
 
 /** Μεταβλητό μέρος σε χρυσό πλαίσιο, πάντα με την παραπομπή. */
@@ -34,8 +36,19 @@ export function VariableBlock({
   hereLine = null,
   onTapLine,
   onChurch,
+  continued = false,
 }: Props) {
   const lines = text ? text.split("\n") : [];
+  // Ο ρόλος κάθε στροφής (ο στίχος: Σ) και αν συνεχίζει τον ίδιο ομιλητή: τότε το σήμα κρύβεται και φαίνεται μόνο
+  // όταν τονίζεται η στροφή, όπως στα σταθερά κείμενα. Ένας υπότιτλος (π.χ. «Δόξα…») ξεκινά από την αρχή.
+  const speakers: { role?: Role; continued: boolean }[] = [];
+  let prev: Role | undefined = continued ? block.role : undefined;
+  for (const l of lines) {
+    if (l.startsWith("[[")) prev = undefined;
+    const role: Role | undefined = l.startsWith("Στίχ. ") ? "St" : block.role;
+    speakers.push({ role, continued: !!role && role === prev });
+    prev = role;
+  }
   return (
     <Card
       id={id}
@@ -48,8 +61,6 @@ export function VariableBlock({
       <div className={`${lines.length > 0 ? "mb-2" : "mb-4"} flex items-center gap-4 font-sans`}>
         <div className="flex min-w-0 flex-none flex-wrap items-center gap-2">
           {checkMode && <CodeTag code={code} />}
-          {/* Ποιος το λέει (όπως στα σταθερά κείμενα), μπροστά από την ετικέτα. */}
-          {block.role && <RoleBadge role={block.role} />}
           <span className={VAR_BADGE}>
             {block.label}
           </span>
@@ -71,7 +82,8 @@ export function VariableBlock({
           {lines.map((l, i) => {
             // «[[ετικέτα]] κείμενο»: κόκκινη επικεφαλίδα του βιβλίου (π.χ. «Ο Ειρμός», «Θεοτοκίον»).
             const labelled = /^\[\[(.+?)\]\]\s*([\s\S]*)$/.exec(l);
-            // Η στροφή: το μόνο μέρος που πατιέται και τονίζεται («είμαι εδώ»), μαζί με το σήμα ρόλου της πρώτης.
+            // Η στροφή: το μόνο μέρος που πατιέται και τονίζεται («είμαι εδώ»), με το σήμα ρόλου αριστερά (όπως τα σταθερά κείμενα).
+            const sp = speakers[i]!;
             const stanza = (content: React.ReactNode) => (
               <div
                 data-part="var-stanza"
@@ -84,9 +96,10 @@ export function VariableBlock({
                       }
                     : undefined
                 }
-                className={`-mx-2 rounded-lg px-2 py-2 ${MOTION} ${hereLine === i ? "bg-here" : ""}`}
+                className={`-mx-2 flex gap-4 rounded-lg px-2 py-2 ${MOTION} ${hereLine === i ? "bg-here" : ""}`}
               >
-                {content}
+                {sp.role ? <RoleBadge role={sp.role} faded={sp.continued && hereLine !== i} /> : <span className="w-6 flex-none" aria-hidden="true" />}
+                <div className="min-w-0 flex-1 text-pretty">{content}</div>
               </div>
             );
             return (
@@ -123,12 +136,7 @@ export function VariableBlock({
                     {labelled[2] && stanza(<Marked text={labelled[2]} mark={DOXA_MARK} />)}
                   </>
                 ) : l.startsWith("Στίχ. ") ? (
-                  stanza(
-                    <>
-                      <RoleTag label="Στίχ." />
-                      <WithAbbreviations text={l.slice(6)} />
-                    </>,
-                  )
+                  stanza(<WithAbbreviations text={l.slice(6)} />)
                 ) : (
                   stanza(<Marked text={l} mark={DOXA_MARK} />)
                 )}
