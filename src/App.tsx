@@ -17,7 +17,7 @@ import { FastCalendar } from './components/FastCalendar';
 import { Footer } from './components/Footer';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
+import { Button, HEADING, IconBook, IconButton, IconPause, IconPdf, IconPlay, IconSettings, IconListen, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import Lenis from 'lenis';
 import { Separator } from './components/ui/separator';
@@ -35,6 +35,20 @@ interface VarTarget {
 }
 
 const READING_LINE = 0.35;
+
+/** Αυτόματη κύλιση: px ανά δευτερόλεπτο (στο 100% του μεγέθους γραμμάτων). */
+const SCROLL_SPEED = { slow: 14, medium: 24, fast: 38 } as const;
+/** Η θέση ανάγνωσης ανά ακολουθία και ημέρα (για τη συνέχεια όταν ξανανοίγει), όσο είναι πρόσφατη. */
+const RESUME_KEY = 'analogion.resume.v1';
+const RESUME_MAX_AGE = 18 * 60 * 60 * 1000;
+type Resume = Record<string, { code: string; t: number }>;
+const readResume = (): Resume => {
+  try {
+    return JSON.parse(localStorage.getItem(RESUME_KEY) ?? '{}') as Resume;
+  } catch {
+    return {};
+  }
+};
 
 /** Οι διάλογοι με δική τους διεύθυνση (και τίτλο καρτέλας). */
 const DIALOGS = {
@@ -220,12 +234,24 @@ export default function App() {
       lenis.current = null;
     };
   }, []);
-  const scrollPageTo = (top: number, smooth = false) => {
+  // Όσο είναι ανοιχτός διάλογος η σελίδα από πίσω δεν κυλά.
+  useEffect(() => {
+    const l = lenis.current;
+    if (!l) return;
+    if (dialog) l.stop();
+    else l.start();
+  }, [dialog]);
+  /** Κύλιση της σελίδας. onComplete: όταν φτάσει (π.χ. για να τονιστεί το «είμαι εδώ» τη στιγμή της άφιξης). */
+  const scrollPageTo = (top: number, smooth = false, onComplete?: () => void) => {
     const el = scroller.current;
     if (!el) return;
-    if (lenis.current) lenis.current.scrollTo(top, smooth ? { duration: 0.8 } : { immediate: true });
+    if (lenis.current) lenis.current.scrollTo(top, smooth ? { duration: 0.8, onComplete: () => onComplete?.() } : { immediate: true, force: true });
     else if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
     else el.scrollTop = top;
+    if (!smooth || !lenis.current) {
+      if (smooth) window.setTimeout(() => onComplete?.(), 500);
+      else onComplete?.();
+    }
   };
 
   // Νέα ακολουθία: στην αρχή του κειμένου της (κάτω από την κεφαλίδα), όχι στην κορυφή της σελίδας.
@@ -234,19 +260,33 @@ export default function App() {
   /** Η σταθερή μπάρα ανάγνωσης (μικραίνει με την κύλιση). */
   const bar = useRef<HTMLDivElement>(null);
   const firstService = useRef(true);
+  const resumeKeyRef = useRef('');
+  const resumeKey = `${service.id}:${ctx.date.getFullYear()}-${ctx.date.getMonth() + 1}-${ctx.date.getDate()}`;
+  resumeKeyRef.current = resumeKey;
   useEffect(() => {
     const start = readingStart.current?.offsetTop ?? 0;
-    if (firstService.current) firstService.current = false;
-    else if ((scroller.current?.scrollTop ?? 0) > start) scrollPageTo(start);
+    // Συνέχεια ανάγνωσης: αν η ίδια ακολουθία της ίδιας ημέρας διαβάστηκε πρόσφατα, εκεί που είχε μείνει.
+    const saved = readResume()[resumeKey];
+    const el = saved && Date.now() - saved.t < RESUME_MAX_AGE ? document.querySelector<HTMLElement>(`main [data-code="${saved.code}"]`) : null;
+    if (el) scrollToEl(el, false);
+    else if (!firstService.current && (scroller.current?.scrollTop ?? 0) > start) scrollPageTo(start);
+    firstService.current = false;
     setHere(null);
     jumpLock.current = null;
-  }, [service.id, ctx.date.getTime()]);
+    setAutoScroll(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resumeKey]);
 
   // Πλωτά κουμπιά (κάτω): εμφανίζονται μόλις η μπάρα κολλήσει πάνω και κρύβονται όταν φαίνεται το υποσέλιδο (που έχει
   // τις ίδιες ενέργειες), με μετάβαση.
   const floating = useRef<HTMLDivElement>(null);
   const [floatOn, setFloatOn] = useState(false);
-  const showFloatingSettings = floatOn;
+  // Όσο κυλάς προς τα κάτω (διαβάζεις) τα πλωτά κρύβονται. Ξαναφαίνονται με κύλιση προς τα πάνω ή όταν σταματήσεις.
+  // Η κατεύθυνση από τη Lenis (τροχός). Στην αφή, όπου κυλά ο browser, από τη θέση.
+  const [readingDown, setReadingDown] = useState(false);
+  // Αυτόματη κύλιση (κουμπί στα πλωτά): όσο τρέχει, τα πλωτά μένουν ορατά για να σταματήσει.
+  const [autoScroll, setAutoScroll] = useState(false);
+  const showFloatingSettings = floatOn && (!readingDown || autoScroll);
   // Το βιβλίο στη μπάρα: μόνο το όνομά του («Οκτώηχος», «Ωρολόγιο»). Η πλήρης παραπομπή είναι στο πλαίσιο του μεταβλητού.
   const barBook = (nav.book || service.fixedBook).split(' · ')[0] ?? service.fixedBook;
 
@@ -320,6 +360,9 @@ export default function App() {
   }, []);
 
   const raf = useRef(0);
+  const lastTop = useRef(0);
+  const idle = useRef(0);
+  const saveAt = useRef(0);
   // Κύλιση από τον χρήστη (τροχός, αφή, πλήκτρα, μπάρα): τέλος του «κλειδώματος» μετά από άλμα.
   useEffect(() => {
     const release = () => {
@@ -348,6 +391,28 @@ export default function App() {
         const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
         const footerVisible = !!footer && !!sc && footer.getBoundingClientRect().top < sc.getBoundingClientRect().bottom;
         setFloatOn(stuck && !footerVisible);
+        // Κατεύθυνση (Lenis, αλλιώς από τη θέση): κάτω κρύβει τα πλωτά, πάνω ή παύση τα ξαναδείχνει.
+        const dir = lenis.current?.isScrolling ? lenis.current.direction : Math.sign(top - lastTop.current);
+        if (Math.abs(top - lastTop.current) > 2) setReadingDown(stuck && dir > 0);
+        lastTop.current = top;
+        window.clearTimeout(idle.current);
+        idle.current = window.setTimeout(() => setReadingDown(false), 600);
+        // Η θέση ανάγνωσης (το πρώτο κομμάτι κάτω από τη γραμμή), το πολύ μία φορά το δευτερόλεπτο.
+        if (stuck && Date.now() - saveAt.current > 1000) {
+          saveAt.current = Date.now();
+          const line = window.innerHeight * READING_LINE;
+          const at = [...document.querySelectorAll<HTMLElement>('main [data-code]')].find((n) => n.getBoundingClientRect().top >= line);
+          if (at?.dataset.code)
+            try {
+              const r = readResume();
+              // (Μόνο οι πρόσφατες: όχι να μεγαλώνει για πάντα.)
+              for (const k of Object.keys(r)) if (Date.now() - r[k]!.t > RESUME_MAX_AGE) delete r[k];
+              r[resumeKeyRef.current] = { code: at.dataset.code, t: Date.now() };
+              localStorage.setItem(RESUME_KEY, JSON.stringify(r));
+            } catch {
+              /* χωρίς αποθήκευση (ιδιωτική περιήγηση κ.λπ.) */
+            }
+        }
       });
     };
     measure();
@@ -360,12 +425,56 @@ export default function App() {
     };
   }, [measure]);
 
-  const scrollToEl = (el: HTMLElement | null) => {
+  function scrollToEl(el: HTMLElement | null, smooth = true, onComplete?: () => void) {
     if (!el) return;
     // Στη γραμμή ανάγνωσης (ίδια με τη μέτρηση), ώστε το «προηγούμενο» να μη δείχνει την ίδια θέση.
     const top = el.getBoundingClientRect().top + (scroller.current?.scrollTop ?? 0) - window.innerHeight * READING_LINE;
-    scrollPageTo(Math.max(0, top), true);
-  };
+    scrollPageTo(Math.max(0, top), smooth, onComplete);
+  }
+
+  // Αυτόματη κύλιση: σταθερή ταχύτητα (ρύθμιση, κλιμακωμένη με το μέγεθος γραμμάτων) μέσω της Lenis. Σταματά με
+  // οποιαδήποτε κίνηση του χρήστη (τροχός, αφή, πάτημα, πλήκτρο), στο τέλος της ακολουθίας ή σε διάλογο. Όσο τρέχει,
+  // η οθόνη δεν σβήνει (Wake Lock, όπου υπάρχει).
+  useEffect(() => {
+    if (dialog) setAutoScroll(false);
+  }, [dialog]);
+  useEffect(() => {
+    if (!autoScroll) return;
+    const el = scroller.current;
+    if (!el) return;
+    const speed = SCROLL_SPEED[settings.scrollSpeed] * Math.min(1.5, Math.max(0.85, settings.fontScale));
+    let pos = el.scrollTop;
+    let last = performance.now();
+    let id = 0;
+    const tick = (now: number) => {
+      pos += (speed * Math.min(100, now - last)) / 1000;
+      last = now;
+      const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
+      if (footer && footer.getBoundingClientRect().top < el.getBoundingClientRect().bottom) return setAutoScroll(false);
+      if (lenis.current) lenis.current.scrollTo(pos, { immediate: true, force: true });
+      else el.scrollTop = pos;
+      id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    const stop = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.('[data-autoscroll]')) return;
+      setAutoScroll(false);
+    };
+    const opts = { passive: true, capture: true } as const;
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    for (const e of events) window.addEventListener(e, stop, opts);
+    let wake: { release: () => Promise<void> } | null = null;
+    const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
+    nav.wakeLock
+      ?.request('screen')
+      .then((w) => (wake = w))
+      .catch(() => {});
+    return () => {
+      cancelAnimationFrame(id);
+      for (const e of events) window.removeEventListener(e, stop, opts);
+      void wake?.release().catch(() => {});
+    };
+  }, [autoScroll, settings.scrollSpeed, settings.fontScale]);
 
   const lockTo = (sectionId: string | undefined) => {
     if (!sectionId) return;
@@ -390,10 +499,7 @@ export default function App() {
     const line = window.innerHeight * READING_LINE;
     const nearCode = nodes.find((el) => el.getBoundingClientRect().top >= line)?.dataset.code;
     const near = Math.max(0, index.codes.indexOf(nearCode ?? ''));
-    const go = (m: Match) => {
-      scrollToEl(document.querySelector<HTMLElement>(`main [data-code="${m.code}"]`));
-      setHere(m.code);
-    };
+    const go = (m: Match) => scrollToEl(document.querySelector<HTMLElement>(`main [data-code="${m.code}"]`), true, () => setHere(m.code));
     // Σταθερό αποτέλεσμα: πηγαίνει όταν δύο διαδοχικές αναγνώσεις (των πιο πρόσφατων λέξεων) δείχνουν το ίδιο σημείο ή το
     // αμέσως επόμενο (η ακολουθία προχωρά: στους ψαλμούς ο στίχος αλλάζει κάθε λίγα δευτερόλεπτα).
     let last: number | null = null;
@@ -545,7 +651,11 @@ export default function App() {
           />
         </div>
 
-        <main className="px-4 pb-6 pt-6 text-base leading-7 print:p-0">
+        <main
+          // Όσο κυλά αυτόματα, το κείμενο περνά κάτω από τον δείκτη: χωρίς hover (tooltip που αναβοσβήνουν). Το πάτημα
+          // που σταματά την κύλιση πιάνεται στο παράθυρο.
+          className={`px-4 pb-6 pt-6 text-base leading-7 print:p-0 ${autoScroll ? 'pointer-events-none' : ''}`}
+        >
           {/* Μόνο στην εκτύπωση/PDF: η ακολουθία, η ημέρα και η μνήμη. */}
           <div className="mb-6 hidden print:block">
             <h1 className="font-display text-2xl font-bold">{service.title}</h1>
@@ -601,6 +711,17 @@ export default function App() {
               )}
             </div>
             <div className="flex gap-2">
+              {/* Αυτόματη κύλιση: έναρξη/παύση (data-autoscroll: το πάτημά του δεν τη σταματά ως «κίνηση του χρήστη»). */}
+              <IconButton
+                data-autoscroll
+                onClick={() => setAutoScroll((a) => !a)}
+                aria-label={autoScroll ? 'Παύση της αυτόματης κύλισης' : 'Αυτόματη κύλιση'}
+                aria-pressed={autoScroll}
+                tabIndex={showFloatingSettings ? 0 : -1}
+                className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              >
+                {autoScroll ? <IconPause /> : <IconPlay />}
+              </IconButton>
               {/* PDF της ακολουθίας που διαβάζεται. Στην προετοιμασία γυρίζει μόνο το εικονίδιο. Στο κινητό μόνο εικονίδιο. */}
               <Button
                 onClick={() => void downloadPdf()}
