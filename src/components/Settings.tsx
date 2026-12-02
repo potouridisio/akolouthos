@@ -50,7 +50,9 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
           Ανάγνωση
         </Tabs.Trigger>
       </Tabs.List>
-      <div className="grid">
+      {/* Οι δύο καρτέλες στο ίδιο κελί (σταθερό ύψος όταν αλλάζει καρτέλα). Η στήλη μικραίνει ως το πλάτος του παραθύρου
+          (minmax(0,1fr)): αλλιώς παίρνει το πλάτος του πλατύτερου περιεχομένου και βγαίνει από την οθόνη. */}
+      <div className="grid grid-cols-[minmax(0,1fr)]">
       <Tabs.Content value="general" forceMount className={PANEL}>
       <Card title="Ημερομηνία" className="">
         {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
@@ -112,7 +114,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
 
       {/* Ό,τι αλλάζει στις δεήσεις: ο επίσκοπος και η δέηση για το έθνος (με 16px ανάμεσα στα δύο). */}
       <Card title="Δεήσεις" className="">
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2 *:min-w-0">
           <FieldLabel label="Επίσκοπος">
             <Choice<EpiskoposTitle>
               value={settings.episkoposTitle}
