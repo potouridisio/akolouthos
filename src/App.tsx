@@ -38,6 +38,8 @@ const READING_LINE = 0.35;
 
 /** Αυτόματη κύλιση: px ανά δευτερόλεπτο (στο 100% του μεγέθους γραμμάτων). */
 const SCROLL_SPEED = { slow: 14, medium: 24, fast: 38 } as const;
+/** Στοιχεία με tooltip μέσα στο κείμενο (σήμα ρόλου, βιβλίο/μνήμη, συντομογραφίες). */
+const TIP_TRIGGER = '.group\\/role, .group\\/tip';
 /** Η θέση ανάγνωσης ανά ακολουθία και ημέρα (για τη συνέχεια όταν ξανανοίγει), όσο είναι πρόσφατη. */
 const RESUME_KEY = 'analogion.resume.v1';
 const RESUME_MAX_AGE = 18 * 60 * 60 * 1000;
@@ -446,8 +448,15 @@ export default function App() {
     let pos = el.scrollTop;
     let last = performance.now();
     let id = 0;
+    // Όσο ο δείκτης είναι πάνω σε κάτι με tooltip (σήμα ρόλου, βιβλίο, μνήμη), παύση: αλλιώς το στοιχείο φεύγει κάτω από
+    // τον δείκτη και το tooltip κλείνει αμέσως.
+    let hovering = false;
+    const over = (e: Event) => {
+      hovering = !!(e.target as Element | null)?.closest?.(TIP_TRIGGER);
+    };
+    document.addEventListener('pointerover', over, { passive: true });
     const tick = (now: number) => {
-      pos += (speed * Math.min(100, now - last)) / 1000;
+      if (!hovering) pos += (speed * Math.min(100, now - last)) / 1000;
       last = now;
       const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
       if (footer && footer.getBoundingClientRect().top < el.getBoundingClientRect().bottom) return setAutoScroll(false);
@@ -456,8 +465,9 @@ export default function App() {
       id = requestAnimationFrame(tick);
     };
     id = requestAnimationFrame(tick);
+    // (Το κουμπί της και το πάτημα σε tooltip δεν τη σταματούν: το tooltip ανοίγει και κυλά μαζί με το κείμενο.)
     const stop = (e: Event) => {
-      if ((e.target as Element | null)?.closest?.('[data-autoscroll]')) return;
+      if ((e.target as Element | null)?.closest?.(`[data-autoscroll], ${TIP_TRIGGER}`)) return;
       setAutoScroll(false);
     };
     const opts = { passive: true, capture: true } as const;
@@ -471,6 +481,7 @@ export default function App() {
       .catch(() => {});
     return () => {
       cancelAnimationFrame(id);
+      document.removeEventListener('pointerover', over);
       for (const e of events) window.removeEventListener(e, stop, opts);
       void wake?.release().catch(() => {});
     };
@@ -651,11 +662,7 @@ export default function App() {
           />
         </div>
 
-        <main
-          // Όσο κυλά αυτόματα, το κείμενο περνά κάτω από τον δείκτη: χωρίς hover (tooltip που αναβοσβήνουν). Το πάτημα
-          // που σταματά την κύλιση πιάνεται στο παράθυρο.
-          className={`px-4 pb-6 pt-6 text-base leading-7 print:p-0 ${autoScroll ? 'pointer-events-none' : ''}`}
-        >
+        <main className="px-4 pb-6 pt-6 text-base leading-7 print:p-0">
           {/* Μόνο στην εκτύπωση/PDF: η ακολουθία, η ημέρα και η μνήμη. */}
           <div className="mb-6 hidden print:block">
             <h1 className="font-display text-2xl font-bold">{service.title}</h1>

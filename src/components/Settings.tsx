@@ -150,14 +150,6 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
       <Tabs.Content value="reading" forceMount className={PANEL}>
       <Card title="Εμφάνιση" className="">
         <div className="flex flex-col gap-4">
-        <FieldLabel label="Μέγεθος γραμμάτων">
-          <Choice
-            // (Παλιές τιμές του slider: στο πλησιέστερο μέγεθος της λίστας.)
-            value={String(FONT_SIZES.reduce((a, b) => (Math.abs(b - settings.fontScale * 100) < Math.abs(a - settings.fontScale * 100) ? b : a)))}
-            onChange={(v) => update({ fontScale: Number(v) / 100 })}
-            options={FONT_SIZES.map((p) => ({ value: String(p), label: `${p}%` }))}
-          />
-        </FieldLabel>
         <FieldLabel label="Θέμα">
           <Choice<Theme>
             value={settings.theme}
@@ -167,6 +159,14 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
               { value: 'light', label: 'Φωτεινό' },
               { value: 'dark', label: 'Σκοτεινό' },
             ]}
+          />
+        </FieldLabel>
+        <FieldLabel label="Μέγεθος γραμμάτων">
+          <Choice
+            // (Παλιές τιμές του slider: στο πλησιέστερο μέγεθος της λίστας.)
+            value={String(FONT_SIZES.reduce((a, b) => (Math.abs(b - settings.fontScale * 100) < Math.abs(a - settings.fontScale * 100) ? b : a)))}
+            onChange={(v) => update({ fontScale: Number(v) / 100 })}
+            options={FONT_SIZES.map((p) => ({ value: String(p), label: `${p}%` }))}
           />
         </FieldLabel>
         </div>
