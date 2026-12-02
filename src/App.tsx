@@ -19,6 +19,8 @@ import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
+import Lenis from 'lenis';
+import { Separator } from './components/ui/separator';
 import { buildIndex, locate, type Match } from './lib/locate';
 import { speechSupported, useListen } from './hooks/useListen';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
@@ -143,10 +145,24 @@ export default function App() {
   const scroller = useRef<HTMLDivElement>(null);
   /** Η ενότητα του τελευταίου άλματος (chip/βέλη): ενεργή ώσπου να κυλήσει κανείς μόνος του. */
   const jumpLock = useRef<string | null>(null);
+  // Ομαλή κύλιση (Lenis) στον τροχό και στα άλματα· στο κινητό μένει η φυσική κύλιση της αφής.
+  // Όχι για όσους έχουν ζητήσει λιγότερη κίνηση (και όχι στα τεστ, όπου δεν υπάρχει matchMedia).
+  const lenis = useRef<Lenis | null>(null);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const l = new Lenis({ wrapper: el, content: (el.firstElementChild as HTMLElement | null) ?? el, autoRaf: true, lerp: 0.12 });
+    lenis.current = l;
+    return () => {
+      l.destroy();
+      lenis.current = null;
+    };
+  }, []);
   const scrollPageTo = (top: number, smooth = false) => {
     const el = scroller.current;
     if (!el) return;
-    if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    if (lenis.current) lenis.current.scrollTo(top, smooth ? { duration: 0.8 } : { immediate: true });
+    else if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
     else el.scrollTop = top;
   };
 
@@ -165,9 +181,8 @@ export default function App() {
   }, [service.id, ctx.date.getTime()]);
 
   // Πλωτά κουμπιά (κάτω): εμφανίζονται μόλις η μπάρα κολλήσει πάνω και κρύβονται όταν φαίνεται το υποσέλιδο (που έχει
-  // τις ίδιες ενέργειες), με μετάβαση. Η μπάρα μικραίνει όταν κολλήσει (barStuck).
+  // τις ίδιες ενέργειες), με μετάβαση.
   const floating = useRef<HTMLDivElement>(null);
-  const [barStuck, setBarStuck] = useState(false);
   const [floatOn, setFloatOn] = useState(false);
   const showFloatingSettings = floatOn;
   // Το βιβλίο στη μπάρα: μόνο το όνομά του («Οκτώηχος», «Ωρολόγιο»)· η πλήρης παραπομπή είναι στο πλαίσιο του μεταβλητού.
@@ -263,9 +278,10 @@ export default function App() {
         const sc = scroller.current;
         const top = sc?.scrollTop ?? 0;
         const start = readingStart.current?.offsetTop ?? 0;
-        // Η μπάρα κόλλησε πάνω (αρχή του κειμένου): μικραίνει, με μετάβαση (όχι δεμένη με την κύλιση).
+        // Η μπάρα κόλλησε πάνω (αρχή του κειμένου).
         const stuck = top >= start - 1;
-        setBarStuck(stuck);
+        // Σε μεγάλη οθόνη μικραίνει μαζί με την κύλιση: 0 πριν κολλήσει, 1 μετά από 96px (όσο χάνει σε ύψος· CSS μεταβλητή).
+        bar.current?.style.setProperty('--shrink', String(Math.min(1, Math.max(0, (top - start) / 96))));
         // Πλωτά κουμπιά: όσο η μπάρα είναι κολλημένη και δε φαίνεται το υποσέλιδο (που έχει τις ίδιες ενέργειες).
         const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
         const footerVisible = !!footer && !!sc && footer.getBoundingClientRect().top < sc.getBoundingClientRect().bottom;
@@ -403,17 +419,16 @@ export default function App() {
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
         {/* Μπάρα (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 8 + chips 32 + 20 = 96px (h-24). Σε μεγάλη οθόνη, στη θέση της,
-            64 + 24 + 8 + 32 + 64 = 192px (h-48), και μόλις κολλήσει πάνω μικραίνει σε 96 με μετάβαση. Τα 96px που χάνει
-            γίνονται κενό από κάτω (mb-24): το κείμενο δεν «πηδά». */}
+            64 + 24 + 8 + 32 + 64 = 192px (h-48), και μικραίνει μαζί με την κύλιση σε 96 (--shrink: 0→1 στα πρώτα 96px μετά το
+            κόλλημα). Όσο μικραίνει, μεγαλώνει ισόποσα το κενό από κάτω: το κείμενο δεν «πηδά». */}
         <div
           ref={bar}
-          className={`sticky top-0 z-10 px-4 pb-5 pt-3 transition-[padding,margin] duration-300 print:hidden ${barStuck ? 'sm:mb-24' : 'sm:pb-16 sm:pt-16'}`}
+          className="sticky top-0 z-10 px-4 pb-5 pt-3 sm:mb-[calc(6rem*var(--shrink,0))] sm:pb-[calc(4rem-2.75rem*var(--shrink,0))] sm:pt-[calc(4rem-3.25rem*var(--shrink,0))] print:hidden"
         >
-          {/* Φόντο με τη λεπτή γραμμή από κάτω: στο κινητό σε όλο το πλάτος· σε μεγάλη οθόνη λίγο φαρδύτερο από τη στήλη και σβήνει στις άκρες (.reading-fade). */}
-          <div
-            aria-hidden="true"
-            className="reading-fade pointer-events-none absolute inset-y-0 inset-x-0 -z-10 border-b border-line bg-paper sm:-inset-x-24"
-          />
+          {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω
+              Separator στο πλάτος της στήλης, χωρίς σβήσιμο στις άκρες. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-paper sm:-inset-x-24" />
+          <Separator className="absolute inset-x-4 bottom-0 w-auto bg-line" />
           {/* Μία γραμμή, κεντραρισμένα κάθετα (όλα σε ύψος 24px): ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
           <div className="mb-2 flex h-6 items-center gap-4">
