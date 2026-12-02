@@ -117,7 +117,7 @@ export function ChurchPicker({ current, onSelect, onClose }: Props) {
           «Νέα αναζήτηση» δεξιά και η λίστα. */}
       {nearby && nearby.length > 0 ? (
         <Group
-          title="Κοντά σας"
+          title="Κοντινοί ναοί"
           action={
             <Button onClick={() => void findNearby()} disabled={loading} className="flex-none">
               {loading && <IconSpinner className="animate-spin" />}
@@ -131,11 +131,10 @@ export function ChurchPicker({ current, onSelect, onClose }: Props) {
         <div className="flex flex-col gap-2">
           <Button onClick={() => void findNearby()} disabled={loading} className="w-full">
             {loading && <IconSpinner className="animate-spin" />}
-            {loading ? "Αναζήτηση κοντινών ναών…" : nearby || error ? "Νέα αναζήτηση" : "Βρείτε ναούς κοντά σας"}
+            {loading ? "Αναζήτηση…" : nearby || error ? "Νέα αναζήτηση" : "Αναζήτηση κοντινών ναών"}
           </Button>
-          <p className={`text-center ${NOTE}`}>
-            {error ?? (nearby ? "Δε βρέθηκαν ναοί κοντά σας." : "Με τη θέση της συσκευής σας.")}
-          </p>
+          {/* Μήνυμα μόνο όταν έχει κάτι να πει (η άδεια θέσης ζητείται και εξηγείται από τον browser). */}
+          {(error || nearby) && <p className={`text-center ${NOTE}`}>{error ?? "Δε βρέθηκαν ναοί κοντά σας."}</p>}
         </div>
       )}
     </Modal>
