@@ -189,7 +189,7 @@ function paschalOrthros(ctx: DayContext): Service {
     sections,
     notes: [
       ctx.offset === 0
-        ? 'Ο Όρθρος του Πάσχα· ψάλλεται όμοια όλη τη Διακαινήσιμο εβδομάδα.'
+        ? 'Ο Όρθρος του Πάσχα. Ψάλλεται όμοια όλη τη Διακαινήσιμο εβδομάδα.'
         : 'Διακαινήσιμος: ο Όρθρος ψάλλεται όπως την Κυριακή του Πάσχα.',
     ],
   };
@@ -203,7 +203,7 @@ export function buildOrthros(ctx: DayContext): Service {
   const greatDoxology = ctx.isSunday || ctx.festal;
   const sections: Section[] = [];
   const notes: string[] = [];
-  if (ctx.period === 'holyweek') notes.push('Μεγάλη Εβδομάδα: ο Όρθρος τελείται κατά το Τριώδιο· φαίνεται το γενικό σχήμα.');
+  if (ctx.period === 'holyweek') notes.push('Μεγάλη Εβδομάδα: ο Όρθρος τελείται κατά το Τριώδιο. Φαίνεται το γενικό σχήμα.');
   if (ctx.offset === -53 || ctx.offset === -51) notes.push('Τετάρτη και Παρασκευή της Τυρινής: αντί του «Θεός Κύριος» ψάλλεται το «Αλληλούια» (όπως στη Σαρακοστή).');
   if (ctx.period === 'lent' && !ctx.isSunday) notes.push('Μεγάλη Τεσσαρακοστή: αντί του «Θεός Κύριος» ψάλλεται το «Αλληλούια» και τα τριαδικά (Τριώδιο).');
 
@@ -275,7 +275,7 @@ export function buildOrthros(ctx: DayContext): Service {
     if (!noneInBook) st.push(v(`Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`, kSrc, kOct ? joinHymns(kOct) : undefined));
   });
   if (rankValue(f.main ?? f.saint) >= RANK_ORDER.polyeleos) {
-    st.push(v('Πολυέλεος', ref('Ψαλτήριο', 'Ψαλμοί 134–135 («Δούλοι, Κύριον»)'), psalmsText([134, 135]), { note: 'Στις εορτές με πολυέλεο· σε πολλούς ναούς ψάλλονται επιλεγμένοι στίχοι με το «Αλληλούια».' }));
+    st.push(v('Πολυέλεος', ref('Ψαλτήριο', 'Ψαλμοί 134–135 («Δούλοι, Κύριον»)'), psalmsText([134, 135]), { note: 'Στις εορτές με πολυέλεο. Σε πολλούς ναούς ψάλλονται επιλεγμένοι στίχοι με το «Αλληλούια».' }));
   }
   sections.push({ id: 'stichologia', title: 'Στιχολογία · Καθίσματα', blocks: st });
 
@@ -378,7 +378,7 @@ export function buildOrthros(ctx: DayContext): Service {
     if (n === 9) {
       if (greatFeast) {
         // Όπως το Μηναίο: «Η Τιμιωτέρα ου στιχολογείται»· ψάλλεται η θ΄ ωδή της εορτής (τα τροπάριά της ακολουθούν).
-        canon.push(r('Η Τιμιωτέρα ου στιχολογείται· ψάλλεται η θ΄ ωδή της εορτής.'));
+        canon.push(r('Η Τιμιωτέρα ου στιχολογείται. Ψάλλεται η θ΄ ωδή της εορτής.'));
       } else {
         canon.push(t('Την Θεοτόκον και Μητέρα του Φωτός εν ύμνοις τιμώντες μεγαλύνομεν.', 'I'));
         for (const verse of MEGALYNEI.verses) canon.push(t(verse, 'St'), t(MEGALYNEI.refrain, 'X'));

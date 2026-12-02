@@ -310,7 +310,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     } else {
       items.push(
         para(
-          b.needsChurch ? 'Δεν έχει επιλεγεί ναός· εδώ λέγεται το απολυτίκιο του Ναού.' : 'Το κείμενο δεν υπάρχει ακόμη στην εφαρμογή· δείτε το στο βιβλίο.',
+          b.needsChurch ? 'Δεν έχει επιλεγεί ναός. Εδώ λέγεται το απολυτίκιο του Ναού.' : 'Το κείμενο δεν υπάρχει ακόμη στην εφαρμογή. Δείτε το στο βιβλίο.',
           'Inter-Italic',
           9.5,
           C.inkSoft,

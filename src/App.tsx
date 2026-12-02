@@ -349,7 +349,7 @@ export default function App() {
         if (m) go(m);
         else if (error === 'not-allowed' || error === 'service-not-allowed') showToast('Δε δόθηκε άδεια για το μικρόφωνο.');
         else if (error === 'network') showToast('Χρειάζεται σύνδεση στο διαδίκτυο.');
-        else showToast('Δε βρέθηκε το σημείο· δοκιμάστε ξανά.');
+        else showToast('Δε βρέθηκε το σημείο. Δοκιμάστε ξανά.');
       },
     );
   };

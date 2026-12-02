@@ -92,19 +92,19 @@ export const TIP_RULES: TipRule[] = [
     service: 'liturgy',
     section: 'eirinika',
     starts: 'Εν ειρήνη του Κυρίου δεηθώμεν',
-    tip: { text: 'Από εδώ μπορούμε να καθίσουμε, αν χρειάζεται· κατά προτίμηση στεκόμαστε.', source: ORTHIOI },
+    tip: { text: 'Από εδώ μπορούμε να καθίσουμε, αν χρειάζεται, αλλά κατά προτίμηση στεκόμαστε.', source: ORTHIOI },
   },
   {
     service: 'liturgy',
     section: 'eisodos',
     starts: 'Μικρά Είσοδος',
-    tip: { text: 'Όρθιοι· κάνουμε το σταυρό μας καθώς περνά το Ευαγγέλιο. Στα απολυτίκια μπορούμε να καθίσουμε.', source: and(ORTHIOI, STAVROS) },
+    tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας καθώς περνά το Ευαγγέλιο. Στα απολυτίκια μπορούμε να καθίσουμε.', source: and(ORTHIOI, STAVROS) },
   },
   {
     service: 'liturgy',
     section: 'trisagio',
     starts: 'Άγιος ο Θεός, Άγιος ισχυρός',
-    tip: { text: 'Όρθιοι· κάνουμε το σταυρό μας.', source: and(ORTHIOI, STAVROS), mark: M_TRISAGION },
+    tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας.', source: and(ORTHIOI, STAVROS), mark: M_TRISAGION },
   },
   {
     service: 'liturgy',
@@ -121,7 +121,7 @@ export const TIP_RULES: TipRule[] = [
     service: 'liturgy',
     starts: 'Οι τα Χερουβείμ',
     tip: {
-      text: 'Όρθιοι ώς το τέλος της Μεγάλης Εισόδου· κάνουμε το σταυρό μας καθώς περνούν τα Τίμια Δώρα. Δε γονατίζουμε: τα Δώρα δεν έχουν ακόμη καθαγιαστεί.',
+      text: 'Όρθιοι ώς το τέλος της Μεγάλης Εισόδου. Κάνουμε το σταυρό μας καθώς περνούν τα Τίμια Δώρα. Δε γονατίζουμε: τα Δώρα δεν έχουν ακόμη καθαγιαστεί.',
       source: and(ORTHIOI, STAVROS, PSARIANOS),
     },
   },
@@ -177,7 +177,7 @@ export const TIP_RULES: TipRule[] = [
   {
     service: 'vespers',
     starts: 'Ευλογητός ο Θεός ημών',
-    tip: { text: 'Όρθιοι ώς το τέλος του Προοιμιακού· στην αρχή κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, STAVROS), mark: M_START },
+    tip: { text: 'Όρθιοι ώς το τέλος του Προοιμιακού. Στην αρχή κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, STAVROS), mark: M_START },
   },
   {
     service: 'vespers',
@@ -201,14 +201,14 @@ export const TIP_RULES: TipRule[] = [
   {
     service: 'vespers',
     starts: 'Νυν απολύεις τον δούλόν σου',
-    tip: { text: 'Όρθιοι ώς το τέλος του Εσπερινού· κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, STAVROS), mark: /Νυν απολύεις/ },
+    tip: { text: 'Όρθιοι ώς το τέλος του Εσπερινού. Κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, STAVROS), mark: /Νυν απολύεις/ },
   },
 
   // ── Όρθρος: στάση ──
   {
     service: 'orthros',
     starts: 'Ευλογητός ο Θεός ημών',
-    tip: { text: 'Όρθιοι ώς το τέλος του Εξάψαλμου· στην αρχή κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, KOUG_SYMVOLI, STAVROS), mark: M_START },
+    tip: { text: 'Όρθιοι ώς το τέλος του Εξάψαλμου. Στην αρχή κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, KOUG_SYMVOLI, STAVROS), mark: M_START },
   },
   {
     service: 'orthros',
@@ -220,7 +220,7 @@ export const TIP_RULES: TipRule[] = [
     section: 'stichologia',
     starts: 'Στιχολογία',
     byLabel: true,
-    tip: { text: 'Στη στιχολογία και στα καθίσματα μπορούμε να καθίσουμε· από αυτό πήραν το όνομά τους τα καθίσματα.', source: KATHISMATA },
+    tip: { text: 'Στη στιχολογία και στα καθίσματα μπορούμε να καθίσουμε. Από αυτό πήραν το όνομά τους τα καθίσματα.', source: KATHISMATA },
   },
   {
     service: 'orthros',
@@ -231,7 +231,7 @@ export const TIP_RULES: TipRule[] = [
     service: 'orthros',
     starts: 'Την τιμιωτέραν των Χερουβείμ',
     every: true,
-    tip: { text: 'Όρθιοι· κάνουμε το σταυρό μας, καλύτερα στο «την όντως Θεοτόκον».', source: and(ORTHIOI_AKOL, KOUG_SYMVOLI, STAVROS), mark: /την όντως Θεοτόκον/ },
+    tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας, καλύτερα στο «την όντως Θεοτόκον».', source: and(ORTHIOI_AKOL, KOUG_SYMVOLI, STAVROS), mark: /την όντως Θεοτόκον/ },
   },
   {
     service: 'orthros',
@@ -285,7 +285,7 @@ export const TIP_RULES: TipRule[] = [
     section: 'exapsalmos',
     starts: 'Δόξα εν υψίστοις Θεώ',
     tip: {
-      text: 'Στον Εξάψαλμο δεν κάνουμε το σταυρό μας (ούτε στο «Δόξα… Και νυν… Αλληλούια» στη μέση), μόνο στην αρχή και στο τέλος του· τον παρακολουθούμε σε σιωπή.',
+      text: 'Στον Εξάψαλμο δεν κάνουμε το σταυρό μας (ούτε στο «Δόξα… Και νυν… Αλληλούια» στη μέση), μόνο στην αρχή και στο τέλος του. Τον παρακολουθούμε σε σιωπή.',
       source: STAVROS,
     },
   },

@@ -37,7 +37,7 @@ export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = parakles
   if (noParaklesis(ctx.date)) {
     notes.push('Στον Δεκαπενταύγουστο δεν ψάλλεται Παράκληση το Σάββατο εσπέρας και την παραμονή της Μεταμορφώσεως.');
   } else if (inRangeMMDD(ctx.date, '08-01', '08-13')) {
-    notes.push('Δεκαπενταύγουστος: εναλλάξ ο Μικρός και ο Μέγας Παρακλητικός Κανών· τις Κυριακές και στις 6 Αυγούστου ο Μέγας.');
+    notes.push('Δεκαπενταύγουστος: εναλλάξ ο Μικρός και ο Μέγας Παρακλητικός Κανών. Τις Κυριακές και στις 6 Αυγούστου ο Μέγας.');
   }
   return {
     id: 'paraklisi',

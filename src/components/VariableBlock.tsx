@@ -146,7 +146,7 @@ export function VariableBlock({
         block.needsChurch ? (
           // Χωρίς επιλεγμένο ναό: εξήγηση και μικρό κουμπί για επιλογή (δεν «πατά» το ίδιο το κομμάτι).
           <div data-part="var-missing" className="flex items-center justify-between gap-4">
-            <p className="m-0 text-sm italic text-ink-soft">Δεν έχει επιλεγεί ναός· εδώ λέγεται το απολυτίκιο του Ναού.</p>
+            <p className="m-0 text-sm italic text-ink-soft">Δεν έχει επιλεγεί ναός. Εδώ λέγεται το απολυτίκιο του Ναού.</p>
             {onChurch && (
               <Button
                 className="flex-none"
@@ -162,7 +162,7 @@ export function VariableBlock({
           </div>
         ) : (
           <p data-part="var-missing" className="m-0 text-sm italic text-ink-soft">
-            Το κείμενο δεν υπάρχει ακόμη στην εφαρμογή· δείτε το στο βιβλίο, στο
+            Το κείμενο δεν υπάρχει ακόμη στην εφαρμογή. Δείτε το στο βιβλίο, στο
             σημείο που δείχνει η παραπομπή.
           </p>
         )
