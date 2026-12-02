@@ -370,8 +370,10 @@ export function TapTip({
         style={pos ? { left: pos.left, maxWidth: pos.width } : undefined}
         className={cn(
           // Ίδια εμφάνιση παντού: δεν κληρονομεί πλάγια/έντονα/μέγεθος από το κείμενο γύρω (π.χ. τα τυπικά).
-          'pointer-events-none absolute top-full z-30 mt-2 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md group-hover/tip:flex',
-          open ? 'flex' : 'hidden',
+          // Ίδιο animation με τα tooltip του shadcn (fade, zoom 95%, slide 8px), και στο άνοιγμα και στο κλείσιμο.
+          'pointer-events-none absolute top-full z-30 mt-2 flex w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md transition-[opacity,scale,translate,visibility] duration-150 group-hover/tip:visible group-hover/tip:translate-y-0 group-hover/tip:scale-100 group-hover/tip:opacity-100',
+          align === 'right' ? 'origin-top-right' : 'origin-top-left',
+          open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-2 scale-95 opacity-0',
           !pos && (align === 'right' ? 'right-0' : 'left-0'),
         )}
       >

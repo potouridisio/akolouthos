@@ -55,7 +55,8 @@ export function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean
       <span
         role="tooltip"
         data-slot="tooltip-content"
-        className={`pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md group-hover/role:flex ${open ? 'flex' : 'hidden'}`}
+        // Ίδιο animation με τα tooltip του shadcn (fade, zoom 95%, slide 8px), και στο άνοιγμα και στο κλείσιμο.
+        className={`pointer-events-none absolute bottom-full left-0 z-30 mb-2 flex w-max max-w-64 origin-bottom-left flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md transition-[opacity,scale,translate,visibility] duration-150 group-hover/role:visible group-hover/role:translate-y-0 group-hover/role:scale-100 group-hover/role:opacity-100 ${open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible translate-y-2 scale-95 opacity-0'}`}
       >
         <span className="text-xs font-semibold">{sp.name}</span>
         <span className="opacity-80">{sp.hint}</span>
