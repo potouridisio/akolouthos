@@ -11,3 +11,7 @@ ios
 
 audit-report.md
 dist-ssr
+
+# Προσωρινά: το test των κειμένων που λείπουν και η έξοδός του
+*.tmp.test.ts
+gaps.tsv
