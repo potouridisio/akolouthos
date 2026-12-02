@@ -297,9 +297,12 @@ export function TapTip({
     const max = Math.min(256, vw - 16);
     // Το πραγματικό πλάτος (όταν φαίνεται), αλλιώς το μέγιστο.
     const width = Math.min(tip.current?.offsetWidth || max, max);
-    const wanted = align === 'right' ? r.right - width : r.left;
+    // Το σημείο που δείχνει το βελάκι: 12px από την άκρη, ή το κέντρο αν το στοιχείο είναι μικρό (π.χ. εικονίδιο 16px).
+    const edge = Math.min(12, r.width / 2);
+    const anchor = align === 'right' ? r.right - edge : r.left + edge;
+    // Το βελάκι (10px) μένει τουλάχιστον 8px από τη στρογγυλεμένη γωνία: το tooltip προεξέχει λίγο αν χρειάζεται.
+    const wanted = align === 'right' ? Math.max(r.right, anchor + 13) - width : Math.min(r.left, anchor - 13);
     const x = Math.max(8, Math.min(wanted, vw - 8 - width));
-    const anchor = align === 'right' ? r.right - 12 : r.left + Math.min(12, r.width / 2);
     setPos({ left: x - r.left, width: max, arrow: Math.max(8, Math.min(anchor - x - 5, width - 18)) });
   };
   // Στο πάτημα (κινητό): μέτρηση αφού εμφανιστεί.
