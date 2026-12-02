@@ -308,8 +308,8 @@ export function TapTip({
   };
   const root = useRef<HTMLSpanElement>(null);
   const tip = useRef<HTMLSpanElement>(null);
-  // Θέση (σε px, ως προς το στοιχείο) ώστε το tooltip να μένει μέσα στην οθόνη (περιθώριο 8px)· το βελάκι δείχνει το στοιχείο.
-  const [pos, setPos] = useState<{ left: number; width: number; arrow: number } | null>(null);
+  // Θέση (σε px, ως προς το στοιχείο) ώστε το tooltip να μένει μέσα στην οθόνη (περιθώριο 8px).
+  const [pos, setPos] = useState<{ left: number; width: number } | null>(null);
   const place = () => {
     const el = root.current;
     if (!el || measureSkip()) return;
@@ -318,13 +318,9 @@ export function TapTip({
     const max = Math.min(256, vw - 16);
     // Το πραγματικό πλάτος (όταν φαίνεται), αλλιώς το μέγιστο.
     const width = Math.min(tip.current?.offsetWidth || max, max);
-    // Το σημείο που δείχνει το βελάκι: 12px από την άκρη, ή το κέντρο αν το στοιχείο είναι μικρό (π.χ. εικονίδιο 16px).
-    const edge = Math.min(12, r.width / 2);
-    const anchor = align === 'right' ? r.right - edge : r.left + edge;
-    // Το βελάκι (10px) μένει τουλάχιστον 8px από τη στρογγυλεμένη γωνία: το tooltip προεξέχει λίγο αν χρειάζεται.
-    const wanted = align === 'right' ? Math.max(r.right, anchor + 13) - width : Math.min(r.left, anchor - 13);
+    const wanted = align === 'right' ? r.right - width : r.left;
     const x = Math.max(8, Math.min(wanted, vw - 8 - width));
-    setPos({ left: x - r.left, width: max, arrow: Math.max(8, Math.min(anchor - x - 5, width - 18)) });
+    setPos({ left: x - r.left, width: max });
   };
   // Από πριν (όχι στο hover, που θα το έδειχνε για μια στιγμή): αν το κείμενο κόβεται, κάθε φορά που αλλάζει μέγεθος.
   useLayoutEffect(() => {
@@ -374,7 +370,7 @@ export function TapTip({
         style={pos ? { left: pos.left, maxWidth: pos.width } : undefined}
         className={cn(
           // Ίδια εμφάνιση παντού: δεν κληρονομεί πλάγια/έντονα/μέγεθος από το κείμενο γύρω (π.χ. τα τυπικά).
-          'pointer-events-none absolute top-full z-30 mt-3 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md group-hover/tip:flex',
+          'pointer-events-none absolute top-full z-30 mt-2 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md group-hover/tip:flex',
           open ? 'flex' : 'hidden',
           !pos && (align === 'right' ? 'right-0' : 'left-0'),
         )}
@@ -387,11 +383,6 @@ export function TapTip({
           </>
         )}
         {note && <span className="opacity-80">{note}</span>}
-        <span
-          aria-hidden="true"
-          style={pos ? { left: pos.arrow } : undefined}
-          className={cn('absolute bottom-full size-2.5 translate-y-1/2 rotate-45 rounded-xs bg-foreground', !pos && (align === 'right' ? 'right-2' : 'left-2'))}
-        />
       </span>
       )}
     </span>
