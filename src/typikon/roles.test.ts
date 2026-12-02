@@ -24,12 +24,23 @@ describe('Ρόλοι στα μεταβλητά', () => {
     expect(roleOf('vespers', 'Ευαγγέλιο')).toBeUndefined();
     expect(roleOf('liturgy', 'Απόστολος · Κολ. γ΄ 4 – 11')).toBe('An');
     expect(roleOf('liturgy', 'Προκείμενο')).toBe('An');
+    expect(roleOf('liturgy', 'Αλληλουιάριο · Ήχος πλ. δ΄')).toBe('An');
+    expect(roleOf('orthros', 'Στιχολογία · Καθίσματα')).toBe('An');
+    expect(roleOf('orthros', 'Συναξάριο της περιόδου')).toBe('An');
+  });
+
+  it('προκείμενα Εσπερινού και Όρθρου, «Θεός Κύριος», αντίφωνα: ο Χορός· Κατηχητικός λόγος: ο ιερέας', () => {
+    expect(roleOf('vespers', 'Προκείμενο Τρίτη εσπέρας')).toBe('X');
+    expect(roleOf('vespers', 'Μέγα προκείμενο')).toBe('X');
+    expect(roleOf('orthros', 'Προκείμενο Όρθρου της εορτής')).toBe('X');
+    expect(roleOf('orthros', 'Θεός Κύριος')).toBe('X');
+    expect(roleOf('liturgy', 'Α΄, Β΄ και Γ΄ αντίφωνο της εορτής')).toBe('X');
+    expect(roleOf('orthros', 'Κατηχητικός λόγος του Ιωάννου του Χρυσοστόμου')).toBe('I');
   });
 
   it('ό,τι δεν καλύπτουν οι πηγές μένει χωρίς ρόλο· ό,τι ορίζει το βιβλίο δεν αλλάζει', () => {
-    expect(roleOf('orthros', 'Συναξάριο')).toBeUndefined();
-    expect(roleOf('vespers', 'Προκείμενο Τρίτη εσπέρας')).toBeUndefined();
-    for (const l of ['Υπακοή', 'Ωδή α΄', 'Αλληλουιάριο', 'Α΄, Β΄ και Γ΄ αντίφωνο της εορτής']) expect(roleOf('orthros', l)).toBeUndefined();
+    for (const l of ['Υπακοή', 'Ωδή α΄', 'Οίκος']) expect(roleOf('orthros', l)).toBeUndefined();
+    expect(roleOf('compline', 'Κανών της ημέρας')).toBeUndefined();
     expect(roleOf('vespers', 'Απόλυση', 'I')).toBe('I');
   });
 });
