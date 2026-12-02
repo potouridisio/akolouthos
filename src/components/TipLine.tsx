@@ -12,7 +12,7 @@ export function TipLine({ tip, className = '' }: { tip: Tip; className?: string 
     <Alert
       role="note"
       data-part="tip"
-      className={`mx-auto my-2 w-fit max-w-md border-gold-line px-4 py-2 text-role-d [&>svg]:translate-y-1 ${className}`}
+      className={`mx-auto mb-2 mt-6 w-fit max-w-md border-gold-line px-4 py-2 text-role-d [&>svg]:translate-y-1 ${className}`}
     >
       <IconTip />
       <AlertDescription className="text-sm font-medium leading-6 text-role-d">{tip.text}</AlertDescription>

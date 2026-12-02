@@ -168,14 +168,17 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     y += 7;
   };
 
-  const rubric = (b: Extract<Block, { kind: 'rubric' }>) => {
+  const rubric = (b: Extract<Block, { kind: 'rubric' }>, first = false) => {
     const t = sub(b.text);
     const heading = t.length <= 40 && !/[.·;!…]$/.test(t.trim());
     if (heading) {
       ensure(60);
-      y += 10;
-      fadeLine(PAGE.m, y, W);
-      y += 12;
+      // Η γραμμή χωρίζει από το προηγούμενο κείμενο· όχι στο πρώτο κομμάτι της ενότητας (όπως στην εφαρμογή).
+      if (!first) {
+        y += 10;
+        fadeLine(PAGE.m, y, W);
+        y += 12;
+      }
       write(t, PAGE.m, 'Manrope', 12, C.brand, W, 2);
       y += 6;
       return;
@@ -191,8 +194,9 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   /** Οδηγία για τους πιστούς: μπλοκ στο κέντρο, κείμενο αριστερά, λάμπα δίπλα στην πρώτη γραμμή (όπως στην εφαρμογή). */
   const tipLine = (t: string) => {
     const { h, draw } = tipLayout(t, PAGE.m, W);
-    ensure(h + 24);
-    y += 14;
+    // Περισσότερο κενό από πάνω: η οδηγία αφορά το κομμάτι που ακολουθεί.
+    ensure(h + 32);
+    y += 22;
     draw(y);
     y += h + 8;
   };
@@ -345,7 +349,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       if (b.tip) tipLine(b.tip.text);
       // Ίδιος ομιλητής με το προηγούμενο: χωρίς σήμα (όπως στην εφαρμογή).
       if (b.kind === 'text') text(b, sameSpeaker(s.blocks[bi - 1], b));
-      else if (b.kind === 'rubric') rubric(b);
+      else if (b.kind === 'rubric') rubric(b, bi === 0);
       else variable(b);
     });
   });

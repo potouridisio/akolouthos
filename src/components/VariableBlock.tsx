@@ -13,10 +13,8 @@ interface Props {
   block: VB;
   id: string;
   code: string;
-  here: boolean;
   checkMode: boolean;
   text: string | undefined;
-  onTap: () => void;
   /** Η τονισμένη στροφή («είμαι εδώ»), αν είναι μία από τις στροφές του κειμένου. */
   hereLine?: number | null;
   /** Πάτημα σε στροφή: τονίζεται μόνο αυτή (όπως τα σταθερά κείμενα). */
@@ -30,10 +28,8 @@ export function VariableBlock({
   block,
   id,
   code,
-  here,
   checkMode,
   text,
-  onTap,
   hereLine = null,
   onTapLine,
   onChurch,
@@ -43,10 +39,8 @@ export function VariableBlock({
     <div
       id={id}
       data-part="var"
-      data-code={code}
       data-book={refText(block.ref)}
-      onClick={onTap}
-      className={`my-2 rounded-2xl px-4 py-4 ring-1 ${MOTION} ${here ? "bg-here ring-brand" : "bg-card ring-gold-line"}`}
+      className="my-2 rounded-2xl bg-card px-4 py-4 ring-1 ring-gold-line"
     >
       {/* Μία σειρά: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά· αν δε χωρά, κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
       <div className="mb-4 flex items-center gap-4 font-sans">
@@ -69,7 +63,7 @@ export function VariableBlock({
         </TapTip>
       </div>
       {lines.length > 0 ? (
-        <div className="space-y-2">
+        <div>
           {lines.map((l, i) => {
             // «[[ετικέτα]] κείμενο»: κόκκινη επικεφαλίδα του βιβλίου (π.χ. «Ο Ειρμός», «Θεοτοκίον»).
             const labelled = /^\[\[(.+?)\]\]\s*([\s\S]*)$/.exec(l);
@@ -77,6 +71,7 @@ export function VariableBlock({
             const stanza = (content: React.ReactNode) => (
               <div
                 data-part="var-stanza"
+                data-code={`${code}#${i}`}
                 onClick={
                   onTapLine
                     ? (e) => {
@@ -85,7 +80,7 @@ export function VariableBlock({
                       }
                     : undefined
                 }
-                className={`-mx-2 rounded-lg px-2 py-1 ${MOTION} ${hereLine === i ? "bg-here" : ""}`}
+                className={`-mx-2 rounded-lg px-2 py-2 ${MOTION} ${hereLine === i ? "bg-here" : ""}`}
               >
                 {i === 0 && block.role && <RoleTag label={ROLE_LABELS[block.role]} />}
                 {content}
@@ -101,7 +96,7 @@ export function VariableBlock({
                       const head = labelled[1] ?? '';
                       const split = splitDoxaHeading(head);
                       return (
-                        <div className={`mb-3 ${i > 0 ? "mt-6" : "mt-1"}`}>
+                        <div className={`mb-2 ${i > 0 ? "mt-6" : "mt-1"}`}>
                           {i > 0 && <Separator className="mb-8 bg-line" />}
                           {isDoxaHeading(head) && <TipLine tip={DOXA_TIP} className="mb-4 mt-0" />}
                           {split ? (

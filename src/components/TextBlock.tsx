@@ -14,6 +14,8 @@ interface Props {
   onTap: () => void;
   /** Ίδιος ομιλητής με το προηγούμενο κομμάτι: χωρίς σήμα (εννοείται). */
   continued?: boolean;
+  /** Το πρώτο κομμάτι της ενότητας (αμέσως κάτω από τον τίτλο της). */
+  first?: boolean;
 }
 
 /** Ποιος λέει τι: κυκλικό σήμα με χρώμα ανά ρόλο (σαν συνομιλία). */
@@ -67,7 +69,7 @@ function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean }) {
 const HERE = 'bg-here';
 
 /** Σταθερό κείμενο (με σήμα ρόλου, σαν γραμμή διαλόγου) ή τυπική διάταξη. */
-export function TextBlock({ block, code, here, checkMode, text, onTap, continued = false }: Props) {
+export function TextBlock({ block, code, here, checkMode, text, onTap, continued = false, first = false }: Props) {
   if (block.kind === 'rubric') {
     // Σύντομη επικεφαλίδα χωρίς τελεία («Ψαλμός 39», «Ωδή α΄»): υπότιτλος, όχι οδηγία.
     const heading = text.length <= 40 && !/[.·;!…]$/.test(text.trim());
@@ -75,8 +77,9 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
       return (
         // Τίτλος (όχι κείμενο που λέγεται): δεν παίρνει το «είμαι εδώ».
         <>
-        <Separator className="mb-8 mt-6 bg-line" />
-        <p data-part="rubric" data-code={code} className={`mb-2 ${SUBHEADING} text-brand`}>
+        {/* Η γραμμή χωρίζει τον υπότιτλο από το προηγούμενο κείμενο· όχι στο πρώτο κομμάτι της ενότητας (κάτω από τον τίτλο της). */}
+        {!first && <Separator className="mb-8 mt-6 bg-line" />}
+        <p data-part="rubric" data-code={code} className={`mb-2 ${first ? 'mt-2' : ''} ${SUBHEADING} text-brand`}>
 
           {checkMode && <CodeTag code={code} />}
           {text}

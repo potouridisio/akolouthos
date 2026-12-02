@@ -252,7 +252,7 @@ export default function App() {
   useEffect(() => {
     const clear = (e: MouseEvent) => {
       const t = e.target as Element | null;
-      if (!t?.closest?.('[data-part="piece"], [data-part="var"], [data-part="rubric"], [role="tooltip"]')) setHere(null);
+      if (!t?.closest?.('[data-part="piece"], [data-part="var-stanza"], [data-part="rubric"], [role="tooltip"]')) setHere(null);
     };
     document.addEventListener('click', clear);
     return () => document.removeEventListener('click', clear);
@@ -378,10 +378,8 @@ export default function App() {
           id={`v-${si}-${bi}`}
           block={b}
           code={blockCode}
-          here={isHere || here === `${code}-v-${si}-${bi}`}
           checkMode={settings.checkMode}
           text={text}
-          onTap={() => onTapBlock(blockCode, text ?? b.label)}
           // Κάθε στροφή τονίζεται μόνη της («κωδικός#στροφή»).
           hereLine={here?.startsWith(`${blockCode}#`) ? Number(here.slice(blockCode.length + 1)) : null}
           onTapLine={(i, line) => onTapBlock(`${blockCode}#${i}`, line)}
@@ -402,6 +400,7 @@ export default function App() {
           text={text}
           onTap={() => onTapBlock(blockCode, text)}
           continued={sameSpeaker(service.sections[si]?.blocks[bi - 1], b)}
+          first={bi === 0}
         />
       </div>
     );
