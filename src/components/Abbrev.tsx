@@ -22,7 +22,7 @@ export function WithAbbreviations({ text }: { text: string }) {
     if (m.kind === 'abbr') {
       out.push(text.slice(pos, m.end));
       out.push(
-        <TapTip key={i} inline title="Ολόκληρο" text={m.full}>
+        <TapTip key={i} inline text={m.full}>
           <IconInfo className="size-4 text-brand" aria-label="Ολόκληρο το κείμενο" />
         </TapTip>,
       );

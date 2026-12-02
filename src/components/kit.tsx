@@ -278,7 +278,8 @@ export function TapTip({
   note,
   className,
 }: {
-  title: string;
+  /** Τίτλος του tooltip· χωρίς τίτλο φαίνεται μόνο το κείμενο. */
+  title?: string;
   text: ReactNode;
   children: ReactNode;
   align?: 'left' | 'right';
@@ -380,7 +381,7 @@ export function TapTip({
         {/* Ο τίτλος μαζί με το κείμενο που περιγράφει· αν φαίνεται μόνο η εξήγηση (note), χωρίς τίτλο. */}
         {!(onlyIfTruncated && full) && (
           <>
-            <span className="font-semibold">{title}</span>
+            {title && <span className="font-semibold">{title}</span>}
             <span className="opacity-80">{text}</span>
           </>
         )}
