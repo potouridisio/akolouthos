@@ -170,6 +170,8 @@ export default function App() {
   const [barStuck, setBarStuck] = useState(false);
   const [floatOn, setFloatOn] = useState(false);
   const showFloatingSettings = floatOn;
+  // Το βιβλίο στη μπάρα: μόνο το όνομά του («Οκτώηχος», «Ωρολόγιο»)· η πλήρης παραπομπή είναι στο πλαίσιο του μεταβλητού.
+  const barBook = (nav.book || service.fixedBook).split(' · ')[0] ?? service.fixedBook;
 
   const visible = useMemo(
     () =>
@@ -437,9 +439,9 @@ export default function App() {
               </TapTip>
             </div>
             {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
-            <TapTip title="Βιβλίο" text={nav.book || service.fixedBook} align="right" onlyIfTruncated className="max-w-[40%]">
+            <TapTip title="Βιβλίο" text={barBook} align="right" onlyIfTruncated className="max-w-[40%]">
               <IconBook className={`size-4 flex-none ${NOTE}`} />
-              <span className={`hidden min-w-0 truncate sm:inline ${NOTE} text-sm leading-6`}>{nav.book || service.fixedBook}</span>
+              <span className={`hidden min-w-0 truncate sm:inline ${NOTE} text-sm leading-6`}>{barBook}</span>
             </TapTip>
           </div>
           <SectionChips
