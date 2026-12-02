@@ -78,4 +78,15 @@ for (const [file, list] of byFile) {
   }
   writeFileSync(path, s);
 }
-console.log(`typos: ${total} διορθώσεις`);
+// Διπλή τελεία μετά από γράμμα («αυτής..» → «αυτής.»), σε όλα τα αρχεία· όχι τα αποσιωπητικά («…» ή «...»).
+let dots = 0;
+for (const file of ['lectionary.json', 'menaion.json', 'pentecostarion.json', 'psalter.json', 'triodion.json', 'octoechos.json', 'paraklesis.json', 'theotokia.json']) {
+  const path = `src/data/imported/${file}`;
+  const s = readFileSync(path, 'utf8');
+  const t = s.replace(new RegExp(`(?<=[${LETTER}])\\.\\.(?!\\.)`, 'g'), () => {
+    dots++;
+    return '.';
+  });
+  if (t !== s) writeFileSync(path, t);
+}
+console.log(`typos: ${total} διορθώσεις, ${dots} διπλές τελείες`);

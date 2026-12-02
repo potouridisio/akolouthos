@@ -2,11 +2,11 @@
 // Δομή: kathismata[1…20] = [στάση α΄, β΄, γ΄], κάθε στάση = [{ psalm, verses[] }].
 import { readFileSync, writeFileSync } from 'node:fs';
 
-/** Κεφαλαίο στην αρχή του στίχου (μετά από τυχόν «, ( κ.λπ.) και μετά από τελεία (όχι μετά από «;», όπως στα βιβλία). */
+/** Κεφαλαίο στην αρχή του στίχου (μετά από τυχόν «, ( κ.λπ.) και μετά από τελεία ή ερωτηματικό (νέα πρόταση). */
 export const capitalizeVerse = (v) =>
   v
     .replace(/^([^\p{L}]*)(\p{L})/u, (_, pre, ch) => pre + ch.toUpperCase())
-    .replace(/(\.\s+)(\p{L})/gu, (_, pre, ch) => pre + ch.toUpperCase());
+    .replace(/([.;]\s+)(\p{L})/gu, (_, pre, ch) => pre + ch.toUpperCase());
 import { toMonotonic } from './monotonic.mjs';
 
 const FILE = '.cache/azbyka/bogosluzhebnaja-psaltir-i-biblejskie-pesni-na-grecheskom-jazyke.html';
