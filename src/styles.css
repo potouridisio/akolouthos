@@ -290,40 +290,21 @@
 
 /* Διαχωριστικό μέσα στα κείμενα (πάνω από υπότιτλους): λίγο φαρδύτερο από τη στήλη (48px κάθε πλευρά), ώστε το σβήσιμο
    να ξεκινά έξω από το κείμενο· στο κινητό ως τις άκρες της οθόνης, με μικρότερο σβήσιμο. */
-.fade-divider {
-  position: relative;
-}
-.fade-divider::before {
-  content: '';
-  position: absolute;
-  inset-inline: -1rem;
-  top: 0;
-  height: 1px;
-  background: var(--line);
-  mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
-}
-@media (min-width: 40rem) {
-  .fade-divider::before {
-    inset-inline: -3rem;
-    mask-image: linear-gradient(to right, transparent, black 64px, black calc(100% - 64px), transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 64px, black calc(100% - 64px), transparent);
-  }
-}
-
-/* Το ίδιο μέσα σε πλαίσιο (μεταβλητά κείμενα): η γραμμή μένει μέσα στο πλαίσιο και σβήνει στις άκρες του. */
+/* Διαχωριστικό μέσα στα κείμενα: στο κέντρο, στο μισό πλάτος του κειμένου, και σβήνει στις άκρες. */
+.fade-divider,
 .fade-divider-inset {
   position: relative;
 }
+.fade-divider::before,
 .fade-divider-inset::before {
   content: '';
   position: absolute;
-  inset-inline: -1rem;
+  inset-inline: 25%;
   top: 0;
   height: 1px;
   background: var(--line);
-  mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 48px, black calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
 }
 
 /* Εκτύπωση / PDF: μόνο το κείμενο της ακολουθίας, σε λευκό χαρτί, χωρίς κύλιση που να κόβει τις σελίδες. */
