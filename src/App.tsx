@@ -355,13 +355,14 @@ export default function App() {
       scrollToEl(document.querySelector<HTMLElement>(`main [data-code="${m.code}"]`));
       setHere(m.code);
     };
-    // Σταθερό αποτέλεσμα: πηγαίνει όταν δύο διαδοχικές αναγνώσεις (των πιο πρόσφατων λέξεων) δείχνουν το ίδιο σημείο.
-    let last: string | null = null;
+    // Σταθερό αποτέλεσμα: πηγαίνει όταν δύο διαδοχικές αναγνώσεις (των πιο πρόσφατων λέξεων) δείχνουν το ίδιο σημείο ή το
+    // αμέσως επόμενο (η ακολουθία προχωρά: στους ψαλμούς ο στίχος αλλάζει κάθε λίγα δευτερόλεπτα).
+    let last: number | null = null;
     listen.start(
       (text) => {
         const m = locate(index, text, near, 8);
-        const stable = !!m && m.code === last;
-        last = m?.code ?? null;
+        const stable = !!m && last !== null && (m.at === last || m.at === last + 1);
+        last = m?.at ?? null;
         if (stable && m) go(m);
         return stable;
       },
