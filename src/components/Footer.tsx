@@ -61,7 +61,7 @@ export function Footer({ onFast, onChurch, onSettings }: Props) {
         </nav>
       </div>
       <div className="mx-auto max-w-3xl px-4">
-        <Separator className="bg-line" />
+        <Separator />
       </div>
       <div className="mx-auto max-w-3xl">
         <div className="flex flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">

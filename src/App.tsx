@@ -441,10 +441,10 @@ export default function App() {
           className="sticky top-0 z-10 px-4 pb-5 pt-3 sm:mb-[calc(6rem*var(--shrink,0))] sm:pb-[calc(4rem-2.75rem*var(--shrink,0))] sm:pt-[calc(4rem-3.25rem*var(--shrink,0))] print:hidden"
         >
           {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω
-              Separator στο πλάτος της στήλης, χωρίς σβήσιμο στις άκρες. */}
+              Separator λίγο πέρα από το κείμενο (32px σε κάθε πλευρά· στο κινητό από άκρη σε άκρη), χωρίς σβήσιμο. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-paper sm:-inset-x-24" />
-          <div aria-hidden="true" className="absolute inset-x-4 bottom-0">
-            <Separator className="bg-line" />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
+            <Separator />
           </div>
           {/* Μία γραμμή, κεντραρισμένα κάθετα (όλα σε ύψος 24px): ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
