@@ -1,8 +1,11 @@
+import type { ServiceId } from '../data/types';
 import type { ReactNode } from 'react';
 import { Separator } from '@/components/ui/separator';
 import { Logo, LABEL, MOTION, NOTE, SECTION_TITLE } from './kit';
 
 interface Props {
+  /** Η σελίδα «σήμερα» μιας ακολουθίας, μέσα στην εφαρμογή (χωρίς νέα φόρτωση). */
+  onService: (id: ServiceId) => void;
   onFast: () => void;
   onChurch: () => void;
   onSettings: () => void;
@@ -43,7 +46,7 @@ function FooterLink({ href, onClick, children }: { href?: string; onClick?: () =
  * Υποσέλιδο σε όλο το πλάτος (ίδιο φόντο με τη ζώνη της κεφαλίδας): το λογότυπο με μια φράση, σύνδεσμοι προς τις
  * σελίδες «σήμερα» (Όρθρος, Θεία Λειτουργία, Εσπερινός, Απόδειπνο, Νηστεία) και τα εργαλεία της εφαρμογής.
  */
-export function Footer({ onFast, onChurch, onSettings }: Props) {
+export function Footer({ onService, onFast, onChurch, onSettings }: Props) {
   return (
     <footer data-part="footer" className="mt-16 border-t border-line bg-paper-2 print:hidden">
       <div className="mx-auto grid max-w-3xl gap-8 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr]">
@@ -57,10 +60,10 @@ export function Footer({ onFast, onChurch, onSettings }: Props) {
         <nav aria-label="Σήμερα">
           <h2 className={`mb-4 ${SECTION_TITLE}`}>Σήμερα</h2>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            <FooterLink href="/orthros/">Όρθρος</FooterLink>
-            <FooterLink href="/leitourgia/">Θεία Λειτουργία</FooterLink>
-            <FooterLink href="/esperinos/">Εσπερινός</FooterLink>
-            <FooterLink href="/apodeipno/">Απόδειπνο</FooterLink>
+            <FooterLink href="/orthros/" onClick={() => onService('orthros')}>Όρθρος</FooterLink>
+            <FooterLink href="/leitourgia/" onClick={() => onService('liturgy')}>Θεία Λειτουργία</FooterLink>
+            <FooterLink href="/esperinos/" onClick={() => onService('vespers')}>Εσπερινός</FooterLink>
+            <FooterLink href="/apodeipno/" onClick={() => onService('compline')}>Απόδειπνο</FooterLink>
             <FooterLink href="/nisteia/" onClick={onFast}>Νηστεία</FooterLink>
           </ul>
         </nav>

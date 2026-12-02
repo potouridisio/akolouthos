@@ -36,44 +36,72 @@ interface VarTarget {
 
 const READING_LINE = 0.35;
 
+/** Οι διάλογοι με δική τους διεύθυνση (και τίτλο καρτέλας). */
+const DIALOGS = {
+  fast: { path: '/nisteia/', title: 'Νηστεία' },
+  settings: { path: '/rythmiseis/', title: 'Ρυθμίσεις' },
+  church: { path: '/naos/', title: 'Ναός' },
+} as const;
+type Dialog = keyof typeof DIALOGS;
+const dialogAt = (path: string): Dialog | null => (Object.keys(DIALOGS) as Dialog[]).find((d) => DIALOGS[d].path === path) ?? null;
+/** Η εγγραφή του διαλόγου στο ιστορικό: η σελίδα από κάτω, και αν άλλαξε όσο ήταν ανοιχτός. */
+type DialogState = { dialog: boolean; under: string; moved?: boolean };
+
 
 
 export default function App() {
   const [settings, update] = useSettings();
   // Διεύθυνση ημέρας/ακολουθίας («/2026-11-09/orthros/»): δείχνει εκείνη την ακολουθία, χωρίς να αλλάζει τις ρυθμίσεις.
   const [route, setRoute] = useState<Route | null>(() => parseRoute(window.location.pathname));
-  // «/nisteia/»: το ημερολόγιο νηστείας ως διάλογος με δική του διεύθυνση (όπως τα intercepting routes): από την εφαρμογή
-  // ανοίγει πάνω από τη σελίδα που φαίνεται και το «Πίσω» το κλείνει. Με απευθείας άνοιγμα, πάνω από την αρχική.
-  const [showFast, setShowFast] = useState(() => parseTodayRoute(window.location.pathname) === 'nisteia');
+  const liveNow = useNow(settings.testDateTime);
+  const liveNowRef = useRef(liveNow);
+  liveNowRef.current = liveNow;
+  // Οι διάλογοι με δική τους διεύθυνση (Νηστεία, Ρυθμίσεις, Ναός), όπως τα intercepting routes: από την εφαρμογή ανοίγουν
+  // πάνω από τη σελίδα που φαίνεται και το «Πίσω» τους κλείνει. Με απευθείας άνοιγμα, πάνω από την αρχική.
+  const [dialog, setDialog] = useState<Dialog | null>(() => dialogAt(window.location.pathname));
   useEffect(() => {
     const onPop = () => {
-      const fast = parseTodayRoute(window.location.pathname) === 'nisteia';
-      setShowFast(fast);
-      // (Στο «/nisteia/» μένει η σελίδα από κάτω.)
-      if (!fast) setRoute(parseRoute(window.location.pathname));
+      const path = window.location.pathname;
+      const d = dialogAt(path);
+      setDialog(d);
+      // (Σε διάλογο μένει η σελίδα από κάτω.)
+      if (d) return;
+      setRoute(parseRoute(path));
+      // Σελίδα «σήμερα» μιας ακολουθίας («/orthros/»): αυτή η ακολουθία.
+      const t = parseTodayRoute(path);
+      setManual(t && t !== 'nisteia' ? { id: t, forAuto: serviceForTime(liveNowRef.current) } : null);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
-  const openFast = useCallback(() => {
-    if (parseTodayRoute(window.location.pathname) !== 'nisteia') window.history.pushState({ fast: true }, '', `/nisteia/${window.location.search}`);
-    setShowFast(true);
+  const openDialog = useCallback((d: Dialog) => {
+    const cur = dialogAt(window.location.pathname);
+    const url = DIALOGS[d].path + window.location.search;
+    // Από διάλογο σε διάλογο (π.χ. Ρυθμίσεις → Ναός): στη θέση του, χωρίς νέα εγγραφή στο ιστορικό.
+    if (cur && cur !== d) window.history.replaceState(window.history.state, '', url);
+    else if (!cur) window.history.pushState({ dialog: true, under: window.location.pathname } satisfies DialogState, '', url);
+    setDialog(d);
   }, []);
-  const closeFast = useCallback(() => {
-    // Ανοίχτηκε από την εφαρμογή: πίσω στη σελίδα που ήταν. Απευθείας άνοιγμα: η αρχική, χωρίς νέα εγγραφή στο ιστορικό.
-    if ((window.history.state as { fast?: boolean } | null)?.fast) window.history.back();
+  const closeDialog = useCallback(() => {
+    const st = window.history.state as DialogState | null;
+    // Ανοίχτηκε από την εφαρμογή και η σελίδα από κάτω δεν άλλαξε: «Πίσω». Αλλιώς (απευθείας άνοιγμα, ή άλλαξε η ημέρα
+    // από τις Ρυθμίσεις) η σελίδα από κάτω, στη θέση του διαλόγου στο ιστορικό.
+    if (st?.dialog && !st.moved) window.history.back();
     else {
-      window.history.replaceState(null, '', `/${window.location.search}`);
-      setShowFast(false);
+      window.history.replaceState(null, '', (st?.under ?? '/') + window.location.search);
+      setDialog(null);
     }
   }, []);
   const navigate = useCallback((next: Route | null) => {
     const path = next ? routePath(next.date, next.service) : '/';
-    if (window.location.pathname !== path) window.history.pushState(null, '', path + window.location.search);
+    // Με ανοιχτό διάλογο η διεύθυνση μένει του διαλόγου: αλλάζει μόνο η σελίδα από κάτω (φαίνεται όταν κλείσει).
+    if (dialogAt(window.location.pathname)) {
+      const st = (window.history.state as DialogState | null) ?? { dialog: false, under: '/' };
+      window.history.replaceState({ ...st, under: path, moved: true } satisfies DialogState, '', window.location.pathname + window.location.search);
+    } else if (window.location.pathname !== path) window.history.pushState(null, '', path + window.location.search);
     setRoute(next);
   }, []);
 
-  const liveNow = useNow(settings.testDateTime);
   const routeService: ServiceId | null = route ? (route.service ?? 'orthros') : null;
   const now = route && routeService ? routeMoment(route.date, routeService) : liveNow;
   const autoId = serviceForTime(now);
@@ -86,6 +114,13 @@ export default function App() {
   // Άλλη ημέρα από τη σημερινή (η διεύθυνση της σημερινής ημέρας μετρά ως «σήμερα»: ισχύουν το «Τώρα» κ.λπ.).
   const otherDay = !!route && liturgicalDate(serviceId, liveNow).getTime() !== route.date.getTime();
   const liveId = serviceForTime(liveNow);
+  // Η σελίδα «σήμερα» μιας ακολουθίας («/orthros/»), μέσα στην εφαρμογή (υποσέλιδο).
+  const openToday = (id: ServiceId) => {
+    const path = `/${SERVICE_SLUGS[id]}/`;
+    if (window.location.pathname !== path) window.history.pushState(null, '', path + window.location.search);
+    setRoute(null);
+    setManual({ id, forAuto: serviceForTime(liveNow) });
+  };
   const selectService = (id: ServiceId) => {
     // Ίδια ημέρα τέλεσης (κεφαλίδα): ο Εσπερινός της ημέρας αυτής ανήκει λειτουργικά στην επόμενη.
     if (route) navigate(routeOn(servedDay(route), id));
@@ -93,21 +128,19 @@ export default function App() {
       setManual({ id, forAuto: autoId });
       // Σε σελίδα «σήμερα» (π.χ. «/orthros/»): η διεύθυνση ακολουθεί την επιλεγμένη ακολουθία.
       const t = parseTodayRoute(window.location.pathname);
-      if (t && t !== id) window.history.pushState(null, '', `/${SERVICE_SLUGS[id]}/${window.location.search}`);
+      if (t && t !== 'nisteia' && t !== id) window.history.pushState(null, '', `/${SERVICE_SLUGS[id]}/${window.location.search}`);
     }
   };
 
-  // Τίτλος καρτέλας: η ακολουθία και η ημέρα όταν η διεύθυνση δείχνει συγκεκριμένη ημέρα, η νηστεία στο «/nisteia/».
+  // Τίτλος καρτέλας: ο διάλογος, ή η ακολουθία και η ημέρα όταν η διεύθυνση δείχνει συγκεκριμένη ημέρα.
   useEffect(() => {
-    document.title = showFast
-      ? 'Νηστεία | Ακόλουθος'
+    document.title = dialog
+      ? `${DIALOGS[dialog].title} | Ακόλουθος`
       : route
         ? `${SERVICE_NAMES[serviceId]} · ${formatLong(route.date)} | Ακόλουθος`
         : 'Ακόλουθος · Όρθρος, Θεία Λειτουργία, Εσπερινός και νηστεία σήμερα';
-  }, [route, serviceId, showFast]);
+  }, [route, serviceId, dialog]);
 
-  const [showSettings, setShowSettings] = useState(false);
-  const [showChurch, setShowChurch] = useState(false);
   const [here, setHere] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [nav, setNav] = useState<{ book: string; next: number; prev: number; section: string | null }>({
@@ -410,7 +443,7 @@ export default function App() {
           // Κάθε στροφή τονίζεται μόνη της («κωδικός#στροφή»).
           hereLine={here?.startsWith(`${blockCode}#`) ? Number(here.slice(blockCode.length + 1)) : null}
           onTapLine={(i, line) => onTapBlock(`${blockCode}#${i}`, line)}
-          onChurch={() => setShowChurch(true)}
+          onChurch={() => openDialog('church')}
         />
         </li>
       );
@@ -447,9 +480,9 @@ export default function App() {
           testMode={!route && !!settings.testDateTime}
           pinned={otherDay}
           onToday={() => navigate(null)}
-          onFast={openFast}
-          onChurch={() => setShowChurch(true)}
-          onSettings={() => setShowSettings(true)}
+          onFast={() => openDialog('fast')}
+          onChurch={() => openDialog('church')}
+          onSettings={() => openDialog('settings')}
           tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} />}
         />
 
@@ -582,7 +615,7 @@ export default function App() {
                 {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
               </IconButton>
               <IconButton
-                onClick={() => setShowSettings(true)}
+                onClick={() => openDialog('settings')}
                 aria-label="Ρυθμίσεις"
                 tabIndex={showFloatingSettings ? 0 : -1}
                 className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
@@ -607,8 +640,8 @@ export default function App() {
             <div className="rounded-lg bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
           </div>
         )}
-        {showFast && <FastCalendar now={now} onClose={closeFast} />}
-        {showSettings && (
+        {dialog === 'fast' && <FastCalendar now={now} onClose={closeDialog} />}
+        {dialog === 'settings' && (
           <Settings
             settings={settings}
             update={update}
@@ -619,29 +652,28 @@ export default function App() {
               // Η σημερινή ημέρα: πίσω στο «τώρα» (χωρίς καρφωμένη διεύθυνση).
               // Αλλιώς η ακολουθία που τελείται εκείνη την ημέρα (ο Εσπερινός της ανήκει λειτουργικά στην επόμενη).
               navigate(date.getTime() === startOfDay(liveNow).getTime() ? null : routeOn(date, serviceId));
-              setShowSettings(false);
+              closeDialog();
             }}
             onToday={() => {
               update({ testDateTime: null });
               navigate(null);
             }}
-            onClose={() => setShowSettings(false)}
+            onClose={closeDialog}
             onChurch={() => {
-              setShowSettings(false);
-              setShowChurch(true);
+              openDialog('church');
             }}
           />
         )}
-        {showChurch && (
+        {dialog === 'church' && (
           <ChurchPicker
             current={settings.church}
             // Επιλογή με το χέρι: ο ναός δεν αλλάζει πια αυτόματα.
             onSelect={(c) => update({ church: c, churchAuto: false })}
-            onClose={() => setShowChurch(false)}
+            onClose={closeDialog}
           />
         )}
         </div>
-        <Footer onFast={openFast} onChurch={() => setShowChurch(true)} onSettings={() => setShowSettings(true)} />
+        <Footer onService={openToday} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} />
       </div>
     </ScrollArea>
     </TooltipProvider>
