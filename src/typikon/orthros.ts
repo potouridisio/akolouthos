@@ -359,17 +359,17 @@ export function buildOrthros(ctx: DayContext): Service {
     }
   }
 
-  // 7. Ν΄ ψαλμός
+  // 7. Ψαλμός 50
   const p50: Block[] = [r('Ψαλμός 50'), ...PSALM_50.map((s) => t(s, 'An'))];
   if (sunday) p50.push(...AFTER_PSALM50_SUNDAY);
   else {
-    // Εορτή ή Άγιος με πολυέλεο: ιδιόμελο μετά τον Ν΄ (από τη βάση).
+    // Εορτή ή Άγιος με πολυέλεο: ιδιόμελο μετά τον Ψαλμό 50 (από τη βάση).
     const idSrc = f.main ?? (rankValue(f.saint) >= RANK_ORDER.polyeleos ? f.saint : null);
     const idi = idSrc ? feastTexts(idSrc, ctx)?.orthros?.idiomelon50 : menaionDay(ctx)?.orthros?.idiomelon50;
     // (Μ. Εβδομάδα: μόνο αν το τυπώνει το Τριώδιο.)
     // (Κινητή εορτή: μόνο αν το τυπώνει το βιβλίο της περιόδου.)
     const movableIdSrc = !!idSrc && /^m-/.test(idSrc.id);
-    if (idi || (idSrc && !holyWeekWeekday(ctx) && !movableIdSrc)) p50.push(v('Ιδιόμελο μετά τον Ν΄', idSrc ? feastRef(idSrc, ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό') : menaionRef(ctx, 'Όρθρος', 'μετά τον Ν΄ ψαλμό'), idi?.text));
+    if (idi || (idSrc && !holyWeekWeekday(ctx) && !movableIdSrc)) p50.push(v('Ιδιόμελο μετά τον Ψαλμό 50', idSrc ? feastRef(idSrc, ctx, 'Όρθρος', 'μετά τον Ψαλμό 50') : menaionRef(ctx, 'Όρθρος', 'μετά τον Ψαλμό 50'), idi?.text));
   }
   sections.push({ id: 'psalmos-50', title: 'Ψαλμός 50', blocks: p50 });
 

@@ -52,7 +52,12 @@ export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = parakles
         .filter((b, i) => !(i === 0 && b.kind === 'rubric' && b.text.trim() === s.title.trim()))
         .map((b, i, all) => {
           const prev = all[i - 1];
-          return b.kind === 'text' && !b.role && prev?.kind === 'text' && /^Δόξα σοι, Κύριε, δόξα σοι/.test(prev.text) ? { ...b, role: 'I' as const } : b;
+          if (b.kind === 'text' && !b.role && prev?.kind === 'text' && /^Δόξα σοι, Κύριε, δόξα σοι/.test(prev.text)) return { ...b, role: 'I' as const };
+          // «Σοφία. Ορθοί…» και «Πρόσχωμεν» τα λέει ο διάκονος, όπως στον Όρθρο και στη Λειτουργία (το «Ειρήνη πάσι» ο ιερέας).
+          if (b.kind === 'text' && b.role === 'I' && /^(Σοφία|Πρόσχωμεν)/.test(b.text)) return { ...b, role: 'D' as const };
+          // Ο υπότιτλος όπως σε όλη την εφαρμογή («Ψαλμός 50», όχι «Ν΄ Ψαλμός»).
+          if (b.kind === 'rubric' && b.text.trim() === 'Ν΄ Ψαλμός') return { ...b, text: 'Ψαλμός 50' };
+          return b;
         }),
     })),
     notes,
