@@ -79,7 +79,7 @@ export function VariableBlock({
                       const split = splitDoxaHeading(head);
                       return (
                         <span className={`mb-2 block ${i > 0 ? "fade-divider-inset mt-4 pt-6" : "mt-1"}`}>
-                          {isDoxaHeading(head) && <TipLine tip={DOXA_TIP} className="mb-4 mt-2" />}
+                          {isDoxaHeading(head) && <TipLine tip={DOXA_TIP} className="mb-2" />}
                           {split ? (
                             <>
                               <span className="block">

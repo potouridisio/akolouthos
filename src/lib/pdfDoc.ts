@@ -110,7 +110,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   /** Διαχωριστικό που σβήνει στις άκρες. */
   const fadeLine = (x: number, top: number, width: number) => {
     const g = doc.linearGradient(x, 0, x + width, 0);
-    g.stop(0, C.line, 0).stop(0.15, C.line, 1).stop(0.85, C.line, 1).stop(1, C.line, 0);
+    g.stop(0, C.line, 0).stop(0.3, C.line, 1).stop(0.7, C.line, 1).stop(1, C.line, 0);
     doc.save().rect(x, top, width, 0.75).fill(g).restore();
   };
 
@@ -175,7 +175,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     if (heading) {
       ensure(60);
       y += 10;
-      fadeLine(PAGE.m - 24, y, W + 48);
+      fadeLine(PAGE.m + W / 4, y, W / 2);
       y += 12;
       write(t, PAGE.m, 'Manrope', 12, C.brand, W, 2);
       y += 6;
@@ -189,44 +189,30 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     y += h + 10;
   };
 
-  /** Οδηγία για τους πιστούς: σκέτο κείμενο στο κέντρο, όρθια γράμματα σε ανοιχτό petrol, με κενό πάνω-κάτω (όπως στην εφαρμογή). */
+  /** Οδηγία για τους πιστούς: σαν γραμμή του διαλόγου (σήμα στη στήλη των ρόλων, κείμενο στη στήλη του κειμένου). */
   const tipLine = (t: string) => {
-    const { h, draw } = tipLayout(t);
-    ensure(h + 36);
-    y += 18;
+    const { h, draw } = tipLayout(t, PAGE.m, W);
+    ensure(h + 16);
+    y += 10;
     draw(y);
-    y += h + 18;
+    y += h + 6;
   };
 
-  /** Μέτρηση και σχεδίαση μιας οδηγίας (ύψος χωρίς τα κενά πάνω-κάτω), στο κέντρο της στήλης. */
-  function tipLayout(t: string): { h: number; draw: (top: number) => void } {
-    // Οι γραμμές σπάνε εδώ (όχι από το PDFKit), ώστε η λάμπα να μπαίνει δίπλα στην πρώτη λέξη και κάθε γραμμή να κεντράρεται.
-    const ICON = 10;
-    const GAP_ICON = 4;
-    // Ισορροπημένες γραμμές (όπως το text-wrap: balance): όσες χρειάζονται, με περίπου ίσο πλάτος (μαζί με τη λάμπα).
-    const full = doc.font('Inter-Bold').fontSize(9.5).widthOfString(t) + ICON + GAP_ICON;
-    const max = Math.min(W - 80, 300);
-    const tw = full <= max ? full + 1 : Math.min(max, full / Math.ceil(full / max) + 24);
-    const wOf = (x: string) => doc.widthOfString(x);
-    const lines: string[] = [];
-    for (const word of t.split(/\s+/)) {
-      const cur = lines[lines.length - 1];
-      const room = tw - (lines.length <= 1 ? ICON + GAP_ICON : 0);
-      if (cur !== undefined && wOf(`${cur} ${word}`) <= room) lines[lines.length - 1] = `${cur} ${word}`;
-      else lines.push(word);
-    }
-    const lh = doc.currentLineHeight() + GAP;
-    const h = lines.length * lh - GAP;
-    const draw = (top: number) =>
-      lines.forEach((ln, i) => {
-        const lw = doc.font('Inter-Bold').fontSize(9.5).widthOfString(ln) + (i === 0 ? ICON + GAP_ICON : 0);
-        let x = PAGE.m + (W - lw) / 2;
-        if (i === 0) {
-          doc.save().translate(x, top + 0.5).scale(ICON / 256).path(LIGHTBULB).fill(C.brandSoft).restore();
-          x += ICON + GAP_ICON;
-        }
-        doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(ln, x, top + i * lh, { lineBreak: false });
-      });
+  /** Μέτρηση και σχεδίαση μιας οδηγίας (ύψος χωρίς κενά): απαλό σήμα 16×16 με τη λάμπα, κείμενο σε ανοιχτό petrol. */
+  function tipLayout(t: string, x0: number, width: number): { h: number; draw: (top: number) => void } {
+    const tx = x0 + 28;
+    const tw = width - 28;
+    const textH = height(t, 'Inter-Bold', 9.5, tw);
+    const h = Math.max(16, textH);
+    const draw = (top: number) => {
+      // Το σήμα στο κέντρο της πρώτης γραμμής (όπως τα σήματα των ρόλων).
+      doc.font('Inter-Bold').fontSize(9.5);
+      const line = doc.currentLineHeight(true) + GAP;
+      const bt = top + (line - 16) / 2 - 2;
+      doc.save().roundedRect(x0, bt, 16, 16, 4).fill(C.tint).restore();
+      doc.save().translate(x0 + 3, bt + 3).scale(10 / 256).path(LIGHTBULB).fill(C.brandSoft).restore();
+      doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(t, tx, top, { width: tw, lineGap: GAP });
+    };
     return { h, draw };
   }
 
@@ -255,7 +241,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
         if (labelled) {
           const head = labelled[1] ?? '';
           // Υπότιτλος «Δόξα…»: η οδηγία του σταυρού πριν από αυτόν, μετά τη γραμμή (όπως στην εφαρμογή).
-          const tl = isDoxaHeading(head) ? tipLayout(DOXA_TIP.text) : null;
+          const tl = isDoxaHeading(head) ? tipLayout(DOXA_TIP.text, PAGE.m + pad, iw) : null;
           const tipH = tl ? tl.h + 14 : 0;
           // «Δόξα… Και νυν… Σταυροθεοτοκίο»: το «Δόξα… Και νυν…» λέγεται (κείμενο), μόνο το υπόλοιπο είναι τίτλος.
           const split = splitDoxaHeading(head);
@@ -267,7 +253,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
             draw: (top) => {
               let t = top;
               if (i > 0) {
-                fadeLine(PAGE.m + 2, t + 6, W - 4);
+                fadeLine(PAGE.m + W / 4, t + 6, W / 2);
                 t += 14;
               } else t += 2;
               if (tl) {

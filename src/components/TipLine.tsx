@@ -2,17 +2,19 @@ import type { Tip } from '../data/types';
 import { IconTip } from './kit';
 
 /**
- * Οδηγία για τους πιστούς (όρθιοι, σταυρός, υπόκλιση…): κείμενο στο κέντρο με εικονίδιο λάμπας (συμβουλή), όρθια (όχι πλάγια)
- * γράμματα σε ανοιχτό petrol, με κενό πάνω-κάτω· ξεχωρίζει από τις τυπικές διατάξεις (πλάγια, σε πλαίσιο) και από τον
- * διάλογο. Το εικονίδιο μέσα στο κείμενο (δίπλα στην πρώτη λέξη)· οι πολλές σειρές ισορροπούν (text-balance).
- * Η πηγή μένει μόνο στα δεδομένα.
+ * Οδηγία για τους πιστούς (όρθιοι, σταυρός, υπόκλιση…), σαν ακόμη μία γραμμή του διαλόγου: στη στήλη των σημάτων
+ * ένα απαλό σήμα με τη λάμπα (όσο και τα σήματα των ρόλων, 24px σε γραμμή 28px), το κείμενο στη στήλη του κειμένου,
+ * ανοιχτό petrol, με λίγο περισσότερο κενό από πάνω. Η πηγή μένει μόνο στα δεδομένα.
  */
-export function TipLine({ tip, className = 'my-6' }: { tip: Tip; className?: string }) {
+export function TipLine({ tip, className = '' }: { tip: Tip; className?: string }) {
   return (
-    // (span ως block: μπαίνει και μέσα σε παράγραφο, π.χ. κάτω από υπότιτλο «Δόξα…» ενός μεταβλητού.)
-    <span data-part="tip" className={`mx-auto block max-w-sm text-balance text-center text-sm font-medium leading-6 text-role-d ${className}`}>
-      <IconTip className="mr-1 inline-block size-4 align-[-3px]" aria-hidden="true" />
-      {tip.text}
+    <span data-part="tip" className={`-mx-2 flex gap-4 px-2 pb-2 pt-4 ${className}`}>
+      <span className="flex h-7 flex-none items-center" aria-hidden="true">
+        <span className="flex size-6 items-center justify-center rounded-md bg-gold-bg text-role-d">
+          <IconTip className="size-4" />
+        </span>
+      </span>
+      <span className="min-w-0 flex-1 text-sm font-medium leading-7 text-role-d">{tip.text}</span>
     </span>
   );
 }
