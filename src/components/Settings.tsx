@@ -100,9 +100,10 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
       </Card>
 
-      <Card title="Επίσκοπος (στις δεήσεις)" className="">
+      {/* Ό,τι αλλάζει στις δεήσεις: ο επίσκοπος και η δέηση για το έθνος (με 16px ανάμεσα στα δύο). */}
+      <Card title="Δεήσεις" className="">
         <div className="grid grid-cols-2 gap-2">
-          <FieldLabel label="Τίτλος">
+          <FieldLabel label="Επίσκοπος">
             <Choice<EpiskoposTitle>
               value={settings.episkoposTitle}
               onChange={(episkoposTitle) => update({ episkoposTitle })}
@@ -120,10 +121,7 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
           </FieldLabel>
         </div>
         <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
-      </Card>
-
-      <Card title="Έθνος (στις δεήσεις)" className="">
-        <FieldLabel label="Μορφή">
+        <FieldLabel label="Έθνος" className="mt-2">
           <Choice<Ethnos>
             value={settings.ethnos}
             onChange={(ethnos) => update({ ethnos })}

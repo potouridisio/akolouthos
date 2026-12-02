@@ -707,8 +707,12 @@ export default function App() {
                 </TooltipTrigger>
                 {/* Τι κάνει (όπως τα tooltip των άλλων κουμπιών). */}
                 <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="flex max-w-64 flex-col gap-1 px-3 py-2 text-left">
-                  <span className="font-semibold">Πού είμαστε; (beta)</span>
-                  <span className="opacity-80">Ακούει για λίγα δευτερόλεπτα τι λέγεται στον ναό και σας πηγαίνει στο σημείο της ακολουθίας.</span>
+                  {/* (Ο τίτλος μόνο στο κινητό, όπου το κουμπί είναι μόνο εικονίδιο.) */}
+                  <span className="font-semibold sm:hidden">Πού είμαστε; (beta)</span>
+                  <span className="opacity-80">
+                    Δοκιμαστική λειτουργία. Ακούει για λίγα δευτερόλεπτα τι λέγεται στον ναό και σας μεταφέρει στο αντίστοιχο
+                    σημείο της ακολουθίας. Στους ψαλμούς η αναγνώριση δεν είναι ακόμη αξιόπιστη.
+                  </span>
                 </TooltipContent>
                 </Tooltip>
               )}

@@ -233,9 +233,9 @@ export function Hint({ children }: { children: ReactNode }) {
 }
 
 /** Πεδίο με ετικέτα από πάνω. */
-export function FieldLabel({ label, children }: { label: string; children: ReactNode }) {
+export function FieldLabel({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cn('flex flex-col gap-2', className)}>
       <span className={LABEL}>{label}</span>
       {children}
     </div>
