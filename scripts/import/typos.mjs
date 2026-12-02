@@ -91,4 +91,16 @@ for (const file of ['lectionary.json', 'menaion.json', 'pentecostarion.json', 'p
   });
   if (t !== s) writeFileSync(path, t);
 }
-console.log(`typos: ${total} διορθώσεις, ${dots} διπλές τελείες`);
+// Αριθμοί στίχων κολλημένοι στο κείμενο («17και απέστειλε» → «17 και απέστειλε»): ένα κενό μετά τον αριθμό.
+// Όχι τα τακτικά αριθμητικά των ημερομηνιών («13ης Νοεμβρίου»).
+let verses = 0;
+for (const file of ['lectionary.json', 'menaion.json', 'pentecostarion.json', 'psalter.json', 'triodion.json', 'octoechos.json', 'paraklesis.json', 'theotokia.json']) {
+  const path = `src/data/imported/${file}`;
+  const s = readFileSync(path, 'utf8');
+  const t = s.replace(new RegExp(`(?<=[\\s"·.,;:!»)])(\\d{1,3})(?=[${LETTER}])(?!(?:ης|ος|η)\\s+[Α-ΩΆ-Ώ])`, 'g'), (n) => {
+    verses++;
+    return `${n} `;
+  });
+  if (t !== s) writeFileSync(path, t);
+}
+console.log(`typos: ${total} διορθώσεις, ${dots} διπλές τελείες, ${verses} αριθμοί στίχων`);
