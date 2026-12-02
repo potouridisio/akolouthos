@@ -68,7 +68,7 @@ export function VariableBlock({
             </span>
           )}
         </div>
-        <TapTip title="Βιβλίο" text={refText(block.ref)} align="right" onlyIfTruncated className="ml-auto min-w-0">
+        <TapTip title="Βιβλίο" text={refText(block.ref)} onlyIfTruncated className="ml-auto min-w-0">
           <span data-part="var-ref" className="flex min-w-0 items-center gap-2 text-xs leading-4 text-ink-soft">
             <IconBook className="size-4 flex-none" />
             <span className="min-w-0 truncate">{refText(block.ref)}</span>

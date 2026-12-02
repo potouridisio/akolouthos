@@ -1,8 +1,8 @@
 import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
 import { CodeTag } from './Tags';
 import { Marked } from './Marked';
-import { FOCUS, MOTION, SUBHEADING } from './kit';
-import { useState } from 'react';
+import { FOCUS, MOTION, placeTip, SUBHEADING, TIP_CLASS, TIP_SIDE } from './kit';
+import { useRef, useState } from 'react';
 
 interface Props {
   block: TB | RubricBlock;
@@ -32,9 +32,15 @@ export function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean
   const sp = SPEAKER[role];
   // Ελαφρύ tooltip (όχι Radix): μια ακολουθία έχει εκατοντάδες σήματα. Hover στον υπολογιστή, πάτημα στο κινητό.
   const [open, setOpen] = useState(false);
+  // Θέση όπως όλα τα tooltip: από πάνω, στο κέντρο του σήματος (μετριέται στο hover/εστίαση).
+  const tip = useRef<HTMLSpanElement>(null);
+  const [pos, setPos] = useState<ReturnType<typeof placeTip> | null>(null);
+  const place = (e: React.SyntheticEvent<HTMLElement>) => setPos(placeTip(e.currentTarget, tip.current));
   return (
     // (faded: σε συνέχεια του ίδιου ομιλητή αόρατο, και εμφανίζεται ομαλά όταν τονίζεται η γραμμή.)
     <span
+      onMouseEnter={place}
+      onFocus={place}
       aria-hidden={faded || undefined}
       className={`group/role relative flex h-7 flex-none items-center transition-opacity duration-200 ${faded ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
     >
@@ -53,10 +59,11 @@ export function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean
         {sp.letter}
       </button>
       <span
+        ref={tip}
         role="tooltip"
         data-slot="tooltip-content"
-        // Ίδιο animation με τα tooltip του shadcn (fade, zoom 95%, slide 8px), και στο άνοιγμα και στο κλείσιμο.
-        className={`pointer-events-none absolute bottom-full left-0 z-30 mb-2 flex w-max max-w-64 origin-bottom-left flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md transition-[opacity,scale,translate,visibility] duration-150 group-hover/role:visible group-hover/role:translate-y-0 group-hover/role:scale-100 group-hover/role:opacity-100 ${open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible translate-y-2 scale-95 opacity-0'}`}
+        style={pos ? { left: pos.left, maxWidth: pos.max } : undefined}
+        className={`${TIP_CLASS} ${TIP_SIDE[pos?.side ?? 'top'].at} group-hover/role:visible group-hover/role:translate-y-0 group-hover/role:scale-100 group-hover/role:opacity-100 ${open ? 'visible translate-y-0 scale-100 opacity-100' : `invisible ${TIP_SIDE[pos?.side ?? 'top'].from} scale-95 opacity-0`}`}
       >
         <span className="text-xs font-semibold">{sp.name}</span>
         <span className="opacity-80">{sp.hint}</span>

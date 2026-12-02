@@ -1,4 +1,4 @@
-import type { Block, Section, Service } from '../data/types';
+﻿import type { Block, Section, Service } from '../data/types';
 import { r, t, v } from '../data/build';
 import { EKPH, ekteni, greatLitany, smallLitany } from '../data/horologion';
 import {
@@ -195,7 +195,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   // 11. Πληρωθήτω, Σύμβολο
   sections.push({ id: 'symvolo', title: 'Πληρωθήτω · Σύμβολο της Πίστεως', blocks: [...PLIROTHITO_PROSKOMIDIS, ...CREED] });
 
-  // 12. Αναφορά, Άξιον εστί
+  // 12. Αναφορά, Άξιόν εστιν
   sections.push({ id: 'anafora', title: 'Αγία Αναφορά · Άξιόν εστιν', blocks: [...ANAFORA, megalynarionBlock(ctx)] });
 
   // 13. Πάτερ ημών, Κοινωνικό

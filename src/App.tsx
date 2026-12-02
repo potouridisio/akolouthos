@@ -471,7 +471,7 @@ export default function App() {
               </TapTip>
             </div>
             {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
-            <TapTip title="Βιβλίο" text={barBook} align="right" onlyIfTruncated className="max-w-[40%]">
+            <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
               <IconBook className={`size-4 flex-none ${NOTE}`} />
               <span className={`hidden min-w-0 truncate sm:inline ${NOTE} text-sm leading-6`}>{barBook}</span>
             </TapTip>

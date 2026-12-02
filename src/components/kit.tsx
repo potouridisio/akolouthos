@@ -269,11 +269,35 @@ export function Logo({ className = 'size-6' }: { className?: string }) {
  * Ελαφρύ tooltip με τίτλο και εξήγηση (όπως στους ρόλους): με hover στον υπολογιστή, με πάτημα στο κινητό
  * (όπου τα tooltip του Radix δεν ανοίγουν), κλείνει με πάτημα αλλού. Ανοίγει από κάτω (για τη σταθερή μπάρα).
  */
+/**
+ * Θέση των δικών μας tooltip, όπως του shadcn: από πάνω και στο κέντρο του στοιχείου· από κάτω μόνο όταν δε χωρούν πάνω,
+ * και μετακινημένα μόνο όσο χρειάζεται για να μένουν μέσα στην οθόνη (περιθώριο 8px). left: ως προς το στοιχείο.
+ * (Μετρά το πραγματικό μέγεθος του tooltip, που υπάρχει και όσο είναι αόρατο.)
+ */
+export function placeTip(el: HTMLElement, tip: HTMLElement | null): { side: 'top' | 'bottom'; left: number; max: number } {
+  const r = el.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth;
+  const max = Math.min(256, vw - 16);
+  const w = Math.min(tip?.offsetWidth || max, max);
+  const x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, vw - 8 - w));
+  const side = r.top - (tip?.offsetHeight ?? 48) - 8 >= 8 ? 'top' : 'bottom';
+  return { side, left: x - r.left, max };
+}
+
+/** Η θέση και το animation ενός tooltip ανά πλευρά (fade, zoom 95%, slide 8px από την πλευρά του, όπως του shadcn). */
+export const TIP_SIDE = {
+  top: { at: 'bottom-full mb-2 origin-bottom', from: 'translate-y-2' },
+  bottom: { at: 'top-full mt-2 origin-top', from: '-translate-y-2' },
+} as const;
+
+/** Η κοινή εμφάνιση των δικών μας tooltip (ίδια με του shadcn): δεν κληρονομεί πλάγια/έντονα/μέγεθος από το κείμενο γύρω. */
+export const TIP_CLASS =
+  'pointer-events-none absolute left-0 z-30 flex w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md transition-[opacity,scale,translate,visibility] duration-150';
+
 export function TapTip({
   title,
   text,
   children,
-  align = 'left',
   inline = false,
   onlyIfTruncated = false,
   note,
@@ -283,7 +307,6 @@ export function TapTip({
   title?: string;
   text: ReactNode;
   children: ReactNode;
-  align?: 'left' | 'right';
   /** Μέσα σε κείμενο (π.χ. εικονίδιο πληροφορίας δίπλα σε συντομογραφία). */
   inline?: boolean;
   /** Μόνο όταν το κείμενο (το στοιχείο .truncate) κόβεται με «…» ή δεν φαίνεται (π.χ. μόνο εικονίδιο στο κινητό). */
@@ -308,19 +331,11 @@ export function TapTip({
   };
   const root = useRef<HTMLSpanElement>(null);
   const tip = useRef<HTMLSpanElement>(null);
-  // Θέση (σε px, ως προς το στοιχείο) ώστε το tooltip να μένει μέσα στην οθόνη (περιθώριο 8px).
-  const [pos, setPos] = useState<{ left: number; width: number } | null>(null);
+  const [pos, setPos] = useState<ReturnType<typeof placeTip> | null>(null);
   const place = () => {
     const el = root.current;
     if (!el || measureSkip()) return;
-    const r = el.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth;
-    const max = Math.min(256, vw - 16);
-    // Το πραγματικό πλάτος (όταν φαίνεται), αλλιώς το μέγιστο.
-    const width = Math.min(tip.current?.offsetWidth || max, max);
-    const wanted = align === 'right' ? r.right - width : r.left;
-    const x = Math.max(8, Math.min(wanted, vw - 8 - width));
-    setPos({ left: x - r.left, width: max });
+    setPos(placeTip(el, tip.current));
   };
   // Από πριν (όχι στο hover, που θα το έδειχνε για μια στιγμή): αν το κείμενο κόβεται, κάθε φορά που αλλάζει μέγεθος.
   useLayoutEffect(() => {
@@ -367,14 +382,12 @@ export function TapTip({
       <span
         ref={tip}
         role="tooltip"
-        style={pos ? { left: pos.left, maxWidth: pos.width } : undefined}
+        style={pos ? { left: pos.left, maxWidth: pos.max } : undefined}
         className={cn(
-          // Ίδια εμφάνιση παντού: δεν κληρονομεί πλάγια/έντονα/μέγεθος από το κείμενο γύρω (π.χ. τα τυπικά).
-          // Ίδιο animation με τα tooltip του shadcn (fade, zoom 95%, slide 8px), και στο άνοιγμα και στο κλείσιμο.
-          'pointer-events-none absolute top-full z-30 mt-2 flex w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md transition-[opacity,scale,translate,visibility] duration-150 group-hover/tip:visible group-hover/tip:translate-y-0 group-hover/tip:scale-100 group-hover/tip:opacity-100',
-          align === 'right' ? 'origin-top-right' : 'origin-top-left',
-          open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-2 scale-95 opacity-0',
-          !pos && (align === 'right' ? 'right-0' : 'left-0'),
+          TIP_CLASS,
+          TIP_SIDE[pos?.side ?? 'top'].at,
+          'group-hover/tip:visible group-hover/tip:translate-y-0 group-hover/tip:scale-100 group-hover/tip:opacity-100',
+          open ? 'visible translate-y-0 scale-100 opacity-100' : `invisible ${TIP_SIDE[pos?.side ?? 'top'].from} scale-95 opacity-0`,
         )}
       >
         {/* Ο τίτλος μαζί με το κείμενο που περιγράφει· αν φαίνεται μόνο η εξήγηση (note), χωρίς τίτλο. */}
