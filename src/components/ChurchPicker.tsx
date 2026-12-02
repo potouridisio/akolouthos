@@ -45,7 +45,7 @@ function Group({ title, action, children }: { title: string; action?: ReactNode;
 }
 
 /**
- * Επιλογή ναού: ο επιλεγμένος (με «Αφαίρεση») και οι κοντινοί ναοί. Η αναζήτηση είναι η τελευταία γραμμή της λίστας.
+ * Επιλογή ναού: ο επιλεγμένος (με «Αφαίρεση») και οι κοντινοί ναοί (από τη θέση της συσκευής).
  */
 export function ChurchPicker({ current, onSelect, onClose }: Props) {
   const [nearby, setNearby] = useState<Church[] | null>(null);
@@ -113,29 +113,31 @@ export function ChurchPicker({ current, onSelect, onClose }: Props) {
         </Card>
       )}
 
-      {/* Πάντα λίστα: οι ναοί (αν βρέθηκαν) και, τελευταία, μια γραμμή με την κατάσταση και το κουμπί της αναζήτησης. */}
-      <Group title="Κοντά σας">
-        <ChurchList>
-          {nearby?.map(row)}
-          <li className="flex items-center gap-4 px-4 py-3">
-            <span className={`min-w-0 flex-1 ${NOTE}`}>
-              {loading
-                ? "Αναζήτηση κοντινών ναών…"
-                : error
-                  ? error
-                  : nearby && nearby.length > 0
-                    ? "Από την τρέχουσα θέση σας."
-                    : nearby
-                      ? "Δε βρέθηκαν ναοί κοντά σας."
-                      : "Βρείτε τους ναούς κοντά σας."}
-            </span>
+      {/* Πριν από την αναζήτηση (ή χωρίς αποτελέσματα): ένα κουμπί, χωρίς τίτλο που λέει το ίδιο. Μετά: ο τίτλος με τη
+          «Νέα αναζήτηση» δεξιά και η λίστα. */}
+      {nearby && nearby.length > 0 ? (
+        <Group
+          title="Κοντά σας"
+          action={
             <Button onClick={() => void findNearby()} disabled={loading} className="flex-none">
               {loading && <IconSpinner className="animate-spin" />}
-              {nearby || error ? "Νέα αναζήτηση" : "Αναζήτηση"}
+              Νέα αναζήτηση
             </Button>
-          </li>
-        </ChurchList>
-      </Group>
+          }
+        >
+          <ChurchList>{nearby.map(row)}</ChurchList>
+        </Group>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <Button onClick={() => void findNearby()} disabled={loading} className="w-full">
+            {loading && <IconSpinner className="animate-spin" />}
+            {loading ? "Αναζήτηση κοντινών ναών…" : nearby || error ? "Νέα αναζήτηση" : "Βρείτε ναούς κοντά σας"}
+          </Button>
+          <p className={`text-center ${NOTE}`}>
+            {error ?? (nearby ? "Δε βρέθηκαν ναοί κοντά σας." : "Με τη θέση της συσκευής σας.")}
+          </p>
+        </div>
+      )}
     </Modal>
   );
 }
