@@ -205,17 +205,29 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     const GAP_ICON = 6;
     doc.font('Inter-Bold').fontSize(9.5);
     const max = Math.min(width - 40, 320) - ICON - GAP_ICON;
-    const th = height(t, 'Inter-Bold', 9.5, max);
-    // Το πλάτος του μπλοκ: όσο η μεγαλύτερη γραμμή (μία γραμμή: όσο το κείμενο).
-    const one = doc.widthOfString(t);
-    const tw = one <= max ? one + 1 : max;
-    const bw = ICON + GAP_ICON + tw;
+    // Οι γραμμές σπάνε εδώ και γράφονται μία-μία: το πλαίσιο έχει ακριβώς το πλάτος της μεγαλύτερης γραμμής.
+    const lines: string[] = [];
+    for (const word of t.split(/\s+/)) {
+      const cur = lines[lines.length - 1];
+      if (cur !== undefined && doc.widthOfString(`${cur} ${word}`) <= max) lines[lines.length - 1] = `${cur} ${word}`;
+      else lines.push(word);
+    }
+    const tw = Math.max(...lines.map((l) => doc.widthOfString(l)));
+    const lh = doc.currentLineHeight() + GAP;
+    const th = lines.length * lh - GAP;
+    // Πλαίσιο (όπως στην εφαρμογή): λευκό, με το περίγραμμα των μεταβλητών, εσωτερικό κενό 12×6.
+    const PX = 12;
+    const PY = 6;
+    const bw = ICON + GAP_ICON + tw + 2 * PX;
     const bx = x0 + (width - bw) / 2;
+    const h = th + 2 * PY;
     const draw = (top: number) => {
-      doc.save().translate(bx, top + 1).scale(ICON / 256).path(LIGHTBULB).fill(C.brandSoft).restore();
-      doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft).text(t, bx + ICON + GAP_ICON, top, { width: tw, lineGap: GAP });
+      doc.save().roundedRect(bx, top, bw, h, 8).lineWidth(0.75).fillAndStroke(C.card, '#c3d6d8').restore();
+      doc.save().translate(bx + PX, top + PY + 1).scale(ICON / 256).path(LIGHTBULB).fill(C.brandSoft).restore();
+      doc.font('Inter-Bold').fontSize(9.5).fillColor(C.brandSoft);
+      lines.forEach((l, i) => doc.text(l, bx + PX + ICON + GAP_ICON, top + PY + i * lh, { lineBreak: false }));
     };
-    return { h: th, draw };
+    return { h, draw };
   }
 
   /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο· αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */

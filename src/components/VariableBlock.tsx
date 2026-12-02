@@ -66,7 +66,7 @@ export function VariableBlock({
             // «[[ετικέτα]] κείμενο»: κόκκινη επικεφαλίδα του βιβλίου (π.χ. «Ο Ειρμός», «Θεοτοκίον»).
             const labelled = /^\[\[(.+?)\]\]\s*([\s\S]*)$/.exec(l);
             return (
-              <p key={i} data-part="var-text" className="m-0">
+              <div key={i} data-part="var-text" className="m-0">
                 {i === 0 && block.role && (
                   <RoleTag label={ROLE_LABELS[block.role]} />
                 )}
@@ -78,8 +78,8 @@ export function VariableBlock({
                       const head = labelled[1] ?? '';
                       const split = splitDoxaHeading(head);
                       return (
-                        <span className={`mb-2 block ${i > 0 ? "fade-divider-inset mt-6 pt-8" : "mt-1"}`}>
-                          {isDoxaHeading(head) && <TipLine tip={DOXA_TIP} className="mb-2" />}
+                        <div className={`mb-2 ${i > 0 ? "fade-divider-inset mt-6 pt-8" : "mt-1"}`}>
+                          {isDoxaHeading(head) && <TipLine tip={DOXA_TIP} className="mb-4 mt-0" />}
                           {split ? (
                             <>
                               <span className="block">
@@ -96,7 +96,7 @@ export function VariableBlock({
                               <WithAbbreviations text={head} />
                             </span>
                           )}
-                        </span>
+                        </div>
                       );
                     })()}
                     <Marked text={labelled[2] ?? ''} mark={DOXA_MARK} />
@@ -109,7 +109,7 @@ export function VariableBlock({
                 ) : (
                   <Marked text={l} mark={DOXA_MARK} />
                 )}
-              </p>
+              </div>
             );
           })}
         </div>
