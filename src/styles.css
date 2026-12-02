@@ -270,15 +270,6 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%237fc0c9' stroke-opacity='0.09' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='translate(6 6)' d='M17.5 7.2C16.3 13.6 13.6 18.6 9.9 18.6a4.9 5.7 0 0 1 0-11.4c3.7 0 5.6 4.6 6.9 8.2.8 2.2 1.6 3.2 2.9 3.2'/%3E%3Cpath transform='translate(46 46)' d='M17.5 7.2C16.3 13.6 13.6 18.6 9.9 18.6a4.9 5.7 0 0 1 0-11.4c3.7 0 5.6 4.6 6.9 8.2.8 2.2 1.6 3.2 2.9 3.2'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* Μπάρα ανάγνωσης: σε μεγάλη οθόνη σβήνει ομαλά στις άκρες (96px)· στο κινητό συμπαγής σε όλο το πλάτος,
-   αλλιώς το σβήσιμο θα κάλυπτε σχεδόν όλη την οθόνη και το κείμενο θα φαινόταν από κάτω. */
-@media (min-width: 40rem) {
-  .reading-fade {
-    mask-image: linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent);
-    -webkit-mask-image: linear-gradient(to right, transparent, black 96px, black calc(100% - 96px), transparent);
-  }
-}
-
 /* Ενιαία εστίαση (πληκτρολόγιο) παντού: δακτύλιος 3px γύρω από το στοιχείο, ίδιος με τα κουμπιά/πεδία του shadcn.
    Οι περιοχές που κρύβουν ό,τι εξέχει αφήνουν χώρο γι' αυτόν (λωρίδα chips, κάρτα της ημέρας). :where → μηδενική ειδικότητα. */
 @layer base {
@@ -290,23 +281,6 @@
 
 /* Διαχωριστικό μέσα στα κείμενα (πάνω από υπότιτλους): λίγο φαρδύτερο από τη στήλη (48px κάθε πλευρά), ώστε το σβήσιμο
    να ξεκινά έξω από το κείμενο· στο κινητό ως τις άκρες της οθόνης, με μικρότερο σβήσιμο. */
-/* Διαχωριστικό μέσα στα κείμενα: στο κέντρο, στα 2/3 του πλάτους του κειμένου, και σβήνει στις άκρες. */
-.fade-divider,
-.fade-divider-inset {
-  position: relative;
-}
-.fade-divider::before,
-.fade-divider-inset::before {
-  content: '';
-  position: absolute;
-  inset-inline: calc(100% / 6);
-  top: 0;
-  height: 1px;
-  background: var(--line);
-  mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 30%, black 70%, transparent);
-}
-
 /* Εκτύπωση / PDF: μόνο το κείμενο της ακολουθίας, σε λευκό χαρτί, χωρίς κύλιση που να κόβει τις σελίδες. */
 @media print {
   @page {

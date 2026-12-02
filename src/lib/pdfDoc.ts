@@ -108,10 +108,9 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     return w;
   };
   /** Διαχωριστικό που σβήνει στις άκρες. */
+  /** Διαχωριστικό: συμπαγής λεπτή γραμμή (όπως το Separator της εφαρμογής). */
   const fadeLine = (x: number, top: number, width: number) => {
-    const g = doc.linearGradient(x, 0, x + width, 0);
-    g.stop(0, C.line, 0).stop(0.3, C.line, 1).stop(0.7, C.line, 1).stop(1, C.line, 0);
-    doc.save().rect(x, top, width, 0.75).fill(g).restore();
+    doc.save().rect(x, top, width, 0.75).fill(C.line).restore();
   };
 
   // ── Κεφαλίδα (όπως η ζώνη της ημέρας στην εφαρμογή) ──
@@ -175,7 +174,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     if (heading) {
       ensure(60);
       y += 10;
-      fadeLine(PAGE.m + W / 6, y, (W * 2) / 3);
+      fadeLine(PAGE.m, y, W);
       y += 12;
       write(t, PAGE.m, 'Manrope', 12, C.brand, W, 2);
       y += 6;
@@ -267,7 +266,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
             draw: (top) => {
               let t = top;
               if (i > 0) {
-                fadeLine(PAGE.m + W / 6, t + 6, (W * 2) / 3);
+                fadeLine(PAGE.m + pad, t + 6, iw);
                 t += 14;
               } else t += 2;
               if (tl) {
@@ -356,7 +355,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   for (let p = range.start; p < range.start + range.count; p++) {
     doc.switchToPage(p);
     const fy = PAGE.h - 34;
-    fadeLine(PAGE.m - 24, fy - 10, W + 48);
+    fadeLine(PAGE.m, fy - 10, W);
     doc.font('Inter').fontSize(7.5).fillColor(C.inkSoft);
     doc.text(`${service.title} · ${day}`, PAGE.m, fy, { lineBreak: false });
     const right = `akolouthos.gr · ${p - range.start + 1} / ${range.count}`;

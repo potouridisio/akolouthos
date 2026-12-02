@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Separator } from '@/components/ui/separator';
 import { Logo, LABEL, MOTION, NOTE, SECTION_TITLE } from './kit';
 
 interface Props {
@@ -59,9 +60,10 @@ export function Footer({ onFast, onChurch, onSettings }: Props) {
           </ul>
         </nav>
       </div>
-      {/* Διαχωριστικό ίδιο με της μπάρας ανάγνωσης: λίγο φαρδύτερο από τη στήλη, σβήνει στις άκρες (.reading-fade). */}
-      <div className="relative mx-auto max-w-3xl">
-        <span aria-hidden="true" className="reading-fade pointer-events-none absolute inset-x-0 top-0 h-px bg-line sm:-inset-x-24" />
+      <div className="mx-auto max-w-3xl px-4">
+        <Separator className="bg-line" />
+      </div>
+      <div className="mx-auto max-w-3xl">
         <div className="flex flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className={NOTE}>Κείμενα από τα λειτουργικά βιβλία της Εκκλησίας.</p>
           <p className={`flex-none ${LABEL} text-xs`}>© {new Date().getFullYear()} Ακόλουθος</p>

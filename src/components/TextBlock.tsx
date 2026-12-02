@@ -1,6 +1,7 @@
 import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
 import { CodeTag } from './Tags';
 import { Marked } from './Marked';
+import { Separator } from '@/components/ui/separator';
 import { FOCUS, MOTION, SUBHEADING } from './kit';
 import { useState } from 'react';
 
@@ -66,11 +67,14 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
     if (heading) {
       return (
         // Τίτλος (όχι κείμενο που λέγεται): δεν παίρνει το «είμαι εδώ».
-        <p data-part="rubric" data-code={code} className={`fade-divider mb-2 mt-6 pt-8 ${SUBHEADING} text-brand`}>
+        <>
+        <Separator className="mb-8 mt-6 bg-line" />
+        <p data-part="rubric" data-code={code} className={`mb-2 ${SUBHEADING} text-brand`}>
 
           {checkMode && <CodeTag code={code} />}
           {text}
         </p>
+        </>
       );
     }
     return (

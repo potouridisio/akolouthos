@@ -5,6 +5,7 @@ import { Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, TapTip, VAR_BAD
 import { WithAbbreviations } from "./Abbrev";
 import { TipLine } from "./TipLine";
 import { Marked } from "./Marked";
+import { Separator } from "@/components/ui/separator";
 import { DOXA_MARK, DOXA_TIP, isDoxaHeading, splitDoxaHeading } from "../typikon/tips";
 
 interface Props {
@@ -78,7 +79,8 @@ export function VariableBlock({
                       const head = labelled[1] ?? '';
                       const split = splitDoxaHeading(head);
                       return (
-                        <div className={`mb-2 ${i > 0 ? "fade-divider-inset mt-6 pt-8" : "mt-1"}`}>
+                        <div className={`mb-2 ${i > 0 ? "mt-6" : "mt-1"}`}>
+                          {i > 0 && <Separator className="mb-8 bg-line" />}
                           {isDoxaHeading(head) && <TipLine tip={DOXA_TIP} className="mb-4 mt-0" />}
                           {split ? (
                             <>
