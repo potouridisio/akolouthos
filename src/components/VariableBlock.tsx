@@ -1,3 +1,4 @@
+import type React from "react";
 import { ROLE_LABELS, type VariableBlock as VB } from "../data/types";
 import { refText } from "../lib/format";
 import { CodeTag, RoleTag } from "./Tags";
@@ -72,10 +73,10 @@ export function VariableBlock({
           {lines.map((l, i) => {
             // «[[ετικέτα]] κείμενο»: κόκκινη επικεφαλίδα του βιβλίου (π.χ. «Ο Ειρμός», «Θεοτοκίον»).
             const labelled = /^\[\[(.+?)\]\]\s*([\s\S]*)$/.exec(l);
-            return (
+            // Η στροφή: το μόνο μέρος που πατιέται και τονίζεται («είμαι εδώ»), μαζί με το σήμα ρόλου της πρώτης.
+            const stanza = (content: React.ReactNode) => (
               <div
-                key={i}
-                data-part="var-text"
+                data-part="var-stanza"
                 onClick={
                   onTapLine
                     ? (e) => {
@@ -86,9 +87,12 @@ export function VariableBlock({
                 }
                 className={`-mx-2 rounded-lg px-2 py-1 ${MOTION} ${hereLine === i ? "bg-here" : ""}`}
               >
-                {i === 0 && block.role && (
-                  <RoleTag label={ROLE_LABELS[block.role]} />
-                )}
+                {i === 0 && block.role && <RoleTag label={ROLE_LABELS[block.role]} />}
+                {content}
+              </div>
+            );
+            return (
+              <div key={i} data-part="var-text">
                 {labelled ? (
                   <>
                     {/* Η γραμμή, μετά (σε «Δόξα…») η οδηγία του σταυρού, μετά ο υπότιτλος. Στο «Δόξα… Και νυν… Σταυροθεοτοκίο»
@@ -97,7 +101,7 @@ export function VariableBlock({
                       const head = labelled[1] ?? '';
                       const split = splitDoxaHeading(head);
                       return (
-                        <div className={`mb-4 ${i > 0 ? "mt-6" : "mt-1"}`}>
+                        <div className={`mb-3 ${i > 0 ? "mt-6" : "mt-1"}`}>
                           {i > 0 && <Separator className="mb-8 bg-line" />}
                           {isDoxaHeading(head) && <TipLine tip={DOXA_TIP} className="mb-4 mt-0" />}
                           {split ? (
@@ -119,15 +123,17 @@ export function VariableBlock({
                         </div>
                       );
                     })()}
-                    <Marked text={labelled[2] ?? ''} mark={DOXA_MARK} />
+                    {labelled[2] && stanza(<Marked text={labelled[2]} mark={DOXA_MARK} />)}
                   </>
                 ) : l.startsWith("Στίχ. ") ? (
-                  <>
-                    <RoleTag label="Στίχ." />
-                    <WithAbbreviations text={l.slice(6)} />
-                  </>
+                  stanza(
+                    <>
+                      <RoleTag label="Στίχ." />
+                      <WithAbbreviations text={l.slice(6)} />
+                    </>,
+                  )
                 ) : (
-                  <Marked text={l} mark={DOXA_MARK} />
+                  stanza(<Marked text={l} mark={DOXA_MARK} />)
                 )}
               </div>
             );
