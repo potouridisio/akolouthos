@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
 import { DIALOG_TITLE, IconButton, IconClose } from './kit';
 
 interface Props {
@@ -27,7 +28,7 @@ export function Modal({ title, onClose, children, size = 'wide' }: Props) {
         className={`${size === 'narrow' ? 'sm:max-w-lg' : 'sm:max-w-2xl'} bottom-0 left-0 top-auto flex max-h-[calc(100dvh-2rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-b-none rounded-t-2xl bg-background p-0 pb-safe sm:pb-0 data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-4rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0`}
       >
         <div className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-border sm:hidden" />
-        <div className="flex flex-none items-center justify-between gap-4 px-4 pb-2 pt-4">
+        <div className="flex flex-none items-center justify-between gap-4 px-4 pb-4 pt-4">
           <DialogTitle className={DIALOG_TITLE}>{title}</DialogTitle>
           <DialogDescription className="sr-only">{title}</DialogDescription>
           <DialogClose asChild>
@@ -36,8 +37,10 @@ export function Modal({ title, onClose, children, size = 'wide' }: Props) {
             </IconButton>
           </DialogClose>
         </div>
+        {/* Ο τίτλος χωρίζεται από το περιεχόμενο (που κυλά από κάτω), όπως η σταθερή μπάρα της ανάγνωσης. */}
+        <Separator className="flex-none" />
         <ScrollArea viewportClassName="h-auto max-h-[calc(100dvh-7rem)] sm:max-h-[calc(100dvh-9rem)]">
-          <div className="px-4 pb-4 pt-2">{children}</div>
+          <div className="px-4 pb-4 pt-4">{children}</div>
         </ScrollArea>
       </DialogContent>
     </Dialog>
