@@ -237,6 +237,15 @@
   body {
     @apply overflow-x-hidden;
   }
+  /* Η σελίδα κυλά μόνο μέσα στο ScrollArea: το παράθυρο ποτέ (στο κινητό η μπάρα του browser αλλάζει ύψος και άφηνε
+     δεύτερη, «κολλημένη» κύλιση). Στην εκτύπωση κυλά κανονικά. */
+  @media screen {
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+  }
   button {
     @apply cursor-pointer;
     -webkit-tap-highlight-color: transparent;
