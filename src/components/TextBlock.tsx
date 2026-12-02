@@ -46,7 +46,7 @@ function RoleBadge({ role }: { role: Role }) {
       <span
         role="tooltip"
         data-slot="tooltip-content"
-        className={`pointer-events-none absolute bottom-full left-0 z-30 mb-2 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md group-hover/role:flex ${open ? 'flex' : 'hidden'}`}
+        className={`pointer-events-none absolute bottom-full left-0 z-30 mb-3 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md group-hover/role:flex ${open ? 'flex' : 'hidden'}`}
       >
         <span className="text-xs font-semibold">{sp.name}</span>
         <span className="opacity-80">{sp.hint}</span>

@@ -329,7 +329,7 @@ export function TapTip({
         style={pos ? { left: pos.left, maxWidth: pos.width } : undefined}
         className={cn(
           // Ίδια εμφάνιση παντού: δεν κληρονομεί πλάγια/έντονα/μέγεθος από το κείμενο γύρω (π.χ. τα τυπικά).
-          'pointer-events-none absolute top-full z-30 mt-2 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md group-hover/tip:flex',
+          'pointer-events-none absolute top-full z-30 mt-3 w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md group-hover/tip:flex',
           open ? 'flex' : 'hidden',
           !pos && (align === 'right' ? 'right-0' : 'left-0'),
         )}
