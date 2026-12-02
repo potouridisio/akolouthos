@@ -42,10 +42,30 @@ export default function App() {
   const [settings, update] = useSettings();
   // Διεύθυνση ημέρας/ακολουθίας («/2026-11-09/orthros/»): δείχνει εκείνη την ακολουθία, χωρίς να αλλάζει τις ρυθμίσεις.
   const [route, setRoute] = useState<Route | null>(() => parseRoute(window.location.pathname));
+  // «/nisteia/»: το ημερολόγιο νηστείας ως διάλογος με δική του διεύθυνση (όπως τα intercepting routes): από την εφαρμογή
+  // ανοίγει πάνω από τη σελίδα που φαίνεται και το «Πίσω» το κλείνει. Με απευθείας άνοιγμα, πάνω από την αρχική.
+  const [showFast, setShowFast] = useState(() => parseTodayRoute(window.location.pathname) === 'nisteia');
   useEffect(() => {
-    const onPop = () => setRoute(parseRoute(window.location.pathname));
+    const onPop = () => {
+      const fast = parseTodayRoute(window.location.pathname) === 'nisteia';
+      setShowFast(fast);
+      // (Στο «/nisteia/» μένει η σελίδα από κάτω.)
+      if (!fast) setRoute(parseRoute(window.location.pathname));
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  const openFast = useCallback(() => {
+    if (parseTodayRoute(window.location.pathname) !== 'nisteia') window.history.pushState({ fast: true }, '', `/nisteia/${window.location.search}`);
+    setShowFast(true);
+  }, []);
+  const closeFast = useCallback(() => {
+    // Ανοίχτηκε από την εφαρμογή: πίσω στη σελίδα που ήταν. Απευθείας άνοιγμα: η αρχική, χωρίς νέα εγγραφή στο ιστορικό.
+    if ((window.history.state as { fast?: boolean } | null)?.fast) window.history.back();
+    else {
+      window.history.replaceState(null, '', `/${window.location.search}`);
+      setShowFast(false);
+    }
   }, []);
   const navigate = useCallback((next: Route | null) => {
     const path = next ? routePath(next.date, next.service) : '/';
@@ -77,15 +97,17 @@ export default function App() {
     }
   };
 
-  // Τίτλος καρτέλας: η ακολουθία και η ημέρα όταν η διεύθυνση δείχνει συγκεκριμένη ημέρα.
+  // Τίτλος καρτέλας: η ακολουθία και η ημέρα όταν η διεύθυνση δείχνει συγκεκριμένη ημέρα, η νηστεία στο «/nisteia/».
   useEffect(() => {
-    document.title = route ? `${SERVICE_NAMES[serviceId]} · ${formatLong(route.date)} | Ακόλουθος` : 'Ακόλουθος · Όρθρος, Θεία Λειτουργία, Εσπερινός και νηστεία σήμερα';
-  }, [route, serviceId]);
+    document.title = showFast
+      ? 'Νηστεία | Ακόλουθος'
+      : route
+        ? `${SERVICE_NAMES[serviceId]} · ${formatLong(route.date)} | Ακόλουθος`
+        : 'Ακόλουθος · Όρθρος, Θεία Λειτουργία, Εσπερινός και νηστεία σήμερα';
+  }, [route, serviceId, showFast]);
 
   const [showSettings, setShowSettings] = useState(false);
   const [showChurch, setShowChurch] = useState(false);
-  // «/nisteia/»: ανοίγει κατευθείαν το ημερολόγιο νηστείας.
-  const [showFast, setShowFast] = useState(() => parseTodayRoute(window.location.pathname) === 'nisteia');
   const [here, setHere] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [nav, setNav] = useState<{ book: string; next: number; prev: number; section: string | null }>({
@@ -424,7 +446,7 @@ export default function App() {
           testMode={!route && !!settings.testDateTime}
           pinned={otherDay}
           onToday={() => navigate(null)}
-          onFast={() => setShowFast(true)}
+          onFast={openFast}
           onChurch={() => setShowChurch(true)}
           onSettings={() => setShowSettings(true)}
           tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} />}
@@ -584,7 +606,7 @@ export default function App() {
             <div className="rounded-lg bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
           </div>
         )}
-        {showFast && <FastCalendar now={now} onClose={() => setShowFast(false)} />}
+        {showFast && <FastCalendar now={now} onClose={closeFast} />}
         {showSettings && (
           <Settings
             settings={settings}
@@ -618,7 +640,7 @@ export default function App() {
           />
         )}
         </div>
-        <Footer onFast={() => setShowFast(true)} onChurch={() => setShowChurch(true)} onSettings={() => setShowSettings(true)} />
+        <Footer onFast={openFast} onChurch={() => setShowChurch(true)} onSettings={() => setShowSettings(true)} />
       </div>
     </ScrollArea>
     </TooltipProvider>

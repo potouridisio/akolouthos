@@ -14,7 +14,20 @@ function FooterLink({ href, onClick, children }: { href?: string; onClick?: () =
   return (
     <li>
       {href ? (
-        <a href={href} className={cls}>
+        <a
+          href={href}
+          // Με onClick: το απλό κλικ μένει στην εφαρμογή (π.χ. ο διάλογος της νηστείας). Νέα καρτέλα ή παράθυρο ανοίγει τη διεύθυνση.
+          onClick={
+            onClick
+              ? (e) => {
+                  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  onClick();
+                }
+              : undefined
+          }
+          className={cls}
+        >
           {children}
         </a>
       ) : (
@@ -48,7 +61,7 @@ export function Footer({ onFast, onChurch, onSettings }: Props) {
             <FooterLink href="/leitourgia/">Θεία Λειτουργία</FooterLink>
             <FooterLink href="/esperinos/">Εσπερινός</FooterLink>
             <FooterLink href="/apodeipno/">Απόδειπνο</FooterLink>
-            <FooterLink href="/nisteia/">Νηστεία</FooterLink>
+            <FooterLink href="/nisteia/" onClick={onFast}>Νηστεία</FooterLink>
           </ul>
         </nav>
         <nav aria-label="Εφαρμογή">
