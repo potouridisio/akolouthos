@@ -382,6 +382,9 @@ export default function App() {
           checkMode={settings.checkMode}
           text={text}
           onTap={() => onTapBlock(blockCode, text ?? b.label)}
+          // Κάθε στροφή τονίζεται μόνη της («κωδικός#στροφή»).
+          hereLine={here?.startsWith(`${blockCode}#`) ? Number(here.slice(blockCode.length + 1)) : null}
+          onTapLine={(i, line) => onTapBlock(`${blockCode}#${i}`, line)}
           onChurch={() => setShowChurch(true)}
         />
         </div>

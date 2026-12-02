@@ -16,6 +16,10 @@ interface Props {
   checkMode: boolean;
   text: string | undefined;
   onTap: () => void;
+  /** Η τονισμένη στροφή («είμαι εδώ»), αν είναι μία από τις στροφές του κειμένου. */
+  hereLine?: number | null;
+  /** Πάτημα σε στροφή: τονίζεται μόνο αυτή (όπως τα σταθερά κείμενα). */
+  onTapLine?: (i: number, text: string) => void;
   /** Ανοίγει την επιλογή ναού (για τη θέση του απολυτικίου του Ναού χωρίς επιλεγμένο ναό). */
   onChurch?: () => void;
 }
@@ -29,6 +33,8 @@ export function VariableBlock({
   checkMode,
   text,
   onTap,
+  hereLine = null,
+  onTapLine,
   onChurch,
 }: Props) {
   const lines = text ? text.split("\n") : [];
@@ -67,7 +73,19 @@ export function VariableBlock({
             // «[[ετικέτα]] κείμενο»: κόκκινη επικεφαλίδα του βιβλίου (π.χ. «Ο Ειρμός», «Θεοτοκίον»).
             const labelled = /^\[\[(.+?)\]\]\s*([\s\S]*)$/.exec(l);
             return (
-              <div key={i} data-part="var-text" className="m-0">
+              <div
+                key={i}
+                data-part="var-text"
+                onClick={
+                  onTapLine
+                    ? (e) => {
+                        e.stopPropagation();
+                        onTapLine(i, l);
+                      }
+                    : undefined
+                }
+                className={`-mx-2 rounded-lg px-2 py-1 ${MOTION} ${hereLine === i ? "bg-here" : ""}`}
+              >
                 {i === 0 && block.role && (
                   <RoleTag label={ROLE_LABELS[block.role]} />
                 )}
