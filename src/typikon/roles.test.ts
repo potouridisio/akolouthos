@@ -21,7 +21,7 @@ describe('Ρόλοι στα μεταβλητά', () => {
   it('Ευαγγέλιο: του Όρθρου ο ιερέας, της Λειτουργίας ο διάκονος (και με την περικοπή στην ετικέτα)', () => {
     expect(roleOf('orthros', 'Εωθινό Ευαγγέλιο Α΄')).toBe('I');
     expect(roleOf('liturgy', 'Ευαγγέλιο · Λουκάν ιδ΄ 16 – 24')).toBe('D');
-    expect(roleOf('vespers', 'Ευαγγέλιο')).toBeUndefined();
+    expect(roleOf('vespers', 'Ευαγγέλιο · Ιω. κ΄ 19 – 25')).toBe('D');
     expect(roleOf('liturgy', 'Απόστολος · Κολ. γ΄ 4 – 11')).toBe('An');
     expect(roleOf('liturgy', 'Προκείμενο')).toBe('An');
     expect(roleOf('liturgy', 'Αλληλουιάριο · Ήχος πλ. δ΄')).toBe('An');
