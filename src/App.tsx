@@ -19,7 +19,6 @@ import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
 import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
-import Lenis from 'lenis';
 import { buildIndex, locate, type Match } from './lib/locate';
 import { speechSupported, useListen } from './hooks/useListen';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
@@ -144,24 +143,10 @@ export default function App() {
   const scroller = useRef<HTMLDivElement>(null);
   /** Η ενότητα του τελευταίου άλματος (chip/βέλη): ενεργή ώσπου να κυλήσει κανείς μόνος του. */
   const jumpLock = useRef<string | null>(null);
-  // Ομαλή κύλιση (Lenis) στον τροχό και στα άλματα· στο κινητό μένει η φυσική κύλιση της αφής.
-  // Όχι για όσους έχουν ζητήσει λιγότερη κίνηση (και όχι στα τεστ, όπου δεν υπάρχει matchMedia).
-  const lenis = useRef<Lenis | null>(null);
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const l = new Lenis({ wrapper: el, content: (el.firstElementChild as HTMLElement | null) ?? el, autoRaf: true, lerp: 0.12 });
-    lenis.current = l;
-    return () => {
-      l.destroy();
-      lenis.current = null;
-    };
-  }, []);
   const scrollPageTo = (top: number, smooth = false) => {
     const el = scroller.current;
     if (!el) return;
-    if (lenis.current) lenis.current.scrollTo(top, smooth ? { duration: 0.8 } : { immediate: true });
-    else if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
     else el.scrollTop = top;
   };
 
