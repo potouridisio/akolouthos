@@ -4,7 +4,7 @@
 // «Manrope» καταχωρίζονται από όποιον το καλεί.
 import type { Block, Role, Service } from '../data/types';
 import { substitute } from './format';
-import { DOXA_MARK, DOXA_TIP, isDoxaHeading, splitDoxaHeading } from '../typikon/tips';
+import { DOXA_MARK, DOXA_TIP, isDoxaHeading, sameSpeaker, splitDoxaHeading } from '../typikon/tips';
 
 export interface ServicePdfInput {
   service: Service;
@@ -147,13 +147,13 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   }
 
   // ── Κομμάτια ──
-  const text = (b: Extract<Block, { kind: 'text' }>) => {
+  const text = (b: Extract<Block, { kind: 'text' }>, continued = false) => {
     const t = sub(b.text);
     const x = PAGE.m + 28;
     const w = W - 28;
     const h = height(t, 'Inter', BODY, w);
     ensure(Math.min(h, 80) + 8);
-    if (b.role) {
+    if (b.role && !continued) {
       const r = ROLE[b.role];
       // Το σήμα (16×16) στο κέντρο της πρώτης γραμμής.
       doc.font('Inter').fontSize(BODY);
@@ -340,13 +340,14 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     const w = badge(`${si + 1} / ${service.sections.length}`, PAGE.m, y + 2, C.paper2, C.inkSoft, 8);
     doc.font('Manrope').fontSize(15).fillColor(C.ink).text(s.title, PAGE.m + w + 10, y, { width: W - w - 10, lineGap: 2 });
     y += height(s.title, 'Manrope', 15, W - w - 10, 2) + 12;
-    for (const b of s.blocks) {
+    s.blocks.forEach((b, bi) => {
       // Η οδηγία πάντα πριν από το κομμάτι (και πριν από τυπική διάταξη, π.χ. «Δόξα… Και νυν…»).
       if (b.tip) tipLine(b.tip.text);
-      if (b.kind === 'text') text(b);
+      // Ίδιος ομιλητής με το προηγούμενο: χωρίς σήμα (όπως στην εφαρμογή).
+      if (b.kind === 'text') text(b, sameSpeaker(s.blocks[bi - 1], b));
       else if (b.kind === 'rubric') rubric(b);
       else variable(b);
-    }
+    });
   });
 
   // ── Υποσέλιδο σε κάθε σελίδα: ακολουθία και ημέρα, akolouthos.gr · σελίδα ──

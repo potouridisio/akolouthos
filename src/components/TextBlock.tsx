@@ -12,6 +12,8 @@ interface Props {
   checkMode: boolean;
   text: string;
   onTap: () => void;
+  /** Ίδιος ομιλητής με το προηγούμενο κομμάτι: χωρίς σήμα (εννοείται). */
+  continued?: boolean;
 }
 
 /** Ποιος λέει τι: κυκλικό σήμα με χρώμα ανά ρόλο (σαν συνομιλία). */
@@ -25,15 +27,20 @@ const SPEAKER: Record<Role, { letter: string; name: string; hint: string; cls: s
 };
 
 /** Σήμα ρόλου με εξήγηση: με hover στον υπολογιστή, με πάτημα στο κινητό (όπου το tooltip δεν ανοίγει μόνο του). */
-function RoleBadge({ role }: { role: Role }) {
+function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean }) {
   const sp = SPEAKER[role];
   // Ελαφρύ tooltip (όχι Radix): μια ακολουθία έχει εκατοντάδες σήματα. Hover στον υπολογιστή, πάτημα στο κινητό.
   const [open, setOpen] = useState(false);
   return (
-    <span className="group/role relative flex h-7 flex-none items-center">
+    // (faded: σε συνέχεια του ίδιου ομιλητή αόρατο, και εμφανίζεται ομαλά όταν τονίζεται η γραμμή.)
+    <span
+      aria-hidden={faded || undefined}
+      className={`group/role relative flex h-7 flex-none items-center transition-opacity duration-200 ${faded ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+    >
       <button
         type="button"
         aria-label={sp.name}
+        tabIndex={faded ? -1 : undefined}
         aria-expanded={open}
         onClick={(e) => {
           e.stopPropagation();
@@ -60,7 +67,7 @@ function RoleBadge({ role }: { role: Role }) {
 const HERE = 'bg-here';
 
 /** Σταθερό κείμενο (με σήμα ρόλου, σαν γραμμή διαλόγου) ή τυπική διάταξη. */
-export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) {
+export function TextBlock({ block, code, here, checkMode, text, onTap, continued = false }: Props) {
   if (block.kind === 'rubric') {
     // Σύντομη επικεφαλίδα χωρίς τελεία («Ψαλμός 39», «Ωδή α΄»): υπότιτλος, όχι οδηγία.
     const heading = text.length <= 40 && !/[.·;!…]$/.test(text.trim());
@@ -82,7 +89,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
         data-part="rubric"
         data-code={code}
         onClick={onTap}
-        className={`my-4 rounded-lg px-4 py-2 text-sm font-medium italic text-rubric ${MOTION} ${here ? HERE : 'bg-paper-2'}`}
+        className={`my-2 rounded-lg px-4 py-2 text-sm font-medium italic text-rubric ${MOTION} ${here ? HERE : 'bg-paper-2'}`}
       >
         {checkMode && <CodeTag code={code} />}
         <Marked text={text} mark={block.tip?.mark} />
@@ -92,8 +99,10 @@ export function TextBlock({ block, code, here, checkMode, text, onTap }: Props) 
   const sp = block.role ? SPEAKER[block.role] : null;
   return (
     <div data-part="piece" data-code={code} onClick={onTap} className={`-mx-2 flex gap-4 rounded-lg px-2 py-2 ${MOTION} ${here ? HERE : ''}`}>
-      {block.role && sp ? <RoleBadge role={block.role} /> : <span className="w-6 flex-none" aria-hidden="true" />}
-      <p className="m-0 min-w-0 flex-1">
+      {/* Σε συνέχεια του ίδιου ομιλητή το σήμα εννοείται· φαίνεται όταν η γραμμή είναι τονισμένη («είμαι εδώ»). */}
+      {block.role && sp ? <RoleBadge role={block.role} faded={continued && !here} /> : <span className="w-6 flex-none" aria-hidden="true" />}
+      {/* text-wrap: pretty: χωρίς μοναχικές λέξεις στην τελευταία γραμμή. */}
+      <p className="m-0 min-w-0 flex-1 text-pretty">
         {checkMode && <CodeTag code={code} />}
         <Marked text={text} mark={block.tip?.mark} />
       </p>

@@ -305,6 +305,13 @@ export const norm = (s: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
+/**
+ * Το κομμάτι συνεχίζει τον ίδιο ομιλητή με το προηγούμενο (ίδιος ρόλος, χωρίς οδηγία ανάμεσα): το σήμα του ρόλου
+ * εννοείται και δεν επαναλαμβάνεται.
+ */
+export const sameSpeaker = (prev: Block | undefined, b: Block) =>
+  b.kind === 'text' && !!b.role && !b.tip && prev?.kind === 'text' && prev.role === b.role;
+
 /** Η κανονικοποιημένη αρχή κάθε κανόνα, μία φορά. */
 const startsCache = new WeakMap<TipRule, string>();
 const normStarts = (r: TipRule) => {

@@ -22,6 +22,7 @@ import { ScrollArea } from './components/ui/scroll-area';
 import Lenis from 'lenis';
 import { Separator } from './components/ui/separator';
 import { buildIndex, locate, type Match } from './lib/locate';
+import { sameSpeaker } from './typikon/tips';
 import { speechSupported, useListen } from './hooks/useListen';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
@@ -390,7 +391,15 @@ export default function App() {
     return (
       <div key={bi} data-book={service.fixedBook}>
         {tip}
-        <TextBlock block={b} code={blockCode} here={isHere} checkMode={settings.checkMode} text={text} onTap={() => onTapBlock(blockCode, text)} />
+        <TextBlock
+          block={b}
+          code={blockCode}
+          here={isHere}
+          checkMode={settings.checkMode}
+          text={text}
+          onTap={() => onTapBlock(blockCode, text)}
+          continued={sameSpeaker(service.sections[si]?.blocks[bi - 1], b)}
+        />
       </div>
     );
   };
