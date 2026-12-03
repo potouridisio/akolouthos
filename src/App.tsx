@@ -37,18 +37,6 @@ interface VarTarget {
 
 const READING_LINE = 0.35;
 
-/** Η θέση ανάγνωσης ανά ακολουθία και ημέρα (για τη συνέχεια όταν ξανανοίγει), όσο είναι πρόσφατη. */
-const RESUME_KEY = 'analogion.resume.v1';
-const RESUME_MAX_AGE = 18 * 60 * 60 * 1000;
-type Resume = Record<string, { code: string; t: number }>;
-const readResume = (): Resume => {
-  try {
-    return JSON.parse(localStorage.getItem(RESUME_KEY) ?? '{}') as Resume;
-  } catch {
-    return {};
-  }
-};
-
 /** Οι διάλογοι με δική τους διεύθυνση (και τίτλο καρτέλας). */
 const DIALOGS = {
   fast: { path: '/nisteia/', title: 'Νηστεία' },
@@ -233,21 +221,14 @@ export default function App() {
   /** Η μεγάλη μπάρα ανάγνωσης (στη θέση της, πριν από το κείμενο). */
   const bar = useRef<HTMLDivElement>(null);
   const firstService = useRef(true);
-  const resumeKeyRef = useRef('');
-  const resumeKey = `${service.id}:${ctx.date.getFullYear()}-${ctx.date.getMonth() + 1}-${ctx.date.getDate()}`;
-  resumeKeyRef.current = resumeKey;
   useEffect(() => {
     const start = readingStart.current?.offsetTop ?? 0;
-    // Συνέχεια ανάγνωσης: αν η ίδια ακολουθία της ίδιας ημέρας διαβάστηκε πρόσφατα, εκεί που είχε μείνει.
-    const saved = readResume()[resumeKey];
-    const el = saved && Date.now() - saved.t < RESUME_MAX_AGE ? document.querySelector<HTMLElement>(`main [data-code="${saved.code}"]`) : null;
-    if (el) scrollToEl(el, false);
-    else if (!firstService.current && (scroller.current?.scrollTop ?? 0) > start) scrollPageTo(start);
-    firstService.current = false;
+    if (firstService.current) firstService.current = false;
+    else if ((scroller.current?.scrollTop ?? 0) > start) scrollPageTo(start);
     setHere(null);
     jumpLock.current = null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resumeKey]);
+  }, [service.id, ctx.date.getTime()]);
 
   // Πλωτά κουμπιά (κάτω): εμφανίζονται μόλις η μπάρα κολλήσει πάνω και κρύβονται όταν φαίνεται το υποσέλιδο (που έχει
   // τις ίδιες ενέργειες), με μετάβαση.
@@ -329,7 +310,6 @@ export default function App() {
   }, []);
 
   const raf = useRef(0);
-  const saveAt = useRef(0);
   // Κύλιση από τον χρήστη (τροχός, αφή, πλήκτρα, μπάρα): τέλος του «κλειδώματος» μετά από άλμα.
   useEffect(() => {
     const release = () => {
@@ -360,22 +340,6 @@ export default function App() {
         const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
         const footerVisible = !!footer && !!sc && footer.getBoundingClientRect().top < sc.getBoundingClientRect().bottom;
         setFloatOn(stuck && !footerVisible);
-        // Η θέση ανάγνωσης (το πρώτο κομμάτι κάτω από τη γραμμή), το πολύ μία φορά το δευτερόλεπτο.
-        if (stuck && Date.now() - saveAt.current > 1000) {
-          saveAt.current = Date.now();
-          const line = window.innerHeight * READING_LINE;
-          const at = [...document.querySelectorAll<HTMLElement>('main [data-code]')].find((n) => n.getBoundingClientRect().top >= line);
-          if (at?.dataset.code)
-            try {
-              const r = readResume();
-              // (Μόνο οι πρόσφατες: όχι να μεγαλώνει για πάντα.)
-              for (const k of Object.keys(r)) if (Date.now() - r[k]!.t > RESUME_MAX_AGE) delete r[k];
-              r[resumeKeyRef.current] = { code: at.dataset.code, t: Date.now() };
-              localStorage.setItem(RESUME_KEY, JSON.stringify(r));
-            } catch {
-              /* χωρίς αποθήκευση (ιδιωτική περιήγηση κ.λπ.) */
-            }
-        }
       });
     };
     measure();
