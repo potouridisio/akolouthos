@@ -5,8 +5,15 @@ import type { Church } from './types';
  * αυτούς τους Αγίους στην απόλυση, μετά τον Άγιο του ναού. Είναι τοπική πρακτική (όχι κανόνας του Ιερατικού), γι' αυτό
  * είναι επιλογή του χρήστη για τον ναό του. Κάθε μονή με πηγή. Νέες μονές μόνο με πηγή.
  */
+/** Η τάξη του Αγίου: ορίζει τη σειρά στην απόλυση, όπως τη σειρά του Ιερατικού (Απόστολοι, Μάρτυρες, Όσιοι). */
+export type SaintOrder = 'apostle' | 'martyr' | 'venerable';
+const ORDER: SaintOrder[] = ['apostle', 'martyr', 'venerable'];
+
 export interface LocalSaint {
   id: string;
+  order: SaintOrder;
+  /** Έτος κοίμησης/μαρτυρίου (κατά προσέγγιση): η σειρά μέσα στην ίδια τάξη. */
+  year: number;
   /** Όπως φαίνεται στην επιλογή. */
   name: string;
   /** Όπως λέγεται στην απόλυση. */
@@ -34,6 +41,8 @@ const LOCAL_MONASTERIES: LocalMonastery[] = [
     saints: [
       {
         id: 'anastasia-farmakolytria',
+        order: 'martyr',
+        year: 304,
         name: 'Αγία Αναστασία η Φαρμακολύτρια',
         genitive: 'της αγίας Μεγαλομάρτυρος Αναστασίας της Φαρμακολυτρίας',
       },
@@ -48,10 +57,12 @@ const LOCAL_MONASTERIES: LocalMonastery[] = [
     lat: 40.47456,
     lon: 23.07141,
     saints: [
-      { id: 'arsenios-kappadokis', name: 'Άγιος Αρσένιος ο Καππαδόκης (λείψανα)', genitive: 'του οσίου πατρός ημών Αρσενίου του Καππαδόκου' },
-      { id: 'paisios-agioreitis', name: 'Άγιος Παΐσιος ο Αγιορείτης (τάφος)', genitive: 'του οσίου πατρός ημών Παϊσίου του Αγιορείτου' },
+      { id: 'arsenios-kappadokis', order: 'venerable', year: 1924, name: 'Άγιος Αρσένιος ο Καππαδόκης (λείψανα)', genitive: 'του οσίου πατρός ημών Αρσενίου του Καππαδόκου' },
+      { id: 'paisios-agioreitis', order: 'venerable', year: 1994, name: 'Άγιος Παΐσιος ο Αγιορείτης (τάφος)', genitive: 'του οσίου πατρός ημών Παϊσίου του Αγιορείτου' },
       {
         id: 'ioannis-theologos',
+        order: 'apostle',
+        year: 100,
         name: 'Άγιος Ιωάννης ο Θεολόγος (αφιέρωση)',
         genitive: 'του αγίου ενδόξου Αποστόλου και Ευαγγελιστού Ιωάννου του Θεολόγου',
       },
@@ -83,9 +94,15 @@ export function monasteriesNear(church: Church | null): (LocalMonastery & { dist
     .sort((a, b) => a.distance - b.distance);
 }
 
-/** Οι γενικές των Αγίων που επέλεξε ο χρήστης για τον ναό του (μόνο από τις κοντινές μονές), με τη σειρά της λίστας. */
+/**
+ * Οι γενικές των Αγίων που επέλεξε ο χρήστης για τον ναό του (μόνο από τις κοντινές μονές), με τη σειρά της απόλυσης:
+ * κατά τάξη, όπως απαριθμεί το Ιερατικό (Απόστολοι, Μάρτυρες, Όσιοι), και μέσα στην ίδια τάξη κατά χρονολογία.
+ */
 export function localSaintGenitives(church: Church | null): string[] {
   const chosen = new Set(church?.saints ?? []);
   if (!chosen.size) return [];
-  return monasteriesNear(church).flatMap((m) => m.saints.filter((s) => chosen.has(s.id)).map((s) => s.genitive));
+  return monasteriesNear(church)
+    .flatMap((m) => m.saints.filter((s) => chosen.has(s.id)))
+    .sort((a, b) => ORDER.indexOf(a.order) - ORDER.indexOf(b.order) || a.year - b.year)
+    .map((s) => s.genitive);
 }

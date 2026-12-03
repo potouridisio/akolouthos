@@ -155,8 +155,9 @@ describe('Απόλυση', () => {
     const georgios = txt.indexOf('Γεωργίου');
     expect(georgios).toBeGreaterThan(0);
     expect(txt.indexOf('Αναστασίας της Φαρμακολυτρίας')).toBeGreaterThan(georgios);
-    expect(txt).toContain('Αρσενίου του Καππαδόκου');
-    expect(txt).toContain('Παϊσίου του Αγιορείτου');
+    // Σειρά της απόλυσης: Μάρτυρες πριν από Οσίους (Αναστασία, Αρσένιος, Παΐσιος), όχι κατά απόσταση της μονής.
+    expect(txt.indexOf('Αρσενίου του Καππαδόκου')).toBeGreaterThan(txt.indexOf('Αναστασίας της Φαρμακολυτρίας'));
+    expect(txt.indexOf('Παϊσίου του Αγιορείτου')).toBeGreaterThan(txt.indexOf('Αρσενίου του Καππαδόκου'));
     expect(txt).not.toContain('Ιωάννου του Θεολόγου');
     // Χωρίς επιλογή: κανένας.
     expect(dismissalText(buildDay(ymd(2026, 12, 3), { church: { ...church, saints: [] } }), 'liturgy')).not.toContain('Αρσενίου');
