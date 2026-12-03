@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import App from './App';
+import App from './app';
 import { orthodoxPascha, addDays, toISODate } from './calendar';
 
 beforeAll(() => {

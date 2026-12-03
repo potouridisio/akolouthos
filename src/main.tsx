@@ -6,7 +6,7 @@ import '@fontsource-variable/inter/wght-italic.css';
 // Manrope: οι τίτλοι (σύγχρονη, γεωμετρική, με την Inter του κειμένου).
 import '@fontsource-variable/manrope/wght.css';
 import './styles.css';
-import App from './App';
+import App from './app';
 import { dataFor, ensureData, menaionChunk } from './data/imported';
 import { feastById, feastHome, matchChurchFeast } from './typikon/church';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { substitute } from './format';
-import { DEFAULT_SETTINGS, stratosText } from '../hooks/useSettings';
+import { DEFAULT_SETTINGS, stratosText } from '../hooks/use-settings';
 
 const PETITION = 'Υπέρ του ευσεβούς ημών έθνους, πάσης αρχής και εξουσίας εν αυτώ{STRATOS}, του Κυρίου δεηθώμεν.';
 const say = (ethnos: (typeof DEFAULT_SETTINGS)['ethnos']) => substitute(PETITION, '', stratosText({ ...DEFAULT_SETTINGS, ethnos }));

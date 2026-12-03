@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { WithAbbreviations } from './Abbrev';
+import { WithAbbreviations } from './abbrev';
 
 /**
  * Το κείμενο, με τη φράση μιας οδηγίας (π.χ. όπου κάνουμε το σταυρό) στο χρώμα της οδηγίας. Αλλιώς όπως είναι.

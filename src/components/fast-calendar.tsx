@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal } from './Modal';
+import { Modal } from './modal';
 import { COARSE, FOCUS, IconButton, IconChevron, IconChevronLeft, useTapTip } from './kit';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';

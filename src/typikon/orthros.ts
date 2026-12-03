@@ -53,7 +53,7 @@ import { LECTIONARY } from '../data/imported';
 import { feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolOf, apolytikiaBlocks, apolytikiaPicks, dismissalBlocks, kontakionBlock } from './hymns';
 import { expandStichera, interleave, rubricVerses } from './stichera';
-import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
+import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechos-texts';
 import { ainoiTexts, apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts, withRepeats } from './sources';
 import { importedEothinon, joinHymns, kathismaText, octoechosSunday, octoechosWeekday, KATAVASIAI_TRIODION, psalmsText, menaionTexts, OCTOECHOS_APPENDIX, seasonTexts, type DayTexts } from '../data/imported';
 

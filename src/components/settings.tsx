@@ -7,14 +7,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button as UIButton } from '@/components/ui/button';
-import { Modal } from './Modal';
+import { Modal } from './modal';
 import { Button, Card, Check, Choice, COARSE, FieldLabel, FOCUS, Hint, IconCalendar, IconClose, useTapTip } from './kit';
-import { ChurchSelect } from './ChurchPicker';
-import { monasteriesNear } from '../data/localSaints';
+import { ChurchSelect } from './church-picker';
+import { monasteriesNear } from '../data/local-saints';
 import { formatDistance } from '../lib/format';
 import { formatLong } from '../calendar';
-import type { EpiskoposTitle, Ethnos, Settings as S, Theme } from '../hooks/useSettings';
-import { episkoposText, stratosText } from '../hooks/useSettings';
+import type { EpiskoposTitle, Ethnos, Settings as S, Theme } from '../hooks/use-settings';
+import { episkoposText, stratosText } from '../hooks/use-settings';
 
 /** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
 const TAB =

@@ -1,6 +1,6 @@
 import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
-import { CodeTag } from './Tags';
-import { Marked } from './Marked';
+import { CodeTag } from './tags';
+import { Marked } from './marked';
 import { DOXA_MARK, isDoxaHeading, splitDoxaHeading } from '../typikon/tips';
 import { COARSE, FOCUS, MOTION, placeTip, SUBHEADING, TIP_CLASS, TIP_SIDE, useTapTip } from './kit';
 import { useRef, useState } from 'react';

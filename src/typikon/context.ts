@@ -1,5 +1,5 @@
 import type { Church, Feast, Ref } from '../data/types';
-import { localSaintGenitives } from '../data/localSaints';
+import { localSaintGenitives } from '../data/local-saints';
 import { menaionTexts } from '../data/imported';
 import {
   dayFeasts,

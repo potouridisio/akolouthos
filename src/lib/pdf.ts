@@ -5,7 +5,7 @@ import interRegular from '@expo-google-fonts/inter/400Regular/Inter_400Regular.t
 import interItalic from '@expo-google-fonts/inter/400Regular_Italic/Inter_400Regular_Italic.ttf?url';
 import interSemi from '@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf?url';
 import manropeBold from '@expo-google-fonts/manrope/700Bold/Manrope_700Bold.ttf?url';
-import { PDF_OPTIONS, pdfFileName, renderServicePdf, type ServicePdfInput } from './pdfDoc';
+import { PDF_OPTIONS, pdfFileName, renderServicePdf, type ServicePdfInput } from './pdf-doc';
 
 let fonts: Promise<ArrayBuffer[]> | null = null;
 const loadFonts = () => (fonts ??= Promise.all([interRegular, interItalic, interSemi, manropeBold].map(async (u) => (await fetch(u)).arrayBuffer())));

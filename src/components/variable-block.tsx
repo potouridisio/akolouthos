@@ -1,12 +1,12 @@
 import type React from "react";
 import type { Role, VariableBlock as VB } from "../data/types";
 import { refText } from "../lib/format";
-import { CodeTag } from "./Tags";
+import { CodeTag } from "./tags";
 import { BOOK_CHIP, Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, TapTip, VAR_BADGE } from "./kit";
-import { WithAbbreviations } from "./Abbrev";
-import { TipLine } from "./TipLine";
-import { RoleBadge } from "./TextBlock";
-import { Marked } from "./Marked";
+import { WithAbbreviations } from "./abbrev";
+import { TipLine } from "./tip-line";
+import { RoleBadge } from "./text-block";
+import { Marked } from "./marked";
 import { Card } from "@/components/ui/card";
 import { DOXA_MARK, DOXA_TIP, isDoxaHeading, splitDoxaHeading } from "../typikon/tips";
 

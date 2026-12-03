@@ -32,7 +32,7 @@ import { asTone, RANK_ORDER, rankValue, toneName } from '../calendar';
 import { eveName, feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
-import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
+import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechos-texts';
 import { apostichaTexts, feastTexts, joined, menaionDay, seasonDay, texts, withRepeats } from './sources';
 import { kathismaText, LECTIONARY, octoechosSunday, octoechosWeekday, seasonTexts as seasonTextsOf, type ImportedHymn } from '../data/imported';
 

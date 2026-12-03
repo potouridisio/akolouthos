@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildDay, buildService } from '../typikon';
 import { formatLong, servedOnText } from '../calendar';
-import { PDF_OPTIONS, pdfFileName, renderServicePdf } from './pdfDoc';
+import { PDF_OPTIONS, pdfFileName, renderServicePdf } from './pdf-doc';
 
 // (Οι μονάδες του Node φορτώνονται δυναμικά: το tsconfig της εφαρμογής δεν έχει τύπους Node.)
 type Req = ((id: string) => any) & { resolve: (id: string) => string };
@@ -41,7 +41,7 @@ describe('PDF ακολουθίας', () => {
       buf.set(c, o);
       o += c.length;
     }
-    // Για οπτικό έλεγχο: PDF_OUT=διαδρομή npx vitest run src/lib/pdfDoc.test.ts (γράφεται πριν από τους ελέγχους).
+    // Για οπτικό έλεγχο: PDF_OUT=διαδρομή npx vitest run src/lib/pdf-doc.test.ts (γράφεται πριν από τους ελέγχους).
     const out = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.PDF_OUT;
     if (out) {
       const { writeFileSync } = (await nodeImport('node:fs')) as { writeFileSync: (p: string, b: Uint8Array) => void };

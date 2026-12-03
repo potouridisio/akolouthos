@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Check as PhCheck } from "@phosphor-icons/react";
-import { Modal } from "./Modal";
+import { Modal } from "./modal";
 import { Button as UIButton } from "@/components/ui/button";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button, Hint, IconChurch, IconClose, IconPin, IconSpinner, NOTE } from "./kit";
 import type { Church } from "../data/types";
 import { feastById, matchChurchFeast } from "../typikon/church";
-import { useGeolocation } from "../hooks/useGeolocation";
+import { useGeolocation } from "../hooks/use-geolocation";
 import { fetchNearbyChurches, fetchNearestChurches, nameMatches, searchChurches } from "../lib/overpass";
 import { formatDistance } from "../lib/format";
 import { cn } from "@/lib/utils";
