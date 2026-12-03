@@ -504,7 +504,7 @@ export default function App() {
 
 
   return (
-    <TooltipProvider delayDuration={300}>
+    <TooltipProvider delayDuration={700}>
     <ScrollArea className="h-dvh" viewportRef={scroller}>
       <div className="flex min-h-dvh flex-col">
         {/* Η κεφαλίδα σε όλο το πλάτος. Τα κείμενα στη στήλη τους. */}
