@@ -6,7 +6,7 @@ import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button, Hint, IconChurch, IconClose, IconPin, IconSaints, IconSpinner, NOTE } from "./kit";
 import type { Church } from "../data/types";
-import type { LocalMonastery } from "../data/local-saints";
+import { SAINT_ORDER, type LocalMonastery, type LocalSaint } from "../data/local-saints";
 import { feastById, matchChurchFeast } from "../typikon/church";
 import { useGeolocation } from "../hooks/use-geolocation";
 import { fetchNearbyChurches, fetchNearestChurches, nameMatches, searchChurches } from "../lib/overpass";
@@ -289,7 +289,11 @@ export function SaintsSelect({
   const chosen = saints.filter((x) => selected.includes(x.id));
   const all = ids.length > 0 && chosen.length === ids.length;
   const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
-  const summary = all ? "Όλοι" : chosen.map((x) => x.name.replace(/ \(.*\)$/, "")).join(", ");
+  // Σύνοψη στο πεδίο: «Όλοι», ή ο πρώτος (με τη σειρά της απόλυσης) και «+N ακόμη».
+  const short = (x: LocalSaint) => x.name.replace(/ \(.*\)$/, "");
+  const first = [...chosen].sort((a, b) => SAINT_ORDER.indexOf(a.order) - SAINT_ORDER.indexOf(b.order) || a.year - b.year)[0];
+  const more = !all && chosen.length > 1 ? `+${chosen.length - 1} ακόμη` : "";
+  const summary = all ? "Όλοι" : first ? short(first) : "";
   const box = (on: boolean) => (
     <span
       aria-hidden="true"
@@ -310,7 +314,11 @@ export function SaintsSelect({
             <Button id={id} role="combobox" aria-expanded={open} className={cn("w-full justify-start font-normal", chosen.length && "pr-12 has-[>svg]:pr-12")}>
               <IconSaints className="text-muted-foreground" />
               {chosen.length ? (
-                <span className="min-w-0 truncate">{summary}</span>
+                <>
+                  <span className="min-w-0 truncate">{summary}</span>
+                  {/* («+N ακόμη» δεν κόβεται ποτέ: κόβεται μόνο το όνομα.) */}
+                  {more && <span className="flex-none text-muted-foreground">{more}</span>}
+                </>
               ) : (
                 <span className="min-w-0 truncate text-muted-foreground">Επιλογή Αγίων</span>
               )}

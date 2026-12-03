@@ -7,7 +7,7 @@ import type { Church } from './types';
  */
 /** Η τάξη του Αγίου: ορίζει τη σειρά στην απόλυση, όπως τη σειρά του Ιερατικού (Απόστολοι, Μάρτυρες, Όσιοι). */
 export type SaintOrder = 'apostle' | 'martyr' | 'venerable';
-const ORDER: SaintOrder[] = ['apostle', 'martyr', 'venerable'];
+export const SAINT_ORDER: SaintOrder[] = ['apostle', 'martyr', 'venerable'];
 
 export interface LocalSaint {
   id: string;
@@ -103,6 +103,6 @@ export function localSaintGenitives(church: Church | null): string[] {
   if (!chosen.size) return [];
   return monasteriesNear(church)
     .flatMap((m) => m.saints.filter((s) => chosen.has(s.id)))
-    .sort((a, b) => ORDER.indexOf(a.order) - ORDER.indexOf(b.order) || a.year - b.year)
+    .sort((a, b) => SAINT_ORDER.indexOf(a.order) - SAINT_ORDER.indexOf(b.order) || a.year - b.year)
     .map((s) => s.genitive);
 }
