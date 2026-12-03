@@ -446,8 +446,9 @@ export default function App() {
     const el = scroller.current;
     if (!el) return;
     const speed = SCROLL_SPEED[settings.scrollSpeed] * Math.min(1.5, Math.max(0.85, settings.fontScale));
-    // Δική της θέση, με κλάσματα του pixel (η σελίδα στρογγυλεύει στο ακέραιο και τα μικρά βήματα θα χάνονταν).
-    let pos = el.scrollTop;
+    // Δική της θέση, με κλάσματα του pixel (η σελίδα στρογγυλεύει στο ακέραιο και τα μικρά βήματα θα χάνονταν). Ξεκινά
+    // από τη θέση της Lenis (με κλάσματα), όχι από το scrollTop: αλλιώς στο πρώτο καρέ «κουμπώνει» ένα pixel πάνω ή κάτω.
+    let pos = lenis.current ? lenis.current.animatedScroll : el.scrollTop;
     let last = performance.now();
     let id = 0;
     // Όσο ο δείκτης είναι πάνω σε κάτι με tooltip (σήμα ρόλου, βιβλίο, μνήμη), παύση: αλλιώς το στοιχείο φεύγει κάτω από
