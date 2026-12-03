@@ -44,6 +44,8 @@ export interface DayContext {
   lection: string;
   church: Church | null;
   churchFeast: Feast | null;
+  /** Δεύτερος Άγιος του ναού (αν έχει οριστεί). */
+  churchFeast2: Feast | null;
   /** Άγιοι κοντινών μονών που μνημονεύονται στην απόλυση (επιλογή του χρήστη για τον ναό του), στη γενική. */
   localSaints: string[];
   /** Δεσποτική εορτή (παραλείπονται τα αναστάσιμα). */
@@ -97,6 +99,7 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
     lection: lectionLabel(d),
     church,
     churchFeast,
+    churchFeast2: church?.feastId2 ? feastById(church.feastId2) : null,
     localSaints: localSaintGenitives(church),
     despotic,
     festal,

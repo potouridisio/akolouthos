@@ -162,6 +162,14 @@ describe('Απόλυση', () => {
     // Χωρίς επιλογή: κανένας.
     expect(dismissalText(buildDay(ymd(2026, 12, 3), { church: { ...church, saints: [] } }), 'liturgy')).not.toContain('Αρσενίου');
   });
+  it('Ναός με δύο Αγίους: απολυτίκια και απόλυση και για τον δεύτερο, μετά τον πρώτο', () => {
+    const church = { id: 'two', name: 'Ι.Ν. Αγίου Γεωργίου', feastId: '04-23-georgios', feastId2: '02-10-charalampos' };
+    const ctx = buildDay(ymd(2026, 12, 3), { church });
+    const labels = apolytikiaPicks(ctx, 'vespers').map((p) => p.label);
+    expect(labels.indexOf('Απολυτίκιο του Ναού (β΄ Αγίου)')).toBeGreaterThan(labels.indexOf('Απολυτίκιο του Ναού'));
+    const txt = dismissalText(ctx, 'vespers');
+    expect(txt.indexOf('Χαραλάμπους')).toBeGreaterThan(txt.indexOf('Γεωργίου'));
+  });
   it('Χριστούγεννα: ειδική αρχή', () => {
     expect(dismissalText(buildDay(ymd(2026, 12, 25)), 'vespers').startsWith('Ο εν σπηλαίω γεννηθείς')).toBe(true);
   });
