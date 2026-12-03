@@ -49,8 +49,9 @@ function Day({ date, today }: { date: Date; today: boolean }) {
             'flex aspect-square w-full cursor-default items-center justify-center rounded-lg text-sm font-medium',
             FOCUS,
             cls,
-            // Η σημερινή ημέρα: έντονη, με περίγραμμα.
-            today && 'font-bold ring-2 ring-brand ring-offset-2 ring-offset-background',
+            // Η σημερινή ημέρα: έντονος και υπογραμμισμένος αριθμός. Όχι δακτύλιος (θα έμοιαζε με επιλεγμένη ημέρα ή εστίαση,
+            // ενώ οι ημέρες δεν επιλέγονται) ούτε γέμισμα, όπως στο ημερολόγιο των Ρυθμίσεων (εδώ το φόντο είναι το χρώμα της νηστείας).
+            today && 'font-bold underline decoration-2 underline-offset-4',
           )}
         >
           {date.getDate()}
