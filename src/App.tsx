@@ -19,7 +19,7 @@ import { FastCalendar } from './components/FastCalendar';
 import { Footer } from './components/Footer';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, NOTE, TapTip } from './components/kit';
+import { BOOK_CHIP, Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
 import { buildIndex, locate, type Match } from './lib/locate';
@@ -526,9 +526,9 @@ export default function App() {
         <div ref={readingStart} aria-hidden="true" />
         {/* Η μπάρα ανάγνωσης (ακολουθία, μνήμη, PDF, βιβλίο, ενότητες) σε δύο μορφές, με το ίδιο περιεχόμενο: μεγάλη στη θέση
             της, στη ροή της σελίδας (όχι sticky), και μικρή, sticky, που εμφανίζεται από πάνω μόλις η μεγάλη φύγει από την
-            οθόνη. Χωρίς αλλαγή μεγέθους με την κύλιση. (Πολλαπλάσια του 4: μικρή 12 + 24 + 8 + 32 + 20 = 96px. Μεγάλη σε
-            μεγάλη οθόνη 64 + 24 + 8 + 32 + 64 = 192px.) */}
-        <div ref={bar} className="relative px-4 pb-5 pt-3 sm:pb-16 sm:pt-16 print:hidden">
+            οθόνη. Χωρίς αλλαγή μεγέθους με την κύλιση. (Πολλαπλάσια του 4: μικρή 12 + 24 + 8 + 32 + 20 = 96px. Μεγάλη στο
+            κινητό 32 + 24 + 8 + 32 + 32 = 128px, σε μεγάλη οθόνη 64 + 24 + 8 + 32 + 64 = 192px.) */}
+        <div ref={bar} className="relative px-4 pb-8 pt-8 sm:pb-16 sm:pt-16 print:hidden">
           {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω
               Separator λίγο πέρα από το κείμενο (32px σε κάθε πλευρά, στο κινητό από άκρη σε άκρη), χωρίς σβήσιμο. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-paper sm:-inset-x-24" />
@@ -539,7 +539,8 @@ export default function App() {
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
           <div className="mb-2 flex h-6 items-center gap-4">
             <div className="flex min-w-0 flex-1 items-baseline gap-2">
-              <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
+              <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
+              <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
               {/* Η μνήμη και το βιβλίο κόβονται με «…». Ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
               <TapTip
                 title="Μνήμη"
@@ -558,31 +559,28 @@ export default function App() {
               >
                 <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{ctx.commemorations.join(' · ')}</span>
               </TapTip>
-              {/* PDF της ακολουθίας: δίπλα στον τίτλο και τη μνήμη της (όχι δίπλα στο βιβλίο, που θα έμοιαζε να κατεβάζει το
-                  βιβλίο, ούτε στα πλωτά, που είναι για την ανάγνωση). Στην προετοιμασία γυρίζει. */}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <UIButton
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    onClick={() => void downloadPdf()}
-                    disabled={pdfBusy}
-                    aria-label="Λήψη σε PDF"
-                    className={`flex-none self-center disabled:opacity-100 ${NOTE}`}
-                  >
-                    {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
-                  </UIButton>
-                </TooltipTrigger>
-                <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="px-3 py-2 text-left">
-                  Λήψη σε PDF
-                </TooltipContent>
-              </Tooltip>
+              {/* PDF της ακολουθίας: μετά τη μνήμη, με Separator, στο ίδιο μέγεθος (14px) και χρώμα. Στο κινητό μόνο το
+                  εικονίδιο (δε χωρά η φράση). Όχι δίπλα στο βιβλίο, που θα έμοιαζε να κατεβάζει το βιβλίο. */}
+              <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
+              <UIButton
+                type="button"
+                variant="ghost"
+                size="xs"
+                onClick={() => void downloadPdf()}
+                disabled={pdfBusy}
+                aria-label="Λήψη σε PDF"
+                className="flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100"
+              >
+                {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
+                <span className="max-sm:hidden">Λήψη σε PDF</span>
+              </UIButton>
             </div>
             {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
             <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
-              <IconBook className={`size-4 flex-none ${NOTE}`} />
-              <span className={`hidden min-w-0 truncate sm:inline ${NOTE} text-sm leading-6`}>{barBook}</span>
+              <span className={`${BOOK_CHIP} max-sm:px-1.5`}>
+                <IconBook className="size-3.5 flex-none" />
+                <span className="hidden min-w-0 truncate sm:inline">{barBook}</span>
+              </span>
             </TapTip>
           </div>
           <SectionChips
@@ -609,7 +607,8 @@ export default function App() {
                   Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
               <div className="mb-2 flex h-6 items-center gap-4">
                 <div className="flex min-w-0 flex-1 items-baseline gap-2">
-                  <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
+                  <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
+              <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
                   {/* Η μνήμη και το βιβλίο κόβονται με «…». Ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
                   <TapTip
                     title="Μνήμη"
@@ -628,31 +627,28 @@ export default function App() {
                   >
                     <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{ctx.commemorations.join(' · ')}</span>
                   </TapTip>
-                  {/* PDF της ακολουθίας: δίπλα στον τίτλο και τη μνήμη της (όχι δίπλα στο βιβλίο, που θα έμοιαζε να κατεβάζει το
-                      βιβλίο, ούτε στα πλωτά, που είναι για την ανάγνωση). Στην προετοιμασία γυρίζει. */}
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <UIButton
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        onClick={() => void downloadPdf()}
-                        disabled={pdfBusy}
-                        aria-label="Λήψη σε PDF"
-                        className={`flex-none self-center disabled:opacity-100 ${NOTE}`}
-                      >
-                        {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
-                      </UIButton>
-                    </TooltipTrigger>
-                    <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="px-3 py-2 text-left">
-                      Λήψη σε PDF
-                    </TooltipContent>
-                  </Tooltip>
+                  {/* PDF της ακολουθίας: μετά τη μνήμη, με Separator, στο ίδιο μέγεθος (14px) και χρώμα. Στο κινητό μόνο το
+                      εικονίδιο (δε χωρά η φράση). Όχι δίπλα στο βιβλίο, που θα έμοιαζε να κατεβάζει το βιβλίο. */}
+                  <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
+                  <UIButton
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => void downloadPdf()}
+                    disabled={pdfBusy}
+                    aria-label="Λήψη σε PDF"
+                    className="flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100"
+                  >
+                    {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
+                    <span className="max-sm:hidden">Λήψη σε PDF</span>
+                  </UIButton>
                 </div>
                 {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
                 <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
-                  <IconBook className={`size-4 flex-none ${NOTE}`} />
-                  <span className={`hidden min-w-0 truncate sm:inline ${NOTE} text-sm leading-6`}>{barBook}</span>
+                  <span className={`${BOOK_CHIP} max-sm:px-1.5`}>
+                    <IconBook className="size-3.5 flex-none" />
+                    <span className="hidden min-w-0 truncate sm:inline">{barBook}</span>
+                  </span>
                 </TapTip>
               </div>
               <SectionChips

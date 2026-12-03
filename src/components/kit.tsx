@@ -212,6 +212,8 @@ export const SELECTED = 'bg-gold-bg text-brand ring-1 ring-brand';
 export const BADGE = 'rounded-lg bg-paper-2 px-2 py-1 text-xs font-semibold text-ink-soft';
 /** Ετικέτα μεταβλητού κειμένου («Απολυτίκιο», «Κοντάκιο»): το χρυσό σημαίνει πάντα «μεταβλητό». */
 export const VAR_BADGE = 'rounded-lg bg-gold-bg px-2 py-1 text-xs font-semibold text-gold';
+/** Ετικέτα βιβλίου (παραπομπή): διακριτική, με περίγραμμα, ίδιο ύψος και στρογγύλευση με τις ετικέτες των καρτών. */
+export const BOOK_CHIP = 'flex h-6 min-w-0 items-center gap-1 rounded-lg border px-2 text-xs leading-4 text-ink-soft';
 
 /** Κάρτα ομάδας (ρυθμίσεις, ναός): ίδιο padding και κενά παντού. */
 

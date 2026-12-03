@@ -2,7 +2,7 @@ import type React from "react";
 import type { Role, VariableBlock as VB } from "../data/types";
 import { refText } from "../lib/format";
 import { CodeTag } from "./Tags";
-import { Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, TapTip, VAR_BADGE } from "./kit";
+import { BOOK_CHIP, Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, TapTip, VAR_BADGE } from "./kit";
 import { WithAbbreviations } from "./Abbrev";
 import { TipLine } from "./TipLine";
 import { RoleBadge } from "./TextBlock";
@@ -69,8 +69,8 @@ export function VariableBlock({
           )}
         </div>
         <TapTip title="Βιβλίο" text={refText(block.ref)} onlyIfTruncated className="ml-auto min-w-0">
-          <span data-part="var-ref" className="flex min-w-0 items-center gap-2 text-xs leading-4 text-ink-soft">
-            <IconBook className="size-4 flex-none" />
+          <span data-part="var-ref" className={BOOK_CHIP}>
+            <IconBook className="size-3.5 flex-none" />
             <span className="min-w-0 truncate">{refText(block.ref)}</span>
           </span>
         </TapTip>
