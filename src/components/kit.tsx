@@ -18,8 +18,6 @@ import {
   Microphone,
   MoonStars,
   MusicNotes,
-  Pause,
-  Play,
   SunDim,
   SunHorizon,
   X,
@@ -67,8 +65,6 @@ export const IconSpinner = ph(CircleNotch);
 export const IconListen = ph(Microphone);
 /** Επιστροφή στην κορυφή της σελίδας. */
 export const IconTop = ph(ArrowUp);
-export const IconPlay = ph(Play);
-export const IconPause = ph(Pause);
 /** Οδηγία για τους πιστούς. */
 export const IconTip = ph(Lightbulb);
 

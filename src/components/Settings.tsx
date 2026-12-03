@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Modal } from './Modal';
 import { Button, Card, Check, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconChurch } from './kit';
 import { formatLong } from '../calendar';
-import type { EpiskoposTitle, Ethnos, ScrollSpeed, Settings as S, Theme } from '../hooks/useSettings';
+import type { EpiskoposTitle, Ethnos, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText, stratosText } from '../hooks/useSettings';
 
 /** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
@@ -146,7 +146,6 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
         </FieldLabel>
         <Hint>Θα ακούγεται: «…πάσης αρχής και εξουσίας εν αυτώ{stratosText(settings)}, του Κυρίου δεηθώμεν.»</Hint>
       </Card>
-
       </Tabs.Content>
 
       <Tabs.Content value="reading" forceMount className={PANEL}>
@@ -172,21 +171,6 @@ export function Settings({ settings, update, day, pinned, onPickDate, onToday, o
           />
         </FieldLabel>
         </div>
-      </Card>
-
-      <Card title="Αυτόματη κύλιση" className="">
-        <FieldLabel label="Ταχύτητα">
-          <Choice<ScrollSpeed>
-            value={settings.scrollSpeed}
-            onChange={(scrollSpeed) => update({ scrollSpeed })}
-            options={[
-              { value: 'slow', label: 'Αργή' },
-              { value: 'medium', label: 'Μέτρια' },
-              { value: 'fast', label: 'Γρήγορη' },
-            ]}
-          />
-        </FieldLabel>
-        <Hint>Ξεκινά από το κουμπί κάτω, στην ανάγνωση. Σταματά με ένα άγγιγμα ή με κύλιση.</Hint>
       </Card>
       </Tabs.Content>
       </div>

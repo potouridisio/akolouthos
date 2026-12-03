@@ -19,9 +19,8 @@ import { FastCalendar } from './components/FastCalendar';
 import { Footer } from './components/Footer';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { Button, HEADING, IconBook, IconButton, IconPause, IconPdf, IconPlay, IconSettings, IconListen, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
+import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
-import Lenis from 'lenis';
 import { Separator } from './components/ui/separator';
 import { buildIndex, locate, type Match } from './lib/locate';
 import { sameSpeaker } from './typikon/tips';
@@ -38,10 +37,6 @@ interface VarTarget {
 
 const READING_LINE = 0.35;
 
-/** Αυτόματη κύλιση: px ανά δευτερόλεπτο (στο 100% του μεγέθους γραμμάτων). */
-const SCROLL_SPEED = { slow: 14, medium: 24, fast: 38 } as const;
-/** Στοιχεία με tooltip μέσα στο κείμενο (σήμα ρόλου, βιβλίο/μνήμη, συντομογραφίες). */
-const TIP_TRIGGER = '.group\\/role, .group\\/tip';
 /** Η θέση ανάγνωσης ανά ακολουθία και ημέρα (για τη συνέχεια όταν ξανανοίγει), όσο είναι πρόσφατη. */
 const RESUME_KEY = 'analogion.resume.v1';
 const RESUME_MAX_AGE = 18 * 60 * 60 * 1000;
@@ -225,43 +220,17 @@ export default function App() {
   const scroller = useRef<HTMLDivElement>(null);
   /** Η ενότητα του τελευταίου άλματος (chip/βέλη): ενεργή ώσπου να κυλήσει κανείς μόνος του. */
   const jumpLock = useRef<string | null>(null);
-  // Ομαλή κύλιση (Lenis) στον τροχό και στα άλματα. Στο κινητό μένει η φυσική κύλιση της αφής.
-  // Όχι για όσους έχουν ζητήσει λιγότερη κίνηση (και όχι στα τεστ, όπου δεν υπάρχει matchMedia).
-  const lenis = useRef<Lenis | null>(null);
-  useEffect(() => {
-    const el = scroller.current;
-    if (!el || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const l = new Lenis({ wrapper: el, content: (el.firstElementChild as HTMLElement | null) ?? el, autoRaf: true, lerp: 0.12 });
-    lenis.current = l;
-    return () => {
-      l.destroy();
-      lenis.current = null;
-    };
-  }, []);
-  // Όσο είναι ανοιχτός διάλογος η σελίδα από πίσω δεν κυλά.
-  useEffect(() => {
-    const l = lenis.current;
-    if (!l) return;
-    if (dialog) l.stop();
-    else l.start();
-  }, [dialog]);
-  /** Κύλιση της σελίδας. onComplete: όταν φτάσει (π.χ. για να τονιστεί το «είμαι εδώ» τη στιγμή της άφιξης). */
-  const scrollPageTo = (top: number, smooth = false, onComplete?: () => void) => {
+  const scrollPageTo = (top: number, smooth = false) => {
     const el = scroller.current;
     if (!el) return;
-    if (lenis.current) lenis.current.scrollTo(top, smooth ? { duration: 0.8, onComplete: () => onComplete?.() } : { immediate: true, force: true });
-    else if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
     else el.scrollTop = top;
-    if (!smooth || !lenis.current) {
-      if (smooth) window.setTimeout(() => onComplete?.(), 500);
-      else onComplete?.();
-    }
   };
 
   // Νέα ακολουθία: στην αρχή του κειμένου της (κάτω από την κεφαλίδα), όχι στην κορυφή της σελίδας.
   // Αν κάποιος είναι ακόμη στην κεφαλίδα (π.χ. διαλέγει από τα πλακίδια), η θέση μένει ως έχει.
   const readingStart = useRef<HTMLDivElement>(null);
-  /** Η σταθερή μπάρα ανάγνωσης (μικραίνει με την κύλιση). */
+  /** Η μεγάλη μπάρα ανάγνωσης (στη θέση της, πριν από το κείμενο). */
   const bar = useRef<HTMLDivElement>(null);
   const firstService = useRef(true);
   const resumeKeyRef = useRef('');
@@ -277,7 +246,6 @@ export default function App() {
     firstService.current = false;
     setHere(null);
     jumpLock.current = null;
-    setAutoScroll(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumeKey]);
 
@@ -285,12 +253,9 @@ export default function App() {
   // τις ίδιες ενέργειες), με μετάβαση.
   const floating = useRef<HTMLDivElement>(null);
   const [floatOn, setFloatOn] = useState(false);
-  // Όσο κυλάς προς τα κάτω (διαβάζεις) τα πλωτά κρύβονται. Ξαναφαίνονται με κύλιση προς τα πάνω ή όταν σταματήσεις.
-  // Η κατεύθυνση από τη Lenis (τροχός). Στην αφή, όπου κυλά ο browser, από τη θέση.
-  const [readingDown, setReadingDown] = useState(false);
-  // Αυτόματη κύλιση (κουμπί στα πλωτά): όσο τρέχει, τα πλωτά μένουν ορατά για να σταματήσει.
-  const [autoScroll, setAutoScroll] = useState(false);
-  const showFloatingSettings = floatOn && (!readingDown || autoScroll);
+  const showFloatingSettings = floatOn;
+  // Η μπάρα: μεγάλη στη θέση της (όχι sticky). Μόλις φύγει από την οθόνη, εμφανίζεται από πάνω μικρή και sticky.
+  const [compact, setCompact] = useState(false);
   // Το βιβλίο στη μπάρα: μόνο το όνομά του («Οκτώηχος», «Ωρολόγιο»). Η πλήρης παραπομπή είναι στο πλαίσιο του μεταβλητού.
   const barBook = (nav.book || service.fixedBook).split(' · ')[0] ?? service.fixedBook;
 
@@ -364,8 +329,6 @@ export default function App() {
   }, []);
 
   const raf = useRef(0);
-  const lastTop = useRef(0);
-  const idle = useRef(0);
   const saveAt = useRef(0);
   // Κύλιση από τον χρήστη (τροχός, αφή, πλήκτρα, μπάρα): τέλος του «κλειδώματος» μετά από άλμα.
   useEffect(() => {
@@ -387,20 +350,16 @@ export default function App() {
         const sc = scroller.current;
         const top = sc?.scrollTop ?? 0;
         const start = readingStart.current?.offsetTop ?? 0;
-        // Η μπάρα κόλλησε πάνω (αρχή του κειμένου).
-        const stuck = top >= start - 1;
-        // Σε μεγάλη οθόνη μικραίνει μαζί με την κύλιση: 0 πριν κολλήσει, 1 μετά από 96px (όσο χάνει σε ύψος, CSS μεταβλητή).
-        bar.current?.style.setProperty('--shrink', String(Math.min(1, Math.max(0, (top - start) / 96))));
+        // Η μεγάλη μπάρα έφυγε από την οθόνη.
+        const largeEnd = start + (bar.current?.offsetHeight ?? 0);
+        const stuck = top >= largeEnd - 1;
+        // Η μικρή (sticky) εμφανίζεται λίγο αργότερα (160px μετά), και κρύβεται μόνο όταν ξαναφανεί η μεγάλη: χωρίς
+        // αναβόσβημα γύρω από το όριο.
+        setCompact((c) => (c ? stuck : top >= largeEnd + 160));
         // Πλωτά κουμπιά: όσο η μπάρα είναι κολλημένη και δε φαίνεται το υποσέλιδο (που έχει τις ίδιες ενέργειες).
         const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
         const footerVisible = !!footer && !!sc && footer.getBoundingClientRect().top < sc.getBoundingClientRect().bottom;
         setFloatOn(stuck && !footerVisible);
-        // Κατεύθυνση (Lenis, αλλιώς από τη θέση): κάτω κρύβει τα πλωτά, πάνω ή παύση τα ξαναδείχνει.
-        const dir = lenis.current?.isScrolling ? lenis.current.direction : Math.sign(top - lastTop.current);
-        if (Math.abs(top - lastTop.current) > 2) setReadingDown(stuck && dir > 0);
-        lastTop.current = top;
-        window.clearTimeout(idle.current);
-        idle.current = window.setTimeout(() => setReadingDown(false), 600);
         // Η θέση ανάγνωσης (το πρώτο κομμάτι κάτω από τη γραμμή), το πολύ μία φορά το δευτερόλεπτο.
         if (stuck && Date.now() - saveAt.current > 1000) {
           saveAt.current = Date.now();
@@ -429,84 +388,13 @@ export default function App() {
     };
   }, [measure]);
 
-  function scrollToEl(el: HTMLElement | null, smooth = true, onComplete?: () => void) {
+  function scrollToEl(el: HTMLElement | null, smooth = true) {
     if (!el) return;
     // Στη γραμμή ανάγνωσης (ίδια με τη μέτρηση), ώστε το «προηγούμενο» να μη δείχνει την ίδια θέση.
     const top = el.getBoundingClientRect().top + (scroller.current?.scrollTop ?? 0) - window.innerHeight * READING_LINE;
-    scrollPageTo(Math.max(0, top), smooth, onComplete);
+    scrollPageTo(Math.max(0, top), smooth);
   }
 
-  // Αυτόματη κύλιση: σταθερή ταχύτητα (ρύθμιση, κλιμακωμένη με το μέγεθος γραμμάτων) μέσω της Lenis. Σταματά με
-  // οποιαδήποτε κίνηση του χρήστη (τροχός, αφή, πάτημα, πλήκτρο), στο τέλος της ακολουθίας ή σε διάλογο. Όσο τρέχει,
-  // η οθόνη δεν σβήνει (Wake Lock, όπου υπάρχει).
-  useEffect(() => {
-    if (dialog) setAutoScroll(false);
-  }, [dialog]);
-  useEffect(() => {
-    if (!autoScroll) return;
-    const el = scroller.current;
-    if (!el) return;
-    const speed = SCROLL_SPEED[settings.scrollSpeed] * Math.min(1.5, Math.max(0.85, settings.fontScale));
-    // Δική της θέση, με κλάσματα του pixel (η σελίδα στρογγυλεύει στο ακέραιο και τα μικρά βήματα θα χάνονταν).
-    // Η πραγματική θέση είναι πάντα το scrollTop: η Lenis δεν ακολουθεί την κύλιση με το δάχτυλο (ούτε την ορμή της στο
-    // κινητό). Από τη Lenis μόνο τα κλάσματα, όταν συμφωνεί με τη σελίδα (αλλιώς «κουμπώνει» ένα pixel στο ξεκίνημα).
-    const real = () => {
-      const l = lenis.current;
-      return l && Math.abs(l.animatedScroll - el.scrollTop) < 1 ? l.animatedScroll : el.scrollTop;
-    };
-    let pos = real();
-    let last = performance.now();
-    let id = 0;
-    // Όσο ο δείκτης είναι πάνω σε κάτι με tooltip (σήμα ρόλου, βιβλίο, μνήμη), παύση: αλλιώς το στοιχείο φεύγει κάτω από
-    // τον δείκτη και το tooltip κλείνει αμέσως.
-    let hovering = false;
-    // (Μόνο αν έχει πράγματι tooltip: το βιβλίο και η μνήμη έχουν μόνο όταν το κείμενο κόβεται.)
-    const withTip = (t: EventTarget | null) => !!(t as Element | null)?.closest?.(TIP_TRIGGER)?.querySelector('[role="tooltip"]');
-    const over = (e: Event) => {
-      hovering = withTip(e.target);
-    };
-    document.addEventListener('pointerover', over, { passive: true });
-    const tick = (now: number) => {
-      const dt = Math.min(100, now - last);
-      last = now;
-      const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
-      if (footer && footer.getBoundingClientRect().top < el.getBoundingClientRect().bottom) return setAutoScroll(false);
-      // Αν τη σελίδα τη μετακίνησε κάτι άλλο (π.χ. άλμα του «Πού είμαστε;»), συνεχίζει από εκεί. Όσο γίνεται ομαλό
-      // άλμα, περιμένει να τελειώσει.
-      const l = lenis.current;
-      const actual = real();
-      if (l && l.isScrolling === 'smooth') pos = el.scrollTop;
-      else {
-        if (Math.abs(actual - pos) > 3) pos = actual;
-        if (!hovering) pos += (speed * dt) / 1000;
-        if (l) l.scrollTo(pos, { immediate: true, force: true });
-        else el.scrollTop = pos;
-      }
-      id = requestAnimationFrame(tick);
-    };
-    id = requestAnimationFrame(tick);
-    // (Τα πλωτά κουμπιά και το πάτημα σε tooltip δεν τη σταματούν: το tooltip ανοίγει και κυλά μαζί με το κείμενο.
-    // Τη σταματούν μόνο όπου έχει νόημα: η παύση, η επιστροφή στην αρχή, ένας διάλογος.)
-    const stop = (e: Event) => {
-      if ((e.target as Element | null)?.closest?.('[data-floating]') || withTip(e.target)) return;
-      setAutoScroll(false);
-    };
-    const opts = { passive: true, capture: true } as const;
-    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
-    for (const e of events) window.addEventListener(e, stop, opts);
-    let wake: { release: () => Promise<void> } | null = null;
-    const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
-    nav.wakeLock
-      ?.request('screen')
-      .then((w) => (wake = w))
-      .catch(() => {});
-    return () => {
-      cancelAnimationFrame(id);
-      document.removeEventListener('pointerover', over);
-      for (const e of events) window.removeEventListener(e, stop, opts);
-      void wake?.release().catch(() => {});
-    };
-  }, [autoScroll, settings.scrollSpeed, settings.fontScale]);
 
   const lockTo = (sectionId: string | undefined) => {
     if (!sectionId) return;
@@ -531,7 +419,10 @@ export default function App() {
     const line = window.innerHeight * READING_LINE;
     const nearCode = nodes.find((el) => el.getBoundingClientRect().top >= line)?.dataset.code;
     const near = Math.max(0, index.codes.indexOf(nearCode ?? ''));
-    const go = (m: Match) => scrollToEl(document.querySelector<HTMLElement>(`main [data-code="${m.code}"]`), true, () => setHere(m.code));
+    const go = (m: Match) => {
+      scrollToEl(document.querySelector<HTMLElement>(`main [data-code="${m.code}"]`));
+      setHere(m.code);
+    };
     // Σταθερό αποτέλεσμα: πηγαίνει όταν δύο διαδοχικές αναγνώσεις (των πιο πρόσφατων λέξεων) δείχνουν το ίδιο σημείο ή το
     // αμέσως επόμενο (η ακολουθία προχωρά: στους ψαλμούς ο στίχος αλλάζει κάθε λίγα δευτερόλεπτα).
     let last: number | null = null;
@@ -633,13 +524,11 @@ export default function App() {
         <div className="mx-auto w-full max-w-3xl flex-1">
         {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
-        {/* Μπάρα (πολλαπλάσια του 4): 12 + γραμμή τίτλου 24 + 8 + chips 32 + 20 = 96px (h-24). Σε μεγάλη οθόνη, στη θέση της,
-            64 + 24 + 8 + 32 + 64 = 192px (h-48), και μικραίνει μαζί με την κύλιση σε 96 (--shrink: 0→1 στα πρώτα 96px μετά το
-            κόλλημα). Όσο μικραίνει, μεγαλώνει ισόποσα το κενό από κάτω: το κείμενο δεν «πηδά». */}
-        <div
-          ref={bar}
-          className="sticky top-0 z-10 px-4 pb-5 pt-3 sm:mb-[calc(6rem*var(--shrink,0))] sm:pb-[calc(4rem-2.75rem*var(--shrink,0))] sm:pt-[calc(4rem-3.25rem*var(--shrink,0))] print:hidden"
-        >
+        {/* Η μπάρα ανάγνωσης (ακολουθία, μνήμη, PDF, βιβλίο, ενότητες) σε δύο μορφές, με το ίδιο περιεχόμενο: μεγάλη στη θέση
+            της, στη ροή της σελίδας (όχι sticky), και μικρή, sticky, που εμφανίζεται από πάνω μόλις η μεγάλη φύγει από την
+            οθόνη. Χωρίς αλλαγή μεγέθους με την κύλιση. (Πολλαπλάσια του 4: μικρή 12 + 24 + 8 + 32 + 20 = 96px. Μεγάλη σε
+            μεγάλη οθόνη 64 + 24 + 8 + 32 + 64 = 192px.) */}
+        <div ref={bar} className="relative px-4 pb-5 pt-3 sm:pb-16 sm:pt-16 print:hidden">
           {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω
               Separator λίγο πέρα από το κείμενο (32px σε κάθε πλευρά, στο κινητό από άκρη σε άκρη), χωρίς σβήσιμο. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-paper sm:-inset-x-24" />
@@ -702,6 +591,79 @@ export default function App() {
             onJump={jumpToSection}
           />
         </div>
+        {createPortal(
+          // Έξω από την περιοχή κύλισης (portal), όπως τα πλωτά: σταθερή πάνω, με μετάβαση στην εμφάνιση.
+          <div
+            aria-hidden={!compact}
+            inert={!compact}
+            className={`fixed inset-x-0 top-0 z-20 bg-paper transition duration-200 print:hidden ${compact ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'}`}
+          >
+            <div className="relative mx-auto max-w-3xl px-4 pb-5 pt-3">
+              {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω
+                  Separator λίγο πέρα από το κείμενο (32px σε κάθε πλευρά, στο κινητό από άκρη σε άκρη), χωρίς σβήσιμο. */}
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-paper sm:-inset-x-24" />
+              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
+                <Separator />
+              </div>
+              {/* Μία γραμμή, κεντραρισμένα κάθετα (όλα σε ύψος 24px): ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
+                  Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
+              <div className="mb-2 flex h-6 items-center gap-4">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
+                  {/* Η μνήμη και το βιβλίο κόβονται με «…». Ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
+                  <TapTip
+                    title="Μνήμη"
+                    // Η μνήμη στο tooltip μόνο όταν κόβεται με «…». Η εξήγηση (Εσπερινός/Απόδειπνο) πάντα.
+                    text={ctx.commemorations.join(' · ')}
+                    onlyIfTruncated
+                    note={
+                      // Εσπερινός/Απόδειπνο: ανήκουν στην επόμενη ημέρα. Η εξήγηση όταν η ημέρα τους διαφέρει από την κεφαλίδα
+                      // (σήμερα το απόγευμα). Αλλιώς μόνο πότε τελούνται.
+                      service.id === 'vespers' || service.id === 'compline'
+                        ? ctx.date.getTime() !== heroDate.getTime()
+                          ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι' αυτό η μνήμη διαφέρει από την κεφαλίδα.`
+                          : `${servedOnText(service.id, ctx.date)}.`
+                        : undefined
+                    }
+                  >
+                    <span className={`min-w-0 truncate ${NOTE} text-base leading-6`}>{ctx.commemorations.join(' · ')}</span>
+                  </TapTip>
+                  {/* PDF της ακολουθίας: δίπλα στον τίτλο και τη μνήμη της (όχι δίπλα στο βιβλίο, που θα έμοιαζε να κατεβάζει το
+                      βιβλίο, ούτε στα πλωτά, που είναι για την ανάγνωση). Στην προετοιμασία γυρίζει. */}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <UIButton
+                        type="button"
+                        variant="ghost"
+                        size="icon-xs"
+                        onClick={() => void downloadPdf()}
+                        disabled={pdfBusy}
+                        aria-label="Λήψη σε PDF"
+                        className={`flex-none disabled:opacity-100 ${NOTE}`}
+                      >
+                        {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
+                      </UIButton>
+                    </TooltipTrigger>
+                    <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="px-3 py-2 text-left">
+                      Λήψη σε PDF
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+                {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
+                <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
+                  <IconBook className={`size-4 flex-none ${NOTE}`} />
+                  <span className={`hidden min-w-0 truncate sm:inline ${NOTE} text-sm leading-6`}>{barBook}</span>
+                </TapTip>
+              </div>
+              <SectionChips
+                sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
+                activeId={nav.section}
+                onJump={jumpToSection}
+              />
+            </div>
+          </div>,
+          document.body,
+        )}
 
         <main className="px-4 pb-6 pt-6 text-base leading-7 print:p-0">
           {/* Μόνο στην εκτύπωση/PDF: η ακολουθία, η ημέρα και η μνήμη. */}
@@ -727,17 +689,14 @@ export default function App() {
         </main>
 
 
-        {/* Ρυθμίσεις στην ανάγνωση: πλωτό κουμπί κάτω δεξιά, μόλις η σταθερή μπάρα κολλήσει πάνω. Έξω από την περιοχή
-            κύλισης (portal): αλλιώς κάθε κίνηση της σελίδας, και η αυτόματη κύλιση, κλείνει τα tooltip τους. */}
-        {createPortal(
+        {/* Ρυθμίσεις στην ανάγνωση: πλωτά κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα. */}
         <div
           ref={floating}
-          data-floating
           aria-hidden={!showFloatingSettings}
           className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
-          {/* «Πού είμαστε;» τέρμα αριστερά. Δεξιά αυτόματη κύλιση, Ρυθμίσεις και επιστροφή στην αρχή: μόνο ό,τι χρειάζεται
-              κανείς ενώ διαβάζει (το PDF είναι στην αρχή της ανάγνωσης και στο υποσέλιδο). */}
+          {/* «Πού είμαστε;» τέρμα αριστερά. Δεξιά Ρυθμίσεις και επιστροφή στην αρχή: μόνο ό,τι χρειάζεται κανείς ενώ διαβάζει
+              (το PDF είναι στη μπάρα, δίπλα στον τίτλο, και στο υποσέλιδο). */}
           <div className="mx-auto flex max-w-3xl items-end justify-between gap-2 px-4 pb-4">
             <div className="flex">
               {/* «Πού είμαστε;» (beta): primary κουμπί. Όσο ακούει, το εικονίδιο πάλλεται και ξαναπάτημα σταματά. */}
@@ -770,17 +729,6 @@ export default function App() {
               )}
             </div>
             <div className="flex gap-2">
-              {/* Αυτόματη κύλιση: έναρξη/παύση (data-autoscroll: το πάτημά του δεν τη σταματά ως «κίνηση του χρήστη»). */}
-              <IconButton
-                data-autoscroll
-                onClick={() => setAutoScroll((a) => !a)}
-                aria-label={autoScroll ? 'Παύση της αυτόματης κύλισης' : 'Αυτόματη κύλιση'}
-                aria-pressed={autoScroll}
-                tabIndex={showFloatingSettings ? 0 : -1}
-                className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-              >
-                {autoScroll ? <IconPause /> : <IconPlay />}
-              </IconButton>
               <IconButton
                 onClick={() => openDialog('settings')}
                 aria-label="Ρυθμίσεις"
@@ -791,10 +739,7 @@ export default function App() {
               </IconButton>
               {/* Τέρμα δεξιά, στη γωνία, όπως συνηθίζεται για την επιστροφή στην αρχή. */}
               <IconButton
-                onClick={() => {
-                  setAutoScroll(false);
-                  scrollPageTo(0, true);
-                }}
+                onClick={() => scrollPageTo(0, true)}
                 aria-label="Επιστροφή στην αρχή"
                 tabIndex={showFloatingSettings ? 0 : -1}
                 className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
@@ -803,9 +748,7 @@ export default function App() {
               </IconButton>
             </div>
           </div>
-        </div>,
-        document.body,
-        )}
+        </div>
 
         {toast && (
           <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">

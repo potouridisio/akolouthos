@@ -5,8 +5,6 @@ export type EpiskoposTitle = 'Αρχιεπισκόπου' | 'Μητροπολί�
 export type Theme = 'auto' | 'light' | 'dark';
 /** Η δέηση για το έθνος: σύντομη (όπως στο Ιερατικό), με τον στρατό, ή και με τα σώματα ασφαλείας (τοπική πρακτική). */
 export type Ethnos = 'short' | 'army' | 'security';
-/** Ταχύτητα της αυτόματης κύλισης στην ανάγνωση. */
-export type ScrollSpeed = 'slow' | 'medium' | 'fast';
 
 export interface Settings {
   /** «YYYY-MM-DDTHH:mm» για δοκιμή (μόνο από τη διεύθυνση «?t=…» ή τα τεστ). Null = πραγματική ώρα. */
@@ -17,7 +15,6 @@ export interface Settings {
   ethnos: Ethnos;
   /** Οι Βασιλικοί ψαλμοί (19, 20) στην αρχή του Όρθρου: συχνά παραλείπονται στις ενορίες, γι' αυτό κρυφοί αρχικά. */
   royalPsalms: boolean;
-  scrollSpeed: ScrollSpeed;
   /** Λειτουργία ελέγχου (διορθώσεις κειμένων): μόνο από τη διεύθυνση «?check=1». */
   checkMode: boolean;
   theme: Theme;
@@ -35,7 +32,6 @@ export const DEFAULT_SETTINGS: Settings = {
   episkoposName: '',
   ethnos: 'short',
   royalPsalms: false,
-  scrollSpeed: 'medium',
   checkMode: false,
   theme: 'auto',
   church: null,

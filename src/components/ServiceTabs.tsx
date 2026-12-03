@@ -100,8 +100,6 @@ export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
     <ScrollArea
       orientation="horizontal"
       hideScrollbar
-      // Η οριζόντια κύλιση εδώ είναι των chips, όχι της σελίδας (η Lenis την αφήνει στον browser).
-      data-lenis-prevent-horizontal
       viewportRef={bar}
       // (-my-1/py-1: χώρος για τον δακτύλιο εστίασης των chips, που αλλιώς κόβεται πάνω-κάτω.)
       className="-mx-4 -my-1"
