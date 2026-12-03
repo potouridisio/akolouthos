@@ -2,7 +2,7 @@ import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
 import { CodeTag } from './Tags';
 import { Marked } from './Marked';
 import { DOXA_MARK, isDoxaHeading, splitDoxaHeading } from '../typikon/tips';
-import { FOCUS, MOTION, placeTip, SUBHEADING, TIP_CLASS, TIP_SIDE } from './kit';
+import { COARSE, FOCUS, MOTION, placeTip, SUBHEADING, TIP_CLASS, TIP_SIDE, useTapTip } from './kit';
 import { useRef, useState } from 'react';
 
 interface Props {
@@ -32,7 +32,8 @@ const SPEAKER: Record<Role, { letter: string; name: string; hint: string; cls: s
 export function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean }) {
   const sp = SPEAKER[role];
   // Ελαφρύ tooltip (όχι Radix): μια ακολουθία έχει εκατοντάδες σήματα. Hover στον υπολογιστή, πάτημα στο κινητό.
-  const [open, setOpen] = useState(false);
+  // (Ανοίγει με πάτημα μόνο στην αφή, ένα τη φορά. Στον υπολογιστή με hover, και το κλικ επιλέγει τη γραμμή.)
+  const { open, setOpen, toggle } = useTapTip();
   // Θέση όπως όλα τα tooltip: από πάνω, στο κέντρο του σήματος (μετριέται στο hover/εστίαση).
   const tip = useRef<HTMLSpanElement>(null);
   const [pos, setPos] = useState<ReturnType<typeof placeTip> | null>(null);
@@ -51,8 +52,9 @@ export function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean
         tabIndex={faded ? -1 : undefined}
         aria-expanded={open}
         onClick={(e) => {
+          if (!COARSE) return;
           e.stopPropagation();
-          setOpen((o) => !o);
+          toggle();
         }}
         onBlur={() => setOpen(false)}
         className={`flex size-6 items-center justify-center rounded-md font-normal leading-none text-base ${sp.cls} ${FOCUS}`}

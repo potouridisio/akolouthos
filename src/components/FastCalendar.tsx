@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Modal } from './Modal';
-import { FOCUS, IconButton, IconChevron, IconChevronLeft } from './kit';
+import { COARSE, FOCUS, IconButton, IconChevron, IconChevronLeft, useTapTip } from './kit';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { fastFor, formatLong, startOfDay, type FastLevel } from '../calendar';
@@ -36,14 +36,14 @@ function Day({ date, today }: { date: Date; today: boolean }) {
   // Ανοιχτό με hover (το διαχειρίζεται το Radix) ή «καρφωμένο» με πάτημα, ώσπου να πατηθεί κάτι άλλο. (Το Radix κλείνει
   // το tooltip στο πάτημα του κουμπιού: χωρίς το «καρφωμένο» θα άνοιγε και θα έκλεινε αμέσως.)
   const [hover, setHover] = useState(false);
-  const [pinned, setPinned] = useState(false);
+  const { open: pinned, setOpen: setPinned, toggle } = useTapTip();
   return (
     <Tooltip open={hover || pinned} onOpenChange={setHover}>
       <TooltipTrigger asChild>
         <button
           type="button"
           aria-label={`${formatLong(date)}: ${fast.label}`}
-          onClick={() => setPinned((p) => !p)}
+          onClick={() => COARSE && toggle()}
           onBlur={() => setPinned(false)}
           className={cn(
             'flex aspect-square w-full cursor-default items-center justify-center rounded-lg text-sm font-medium',

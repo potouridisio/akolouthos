@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ArrowUp,
   BookOpen,
@@ -93,6 +93,29 @@ export function Button({ className, ...props }: Omit<ComponentProps<typeof UIBut
  */
 /** Οθόνη αφής (κινητό, tablet): χωρίς hover, ένα tooltip κουμπιού θα άνοιγε μαζί με την ενέργειά του. */
 export const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+
+/**
+ * Tooltip που ανοίγει με πάτημα (μόνο στην αφή: στον υπολογιστή ανοίγουν με hover). Ένα τη φορά: όταν ανοίγει ένα,
+ * κλείνουν τα άλλα (στο iPhone τα κουμπιά δεν παίρνουν εστίαση με το πάτημα, οπότε το προηγούμενο δε θα έκλεινε μόνο του).
+ */
+const TIP_EVENT = 'analogion:tip-open';
+export function useTapTip() {
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const other = (e: Event) => {
+      if ((e as CustomEvent<string>).detail !== id) setOpen(false);
+    };
+    window.addEventListener(TIP_EVENT, other);
+    return () => window.removeEventListener(TIP_EVENT, other);
+  }, [id]);
+  const toggle = () =>
+    setOpen((o) => {
+      if (!o) window.dispatchEvent(new CustomEvent(TIP_EVENT, { detail: id }));
+      return !o;
+    });
+  return { open, setOpen, toggle };
+}
 
 // (Tooltip με 700ms καθυστέρηση: σε ένα κανονικό κλικ δεν προλαβαίνει να ανοίξει, μόνο όταν σταθεί κανείς πάνω στο κουμπί.
 // Στην αφή καθόλου: το aria-label αρκεί.)
@@ -322,7 +345,8 @@ export function TapTip({
   note?: ReactNode;
   className?: string;
 }) {
-  const [open, setOpen] = useState(false);
+  // (Ανοίγει με πάτημα μόνο στην αφή, ένα τη φορά. Στον υπολογιστή με hover.)
+  const { open, setOpen, toggle } = useTapTip();
   // Χωρίς tooltip όταν το κείμενο φαίνεται ολόκληρο (μετριέται στο hover/εστίαση/πάτημα).
   const [skip, setSkip] = useState(false);
   const [full, setFull] = useState(false);
@@ -374,9 +398,9 @@ export function TapTip({
         type="button"
         aria-expanded={open}
         onClick={(e) => {
+          if (!COARSE || measureSkip()) return;
           e.stopPropagation();
-          if (measureSkip()) return;
-          setOpen((o) => !o);
+          toggle();
         }}
         onFocus={place}
         onBlur={() => setOpen(false)}
