@@ -39,9 +39,9 @@ export function Modal({ title, onClose, children, size = 'wide' }: Props) {
         </div>
         {/* Ο τίτλος χωρίζεται από το περιεχόμενο (που κυλά από κάτω), όπως η σταθερή μπάρα της ανάγνωσης. */}
         <Separator className="flex-none" />
-        {/* Το περιεχόμενο παίρνει ό,τι μένει κάτω από τον τίτλο, μέσα στο όριο του παραθύρου (χωρίς εκτιμήσεις ύψους): ποτέ
-            μεγαλύτερο από την οθόνη. */}
-        <ScrollArea className="min-h-0 flex-1" viewportClassName="h-auto max-h-full">
+        {/* Το περιεχόμενο παίρνει ό,τι μένει κάτω από τον τίτλο, μέσα στο όριο του παραθύρου, και κυλά: αλυσίδα flex
+            (flex-1 min-h-0) ώς το viewport, γιατί το παράθυρο έχει μόνο μέγιστο ύψος (ένα ποσοστό ύψους δε θα ίσχυε). */}
+        <ScrollArea className="flex min-h-0 flex-1 flex-col" viewportClassName="h-auto min-h-0 flex-1">
           <div className="px-4 pb-4 pt-4">{children}</div>
         </ScrollArea>
       </DialogContent>
