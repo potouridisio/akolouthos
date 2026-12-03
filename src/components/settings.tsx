@@ -95,12 +95,12 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
           <PopoverAnchor asChild>
             <div className="relative">
               <PopoverTrigger asChild>
-                <Button id={fieldId} className={`w-full justify-start font-normal ${pinned ? 'pr-12' : ''}`}>
+                <Button id={fieldId} className={`w-full justify-start font-normal ${pinned ? 'pr-12 has-[>svg]:pr-12' : ''}`}>
                   <IconCalendar className="text-muted-foreground" />
                   {pinned ? (
-                    <span className="truncate">{formatLong(day)}</span>
+                    <span className="min-w-0 truncate">{formatLong(day)}</span>
                   ) : (
-                    <span className="truncate text-muted-foreground">Επιλογή ημέρας</span>
+                    <span className="min-w-0 truncate text-muted-foreground">Επιλογή ημέρας</span>
                   )}
                 </Button>
               </PopoverTrigger>
@@ -175,7 +175,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
 
       {/* Ό,τι αλλάζει στις δεήσεις: ο επίσκοπος και η δέηση για το έθνος (με 16px ανάμεσα στα δύο). */}
       <Card title="Δεήσεις" className="">
-        <div className="grid grid-cols-2 gap-2 *:min-w-0">
+        <div className="grid grid-cols-1 gap-2 *:min-w-0 sm:grid-cols-2">
           <FieldLabel label="Επίσκοπος">
             {(id) => (
               <>

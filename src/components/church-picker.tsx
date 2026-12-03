@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { CaretUpDown as PhCaretUpDown, Check as PhCheck } from "@phosphor-icons/react";
+import { Check as PhCheck } from "@phosphor-icons/react";
 import { Modal } from "./modal";
 import { Button as UIButton } from "@/components/ui/button";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Button, Hint, IconChurch, IconClose, IconPin, IconSpinner, NOTE } from "./kit";
+import { Button, Hint, IconChurch, IconClose, IconPin, IconSaints, IconSpinner, NOTE } from "./kit";
 import type { Church } from "../data/types";
 import type { LocalMonastery } from "../data/local-saints";
 import { feastById, matchChurchFeast } from "../typikon/church";
@@ -184,12 +184,12 @@ export function ChurchSelect({ id, current, onSelect }: { id?: string; current: 
       <PopoverAnchor asChild>
         <div className="relative">
           <PopoverTrigger asChild>
-            <Button id={id} role="combobox" aria-expanded={open} className={cn("w-full justify-start font-normal", current && "pr-12")}>
+            <Button id={id} role="combobox" aria-expanded={open} className={cn("w-full justify-start font-normal", current && "pr-12 has-[>svg]:pr-12")}>
               <IconChurch className="text-muted-foreground" />
               {current ? (
-                <span className="truncate">{current.name}</span>
+                <span className="min-w-0 truncate">{current.name}</span>
               ) : (
-                <span className="truncate text-muted-foreground">Επιλογή ναού</span>
+                <span className="min-w-0 truncate text-muted-foreground">Επιλογή ναού</span>
               )}
             </Button>
           </PopoverTrigger>
@@ -268,7 +268,7 @@ export function SaintsSelect({
   const chosen = saints.filter((x) => selected.includes(x.id));
   const all = ids.length > 0 && chosen.length === ids.length;
   const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
-  const summary = all ? "Όλοι" : chosen.length ? chosen.map((x) => x.name.replace(/ \(.*\)$/, "")).join(", ") : "Κανένας";
+  const summary = all ? "Όλοι" : chosen.map((x) => x.name.replace(/ \(.*\)$/, "")).join(", ");
   const box = (on: boolean) => (
     <span
       aria-hidden="true"
@@ -281,13 +281,34 @@ export function SaintsSelect({
     </span>
   );
   return (
+    // (Ίδιο πεδίο με την Ημερομηνία και τον Ναό: εικονίδιο αριστερά, «Επιλογή …» όταν είναι κενό, Χ για καθαρισμό.)
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button id={id} role="combobox" aria-expanded={open} className="w-full justify-between font-normal">
-          <span className={cn("truncate", !chosen.length && "text-muted-foreground")}>{summary}</span>
-          <PhCaretUpDown className="size-4 flex-none text-muted-foreground" />
-        </Button>
-      </PopoverTrigger>
+      <PopoverAnchor asChild>
+        <div className="relative">
+          <PopoverTrigger asChild>
+            <Button id={id} role="combobox" aria-expanded={open} className={cn("w-full justify-start font-normal", chosen.length && "pr-12 has-[>svg]:pr-12")}>
+              <IconSaints className="text-muted-foreground" />
+              {chosen.length ? (
+                <span className="min-w-0 truncate">{summary}</span>
+              ) : (
+                <span className="min-w-0 truncate text-muted-foreground">Επιλογή Αγίων</span>
+              )}
+            </Button>
+          </PopoverTrigger>
+          {chosen.length > 0 && (
+            <UIButton
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Καθαρισμός Αγίων"
+              onClick={() => onChange([])}
+              className="absolute top-1 right-1 text-muted-foreground"
+            >
+              <IconClose />
+            </UIButton>
+          )}
+        </div>
+      </PopoverAnchor>
       <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
         <Command className="bg-transparent">
           <CommandList className="max-h-80">

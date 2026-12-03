@@ -21,6 +21,7 @@ import {
   SunHorizon,
   X,
   ArrowCounterClockwise,
+  HandsPraying,
   type Icon as PhIcon,
   type IconProps,
 } from '@phosphor-icons/react';
@@ -49,6 +50,8 @@ const ph = (Icon: PhIcon) =>
   };
 
 export const IconChurch = ph(Church);
+/** Μνημόνευση Αγίων (κοντινές μονές). */
+export const IconSaints = ph(HandsPraying);
 export const IconSettings = ph(Gear);
 export const IconClose = ph(X);
 export const IconChevron = ph(CaretRight);
