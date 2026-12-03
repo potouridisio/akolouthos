@@ -96,6 +96,22 @@ export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
     else container.scrollLeft = left;
   }, [activeId]);
 
+  // Τροχός πάνω στη λωρίδα: κυλά τα chips οριζόντια. Στην άκρη της λωρίδας ο τροχός κυλά πάλι τη σελίδα. (Όχι passive:
+  // χρειάζεται preventDefault, για να μην κυλήσει ταυτόχρονα και η σελίδα.)
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; // (οριζόντια κίνηση, π.χ. trackpad: τη χειρίζεται ο browser)
+      const max = el.scrollWidth - el.clientWidth;
+      if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max - 1)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
   // Σύρσιμο με το ποντίκι (στην αφή κυλά ήδη μόνη της): πάτημα και κίνηση αριστερά-δεξιά. Αν σύρθηκε, το chip κάτω από
   // τον δείκτη δεν «πατιέται». Αν απλώς πατήθηκε, μεταβαίνει στην ενότητα όπως πάντα.
   const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
