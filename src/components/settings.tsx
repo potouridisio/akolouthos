@@ -86,6 +86,8 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
       <div className="grid grid-cols-[minmax(0,1fr)]">
       <Tabs.Content value="general" forceMount className={PANEL}>
       <Card title="Ημερομηνία" className="">
+        {(fieldId) => (
+        <>
         {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
         {/* Ίδιο πεδίο με τον Ναό. Κενό (χωρίς επιλογή) = ακολουθεί τη σημερινή ημέρα. Με επιλεγμένη ημέρα, το Χ την
             καθαρίζει (και η εφαρμογή επιστρέφει στη σημερινή). */}
@@ -93,7 +95,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
           <PopoverAnchor asChild>
             <div className="relative">
               <PopoverTrigger asChild>
-                <Button className={`w-full justify-start font-normal ${pinned ? 'pr-12' : ''}`}>
+                <Button id={fieldId} className={`w-full justify-start font-normal ${pinned ? 'pr-12' : ''}`}>
                   <IconCalendar className="text-muted-foreground" />
                   {pinned ? (
                     <span className="truncate">{formatLong(day)}</span>
@@ -139,24 +141,35 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
             ? 'Δείχνει την επιλεγμένη ημέρα. Αν την καθαρίσεις, ακολουθεί τη σημερινή.'
             : 'Χωρίς επιλογή ακολουθεί τη σημερινή ημέρα και ώρα.'}
         </Hint>
+        </>
+        )}
       </Card>
 
       <Card title="Ναός" className="">
+        {(fieldId) => (
+        <>
         {/* Αναζήτηση με όνομα ή κοντινοί ναοί: το ίδιο στοιχείο με το παράθυρο «Ναός». Επιλογή με το χέρι: ο ναός δεν
             αλλάζει πια αυτόματα. */}
-        <ChurchSelect current={settings.church} onSelect={(c) => update({ church: c, churchAuto: false })} />
+        <ChurchSelect id={fieldId} current={settings.church} onSelect={(c) => update({ church: c, churchAuto: false })} />
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
         {/* Άγιοι των μονών κοντά στον ναό: ανήκουν στον επιλεγμένο ναό (με άλλον ναό, άλλες μονές και νέα επιλογή). */}
         {settings.church && nearMonasteries.length > 0 && (
           <FieldLabel label="Μνημόνευση στην απόλυση" className="mt-2">
+            {(id) => (
+              <>
             {/* Dropdown με πολλαπλή επιλογή: οι Άγιοι ανά μονή, και «Επιλογή όλων». */}
             <SaintsSelect
+              id={id}
               monasteries={nearMonasteries}
-              selected={settings.church.saints ?? []}
+              selected={settings.church?.saints ?? []}
               onChange={(saints) => update({ church: { ...settings.church!, saints }, churchAuto: false })}
             />
             <Hint>Άγιοι των κοντινών μονών. Μνημονεύονται μετά τον Άγιο του ναού, όπου συνηθίζεται.</Hint>
+              </>
+            )}
           </FieldLabel>
+        )}
+        </>
         )}
       </Card>
 
@@ -164,25 +177,38 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
       <Card title="Δεήσεις" className="">
         <div className="grid grid-cols-2 gap-2 *:min-w-0">
           <FieldLabel label="Επίσκοπος">
+            {(id) => (
+              <>
             <Choice<EpiskoposTitle>
+              id={id}
               value={settings.episkoposTitle}
               onChange={(episkoposTitle) => update({ episkoposTitle })}
               options={(['Αρχιεπισκόπου', 'Μητροπολίτου', 'Επισκόπου'] as const).map((t) => ({ value: t, label: t }))}
             />
+              </>
+            )}
           </FieldLabel>
           <FieldLabel label="Όνομα (γενική)">
+            {(id) => (
+              <>
             <Input
+              id={id}
               type="text"
               className="bg-card"
               placeholder="π.χ. Ιερωνύμου"
               value={settings.episkoposName}
               onChange={(e) => update({ episkoposName: e.target.value })}
             />
+              </>
+            )}
           </FieldLabel>
         </div>
         <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
         <FieldLabel label="Έθνος" className="mt-2">
+            {(id) => (
+              <>
           <Choice<Ethnos>
+              id={id}
             value={settings.ethnos}
             onChange={(ethnos) => update({ ethnos })}
             options={[
@@ -191,7 +217,9 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
               { value: 'security', label: 'Με τον στρατό και τα σώματα ασφαλείας' },
             ]}
           />
-        </FieldLabel>
+              </>
+            )}
+          </FieldLabel>
         <Hint>Θα ακούγεται: «…πάσης αρχής και εξουσίας εν αυτώ{stratosText(settings)}, του Κυρίου δεηθώμεν.»</Hint>
       </Card>
 
@@ -210,7 +238,10 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
       <Card title="Εμφάνιση" className="">
         <div className="flex flex-col gap-4">
         <FieldLabel label="Θέμα">
+            {(id) => (
+              <>
           <Choice<Theme>
+              id={id}
             value={settings.theme}
             onChange={(theme) => update({ theme })}
             options={[
@@ -219,15 +250,22 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
               { value: 'dark', label: 'Σκοτεινό' },
             ]}
           />
-        </FieldLabel>
+              </>
+            )}
+          </FieldLabel>
         <FieldLabel label="Μέγεθος γραμμάτων">
+            {(id) => (
+              <>
           <Choice
+              id={id}
             // (Παλιές τιμές του slider: στο πλησιέστερο μέγεθος της λίστας.)
             value={String(FONT_SIZES.reduce((a, b) => (Math.abs(b - settings.fontScale * 100) < Math.abs(a - settings.fontScale * 100) ? b : a)))}
             onChange={(v) => update({ fontScale: Number(v) / 100 })}
             options={FONT_SIZES.map((p) => ({ value: String(p), label: `${p}%` }))}
           />
-        </FieldLabel>
+              </>
+            )}
+          </FieldLabel>
         </div>
       </Card>
       </Tabs.Content>

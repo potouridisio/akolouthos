@@ -179,8 +179,10 @@ export function Choice<T extends string>({
   onChange,
   placeholder,
   className,
+  id,
   'aria-label': ariaLabel,
 }: {
+  id?: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (v: T) => void;
@@ -190,7 +192,7 @@ export function Choice<T extends string>({
 }) {
   return (
     <Select value={value} onValueChange={(v) => onChange(v as T)}>
-      <SelectTrigger aria-label={ariaLabel} className={cn('w-full bg-card', className)}>
+      <SelectTrigger id={id} aria-label={ariaLabel} className={cn('w-full bg-card', className)}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent position="popper" className="max-h-72">
@@ -236,11 +238,33 @@ export const BOOK_CHIP = 'flex h-6 min-w-0 items-center gap-1 rounded-lg border 
 
 /** Κάρτα ομάδας (ρυθμίσεις, ναός): ίδιο padding και κενά παντού. */
 
-export function Card({ title, children, className = 'mb-4 last:mb-0' }: { title: string; children: ReactNode; className?: string }) {
+/**
+ * Κάρτα ρυθμίσεων με τίτλο. Όταν η κάρτα είναι ένα πεδίο (π.χ. «Ημερομηνία», «Ναός»), τα children ως συνάρτηση παίρνουν
+ * το id του πεδίου, και ο τίτλος γίνεται η ετικέτα του (Label htmlFor, όπως στο shadcn).
+ */
+export function Card({
+  title,
+  children,
+  className = 'mb-4 last:mb-0',
+}: {
+  title: string;
+  children: ReactNode | ((id: string) => ReactNode);
+  className?: string;
+}) {
+  const id = useId();
+  const field = typeof children === 'function';
   return (
     <UICard className={cn('gap-0 rounded-2xl p-4 shadow-none', className)}>
-      <h3 className={`mb-2 ${SECTION_TITLE}`}>{title}</h3>
-      <div className="flex flex-col gap-2">{children}</div>
+      <h3 className={`mb-2 ${SECTION_TITLE}`}>
+        {field ? (
+          <Label htmlFor={id} className="inline font-[inherit] text-[length:inherit] leading-[inherit]">
+            {title}
+          </Label>
+        ) : (
+          title
+        )}
+      </h3>
+      <div className="flex flex-col gap-2">{field ? children(id) : children}</div>
     </UICard>
   );
 }
@@ -249,12 +273,18 @@ export function Hint({ children }: { children: ReactNode }) {
   return <p className={NOTE}>{children}</p>;
 }
 
-/** Πεδίο με ετικέτα από πάνω. */
-export function FieldLabel({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+/**
+ * Πεδίο με ετικέτα από πάνω, συνδεδεμένη με το πεδίο (Label htmlFor, όπως στο shadcn): τα children ως συνάρτηση παίρνουν
+ * το id που πρέπει να έχει το πεδίο.
+ */
+export function FieldLabel({ label, children, className }: { label: string; children: (id: string) => ReactNode; className?: string }) {
+  const id = useId();
   return (
     <div className={cn('flex flex-col gap-2', className)}>
-      <span className={LABEL}>{label}</span>
-      {children}
+      <Label htmlFor={id} className={LABEL}>
+        {label}
+      </Label>
+      {children(id)}
     </div>
   );
 }

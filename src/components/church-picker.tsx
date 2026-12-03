@@ -133,7 +133,7 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
   return (
     // (Χωρίς φίλτρο του cmdk: τα αποτελέσματα έρχονται ήδη φιλτραρισμένα.)
     <Command shouldFilter={false} className={cn("bg-transparent", className)}>
-      <CommandInput value={query} onValueChange={setQuery} placeholder="Όνομα ναού ή περιοχή" className="focus-visible:shadow-none" />
+      <CommandInput value={query} onValueChange={setQuery} aria-label="Αναζήτηση ναού" placeholder="Όνομα ναού ή περιοχή" className="focus-visible:shadow-none" />
       <CommandList className="max-h-80">
         {!q ? (
           // Χωρίς κείμενο: οι κοντινότεροι, ή η αναζήτησή τους.
@@ -177,14 +177,14 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
  * Επιλογή ναού (Combobox του shadcn): πεδίο με τον επιλεγμένο ναό που ανοίγει την αναζήτηση σε Popover. Μέσα στο πεδίο,
  * δεξιά, Χ για αφαίρεση του ναού. Στις Ρυθμίσεις και στο παράθυρο «Ναός».
  */
-export function ChurchSelect({ current, onSelect }: { current: Church | null; onSelect: (c: Church | null) => void }) {
+export function ChurchSelect({ id, current, onSelect }: { id?: string; current: Church | null; onSelect: (c: Church | null) => void }) {
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
         <div className="relative">
           <PopoverTrigger asChild>
-            <Button role="combobox" aria-expanded={open} className={cn("w-full justify-start font-normal", current && "pr-12")}>
+            <Button id={id} role="combobox" aria-expanded={open} className={cn("w-full justify-start font-normal", current && "pr-12")}>
               <IconChurch className="text-muted-foreground" />
               {current ? (
                 <span className="truncate">{current.name}</span>
@@ -252,10 +252,12 @@ export function ChurchPicker({ open = true, current, onSelect, onClose }: Props)
  * «Επιλογή όλων» πάνω. Το πεδίο δείχνει ποιοι έχουν επιλεγεί.
  */
 export function SaintsSelect({
+  id,
   monasteries,
   selected,
   onChange,
 }: {
+  id?: string;
   monasteries: (LocalMonastery & { distance: number })[];
   selected: string[];
   onChange: (ids: string[]) => void;
@@ -281,7 +283,7 @@ export function SaintsSelect({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button role="combobox" aria-expanded={open} className="w-full justify-between font-normal">
+        <Button id={id} role="combobox" aria-expanded={open} className="w-full justify-between font-normal">
           <span className={cn("truncate", !chosen.length && "text-muted-foreground")}>{summary}</span>
           <PhCaretUpDown className="size-4 flex-none text-muted-foreground" />
         </Button>
