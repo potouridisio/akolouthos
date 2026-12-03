@@ -727,7 +727,7 @@ export default function App() {
               // Η σημερινή ημέρα: πίσω στο «τώρα» (χωρίς καρφωμένη διεύθυνση).
               // Αλλιώς η ακολουθία που τελείται εκείνη την ημέρα (ο Εσπερινός της ανήκει λειτουργικά στην επόμενη).
               navigate(date.getTime() === startOfDay(liveNow).getTime() ? null : routeOn(date, serviceId));
-              closeDialog();
+              // (Οι Ρυθμίσεις μένουν ανοιχτές, όπως σε κάθε άλλη αλλαγή: εφαρμόζονται αμέσως, κλείνουν με το Χ.)
             }}
             onToday={() => {
               update({ testDateTime: null });
