@@ -160,16 +160,6 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         )}
       </Card>
 
-      {/* Τι περιλαμβάνει η ακολουθία (πριν από τη διατύπωση των δεήσεων). */}
-      <Card title="Όρθρος" className="">
-        <Check
-          label="Βασιλικοί ψαλμοί (19, 20)"
-          hint="Στην αρχή του Όρθρου. Συχνά παραλείπονται στις ενορίες."
-          checked={settings.royalPsalms}
-          onChange={(royalPsalms) => update({ royalPsalms })}
-        />
-      </Card>
-
       {/* Ό,τι αλλάζει στις δεήσεις: ο επίσκοπος και η δέηση για το έθνος (με 16px ανάμεσα στα δύο). */}
       <Card title="Δεήσεις" className="">
         <div className="grid grid-cols-2 gap-2 *:min-w-0">
@@ -203,6 +193,16 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
           />
         </FieldLabel>
         <Hint>Θα ακούγεται: «…πάσης αρχής και εξουσίας εν αυτώ{stratosText(settings)}, του Κυρίου δεηθώμεν.»</Hint>
+      </Card>
+
+      {/* Τι περιλαμβάνει η ακολουθία: τελευταίο, μετά τα «τοπικά» (ναός, μνημονεύσεις, δεήσεις). */}
+      <Card title="Όρθρος" className="">
+        <Check
+          label="Βασιλικοί ψαλμοί (19, 20)"
+          hint="Στην αρχή του Όρθρου. Συχνά παραλείπονται στις ενορίες."
+          checked={settings.royalPsalms}
+          onChange={(royalPsalms) => update({ royalPsalms })}
+        />
       </Card>
       </Tabs.Content>
 
