@@ -176,6 +176,8 @@ export interface Church {
   id: string;
   name: string;
   city?: string;
+  /** Συνοικία ή χωριό μέσα στην πόλη (π.χ. «Καλαμαριά»), για να ξεχωρίζουν ναοί με το ίδιο όνομα. */
+  area?: string;
   lat?: number;
   lon?: number;
   /** Αναγνωριστικό εορτής (Feast.id). */

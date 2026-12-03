@@ -711,7 +711,7 @@ export default function App() {
           </div>
         )}
         {/* Τα παράθυρα μένουν στη σελίδα (open), ώστε να παίζει η κίνηση και στο άνοιγμα και στο κλείσιμο. */}
-        <FastCalendar open={dialog === 'fast'} now={now} onClose={closeDialog} />
+        <FastCalendar open={dialog === 'fast'} now={liveNow} onClose={closeDialog} />
         <Settings
           open={dialog === 'settings'}
             settings={settings}

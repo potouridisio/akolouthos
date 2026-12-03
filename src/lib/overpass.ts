@@ -42,9 +42,9 @@ export function distanceMeters(aLat: number, aLon: number, bLat: number, bLon: n
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-async function fetchWithTimeout(url: string, init: RequestInit, outer?: AbortSignal): Promise<Response> {
+async function fetchWithTimeout(url: string, init: RequestInit, outer?: AbortSignal, ms = TIMEOUT_MS): Promise<Response> {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), ms);
   const stop = () => ctrl.abort();
   outer?.addEventListener('abort', stop);
   try {
@@ -104,6 +104,8 @@ async function viaOverpass(lat: number, lon: number, radius: number): Promise<Ch
         body: `data=${encodeURIComponent(query)}`,
       },
       done.signal,
+      // (Μεγάλη ακτίνα: τα δημόσια mirrors αργούν, ως και 15 δευτερόλεπτα. Το αποτέλεσμα κρατιέται 14 ημέρες στη συσκευή.)
+      radius > 5000 ? 30_000 : TIMEOUT_MS,
     );
     if (!res.ok) throw new Error(`${endpoint}: ${res.status}`);
     const json = (await res.json()) as { elements?: OverpassElement[] };
@@ -240,6 +242,8 @@ async function nominatimSearch(q: string, signal?: AbortSignal, origin?: { lat: 
     limit: '40',
     'accept-language': 'el',
   });
+  // Με θέση: προτίμηση (όχι περιορισμός) στους ναούς της γύρω περιοχής (περίπου 50 χλμ.).
+  if (origin) params.set('viewbox', `${origin.lon - 0.5},${origin.lat + 0.5},${origin.lon + 0.5},${origin.lat - 0.5}`);
   const res = await fetchWithTimeout(`${NOMINATIM}?${params.toString()}`, { headers: { Accept: 'application/json' } }, signal);
   if (!res.ok) throw new Error(`Nominatim: ${res.status}`);
   const json = (await res.json()) as NominatimSearchPlace[];
@@ -249,17 +253,40 @@ async function nominatimSearch(q: string, signal?: AbortSignal, origin?: { lat: 
     const worship = (p.category === 'amenity' && p.type === 'place_of_worship') || (p.category === 'building' && /church|chapel|cathedral|monastery/.test(p.type ?? ''));
     if (!worship || !p.name || !isOrthodoxChurch({}, p.name)) continue;
     const a = p.address ?? {};
-    const city = a.city ?? a.town ?? a.village ?? a.suburb ?? a.municipality;
-    const key = `${p.name}|${city ?? ''}`;
+    // (Χωρίς το «Δημοτική Ενότητα …» που βάζει το OpenStreetMap μπροστά από πολλές περιοχές.)
+    const clean = (s?: string) => s?.replace(/^(Δημοτική Ενότητα|Δημοτική Κοινότητα|Τοπική Κοινότητα|Δήμος)\s+/, '');
+    const city = clean(a.city ?? a.town ?? a.municipality ?? a.village);
+    const area = clean(a.suburb ?? a.neighbourhood ?? a.quarter ?? a.village ?? a.hamlet);
+    const key = `${p.name}|${area ?? ''}|${city ?? ''}`;
     if (seen.has(key)) continue;
     seen.add(key);
     const lat = Number(p.lat);
     const lon = Number(p.lon);
     const c = toChurch(`osm-${p.osm_type}-${p.osm_id}`, p.name, lat, lon, origin ?? { lat, lon }, city);
+    if (area && area !== city) c.area = area;
     if (!origin) delete c.distance;
     out.push(c);
   }
   return out;
+}
+
+/** Χωρίς τόνους, πεζά, «ς» → «σ»: για σύγκριση ονομάτων. */
+const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ς/g, 'σ');
+
+/**
+ * Ταιριάζει το όνομα με όσα γράφτηκαν; Κάθε λέξη ως αρχή λέξης του ονόματος, χωρίς τόνους και κατάληξη: «Αγίου Γεωρ»
+ * βρίσκει «Άγιος Γεώργιος» και «Ι.Ν. Αγίου Γεωργίου». (Η κατάληξη αφαιρείται μόνο από ολόκληρες λέξεις: «Γεωργίου» →
+ * «γεωργι». Μισή λέξη, όπως «Γεωρ», μένει ως έχει.)
+ */
+export function nameMatches(name: string, query: string): boolean {
+  const words = plain(name).split(/[^\p{L}\p{N}]+/u);
+  return plain(query)
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((w) => {
+      const stem = w.length >= 5 ? w.slice(0, -2) : w;
+      return words.some((x) => x.startsWith(stem));
+    });
 }
 
 /** Οι κοντινότεροι ναοί: πρώτα σε 3 χλμ., και αν δεν βρεθεί κανένας, σε 10 και 30 χλμ. */

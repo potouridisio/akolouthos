@@ -49,12 +49,18 @@ function Day({ date, today }: { date: Date; today: boolean }) {
             'flex aspect-square w-full cursor-default items-center justify-center rounded-lg text-sm font-medium',
             FOCUS,
             cls,
-            // Η σημερινή ημέρα: έντονος και υπογραμμισμένος αριθμός. Όχι δακτύλιος (θα έμοιαζε με επιλεγμένη ημέρα ή εστίαση,
-            // ενώ οι ημέρες δεν επιλέγονται) ούτε γέμισμα, όπως στο ημερολόγιο των Ρυθμίσεων (εδώ το φόντο είναι το χρώμα της νηστείας).
-            today && 'font-bold underline decoration-2 underline-offset-4',
+            today && 'relative',
           )}
         >
           {date.getDate()}
+          {/* Η σημερινή ημέρα: σήμα «Σήμερα» πάνω στην άκρη του τετραγώνου, λευκό με περίγραμμα, για να ξεχωρίζει σε κάθε χρώμα νηστείας. Όχι
+              δακτύλιος (θα έμοιαζε με επιλεγμένη ημέρα, ενώ οι ημέρες δεν επιλέγονται) ούτε γέμισμα (το φόντο είναι το
+              χρώμα της νηστείας). */}
+          {today && (
+            <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-lg border bg-card px-1.5 text-xs leading-4 font-semibold text-ink shadow-sm">
+              Σήμερα
+            </span>
+          )}
         </button>
       </TooltipTrigger>
       {/* Η ημερομηνία, η περίοδος και (με το χρώμα του υπομνήματος) τι ισχύει, σε γραμμές. */}

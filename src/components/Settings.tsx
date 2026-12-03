@@ -3,9 +3,10 @@ import { Tabs } from 'radix-ui';
 import { el } from 'date-fns/locale';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Button as UIButton } from '@/components/ui/button';
 import { Modal } from './Modal';
-import { Button, Card, Check, Choice, FieldLabel, FOCUS, Hint, IconCalendar } from './kit';
+import { Button, Card, Check, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconClose } from './kit';
 import { ChurchSelect } from './ChurchPicker';
 import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Ethnos, Settings as S, Theme } from '../hooks/useSettings';
@@ -57,32 +58,56 @@ export function Settings({ open = true, settings, update, day, pinned, onPickDat
       <Tabs.Content value="general" forceMount className={PANEL}>
       <Card title="Ημερομηνία" className="">
         {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
-        <div className="flex gap-2">
-          <Popover open={pickDate} onOpenChange={setPickDate}>
-            <PopoverTrigger asChild>
-              <Button className="min-w-0 flex-1 justify-start font-normal">
-                <IconCalendar className="text-muted-foreground" />
-                <span className="truncate">{formatLong(day)}</span>
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                locale={el}
-                selected={day}
-                defaultMonth={day}
-                onSelect={(date) => {
-                  if (date) onPickDate(date);
+        {/* Ίδιο πεδίο με τον Ναό: κουμπί που ανοίγει το ημερολόγιο, με Χ μέσα (επιστροφή στη σημερινή) όταν φαίνεται άλλη
+            ημέρα. Και μέσα στο ημερολόγιο, κάτω, «Σήμερα». */}
+        <Popover open={pickDate} onOpenChange={setPickDate}>
+          <PopoverAnchor asChild>
+            <div className="relative">
+              <PopoverTrigger asChild>
+                <Button className={`w-full justify-start font-normal ${pinned ? 'pr-12' : ''}`}>
+                  <IconCalendar className="text-muted-foreground" />
+                  <span className="truncate">{formatLong(day)}</span>
+                </Button>
+              </PopoverTrigger>
+              {pinned && (
+                <UIButton
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Επιστροφή στη σημερινή"
+                  onClick={onToday}
+                  className="absolute top-1 right-1 text-muted-foreground"
+                >
+                  <IconClose />
+                </UIButton>
+              )}
+            </div>
+          </PopoverAnchor>
+          <PopoverContent className="w-auto p-0" align="start">
+            <Calendar
+              mode="single"
+              locale={el}
+              selected={day}
+              defaultMonth={day}
+              onSelect={(date) => {
+                if (date) onPickDate(date);
+                setPickDate(false);
+              }}
+            />
+            <div className="border-t p-3">
+              <Button
+                onClick={() => {
+                  onToday();
                   setPickDate(false);
                 }}
-              />
-            </PopoverContent>
-          </Popover>
-          {/* Επιστροφή στη σημερινή ημέρα (ανενεργό όταν φαίνεται ήδη η σημερινή), όπως η «Αλλαγή» του ναού. */}
-          <Button onClick={onToday} disabled={!pinned} className="flex-none">
-            Σήμερα
-          </Button>
-        </div>
+                disabled={!pinned}
+                className="w-full"
+              >
+                Σήμερα
+              </Button>
+            </div>
+          </PopoverContent>
+        </Popover>
         <Hint>
           {pinned
             ? 'Δείχνει άλλη ημέρα από τη σημερινή.'

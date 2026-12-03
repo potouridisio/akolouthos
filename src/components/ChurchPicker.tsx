@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Check as PhCheck } from "@phosphor-icons/react";
 import { Modal } from "./Modal";
+import { Button as UIButton } from "@/components/ui/button";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Button, Hint, IconChurch, IconPin, IconSpinner, NOTE } from "./kit";
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button, Hint, IconChurch, IconClose, IconPin, IconSpinner, NOTE } from "./kit";
 import type { Church } from "../data/types";
 import { feastById, matchChurchFeast } from "../typikon/church";
 import { useGeolocation } from "../hooks/useGeolocation";
-import { fetchNearestChurches, searchChurches } from "../lib/overpass";
+import { fetchNearbyChurches, fetchNearestChurches, nameMatches, searchChurches } from "../lib/overpass";
 import { formatDistance } from "../lib/format";
 import { cn } from "@/lib/utils";
 
@@ -16,26 +17,71 @@ function feastLabel(c: Church): string {
   return f ? f.name.split(" · ")[0]! : "Εορτή άγνωστη";
 }
 
-/** Από πόσους χαρακτήρες ξεκινά η αναζήτηση με όνομα, και μετά από πόση παύση στην πληκτρολόγηση. */
+/** Από πόσους χαρακτήρες ξεκινά η αναζήτηση σε όλη την Ελλάδα, και μετά από πόση παύση στην πληκτρολόγηση. */
 const MIN_CHARS = 3;
 const DEBOUNCE_MS = 500;
+/** Ακτίνα των «κοντινών» ναών (μέτρα). */
+const AROUND_M = 20_000;
 
 /**
- * Αναζήτηση ναού (Command του shadcn): με όνομα και περιοχή (σε όλη την Ελλάδα και την Κύπρο), ή οι κοντινοί ναοί από τη
- * θέση της συσκευής. Το ίδιο στοιχείο στις Ρυθμίσεις (μέσα σε Popover) και στο παράθυρο «Ναός».
+ * Αναζήτηση ναού (Command του shadcn). Με τη θέση της συσκευής: πρώτα οι ναοί γύρω (20 χλμ.), φιλτραρισμένοι αμέσως καθώς
+ * γράφεις, και με μισές λέξεις («Αγίου Γεωρ»). Από κάτω οι ναοί σε όλη την Ελλάδα και την Κύπρο (με όνομα και περιοχή).
+ * Το ίδιο στοιχείο στις Ρυθμίσεις και στο παράθυρο «Ναός».
  */
 export function ChurchSearch({ current, onSelect, className }: { current: Church | null; onSelect: (c: Church) => void; className?: string }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Church[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState(false);
-  const [nearby, setNearby] = useState<Church[] | null>(null);
+  /** Οι ναοί γύρω από τη θέση: η αναζήτηση φιλτράρει πρώτα αυτούς. */
+  const [around, setAround] = useState<Church[] | null>(null);
   const [locating, setLocating] = useState(false);
   const [nearError, setNearError] = useState<string | null>(null);
   const origin = useRef<{ lat: number; lon: number } | undefined>(undefined);
   const geo = useGeolocation();
 
+  async function locate(ask: boolean) {
+    setNearError(null);
+    setLocating(true);
+    try {
+      const pos = await geo.request();
+      origin.current = { lat: pos.lat, lon: pos.lon };
+      // Πρώτα οι πολύ κοντινοί (γρήγορα, συνήθως ήδη αποθηκευμένοι), και μετά, στο παρασκήνιο, όλη η ακτίνα (αργεί).
+      try {
+        setAround(await fetchNearestChurches(pos.lat, pos.lon));
+      } catch {
+        if (ask) setNearError("Δε βρέθηκαν κοντινοί ναοί αυτή τη στιγμή.");
+      }
+      void fetchNearbyChurches(pos.lat, pos.lon, AROUND_M)
+        .then((wide) =>
+          setAround((prev) => {
+            const ids = new Set(wide.map((c) => c.id));
+            return [...wide, ...(prev ?? []).filter((c) => !ids.has(c.id))].sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+          }),
+        )
+        .catch(() => undefined);
+    } catch (e) {
+      if (ask) setNearError((e as Error).message);
+    } finally {
+      setLocating(false);
+    }
+  }
+
+  // Αν η άδεια θέσης έχει ήδη δοθεί, η θέση και οι γύρω ναοί χωρίς ερώτηση. (Χωρίς άδεια δε ζητείται εδώ: μόνο με την
+  // «Αναζήτηση κοντινών ναών».)
+  useEffect(() => {
+    void navigator.permissions
+      ?.query({ name: "geolocation" })
+      .then((st) => {
+        if (st.state === "granted") void locate(false);
+      })
+      .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const q = query.trim();
+  // Κοντά: φίλτρο στους γύρω ναούς (άμεσο). Σε όλη την Ελλάδα: Nominatim, μόλις σταματήσει η πληκτρολόγηση.
+  const near = q && around ? around.filter((c) => nameMatches(c.name, q)).slice(0, 30) : [];
   useEffect(() => {
     if (q.length < MIN_CHARS) {
       setResults(null);
@@ -56,66 +102,70 @@ export function ChurchSearch({ current, onSelect, className }: { current: Church
       ctrl.abort();
     };
   }, [q]);
+  // (Όσοι είναι ήδη στα «Κοντά σας» δεν ξαναφαίνονται.)
+  const far = (results ?? []).filter((c) => !around || c.distance === undefined || c.distance > AROUND_M);
 
-  async function findNearby() {
-    setNearError(null);
-    setLocating(true);
-    try {
-      const pos = await geo.request();
-      origin.current = { lat: pos.lat, lon: pos.lon };
-      try {
-        setNearby(await fetchNearestChurches(pos.lat, pos.lon));
-      } catch {
-        setNearError("Δε βρέθηκαν κοντινοί ναοί αυτή τη στιγμή.");
-      }
-    } catch (e) {
-      setNearError((e as Error).message);
-    } finally {
-      setLocating(false);
-    }
-  }
-
-  const item = (c: Church) => (
-    <CommandItem key={c.id} value={c.id} onSelect={() => onSelect(c)} className="gap-4 px-3 py-2">
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-medium">{c.name}</span>
-        <span className={`truncate ${NOTE}`}>
-          {feastLabel(c)}
-          {c.city ? ` · ${c.city}` : ""}
+  // Όνομα και απόσταση. Από κάτω πού είναι (συνοικία, πόλη) και η εορτή του: ξεχωρίζουν οι πολλοί ναοί με το ίδιο όνομα.
+  const item = (c: Church) => {
+    const place = [c.area, c.city].filter(Boolean).join(", ");
+    return (
+      <CommandItem key={c.id} value={c.id} onSelect={() => onSelect(c)} className="items-start gap-4 px-3 py-2">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="truncate font-medium">{c.name}</span>
+          {place && <span className="truncate text-xs text-ink">{place}</span>}
+          <span className={`truncate ${NOTE}`}>{feastLabel(c)}</span>
         </span>
-      </span>
-      {c.distance !== undefined && <span className={`flex-none ${NOTE}`}>{formatDistance(c.distance)}</span>}
-      <PhCheck className={cn("size-4 text-brand", current?.id === c.id ? "opacity-100" : "opacity-0")} />
+        {c.distance !== undefined && <span className={`flex-none ${NOTE}`}>{formatDistance(c.distance)}</span>}
+        <PhCheck className={cn("mt-0.5 size-4 text-brand", current?.id === c.id ? "opacity-100" : "opacity-0")} />
+      </CommandItem>
+    );
+  };
+
+  const status = (text: string) => <p className={`px-3 py-4 text-center ${NOTE}`}>{text}</p>;
+  const locateItem = (
+    <CommandItem value="__nearby" onSelect={() => void locate(true)} disabled={locating} className="px-3 py-2">
+      {locating ? <IconSpinner className="animate-spin" /> : <IconPin />}
+      {locating ? "Αναζήτηση…" : "Αναζήτηση κοντινών ναών"}
     </CommandItem>
   );
 
-  const status = (text: string) => <p className={`px-3 py-6 text-center ${NOTE}`}>{text}</p>;
-
   return (
-    // (Χωρίς φίλτρο του cmdk: τα αποτελέσματα έρχονται ήδη φιλτραρισμένα από την αναζήτηση.)
+    // (Χωρίς φίλτρο του cmdk: τα αποτελέσματα έρχονται ήδη φιλτραρισμένα.)
     <Command shouldFilter={false} className={cn("bg-transparent", className)}>
       <CommandInput value={query} onValueChange={setQuery} placeholder="Όνομα ναού ή περιοχή" className="focus-visible:shadow-none" />
       <CommandList className="max-h-80">
-        {q.length >= MIN_CHARS ? (
-          searching ? (
-            <div className={`flex items-center justify-center gap-2 px-3 py-6 ${NOTE}`}>
-              <IconSpinner className="animate-spin" />
-              Αναζήτηση…
-            </div>
-          ) : results && results.length > 0 ? (
-            <CommandGroup heading="Αποτελέσματα">{results.map(item)}</CommandGroup>
-          ) : (
-            status(searchError ? "Η αναζήτηση δεν είναι διαθέσιμη αυτή τη στιγμή." : "Δε βρέθηκαν ναοί με αυτό το όνομα.")
-          )
-        ) : (
+        {!q ? (
+          // Χωρίς κείμενο: οι κοντινότεροι, ή η αναζήτησή τους.
           <CommandGroup heading="Κοντινοί ναοί">
-            {nearby?.map(item)}
-            <CommandItem value="__nearby" onSelect={() => void findNearby()} disabled={locating} className="px-3 py-2">
-              {locating ? <IconSpinner className="animate-spin" /> : <IconPin />}
-              {locating ? "Αναζήτηση…" : nearby ? "Νέα αναζήτηση κοντινών ναών" : "Αναζήτηση κοντινών ναών"}
-            </CommandItem>
-            {(nearError || (nearby && nearby.length === 0)) && status(nearError ?? "Δε βρέθηκαν ναοί κοντά σας.")}
+            {around?.slice(0, 30).map(item)}
+            {!around && locateItem}
+            {(nearError || (around && around.length === 0)) && status(nearError ?? "Δε βρέθηκαν ναοί κοντά σας.")}
           </CommandGroup>
+        ) : (
+          <>
+            {near.length > 0 && <CommandGroup heading="Κοντά σας">{near.map(item)}</CommandGroup>}
+            {q.length >= MIN_CHARS && (
+              <CommandGroup heading={around ? "Σε όλη την Ελλάδα" : "Αποτελέσματα"}>
+                {searching ? (
+                  <div className={`flex items-center justify-center gap-2 px-3 py-4 ${NOTE}`}>
+                    <IconSpinner className="animate-spin" />
+                    Αναζήτηση…
+                  </div>
+                ) : far.length > 0 ? (
+                  far.map(item)
+                ) : (
+                  status(
+                    searchError
+                      ? "Η αναζήτηση δεν είναι διαθέσιμη αυτή τη στιγμή."
+                      : near.length
+                        ? "Δε βρέθηκαν άλλοι ναοί."
+                        : "Δε βρέθηκαν ναοί με αυτό το όνομα.",
+                  )
+                )}
+              </CommandGroup>
+            )}
+            {!around && <CommandGroup heading="Κοντινοί ναοί">{locateItem}</CommandGroup>}
+          </>
         )}
       </CommandList>
     </Command>
@@ -123,35 +173,47 @@ export function ChurchSearch({ current, onSelect, className }: { current: Church
 }
 
 /**
- * Επιλογή ναού για τις Ρυθμίσεις: κουμπί με τον επιλεγμένο ναό που ανοίγει την αναζήτηση σε Popover, και «Αφαίρεση»
- * δίπλα (όπως η ημερομηνία με το «Σήμερα»).
+ * Επιλογή ναού (Combobox του shadcn): πεδίο με τον επιλεγμένο ναό που ανοίγει την αναζήτηση σε Popover. Μέσα στο πεδίο,
+ * δεξιά, Χ για αφαίρεση του ναού. Στις Ρυθμίσεις και στο παράθυρο «Ναός».
  */
 export function ChurchSelect({ current, onSelect }: { current: Church | null; onSelect: (c: Church | null) => void }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex gap-2">
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <Button role="combobox" aria-expanded={open} className="min-w-0 flex-1 justify-start font-normal">
-            <IconChurch className="text-muted-foreground" />
-            <span className="truncate">{current?.name ?? "Δεν έχει επιλεγεί ναός"}</span>
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-(--radix-popover-trigger-width) min-w-72 p-0" align="start">
-          <ChurchSearch
-            current={current}
-            onSelect={(c) => {
-              onSelect(c);
-              setOpen(false);
-            }}
-          />
-        </PopoverContent>
-      </Popover>
-      {/* Καταργεί την επιλογή: χωρίς απολυτίκιο/κοντάκιο Ναού και θρονική εορτή. */}
-      <Button onClick={() => onSelect(null)} disabled={!current} className="flex-none">
-        Αφαίρεση
-      </Button>
-    </div>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverAnchor asChild>
+        <div className="relative">
+          <PopoverTrigger asChild>
+            <Button role="combobox" aria-expanded={open} className={cn("w-full justify-start font-normal", current && "pr-12")}>
+              <IconChurch className="text-muted-foreground" />
+              <span className="truncate">{current?.name ?? "Δεν έχει επιλεγεί ναός"}</span>
+            </Button>
+          </PopoverTrigger>
+          {/* Καταργεί την επιλογή: χωρίς απολυτίκιο/κοντάκιο Ναού και θρονική εορτή. (Πάνω στο πεδίο, όχι μέσα στο κουμπί του:
+              κουμπί μέσα σε κουμπί δεν επιτρέπεται.) */}
+          {current && (
+            <UIButton
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Αφαίρεση ναού"
+              onClick={() => onSelect(null)}
+              className="absolute top-1 right-1 text-muted-foreground"
+            >
+              <IconClose />
+            </UIButton>
+          )}
+        </div>
+      </PopoverAnchor>
+      <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
+        <ChurchSearch
+          current={current}
+          onSelect={(c) => {
+            onSelect(c);
+            setOpen(false);
+          }}
+        />
+      </PopoverContent>
+    </Popover>
   );
 }
 
