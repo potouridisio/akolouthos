@@ -252,6 +252,8 @@ export interface LectionEntry {
   text: string;
   prokeimenon?: VerseBlock;
   alleluia?: VerseBlock;
+  /** Μηνολόγιο: ο τίτλος της μνήμης στον Απόστολο/στο Ευαγγέλιο («Μνήμη του Αγίου Προφήτου Σοφονίου»). */
+  memory?: string;
 }
 
 /**

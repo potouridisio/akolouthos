@@ -158,11 +158,14 @@ function parseBook(file, kind) {
 
   const push = (entry) => {
     if (!key) return;
-    (days[key] ??= []).push({ service, ...(explicit ? {} : { implicit: true }), ...(label ? { label: M(label) } : {}), ...entry });
+    (days[key] ??= []).push({ service, ...(explicit ? {} : { implicit: true }), ...(label ? { label: M(label) } : {}), ...(memory ? { memory } : {}), ...entry });
   };
 
+  // Ο τίτλος της μνήμης στο Μηνολόγιο («Μνήμη του Αγίου Προφήτου Σοφονίου»): για το αν η μνήμη είναι εορτάσιμη.
+  let memory = null;
   const setDay = (k) => {
     lastSundayHead = null;
+    memory = k.startsWith('F:') ? M((ps[cur]?.red ?? '').replace(/^\d{1,2}\.?\s*/, '').replace(/\.\s*$/, '')) || null : null;
     if (process.env.LDEBUG && kind === process.env.LDEBUG) console.log("  setDay", k, "←", ps[cur]?.red.slice(0, 60));
     key = k;
     service = 'liturgy';

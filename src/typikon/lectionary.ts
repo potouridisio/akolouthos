@@ -1,6 +1,6 @@
 // Αναγνώσματα της Θείας Λειτουργίας (Απόστολος, Ευαγγέλιο) από τα λειτουργικά βιβλία της βάσης.
 import { LECTIONARY, type LectionEntry } from '../data/imported';
-import { addDays, diffDays, mmdd, orthodoxPascha, sundayAfterElevation } from '../calendar';
+import { addDays, diffDays, mmdd, orthodoxPascha, RANK_ORDER, rankValue, sundayAfterElevation } from '../calendar';
 import type { DayContext } from './context';
 
 const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -94,6 +94,28 @@ export interface Readings {
  * καθημερινή με ανάγνωσμα στο Μηνολόγιο → του Αγίου (και της ημέρας ως εναλλακτικό)·
  * Κυριακή → της Κυριακής (και του Αγίου ως εναλλακτικό).
  */
+/**
+ * Εορτάσιμες μνήμες που ο Απόστολος δεν σημειώνει με προκείμενο, αλλά διαβάζονται στη Λειτουργία κατά την ελληνική πράξη
+ * (GOA Digital Chant Stand, Θεία Λειτουργία της ημέρας: 9/12 «Τῆς Ἁγίας», Γαλ. 4:22–27).
+ */
+const FESTAL_DAYS = new Set(['12-09']);
+
+/**
+ * Είναι εορτάσιμη η μνήμη, ώστε τις καθημερινές να διαβάζεται το δικό της ανάγνωσμα αντί του αναγνώσματος της ημέρας;
+ * Κατά την ελληνική πράξη (Digital Chant Stand, saint.gr): ναι όταν ο Απόστολος της δίνει προκείμενο (π.χ. Αγ. Βαρβάρα), ή
+ * είναι μνήμη Αποστόλου (το προκείμενο είναι το κοινό των Αποστόλων, γι' αυτό ο Απόστολος δεν το τυπώνει), ή ο Άγιος έχει
+ * δοξολογία και πάνω. Όχι για απλή μνήμη (π.χ. Προφήτες Αββακούμ, Σοφονίας, Αγ. Αναστασία): τότε της ημέρας, και του
+ * Αγίου μόνο ως εναλλακτικό («Ή του Αγίου»).
+ */
+function festalMemory(ctx: DayContext, a?: LectionEntry, g?: LectionEntry): boolean {
+  if (FESTAL_DAYS.has(mmdd(ctx.date))) return true;
+  if (a?.prokeimenon) return true;
+  if (/Αποστόλου|Αποστόλων|Ευαγγελιστού/.test(a?.memory ?? g?.memory ?? '')) return true;
+  const { main, saint } = ctx.feasts;
+  if (main && main.rank !== 'simple') return true;
+  return !!saint && rankValue(saint) >= RANK_ORDER.doxology;
+}
+
 export function liturgyLections(ctx: DayContext): Readings {
   const fixed = [`F:${mmdd(ctx.date)}`];
   const cyc = cycleKeys(ctx.date);
@@ -105,7 +127,8 @@ export function liturgyLections(ctx: DayContext): Readings {
   const movable = ctx.offset >= -70 && ctx.offset <= 55;
   // Μεγάλη σταθερή εορτή: τα δικά της αναγνώσματα και μέσα στο Τριώδιο/Πεντηκοστάριο (π.χ. Ευαγγελισμός στη Σαρακοστή).
   const fixedGreat = greatFeast && !/^m-/.test(ctx.feasts.main!.id);
-  if ((greatFeast && !movable) || (fixedGreat && (fA || fG)) || (!ctx.isSunday && !movable && (fA || fG))) {
+  const saintReads = (fA || fG) && (festalMemory(ctx, fA, fG) || (!dA && !dG));
+  if ((greatFeast && !movable) || (fixedGreat && (fA || fG)) || (!ctx.isSunday && !movable && saintReads)) {
     return {
       apostle: fA ?? dA,
       gospel: fG ?? dG,
