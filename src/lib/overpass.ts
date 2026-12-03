@@ -212,6 +212,56 @@ async function fetchFresh(lat: number, lon: number, radius: number): Promise<Chu
   return unique.sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
 }
 
+interface NominatimSearchPlace extends NominatimPlace {
+  category?: string;
+  type?: string;
+  address?: Record<string, string>;
+}
+
+/**
+ * Ναοί με όνομα (και προαιρετικά περιοχή: «Αγίου Δημητρίου Θεσσαλονίκη»), σε Ελλάδα και Κύπρο, από το Nominatim.
+ * Μόνο χώροι λατρείας. Με θέση: και η απόσταση. (Το Nominatim ζητά το πολύ ένα αίτημα το δευτερόλεπτο: το πεδίο
+ * αναζήτησης ρωτά μόνο όταν σταματήσει η πληκτρολόγηση.)
+ */
+export async function searchChurches(q: string, signal?: AbortSignal, origin?: { lat: number; lon: number }): Promise<Church[]> {
+  // «church …»: φράση του Nominatim που περιορίζει στους χώρους λατρείας (αλλιώς έρχονται κυρίως δρόμοι και στάσεις με
+  // το ίδιο όνομα). (Το Overpass με όνομα σε όλη τη χώρα αργεί πάνω από 30 δευτερόλεπτα: όχι για πεδίο αναζήτησης.)
+  const out = await nominatimSearch(`church ${q}`, signal, origin);
+  return origin ? out.sort((x, y) => (x.distance ?? 0) - (y.distance ?? 0)) : out;
+}
+
+/** Nominatim: ελεύθερο κείμενο (π.χ. «Αγία Σοφία Θεσσαλονίκη»), μόνο οι χώροι λατρείας. */
+async function nominatimSearch(q: string, signal?: AbortSignal, origin?: { lat: number; lon: number }): Promise<Church[]> {
+  const params = new URLSearchParams({
+    q,
+    format: 'jsonv2',
+    countrycodes: 'gr,cy',
+    addressdetails: '1',
+    limit: '40',
+    'accept-language': 'el',
+  });
+  const res = await fetchWithTimeout(`${NOMINATIM}?${params.toString()}`, { headers: { Accept: 'application/json' } }, signal);
+  if (!res.ok) throw new Error(`Nominatim: ${res.status}`);
+  const json = (await res.json()) as NominatimSearchPlace[];
+  const seen = new Set<string>();
+  const out: Church[] = [];
+  for (const p of json) {
+    const worship = (p.category === 'amenity' && p.type === 'place_of_worship') || (p.category === 'building' && /church|chapel|cathedral|monastery/.test(p.type ?? ''));
+    if (!worship || !p.name || !isOrthodoxChurch({}, p.name)) continue;
+    const a = p.address ?? {};
+    const city = a.city ?? a.town ?? a.village ?? a.suburb ?? a.municipality;
+    const key = `${p.name}|${city ?? ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const lat = Number(p.lat);
+    const lon = Number(p.lon);
+    const c = toChurch(`osm-${p.osm_type}-${p.osm_id}`, p.name, lat, lon, origin ?? { lat, lon }, city);
+    if (!origin) delete c.distance;
+    out.push(c);
+  }
+  return out;
+}
+
 /** Οι κοντινότεροι ναοί: πρώτα σε 3 χλμ., και αν δεν βρεθεί κανένας, σε 10 και 30 χλμ. */
 export async function fetchNearestChurches(lat: number, lon: number): Promise<Church[]> {
   for (const radius of [3000, 10_000, 30_000]) {

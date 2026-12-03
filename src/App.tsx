@@ -730,9 +730,6 @@ export default function App() {
               navigate(null);
             }}
             onClose={closeDialog}
-            onChurch={() => {
-              openDialog('church');
-            }}
           />
         <ChurchPicker
           open={dialog === 'church'}

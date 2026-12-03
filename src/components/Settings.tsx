@@ -5,7 +5,8 @@ import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Modal } from './Modal';
-import { Button, Card, Check, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconChurch } from './kit';
+import { Button, Card, Check, Choice, FieldLabel, FOCUS, Hint, IconCalendar } from './kit';
+import { ChurchSelect } from './ChurchPicker';
 import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Ethnos, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText, stratosText } from '../hooks/useSettings';
@@ -33,10 +34,9 @@ interface Props {
   onToday: () => void;
   onClose: () => void;
   /** Ανοίγει την επιλογή ναού. */
-  onChurch: () => void;
 }
 
-export function Settings({ open = true, settings, update, day, pinned, onPickDate, onToday, onClose, onChurch }: Props) {
+export function Settings({ open = true, settings, update, day, pinned, onPickDate, onToday, onClose }: Props) {
   const [pickDate, setPickDate] = useState(false);
   return (
     <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
@@ -91,15 +91,9 @@ export function Settings({ open = true, settings, update, day, pinned, onPickDat
       </Card>
 
       <Card title="Ναός" className="">
-        <div className="flex gap-2">
-          <Button onClick={onChurch} className="min-w-0 flex-1 justify-start font-normal">
-            <IconChurch className="text-muted-foreground" />
-            <span className="truncate">{settings.church?.name ?? 'Δεν έχει επιλεγεί ναός'}</span>
-          </Button>
-          <Button onClick={onChurch} className="flex-none">
-            {settings.church ? 'Αλλαγή' : 'Επιλογή'}
-          </Button>
-        </div>
+        {/* Αναζήτηση με όνομα ή κοντινοί ναοί: το ίδιο στοιχείο με το παράθυρο «Ναός». Επιλογή με το χέρι: ο ναός δεν
+            αλλάζει πια αυτόματα. */}
+        <ChurchSelect current={settings.church} onSelect={(c) => update({ church: c, churchAuto: false })} />
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
       </Card>
 
