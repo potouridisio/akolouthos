@@ -2,9 +2,6 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { ScrollArea as ScrollAreaPrimitive } from "radix-ui"
 
-/** Οθόνη αφής (κινητό, tablet). */
-const COARSE = typeof window !== "undefined" && !!window.matchMedia?.("(pointer: coarse)").matches
-
 /**
  * shadcn/ui ScrollArea με δύο προσθήκες για την εφαρμογή:
  * `viewportRef`/`viewportClassName` (ο κυλιόμενος κόμβος, π.χ. για scrollTo ή max-h)
@@ -27,8 +24,9 @@ function ScrollArea({
   return (
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
-      // Σε οθόνη αφής η λωρίδα φαίνεται πάντα: με το hover (προεπιλογή) εμφανιζόταν και χανόταν κατά την κύλιση.
-      type={COARSE ? "always" : undefined}
+      // Η λωρίδα φαίνεται σταθερά όσο υπάρχει κύλιση, σε κάθε συσκευή (με το hover, την προεπιλογή, εμφανιζόταν και
+      // χανόταν κατά την κύλιση στο κινητό). Χωρίς κύλιση δεν φαίνεται.
+      type="auto"
       className={cn("relative overflow-hidden", className)}
       {...props}
     >

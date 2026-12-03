@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
 import { cn } from "@/lib/utils"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { MagnifyingGlass as SearchIcon } from "@phosphor-icons/react"
 
 import {
@@ -82,19 +83,22 @@ function CommandInput({
   )
 }
 
+/**
+ * Λίστα του Command μέσα στο ScrollArea της εφαρμογής (ίδια λωρίδα κύλισης παντού, όχι του browser). Το ύψος (max-h)
+ * ορίζεται στο viewport.
+ */
 function CommandList({
   className,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.List>) {
   return (
-    <CommandPrimitive.List
-      data-slot="command-list"
-      className={cn(
-        "max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto",
-        className
-      )}
-      {...props}
-    />
+    <ScrollArea viewportClassName={cn("h-auto max-h-[300px]", className)}>
+      <CommandPrimitive.List
+        data-slot="command-list"
+        className="scroll-py-1 overflow-visible"
+        {...props}
+      />
+    </ScrollArea>
   )
 }
 
