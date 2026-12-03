@@ -535,10 +535,10 @@ export default function App() {
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
             <Separator />
           </div>
-          {/* Μία γραμμή (ύψος 24px): ακολουθία (έντονα, 18px) και μνήμη (14px) στην ίδια γραμμή βάσης, και δεξιά το βιβλίο (το πολύ 40%).
+          {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, PDF, και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
           <div className="mb-2 flex h-6 items-center gap-4">
-            <div className="flex min-w-0 flex-1 items-baseline gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
               <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
               {/* Η μνήμη και το βιβλίο κόβονται με «…». Ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
@@ -603,10 +603,10 @@ export default function App() {
               <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
                 <Separator />
               </div>
-              {/* Μία γραμμή (ύψος 24px): ακολουθία (έντονα, 18px) και μνήμη (14px) στην ίδια γραμμή βάσης, και δεξιά το βιβλίο (το πολύ 40%).
+              {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, PDF, και δεξιά το βιβλίο (το πολύ 40%).
                   Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
               <div className="mb-2 flex h-6 items-center gap-4">
-                <div className="flex min-w-0 flex-1 items-baseline gap-2">
+                <div className="flex min-w-0 flex-1 items-center gap-2">
                   <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
               <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
                   {/* Η μνήμη και το βιβλίο κόβονται με «…». Ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
