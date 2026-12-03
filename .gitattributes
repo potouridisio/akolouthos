@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.png binary
+# Αρχεία των Windows (gradlew.bat του Android): με CRLF.
+*.bat text eol=crlf
