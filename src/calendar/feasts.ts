@@ -48,7 +48,7 @@ export interface DayFeasts {
 }
 
 /** Ακίνητες μνήμες της ημέρας, με τη μετάθεση του Αγίου Γεωργίου μετά το Πάσχα. */
-export function fixedFeastsFor(d: Date): Feast[] {
+function fixedFeastsFor(d: Date): Feast[] {
   const year = d.getFullYear();
   const pascha = orthodoxPascha(year);
   const george = ymd(year, 4, 23);

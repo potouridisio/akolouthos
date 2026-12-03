@@ -1206,8 +1206,3 @@ export const MENAION: Record<string, Feast[]> = {
     },
   ],
 };
-
-/** Εορτές της ημέρας (ακίνητες). */
-export function menaionFor(key: string): Feast[] {
-  return MENAION[key] ?? [];
-}

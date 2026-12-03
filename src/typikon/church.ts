@@ -3,7 +3,7 @@ import { MENAION } from '../data/menaion';
 import { MOVABLE, SPECIAL_SUNDAYS } from '../data/movable';
 
 /** Αφαίρεση τόνων, πεζά, τελικό σίγμα → σ. */
-export function normalizeGreek(s: string): string {
+function normalizeGreek(s: string): string {
   return s
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
@@ -12,7 +12,7 @@ export function normalizeGreek(s: string): string {
 }
 
 /** Πού «ζει» κάθε εορτή: ημερομηνία Μηναίου ή απόσταση από το Πάσχα. */
-export type FeastHome = { kind: 'fixed'; key: string } | { kind: 'movable'; offset: number } | { kind: 'special' };
+type FeastHome = { kind: 'fixed'; key: string } | { kind: 'movable'; offset: number } | { kind: 'special' };
 
 const HOMES = new Map<string, FeastHome>();
 const BY_ID = new Map<string, Feast>();
@@ -38,11 +38,6 @@ export function feastById(id: string | undefined): Feast | null {
 
 export function feastHome(id: string): FeastHome | null {
   return HOMES.get(id) ?? null;
-}
-
-/** Όλες οι εορτές που μπορεί να είναι εορτή ναού (για επιλογή από τον χρήστη). */
-export function selectableFeasts(): Feast[] {
-  return [...BY_ID.values()].filter((f) => f.keywords && f.keywords.length > 0);
 }
 
 const GENERIC_PANAGIA = '08-15-koimisi';

@@ -23,7 +23,7 @@ export interface LocalMonastery {
   sources: string[];
 }
 
-export const LOCAL_MONASTERIES: LocalMonastery[] = [
+const LOCAL_MONASTERIES: LocalMonastery[] = [
   {
     id: 'agia-anastasia-vasilika',
     name: 'Μονή Αγίας Αναστασίας Φαρμακολυτρίας',
@@ -67,7 +67,7 @@ export const LOCAL_MONASTERIES: LocalMonastery[] = [
  * Ως πόσο μακριά από τον ναό εμφανίζεται μια μονή στην επιλογή (μέτρα). Δεν υπάρχει γραπτός κανόνας: είναι μόνο όριο
  * εμφάνισης, γενναιόδωρο, αφού κάθε μονή δείχνει την απόστασή της και την επιλογή την κάνει ο χρήστης.
  */
-export const LOCAL_RADIUS_M = 30_000;
+const LOCAL_RADIUS_M = 30_000;
 
 function meters(aLat: number, aLon: number, bLat: number, bLon: number): number {
   const rad = (x: number) => (x * Math.PI) / 180;

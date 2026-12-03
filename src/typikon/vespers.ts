@@ -59,7 +59,7 @@ function brightTone(ctx: DayContext) {
 }
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
-export const KEKRAGARION_TITLE = 'Ψαλμοί 140, 141';
+const KEKRAGARION_TITLE = 'Ψαλμοί 140, 141';
 /** Στίχοι του Ψαλμού 140 μέσα στο PSALM_140_141 (οι υπόλοιποι είναι του 141). */
 const PSALM_140_LENGTH = 11;
 
@@ -596,7 +596,7 @@ function eve(ctx: DayContext): string {
 }
 
 /** «πλ. β΄» → 6. */
-export function toneNumberOf(s: string | undefined): number | null {
+function toneNumberOf(s: string | undefined): number | null {
   if (!s) return null;
   const t = s.replace(/\s+/g, ' ').trim().toLowerCase();
   if (/^βαρ/.test(t)) return 7;

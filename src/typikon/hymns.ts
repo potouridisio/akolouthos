@@ -20,7 +20,7 @@ import { feastTexts, fillHymn, menaionDay } from './sources';
 export const apolOf = (f: Feast, ctx: DayContext): Hymn => fillHymn(f.apolytikion, feastTexts(f, ctx)?.vespers?.apolytikion);
 const kontOf = (f: Feast, ctx: DayContext): Hymn => fillHymn(f.kontakion, feastTexts(f, ctx)?.orthros?.kontakion);
 
-export interface HymnPick {
+interface HymnPick {
   label: string;
   hymn: Hymn;
   ref: Ref;
@@ -155,7 +155,7 @@ export function apolytikiaPicks(ctx: DayContext, service: 'vespers' | 'orthros' 
 }
 
 /** Θεοτοκίο μετά το «Δόξα… Και νυν…» (Εσπερινός, Όρθρος). */
-export function theotokionPick(ctx: DayContext, picks: HymnPick[], end = false): HymnPick | null {
+function theotokionPick(ctx: DayContext, picks: HymnPick[], end = false): HymnPick | null {
   if (picks.length === 0) return null;
   const only = picks[0];
   if (picks.length === 1 && only && (only.source === 'theotokos' || only.source === 'feast' || only.source === 'pascha')) return null;

@@ -7,11 +7,6 @@ const TONE_LABELS: Record<Tone, string> = {
   1: 'α΄', 2: 'β΄', 3: 'γ΄', 4: 'δ΄', 5: 'πλ. α΄', 6: 'πλ. β΄', 7: 'βαρύς', 8: 'πλ. δ΄',
 };
 
-/** «α΄», «πλ. β΄», «βαρύς» */
-export function toneLabel(t: Tone): string {
-  return TONE_LABELS[t];
-}
-
 /** «Ήχος α΄» */
 export function toneName(t: Tone): string {
   return `Ήχος ${TONE_LABELS[t]}`;

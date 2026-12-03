@@ -1,6 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
-  ArrowUp,
   BookOpen,
   CalendarDots,
   CaretLeft,
@@ -66,8 +65,6 @@ export const IconPdf = ph(FilePdf);
 export const IconSpinner = ph(CircleNotch);
 /** «Πού είμαστε;»: ακούει και βρίσκει το σημείο. */
 export const IconListen = ph(Microphone);
-/** Επιστροφή στην κορυφή της σελίδας. */
-export const IconTop = ph(ArrowUp);
 /** Οδηγία για τους πιστούς. */
 export const IconTip = ph(Lightbulb);
 
@@ -141,15 +138,6 @@ export function IconButton({ className, tooltip, ...props }: ComponentProps<'but
 }
 
 // ───────────── Ετικέτες ─────────────
-
-/** Ετικέτα πληροφορίας (κεφαλίδα). */
-export function Pill({ children, ...rest }: { children: ReactNode; 'data-part'?: string }) {
-  return (
-    <span {...rest} className="inline-flex h-8 flex-none items-center whitespace-nowrap rounded-lg border bg-card px-4 text-xs font-medium text-muted-foreground">
-      {children}
-    </span>
-  );
-}
 
 /** Επιλέξιμο chip (ενότητες). `active` = η ενότητα όπου βρίσκεται τώρα η ανάγνωση. */
 export function Chip({ gold, active, children, onClick }: { gold?: boolean; active?: boolean; children: ReactNode; onClick: () => void }) {
@@ -272,7 +260,7 @@ export function FieldLabel({ label, children, className }: { label: string; chil
 }
 
 /** Γραμμή του λογότυπου: μικρό ελληνικό «α», καλλιγραφικό (ίδιο πάχος και στρογγυλά άκρα με τα εικονίδια). */
-export const LOGO_ALPHA = 'M17.5 7.2C16.3 13.6 13.6 18.6 9.9 18.6a4.9 5.7 0 0 1 0-11.4c3.7 0 5.6 4.6 6.9 8.2.8 2.2 1.6 3.2 2.9 3.2';
+const LOGO_ALPHA = 'M17.5 7.2C16.3 13.6 13.6 18.6 9.9 18.6a4.9 5.7 0 0 1 0-11.4c3.7 0 5.6 4.6 6.9 8.2.8 2.2 1.6 3.2 2.9 3.2';
 
 /** Λογότυπο: το «α» σε πλακίδιο χρυσού/καφέ (όπως το public/icon.svg). */
 export function Logo({ className = 'size-6' }: { className?: string }) {

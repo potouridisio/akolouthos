@@ -33,7 +33,7 @@ interface NominatimPlace {
 }
 
 /** Απόσταση σε μέτρα (haversine). */
-export function distanceMeters(aLat: number, aLon: number, bLat: number, bLon: number): number {
+function distanceMeters(aLat: number, aLon: number, bLat: number, bLon: number): number {
   const R = 6_371_000;
   const rad = (x: number) => (x * Math.PI) / 180;
   const dLat = rad(bLat - aLat);

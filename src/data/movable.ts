@@ -444,7 +444,7 @@ export const MOVABLE: Record<number, Feast> = {
  * Κυριακές με σταθερή θέση ως προς ακίνητες εορτές
  * (Προπατόρων, προ και μετά τα Χριστούγεννα / τα Φώτα, Αγίων Πατέρων).
  */
-export interface SpecialSunday {
+interface SpecialSunday {
   /** Πρώτη και τελευταία ημερομηνία (MM-DD) που μπορεί να πέσει η Κυριακή. */
   from: string;
   to: string;
@@ -552,8 +552,3 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
     },
   },
 ];
-
-/** Όλες οι κινητές εγγραφές (για αναζήτηση εορτής ναού). */
-export function allMovable(): Feast[] {
-  return [...Object.values(MOVABLE), ...SPECIAL_SUNDAYS.map((s) => s.feast)];
-}

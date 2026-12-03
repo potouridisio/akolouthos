@@ -1,4 +1,4 @@
-import type { Block, Ref, RubricBlock, Role, TextBlock, VariableBlock } from './types';
+import type { Ref, RubricBlock, Role, TextBlock, VariableBlock } from './types';
 
 /** Σταθερό κείμενο με προαιρετικό ρόλο. */
 export function t(text: string, role?: Role): TextBlock {
@@ -20,15 +20,6 @@ export function v(
   const block: VariableBlock = { kind: 'var', label, ref, ...extra };
   if (text) block.text = text;
   return block;
-}
-
-export function ref(book: string, ...path: string[]): Ref {
-  return { book, path };
-}
-
-/** Ψαλμός: κάθε στίχος ως ξεχωριστό κομμάτι (για επισήμανση «είμαι εδώ»). */
-export function psalm(title: string, verses: string[], role: Role = 'An'): Block[] {
-  return [r(title), ...verses.map((s) => t(s, role))];
 }
 
 export const DOXA = 'Δόξα Πατρί και Υιώ και Αγίω Πνεύματι.';

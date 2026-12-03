@@ -17,7 +17,7 @@ export function orthodoxPascha(year: number): Date {
 }
 
 /** Το Πάσχα που καθορίζει τον κύκλο του Τριωδίου/Πεντηκοσταρίου για την ημερομηνία. */
-export function paschaFor(d: Date): Date {
+function paschaFor(d: Date): Date {
   return orthodoxPascha(d.getFullYear());
 }
 

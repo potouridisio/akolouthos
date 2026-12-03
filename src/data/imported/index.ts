@@ -49,7 +49,7 @@ export interface OctoechosWeekday {
   makarismoi: string[];
 }
 
-export interface ImportedEothinon {
+interface ImportedEothinon {
   n: number;
   letter: string;
   exaposteilarion?: string;
@@ -60,7 +60,7 @@ export interface ImportedEothinon {
   gospel: string;
 }
 
-export interface ImportedOctoechos {
+interface ImportedOctoechos {
   source: { title: string; url: string; retrieved: string };
   tones: Record<string, { sunday: OctoechosSunday; days: (OctoechosWeekday | null)[] }>;
   eothina: ImportedEothinon[];
@@ -266,7 +266,7 @@ export function seasonTexts(offset: number | '1-george'): DayTexts | null {
 export const FEAST_KAI_NYN: ReadonlySet<string> = new Set(feastKaiNyn);
 
 /** Συμπλήρωμα για Αγίους του ελληνικού εορτολογίου (Όρθρος, melodos.com). */
-export const IMPORTED_GREEK_MENAION = greekMenaionJson as unknown as DayBook;
+const IMPORTED_GREEK_MENAION = greekMenaionJson as unknown as DayBook;
 
 /** Κείμενο κομμένο στην πηγή (τελειώνει σε κόμμα ή αποσιωπητικά). */
 const truncated = (h?: ImportedHymn) => !!h && /[,…]\s*$/.test(h.text);
@@ -303,7 +303,7 @@ export function menaionTexts(key: string): DayTexts | null {
 import paraklesisJson from './paraklesis.json';
 import type { Section } from '../types';
 
-export interface ImportedService {
+interface ImportedService {
   title: string;
   sections: Section[];
 }
@@ -363,7 +363,7 @@ interface PsalmText {
   verses: string[];
 }
 
-export const PSALTER = psalterJson as unknown as { kathismata: Record<string, PsalmText[][]> };
+const PSALTER = psalterJson as unknown as { kathismata: Record<string, PsalmText[][]> };
 
 const KATHISMA_NUM: Record<string, number> = {
   α: 1, β: 2, γ: 3, δ: 4, ε: 5, ς: 6, ζ: 7, η: 8, θ: 9, ι: 10, ια: 11, ιβ: 12, ιγ: 13, ιδ: 14, ιε: 15, ις: 16, ιζ: 17, ιη: 18, ιθ: 19, κ: 20,

@@ -4,7 +4,7 @@ import type { Prokeimenon } from './types';
  * Οκτώηχος (Παρακλητική): αναστάσιμα για όλους τους ήχους.
  * Όπου λείπει κείμενο, φαίνεται μόνο η παραπομπή.
  */
-export interface ToneData {
+interface ToneData {
   apolytikion: string;
   /** Θεοτοκίο του απολυτικίου (μετά το «Και νυν»). */
   theotokion?: string;
@@ -158,7 +158,7 @@ export const OCTOECHOS: Record<number, ToneData> = {
 };
 
 /** Εωθινά Ευαγγέλια: περικοπή και (όπου υπάρχει) κείμενο. */
-export interface Eothinon {
+interface Eothinon {
   perikope: string;
   evangelist: 'Ματθαίον' | 'Μάρκον' | 'Λουκάν' | 'Ιωάννην';
   text?: string;

@@ -29,7 +29,7 @@ const AROUND_M = 20_000;
  * γράφεις, και με μισές λέξεις («Αγίου Γεωρ»). Από κάτω οι ναοί σε όλη την Ελλάδα και την Κύπρο (με όνομα και περιοχή).
  * Το ίδιο στοιχείο στις Ρυθμίσεις και στο παράθυρο «Ναός».
  */
-export function ChurchSearch({ current, onSelect, className }: { current: Church | null; onSelect: (c: Church) => void; className?: string }) {
+function ChurchSearch({ current, onSelect, className }: { current: Church | null; onSelect: (c: Church) => void; className?: string }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Church[] | null>(null);
   const [searching, setSearching] = useState(false);

@@ -7,7 +7,6 @@ import {
   diffDays,
   eothinonOf,
   fastFor,
-  formatLong,
   katavasiaFor,
   lectionLabel,
   menaionBook,
@@ -151,8 +150,4 @@ export function feastRef(f: Feast, ctx: DayContext, ...path: string[]): Ref {
     return ref(book, shortName(f), ...path);
   }
   return menaionRef(ctx, ...path);
-}
-
-export function liturgicalDayLabel(ctx: DayContext): string {
-  return formatLong(ctx.date);
 }

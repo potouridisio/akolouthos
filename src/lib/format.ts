@@ -35,10 +35,6 @@ export async function copyText(s: string): Promise<boolean> {
   }
 }
 
-export function formatTime(d: Date): string {
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
-
 export function formatDistance(m: number): string {
   return m < 1000 ? `${m} μ.` : `${(m / 1000).toFixed(1).replace('.', ',')} χλμ.`;
 }

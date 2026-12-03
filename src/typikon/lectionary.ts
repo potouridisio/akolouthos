@@ -79,7 +79,7 @@ const first = (book: Record<string, LectionEntry[]>, keys: string[], service: Le
   return undefined;
 };
 
-export interface Readings {
+interface Readings {
   apostle?: LectionEntry;
   gospel?: LectionEntry;
   /** Η άλλη επιλογή (της ημέρας ή του Αγίου), για σημείωση. */

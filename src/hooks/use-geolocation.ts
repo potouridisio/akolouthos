@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
 
-export interface Position {
+interface Position {
   lat: number;
   lon: number;
 }
 
-export type GeoStatus = 'idle' | 'locating' | 'ok' | 'error';
+type GeoStatus = 'idle' | 'locating' | 'ok' | 'error';
 
 function getPosition(options: PositionOptions): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, options));

@@ -2,13 +2,13 @@
 // Δεν χρειάζεται τέλεια αναγνώριση: λίγα σωστά ζευγάρια λέξεων αρκούν, γιατί ψάχνουμε μόνο μέσα στα κείμενα της ακολουθίας.
 import { norm } from '../typikon/tips';
 
-export interface Piece {
+interface Piece {
   /** Ο κωδικός του κομματιού (data-code). */
   code: string;
   text: string;
 }
 
-export interface PieceIndex {
+interface PieceIndex {
   codes: string[];
   words: Set<string>[];
   pairs: Set<string>[];

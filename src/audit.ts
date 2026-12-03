@@ -6,7 +6,7 @@ import { buildDay, buildService, SERVICE_ORDER } from './typikon';
 import { menaionTexts } from './data/imported';
 import { rubricVerses } from './typikon/stichera';
 
-export interface AuditIssue {
+interface AuditIssue {
   date: string;
   service: ServiceId;
   kind: 'κενό' | 'στίχοι' | 'Λιτή';

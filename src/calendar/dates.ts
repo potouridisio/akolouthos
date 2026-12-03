@@ -19,10 +19,6 @@ export function diffDays(a: Date, b: Date): number {
   return Math.round((ub - ua) / 86_400_000);
 }
 
-export function sameDay(a: Date, b: Date): boolean {
-  return diffDays(a, b) === 0;
-}
-
 /** Κλειδί «MM-DD» για το Μηναίο. */
 export function mmdd(d: Date): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -48,7 +44,7 @@ export function inRangeMMDD(d: Date, from: string, to: string): boolean {
 
 export const WEEKDAYS = ['Κυριακή', 'Δευτέρα', 'Τρίτη', 'Τετάρτη', 'Πέμπτη', 'Παρασκευή', 'Σάββατο'] as const;
 /** Γενική πτώση για φράσεις όπως «της Δευτέρας». */
-export const WEEKDAYS_GEN = ['Κυριακής', 'Δευτέρας', 'Τρίτης', 'Τετάρτης', 'Πέμπτης', 'Παρασκευής', 'Σαββάτου'] as const;
+const WEEKDAYS_GEN = ['Κυριακής', 'Δευτέρας', 'Τρίτης', 'Τετάρτης', 'Πέμπτης', 'Παρασκευής', 'Σαββάτου'] as const;
 
 export const MONTHS_GEN = [
   'Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου',
@@ -59,7 +55,7 @@ export function weekdayName(d: Date): string {
   return WEEKDAYS[d.getDay()] ?? '';
 }
 
-export function monthGen(d: Date): string {
+function monthGen(d: Date): string {
   return MONTHS_GEN[d.getMonth()] ?? '';
 }
 

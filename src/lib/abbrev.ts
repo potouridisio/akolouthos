@@ -1,7 +1,7 @@
 // Παράγεται από το scripts/abbrev-gen.mjs: μην το αλλάζετε με το χέρι.
 // Σταθερές λειτουργικές φράσεις που τα κείμενα γράφουν συντομευμένες («Δόξα…»), με το πλήρες κείμενό τους
 // όπως υπάρχει ήδη στα βιβλία της εφαρμογής. Μόνο σταθερές φράσεις: όχι όσες έχουν μεταβλητή κατάληξη.
-export const ABBREVIATIONS: ReadonlyArray<readonly [short: string, full: string]> = [
+const ABBREVIATIONS: ReadonlyArray<readonly [short: string, full: string]> = [
   [
     "Δόξα",
     "Δόξα Πατρί και Υιώ και Αγίω Πνεύματι."

@@ -15,7 +15,7 @@ export * from './context';
 export * from './hymns';
 export * from './stichera';
 export * from './church';
-export { buildVespers, buildOrthros, buildLiturgy, buildCompline, kekragarionPlan };
+export { kekragarionPlan };
 
 export const SERVICE_ORDER: ServiceId[] = ['orthros', 'liturgy', 'vespers', 'compline', 'paraklisi'];
 

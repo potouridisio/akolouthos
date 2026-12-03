@@ -14,15 +14,6 @@ export function periodOf(d: Date): Period {
   return 'ordinary';
 }
 
-export const PERIOD_LABELS: Record<Period, string> = {
-  ordinary: 'Οκτώηχος',
-  triodion: 'Τριώδιο',
-  lent: 'Τριώδιο · Μεγάλη Τεσσαρακοστή',
-  holyweek: 'Τριώδιο · Μεγάλη Εβδομάδα',
-  bright: 'Πεντηκοστάριο · Διακαινήσιμος',
-  pentecostarion: 'Πεντηκοστάριο',
-};
-
 /** Το βιβλίο που αντικαθιστά την Οκτώηχο στην περίοδο. */
 export function seasonalBook(p: Period): string {
   switch (p) {
