@@ -10,6 +10,7 @@ import { fetchNearestChurches } from "../lib/overpass";
 import { formatDistance } from "../lib/format";
 
 interface Props {
+  open?: boolean;
   current: Church | null;
   onSelect: (c: Church | null) => void;
   onClose: () => void;
@@ -47,7 +48,7 @@ function Group({ title, action, children }: { title: string; action?: ReactNode;
 /**
  * Επιλογή ναού: ο επιλεγμένος (με «Αφαίρεση») και οι κοντινοί ναοί (από τη θέση της συσκευής).
  */
-export function ChurchPicker({ current, onSelect, onClose }: Props) {
+export function ChurchPicker({ open = true, current, onSelect, onClose }: Props) {
   const [nearby, setNearby] = useState<Church[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -97,7 +98,7 @@ export function ChurchPicker({ current, onSelect, onClose }: Props) {
   };
 
   return (
-    <Modal title="Ναός" onClose={onClose} size="narrow">
+    <Modal open={open} title="Ναός" onClose={onClose} size="narrow">
       {/* Ο επιλεγμένος ναός. */}
       {current && (
         <Card className="mb-4 flex-row items-center gap-4 rounded-2xl p-4 shadow-none">

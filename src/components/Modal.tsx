@@ -5,6 +5,8 @@ import { Separator } from '@/components/ui/separator';
 import { DIALOG_TITLE, IconButton, IconClose } from './kit';
 
 interface Props {
+  /** Ανοιχτό ή κλειστό: το παράθυρο μένει στη σελίδα, ώστε το Radix να παίζει την κίνηση και στο άνοιγμα και στο κλείσιμο. */
+  open?: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
@@ -13,9 +15,9 @@ interface Props {
 }
 
 /** Παράθυρο shadcn/ui (Radix Dialog): φύλλο από κάτω στο κινητό, κεντραρισμένο σε μεγάλη οθόνη. */
-export function Modal({ title, onClose, children, size = 'wide' }: Props) {
+export function Modal({ open = true, title, onClose, children, size = 'wide' }: Props) {
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         showCloseButton={false}
         // Εστίαση στο ίδιο το παράθυρο (όχι στο «Κλείσιμο», που θα άνοιγε το tooltip του).
@@ -25,7 +27,7 @@ export function Modal({ title, onClose, children, size = 'wide' }: Props) {
         }}
         // Ούτε στο κλείσιμο: η επιστροφή εστίασης στο κουμπί που το άνοιξε θα άνοιγε το tooltip του.
         onCloseAutoFocus={(e) => e.preventDefault()}
-        className={`${size === 'narrow' ? 'sm:max-w-lg' : 'sm:max-w-2xl'} bottom-0 left-0 top-auto flex max-h-[calc(100dvh-2rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-b-none rounded-t-2xl bg-background p-0 pb-safe sm:pb-0 data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-4rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0`}
+        className={`${size === 'narrow' ? 'sm:max-w-lg' : 'sm:max-w-2xl'} bottom-0 left-0 top-auto flex max-h-[calc(100dvh-2rem)] max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-b-none rounded-t-2xl bg-background p-0 pb-safe sm:pb-0 max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=open]:zoom-in-100 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[calc(100dvh-4rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0`}
       >
         <div className="mx-auto mt-2 h-1 w-10 flex-none rounded-full bg-border sm:hidden" />
         <div className="flex flex-none items-center justify-between gap-4 px-4 pb-4 pt-4">

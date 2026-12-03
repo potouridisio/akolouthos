@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Modal } from './Modal';
 import { FOCUS, IconButton, IconChevron, IconChevronLeft } from './kit';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -21,6 +21,7 @@ const LEVEL: Record<FastLevel, { cls: string; legend: string } | null> = {
 };
 
 interface Props {
+  open?: boolean;
   now: Date;
   onClose: () => void;
 }
@@ -69,9 +70,14 @@ function Day({ date, today }: { date: Date; today: boolean }) {
 }
 
 /** Ημερολόγιο νηστείας: ο μήνας με χρώμα ανά ημέρα. Τι ισχύει κάθε ημέρα φαίνεται σε tooltip. Χωράει χωρίς κύλιση. */
-export function FastCalendar({ now, onClose }: Props) {
+export function FastCalendar({ open = true, now, onClose }: Props) {
   const today = startOfDay(now);
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+  // Σε κάθε άνοιγμα ο τρέχων μήνας (το παράθυρο μένει στη σελίδα και κρατά τον μήνα που κοιτάχτηκε τελευταίος).
+  useEffect(() => {
+    if (open) setMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   const first = (month.getDay() + 6) % 7; // Δευτέρα πρώτη
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const cells: (Date | null)[] = [
@@ -82,7 +88,7 @@ export function FastCalendar({ now, onClose }: Props) {
   const same = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
   return (
-    <Modal title="Νηστεία" onClose={onClose} size="narrow">
+    <Modal open={open} title="Νηστεία" onClose={onClose} size="narrow">
       <div className="mb-4 flex items-center justify-between gap-2">
         <IconButton aria-label="Προηγούμενος μήνας" onClick={() => shift(-1)}>
           <IconChevronLeft />

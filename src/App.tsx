@@ -19,7 +19,7 @@ import { FastCalendar } from './components/FastCalendar';
 import { Footer } from './components/Footer';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { BOOK_CHIP, Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, TapTip } from './components/kit';
+import { BOOK_CHIP, Button, COARSE, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
 import { buildIndex, locate, type Match } from './lib/locate';
@@ -697,7 +697,8 @@ export default function App() {
             <div className="flex">
               {/* «Πού είμαστε;» (beta): primary κουμπί. Όσο ακούει, το εικονίδιο πάλλεται και ξαναπάτημα σταματά. */}
               {canListen && (
-                <Tooltip>
+                // (Στην αφή χωρίς tooltip: θα άνοιγε μαζί με την ακρόαση.)
+                <Tooltip open={COARSE ? false : undefined}>
                 <TooltipTrigger asChild>
                 <Button
                   onClick={whereAreWe}
@@ -742,9 +743,10 @@ export default function App() {
             <div className="rounded-lg bg-ink px-4 py-2 text-sm text-paper shadow-lg">{toast}</div>
           </div>
         )}
-        {dialog === 'fast' && <FastCalendar now={now} onClose={closeDialog} />}
-        {dialog === 'settings' && (
-          <Settings
+        {/* Τα παράθυρα μένουν στη σελίδα (open), ώστε να παίζει η κίνηση και στο άνοιγμα και στο κλείσιμο. */}
+        <FastCalendar open={dialog === 'fast'} now={now} onClose={closeDialog} />
+        <Settings
+          open={dialog === 'settings'}
             settings={settings}
             update={update}
             day={heroDate}
@@ -765,15 +767,13 @@ export default function App() {
               openDialog('church');
             }}
           />
-        )}
-        {dialog === 'church' && (
-          <ChurchPicker
+        <ChurchPicker
+          open={dialog === 'church'}
             current={settings.church}
             // Επιλογή με το χέρι: ο ναός δεν αλλάζει πια αυτόματα.
             onSelect={(c) => update({ church: c, churchAuto: false })}
             onClose={closeDialog}
           />
-        )}
         </div>
         <Footer onService={openToday} onPdf={() => void downloadPdf()} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} />
       </div>

@@ -22,6 +22,7 @@ const PANEL =
 const FONT_SIZES = [85, 90, 95, 100, 105, 110, 120, 130, 140, 150];
 
 interface Props {
+  open?: boolean;
   settings: S;
   update: (patch: Partial<S>) => void;
   /** Η ημέρα που φαίνεται (λειτουργική). */
@@ -35,10 +36,10 @@ interface Props {
   onChurch: () => void;
 }
 
-export function Settings({ settings, update, day, pinned, onPickDate, onToday, onClose, onChurch }: Props) {
+export function Settings({ open = true, settings, update, day, pinned, onPickDate, onToday, onClose, onChurch }: Props) {
   const [pickDate, setPickDate] = useState(false);
   return (
-    <Modal title="Ρυθμίσεις" onClose={onClose} size="narrow">
+    <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
       {/* Δύο καρτέλες: «Περιεχόμενο» (ημέρα, ναός, επίσκοπος) και «Ανάγνωση» (εμφάνιση).
           Και οι δύο μένουν στη σελίδα (η ανενεργή αόρατη, στο ίδιο κελί): το παράθυρο δεν αλλάζει ύψος. */}
       <Tabs.Root defaultValue="general">

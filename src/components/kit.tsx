@@ -91,13 +91,17 @@ export function Button({ className, ...props }: Omit<ComponentProps<typeof UIBut
  * Κουμπί εικονιδίου 40×40, με tooltip (από το `tooltip` ή το `aria-label`) αντί για `title`.
  * (Δικός του Provider: δουλεύει και σε παράθυρα και σε tests χωρίς εξωτερικό.)
  */
-// (Tooltip με 700ms καθυστέρηση: σε ένα κανονικό κλικ δεν προλαβαίνει να ανοίξει, μόνο όταν σταθεί κανείς πάνω στο κουμπί.)
+/** Οθόνη αφής (κινητό, tablet): χωρίς hover, ένα tooltip κουμπιού θα άνοιγε μαζί με την ενέργειά του. */
+export const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+
+// (Tooltip με 700ms καθυστέρηση: σε ένα κανονικό κλικ δεν προλαβαίνει να ανοίξει, μόνο όταν σταθεί κανείς πάνω στο κουμπί.
+// Στην αφή καθόλου: το aria-label αρκεί.)
 export function IconButton({ className, tooltip, ...props }: ComponentProps<'button'> & { tooltip?: string }) {
   const tip = tooltip ?? props['aria-label'];
   const button = (
     <UIButton type="button" variant="outline" size="icon" className={cn('flex-none bg-card disabled:opacity-100 disabled:text-muted-foreground/40', className)} {...props} />
   );
-  if (!tip) return button;
+  if (!tip || COARSE) return button;
   return (
     <TooltipProvider delayDuration={700}>
       <Tooltip>
