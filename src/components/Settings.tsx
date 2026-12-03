@@ -53,7 +53,8 @@ function TodayDayButton(props: ComponentProps<typeof CalendarDayButton>) {
     <Tooltip open={hover || open} onOpenChange={setHover}>
       <TooltipTrigger asChild>
         <span className="block w-full" tabIndex={0} onClick={() => COARSE && toggle()} onBlur={() => setOpen(false)}>
-          <CalendarDayButton {...props} />
+          {/* (Πλήρης αντίθεση αντί για το μισοσβησμένο «ανενεργό»: φαίνεται καθαρά, απλώς δεν επιλέγεται.) */}
+          <CalendarDayButton {...props} className={`${props.className ?? ''} text-foreground disabled:opacity-100`} />
         </span>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={8} collisionPadding={16}>
@@ -121,6 +122,8 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
               defaultMonth={day}
               // Η σημερινή δεν επιλέγεται: ισχύει όταν δεν έχει επιλεγεί ημέρα (το Χ καθαρίζει την επιλογή).
               disabled={today}
+              // (Χωρίς το μισοσβησμένο «ανενεργό» του shadcn: η σημερινή φαίνεται καθαρά, απλώς δεν επιλέγεται.)
+              classNames={{ disabled: 'text-foreground' }}
               components={{ DayButton: TodayDayButton }}
               onSelect={(date) => {
                 if (date) onPickDate(date);

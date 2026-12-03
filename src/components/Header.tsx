@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ComponentType } from 'react';
 import { Card } from '@/components/ui/card';
-import { Button as UIButton } from '@/components/ui/button';
-import { BADGE, HEADING, IconButton, IconCalendar, IconChevron, IconChurch, IconFast, IconMusic, IconSettings, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
+import { BADGE, Button, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconMusic, IconSettings, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
 
 import { dayMonth, eothinonName, fastFor, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
@@ -93,19 +92,15 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
             <span className="text-brand">{weekdayName(now)}</span> <span className="whitespace-nowrap">{dayMonth(now)}</span>
           </h1>
           {ctx.commemorations.length > 0 && <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>}
-          {/* Άλλη ημέρα από τη σημερινή: μια ήπια γραμμή με την επιστροφή (όχι κουμπί δίπλα στον τίτλο). */}
-          {pinned && (
-            <p className="mt-4 flex flex-wrap items-center gap-x-2 text-sm text-ink-soft">
-              <IconCalendar className="size-4 flex-none" />
-              <span>Άλλη ημέρα</span>
-              <span aria-hidden="true">·</span>
-              <UIButton data-part="today" type="button" variant="link" onClick={onToday} className="h-auto p-0 text-sm font-medium text-brand">
-                Επιστροφή στη σημερινή
-              </UIButton>
-            </p>
-          )}
         </div>
         {testMode && <span className={`mt-2 flex-none ${BADGE}`}>δοκιμή</span>}
+        {/* Άλλη ημέρα από τη σημερινή: δεξιά του τίτλου «Σήμερα» (χωρίς νέα γραμμή που αλλάζει τη διάταξη). */}
+        {pinned && (
+          <Button data-part="today" onClick={onToday} className="mt-0.5 flex-none sm:mt-1">
+            <IconToday />
+            Σήμερα
+          </Button>
+        )}
       </div>
 
       {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}

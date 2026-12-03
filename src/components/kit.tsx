@@ -21,6 +21,7 @@ import {
   SunDim,
   SunHorizon,
   X,
+  ArrowCounterClockwise,
   type Icon as PhIcon,
   type IconProps,
 } from '@phosphor-icons/react';
@@ -56,6 +57,8 @@ export const IconChevronLeft = ph(CaretLeft);
 export const IconPin = ph(MapPin);
 export const IconBook = ph(BookOpen);
 export const IconCalendar = ph(CalendarDots);
+/** Επιστροφή στη σημερινή ημέρα. */
+export const IconToday = ph(ArrowCounterClockwise);
 export const IconMusic = ph(MusicNotes);
 export const IconFast = ph(ForkKnife);
 export const IconInfo = ph(Info);
