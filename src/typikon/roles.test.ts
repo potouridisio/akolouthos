@@ -39,8 +39,12 @@ describe('Ρόλοι στα μεταβλητά', () => {
   });
 
   it('ό,τι δεν καλύπτουν οι πηγές μένει χωρίς ρόλο· ό,τι ορίζει το βιβλίο δεν αλλάζει', () => {
-    for (const l of ['Υπακοή', 'Ωδή α΄', 'Οίκος']) expect(roleOf('orthros', l)).toBeUndefined();
-    expect(roleOf('compline', 'Κανών της ημέρας')).toBeUndefined();
+    expect(roleOf('orthros', 'Οίκος')).toBeUndefined();
+  });
+
+  it('κανόνας (ωδές) και Υπακοή: ο ψάλτης στο αναλόγιο (Χ), είτε ψάλλονται είτε διαβάζονται', () => {
+    for (const l of ['Υπακοή', 'Ωδή α΄', 'Ωδή θ΄ · Κανόνες']) expect(roleOf('orthros', l)).toBe('X');
+    expect(roleOf('compline', 'Κανών της ημέρας')).toBe('X');
     expect(roleOf('vespers', 'Απόλυση', 'I')).toBe('I');
   });
 });
