@@ -610,6 +610,17 @@ for (const file of ['lectionary.json', 'menaion.json', 'pentecostarion.json', 'p
   });
   if (t !== s) writeFileSync(path, t);
 }
+// Διπλό κόμμα («πανήγυριν,, Ιωάννου» → «πανήγυριν, Ιωάννου»), σε όλα τα αρχεία.
+let commas = 0;
+for (const file of ['lectionary.json', 'menaion.json', 'pentecostarion.json', 'psalter.json', 'triodion.json', 'octoechos.json', 'paraklesis.json', 'theotokia.json']) {
+  const path = `src/data/imported/${file}`;
+  const s = readFileSync(path, 'utf8');
+  const t = s.replace(/,\s*,(?!,)/g, () => {
+    commas++;
+    return ',';
+  });
+  if (t !== s) writeFileSync(path, t);
+}
 // Αριθμοί στίχων κολλημένοι στο κείμενο («17και απέστειλε» → «17 και απέστειλε»): ένα κενό μετά τον αριθμό.
 // Όχι τα τακτικά αριθμητικά των ημερομηνιών («13ης Νοεμβρίου»).
 let verses = 0;
@@ -709,4 +720,4 @@ for (const file of ['lectionary.json', 'menaion.json', 'pentecostarion.json', 'p
   );
   if (t !== s) writeFileSync(path, t);
 }
-console.log(`typos: ${total} διορθώσεις, ${dots} διπλές τελείες, ${verses} αριθμοί στίχων, ${glued} κολλημένα σημάδια, ${marks} σημάδια πολυτονικού, ${caps} κεφαλαία μετά από τελεία/ερωτηματικό, ${psalms} ψαλμοί με αριθμό, ${incipits} συντομεύσεις`);
+console.log(`typos: ${total} διορθώσεις, ${dots} διπλές τελείες, ${commas} διπλά κόμματα, ${verses} αριθμοί στίχων, ${glued} κολλημένα σημάδια, ${marks} σημάδια πολυτονικού, ${caps} κεφαλαία μετά από τελεία/ερωτηματικό, ${psalms} ψαλμοί με αριθμό, ${incipits} συντομεύσεις`);
