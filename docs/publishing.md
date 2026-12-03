@@ -1,20 +1,20 @@
 # Δημοσίευση της εφαρμογής κινητού
 
-Βήμα προς βήμα, για το Google Play (Android). Το iOS ακολουθεί στο τέλος.
+Βήμα προς βήμα, για το Google Play (Android). Αρχικά μόνο Android: στο iPhone ο ιστότοπος προστίθεται στην οθόνη Αφετηρίας. Το iOS (App Store) είναι έτοιμο για αργότερα, στο τέλος.
 
 Τα κείμενα για τα καταστήματα είναι στο [store-listing.md](store-listing.md).
 
 ## Έτοιμα στο repo
 
-| Τι | Πού |
-|---|---|
-| Εφαρμογή Android, με εικονίδια, splash και άδειες θέσης | `android/` |
-| Εφαρμογή iOS (για Xcode σε Mac) | `ios/` |
-| Στιγμιότυπα για το Google Play (1080×2400) | `docs/store/android/01–05` |
-| Feature graphic (1024×500) | `docs/store/feature-graphic.png` |
-| Εικονίδιο 512×512 για το Google Play | `public/icon-512.png` |
-| Πολιτική απορρήτου | https://akolouthos.gr/aporrito/ |
-| Κείμενα και απαντήσεις στις φόρμες | `docs/store-listing.md` |
+| Τι                                                      | Πού                              |
+| ------------------------------------------------------- | -------------------------------- |
+| Εφαρμογή Android, με εικονίδια, splash και άδειες θέσης | `android/`                       |
+| Εφαρμογή iOS (για Xcode σε Mac)                         | `ios/`                           |
+| Στιγμιότυπα για το Google Play (1080×2400)              | `docs/store/android/01–05`       |
+| Feature graphic (1024×500)                              | `docs/store/feature-graphic.png` |
+| Εικονίδιο 512×512 για το Google Play                    | `public/icon-512.png`            |
+| Πολιτική απορρήτου                                      | https://akolouthos.gr/aporrito/  |
+| Κείμενα και απαντήσεις στις φόρμες                      | `docs/store-listing.md`          |
 
 ## 1. Κλειδί υπογραφής (μία φορά)
 
@@ -76,7 +76,7 @@ keyPassword=<ο κωδικός του κλειδιού>
 
 ## 5. Μετά τη δημοσίευση
 
-- Στο `src/components/app-download.tsx`, `STORES.android.live = true`. Τα κουμπιά του ιστότοπου οδηγούν πλέον στο Google Play.
+- Στο `src/components/app-download.tsx`, `PLAY.live = true`. Τα κουμπιά του ιστότοπου οδηγούν πλέον στο Google Play.
 - Για κάθε νέα έκδοση:
   1. στο `android/app/build.gradle`, `versionCode` +1 (υποχρεωτικό) και `versionName` (π.χ. "1.1");
   2. τρέξτε `./scripts/android-release.ps1`;
@@ -91,4 +91,4 @@ keyPassword=<ο κωδικός του κλειδιού>
 3. Στο Xcode: Signing & Capabilities → ομάδα (Team), μετά Product → Archive → Distribute App.
 4. Στο App Store Connect: τα κείμενα του `store-listing.md`, στιγμιότυπα iPhone, App Privacy, και υποβολή για έλεγχο.
 
-Μετά τη δημοσίευση: `STORES.ios = { url: '<διεύθυνση App Store>', live: true }`.
+Μετά τη δημοσίευση: στο `src/components/app-download.tsx` προστίθεται ξανά κουμπί «App Store» (με `AppleLogo`), δίπλα στο Google Play.

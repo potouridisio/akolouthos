@@ -1,82 +1,66 @@
-import { AppleLogo, GooglePlayLogo } from "@phosphor-icons/react";
+import { GooglePlayLogo } from "@phosphor-icons/react";
 import { Modal } from "./modal";
 import { Button, Card, COARSE, Hint, NOTE } from "./kit";
 
 /**
- * Τα καταστήματα: η διεύθυνση και αν η εφαρμογή έχει δημοσιευτεί εκεί. Μέχρι τότε το κουμπί λέει «Σύντομα».
- * (Google Play: η διεύθυνση βγαίνει από το appId του capacitor.config.json. App Store: όταν δημιουργηθεί η εφαρμογή.)
+ * Το Google Play: η διεύθυνση (από το appId του capacitor.config.json) και αν η εφαρμογή έχει δημοσιευτεί. Μέχρι τότε το
+ * κουμπί λέει «Σύντομα». (Αρχικά μόνο Android. Στο iPhone: προσθήκη στην οθόνη Αφετηρίας από τον Safari.)
  */
-const STORES = {
-  android: { url: "https://play.google.com/store/apps/details?id=gr.akolouthos.app", live: false },
-  ios: { url: "", live: false },
-};
+const PLAY = { url: "https://play.google.com/store/apps/details?id=gr.akolouthos.app", live: false };
 
-function StoreButton({ store, label, icon }: { store: { url: string; live: boolean }; label: string; icon: React.ReactNode }) {
-  const body = (
-    <>
-      {icon}
-      <span className="flex flex-col items-start leading-tight">
-        <span className="text-xs font-normal text-ink-soft">{store.live ? "Διαθέσιμο στο" : "Σύντομα στο"}</span>
-        <span className="font-semibold">{label}</span>
-      </span>
-    </>
-  );
-  // (Όσο δεν έχει δημοσιευτεί: ανενεργό, χωρίς σύνδεσμο που δεν οδηγεί πουθενά.)
-  return store.live ? (
-    <Button asChild className="h-14 flex-1 justify-start gap-3 px-4">
-      <a href={store.url} target="_blank" rel="noopener noreferrer">
-        {body}
+/**
+ * Σήμα του Google Play (υποσέλιδο): οδηγεί στο κατάστημα όταν η εφαρμογή έχει δημοσιευτεί, αλλιώς ανοίγει το παράθυρο
+ * «Εφαρμογή για κινητό» (onMore).
+ */
+export function StoreBadges({ onMore }: { onMore: () => void }) {
+  const icon = <GooglePlayLogo className="size-4" />;
+  return PLAY.live ? (
+    <Button asChild className="gap-2">
+      <a href={PLAY.url} target="_blank" rel="noopener noreferrer">
+        {icon}
+        Google Play
       </a>
     </Button>
   ) : (
-    <Button disabled className="h-14 flex-1 justify-start gap-3 px-4">
-      {body}
+    <Button onClick={onMore} className="gap-2">
+      {icon}
+      Google Play
     </Button>
   );
 }
 
 /**
- * Μικρά σήματα καταστημάτων (υποσέλιδο): οδηγούν στο κατάστημα όταν η εφαρμογή έχει δημοσιευτεί, αλλιώς ανοίγουν το
- * παράθυρο «Εφαρμογή για κινητό» (onMore).
- */
-export function StoreBadges({ onMore }: { onMore: () => void }) {
-  const badge = (store: { url: string; live: boolean }, label: string, icon: React.ReactNode) =>
-    store.live ? (
-      <Button asChild className="gap-2">
-        <a href={store.url} target="_blank" rel="noopener noreferrer">
-          {icon}
-          {label}
-        </a>
-      </Button>
-    ) : (
-      <Button onClick={onMore} className="gap-2">
-        {icon}
-        {label}
-      </Button>
-    );
-  return (
-    <div className="flex flex-wrap gap-2">
-      {badge(STORES.android, "Google Play", <GooglePlayLogo className="size-4" />)}
-      {badge(STORES.ios, "App Store", <AppleLogo className="size-4" />)}
-    </div>
-  );
-}
-
-/**
- * «Εφαρμογή για κινητό» (/efarmogi/): τα καταστήματα, το QR για άνοιγμα από τον υπολογιστή, και η προσθήκη στην αρχική
- * οθόνη (λειτουργεί ήδη, χωρίς κατάστημα).
+ * «Εφαρμογή για κινητό» (/efarmogi/): το Google Play, το QR για άνοιγμα από τον υπολογιστή, και για το iPhone (και όσους
+ * δε θέλουν κατάστημα) η προσθήκη στην αρχική οθόνη, που λειτουργεί ήδη.
  */
 export function AppDownload({ open = true, onClose }: { open?: boolean; onClose: () => void }) {
+  const body = (
+    <>
+      <GooglePlayLogo className="size-6 flex-none" />
+      <span className="flex flex-col items-start leading-tight">
+        <span className="text-xs font-normal text-ink-soft">{PLAY.live ? "Διαθέσιμο στο" : "Σύντομα στο"}</span>
+        <span className="font-semibold">Google Play</span>
+      </span>
+    </>
+  );
   return (
     <Modal open={open} title="Εφαρμογή για κινητό" onClose={onClose} size="narrow">
-      <p className={`mb-4 text-sm leading-6 text-ink`}>
-        Ο Ακόλουθος και ως εφαρμογή για Android και iPhone: ανοίγει κατευθείαν στην ακολουθία της ημέρας και λειτουργεί
-        χωρίς σύνδεση, και μέσα στον ναό.
+      <p className="mb-4 text-sm leading-6 text-ink">
+        Ο Ακόλουθος και ως εφαρμογή για Android: ανοίγει κατευθείαν στην ακολουθία της ημέρας και λειτουργεί χωρίς σύνδεση,
+        και μέσα στον ναό.
       </p>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <StoreButton store={STORES.android} label="Google Play" icon={<GooglePlayLogo className="size-6 flex-none" />} />
-        <StoreButton store={STORES.ios} label="App Store" icon={<AppleLogo className="size-6 flex-none" />} />
-      </div>
+      {/* (Όσο δεν έχει δημοσιευτεί: ανενεργό, χωρίς σύνδεσμο που δεν οδηγεί πουθενά.) */}
+      {PLAY.live ? (
+        <Button asChild className="h-14 w-full justify-start gap-3 px-4 sm:w-auto">
+          <a href={PLAY.url} target="_blank" rel="noopener noreferrer">
+            {body}
+          </a>
+        </Button>
+      ) : (
+        <Button disabled className="h-14 w-full justify-start gap-3 px-4 sm:w-auto">
+          {body}
+        </Button>
+      )}
 
       {/* Στον υπολογιστή: QR για να ανοίξει η ίδια σελίδα στο κινητό (στο κινητό είναι ήδη εδώ). */}
       {!COARSE && (
@@ -88,14 +72,14 @@ export function AppDownload({ open = true, onClose }: { open?: boolean; onClose:
         </Card>
       )}
 
-      {/* Χωρίς κατάστημα: ο ιστότοπος εγκαθίσταται ως εφαρμογή (PWA) από τον browser. */}
-      <Card title="Ή στην αρχική οθόνη, από τώρα" className="mt-4">
+      {/* iPhone (και χωρίς κατάστημα): ο ιστότοπος εγκαθίσταται ως εφαρμογή (PWA) από τον browser. */}
+      <Card title="iPhone και αρχική οθόνη" className="mt-4">
         <ul className="m-0 flex list-none flex-col gap-2 p-0 text-sm leading-6">
           <li>
-            <span className="font-semibold">iPhone (Safari):</span> Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».
+            <span className="font-semibold">iPhone (Safari):</span> κουμπί Κοινοποίηση (τετράγωνο με βέλος, ή ⋯ → Κοινοποίηση) → πιο κάτω στη λίστα, «Προσθήκη στην οθόνη Αφετηρίας».
           </li>
           <li>
-            <span className="font-semibold">Android (Chrome):</span> μενού ⋮ → «Εγκατάσταση εφαρμογής».
+            <span className="font-semibold">Android (Chrome):</span> μενού ⋮ → «Προσθήκη στην αρχική οθόνη» ή «Εγκατάσταση εφαρμογής».
           </li>
         </ul>
         <Hint>Ανοίγει σαν εφαρμογή, με εικονίδιο, και λειτουργεί χωρίς σύνδεση.</Hint>

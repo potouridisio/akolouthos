@@ -54,8 +54,8 @@ for (const p of todayPages) {
 write('/efarmogi/', html({
   path: '/efarmogi/',
   title: 'Εφαρμογή για κινητό',
-  description: 'Ο Ακόλουθος για Android και iPhone: οι ακολουθίες της ημέρας, και χωρίς σύνδεση.',
-  body: '<h1>Εφαρμογή για κινητό</h1><p>Ο Ακόλουθος και ως εφαρμογή για Android και iPhone: ανοίγει κατευθείαν στην ακολουθία της ημέρας και λειτουργεί χωρίς σύνδεση.</p>',
+  description: 'Ο Ακόλουθος για Android: οι ακολουθίες της ημέρας, και χωρίς σύνδεση. Στο iPhone, στην οθόνη Αφετηρίας.',
+  body: '<h1>Εφαρμογή για κινητό</h1><p>Ο Ακόλουθος και ως εφαρμογή για Android: ανοίγει κατευθείαν στην ακολουθία της ημέρας και λειτουργεί χωρίς σύνδεση. Στο iPhone προστίθεται στην οθόνη Αφετηρίας από τον Safari.</p>',
 }));
 urls.push({ loc: `${SITE}/efarmogi/`, freq: 'monthly', priority: '0.5' }, { loc: `${SITE}/aporrito/`, freq: 'yearly', priority: '0.2' });
 let bytes = 0;
