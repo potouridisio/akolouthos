@@ -63,8 +63,11 @@ export const LOCAL_MONASTERIES: LocalMonastery[] = [
   },
 ];
 
-/** Πόσο κοντά στον ναό μετρά μια μονή ως «της περιοχής» (μέτρα). */
-export const LOCAL_RADIUS_M = 15_000;
+/**
+ * Ως πόσο μακριά από τον ναό εμφανίζεται μια μονή στην επιλογή (μέτρα). Δεν υπάρχει γραπτός κανόνας: είναι μόνο όριο
+ * εμφάνισης, γενναιόδωρο, αφού κάθε μονή δείχνει την απόστασή της και την επιλογή την κάνει ο χρήστης.
+ */
+export const LOCAL_RADIUS_M = 30_000;
 
 function meters(aLat: number, aLon: number, bLat: number, bLon: number): number {
   const rad = (x: number) => (x * Math.PI) / 180;

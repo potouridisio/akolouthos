@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Check as PhCheck } from "@phosphor-icons/react";
+import { CaretUpDown as PhCaretUpDown, Check as PhCheck } from "@phosphor-icons/react";
 import { Modal } from "./modal";
 import { Button as UIButton } from "@/components/ui/button";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button, Hint, IconChurch, IconClose, IconPin, IconSpinner, NOTE } from "./kit";
 import type { Church } from "../data/types";
+import type { LocalMonastery } from "../data/local-saints";
 import { feastById, matchChurchFeast } from "../typikon/church";
 import { useGeolocation } from "../hooks/use-geolocation";
 import { fetchNearbyChurches, fetchNearestChurches, nameMatches, searchChurches } from "../lib/overpass";
@@ -243,5 +244,72 @@ export function ChurchPicker({ open = true, current, onSelect, onClose }: Props)
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
       </div>
     </Modal>
+  );
+}
+
+/**
+ * Άγιοι κοντινών μονών για την απόλυση: dropdown με πολλαπλή επιλογή (Popover και Command του shadcn), ανά μονή, με
+ * «Επιλογή όλων» πάνω. Το πεδίο δείχνει ποιοι έχουν επιλεγεί.
+ */
+export function SaintsSelect({
+  monasteries,
+  selected,
+  onChange,
+}: {
+  monasteries: (LocalMonastery & { distance: number })[];
+  selected: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const saints = monasteries.flatMap((m) => m.saints);
+  const ids = saints.map((x) => x.id);
+  const chosen = saints.filter((x) => selected.includes(x.id));
+  const all = ids.length > 0 && chosen.length === ids.length;
+  const toggle = (id: string) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+  const summary = all ? "Όλοι" : chosen.length ? chosen.map((x) => x.name.replace(/ \(.*\)$/, "")).join(", ") : "Κανένας";
+  const box = (on: boolean) => (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex size-4 flex-none items-center justify-center rounded-sm border",
+        on ? "border-primary bg-primary text-primary-foreground" : "border-input",
+      )}
+    >
+      {on && <PhCheck className="size-3 text-current" />}
+    </span>
+  );
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button role="combobox" aria-expanded={open} className="w-full justify-between font-normal">
+          <span className={cn("truncate", !chosen.length && "text-muted-foreground")}>{summary}</span>
+          <PhCaretUpDown className="size-4 flex-none text-muted-foreground" />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
+        <Command className="bg-transparent">
+          <CommandList className="max-h-80">
+            {ids.length > 1 && (
+              <CommandGroup>
+                <CommandItem value="__all" onSelect={() => onChange(all ? [] : ids)} className="gap-3 px-3 py-2">
+                  {box(all)}
+                  Επιλογή όλων
+                </CommandItem>
+              </CommandGroup>
+            )}
+            {monasteries.map((m) => (
+              <CommandGroup key={m.id} heading={`${m.name}, ${m.place} · ${formatDistance(m.distance)}`}>
+                {m.saints.map((x) => (
+                  <CommandItem key={x.id} value={x.id} onSelect={() => toggle(x.id)} className="gap-3 px-3 py-2">
+                    {box(selected.includes(x.id))}
+                    {x.name}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

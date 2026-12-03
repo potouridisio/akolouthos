@@ -9,9 +9,8 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/compon
 import { Button as UIButton } from '@/components/ui/button';
 import { Modal } from './modal';
 import { Button, Card, Check, Choice, COARSE, FieldLabel, FOCUS, Hint, IconCalendar, IconClose, useTapTip } from './kit';
-import { ChurchSelect } from './church-picker';
+import { ChurchSelect, SaintsSelect } from './church-picker';
 import { monasteriesNear } from '../data/local-saints';
-import { formatDistance } from '../lib/format';
 import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Ethnos, Settings as S, Theme } from '../hooks/use-settings';
 import { episkoposText, stratosText } from '../hooks/use-settings';
@@ -68,7 +67,6 @@ function TodayDayButton(props: ComponentProps<typeof CalendarDayButton>) {
 
 export function Settings({ open = true, settings, update, day, pinned, today, onPickDate, onToday, onClose }: Props) {
   const nearMonasteries = monasteriesNear(settings.church);
-  const nearSaintIds = nearMonasteries.flatMap((m) => m.saints.map((x) => x.id));
   const [pickDate, setPickDate] = useState(false);
   return (
     <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
@@ -151,30 +149,13 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         {/* Άγιοι των μονών κοντά στον ναό: ανήκουν στον επιλεγμένο ναό (με άλλον ναό, άλλες μονές και νέα επιλογή). */}
         {settings.church && nearMonasteries.length > 0 && (
           <FieldLabel label="Μνημόνευση στην απόλυση" className="mt-2">
-            {/* Όλοι μαζί (όπως στα Βασιλικά, όπου μνημονεύονται όλοι οι Άγιοι των κοντινών μονών). */}
-            {nearSaintIds.length > 1 && (
-              <Check
-                label="Επιλογή όλων"
-                checked={nearSaintIds.every((x) => settings.church?.saints?.includes(x))}
-                onChange={(on) => update({ church: { ...settings.church!, saints: on ? nearSaintIds : [] }, churchAuto: false })}
-              />
-            )}
-            {nearMonasteries.flatMap((m) =>
-              m.saints.map((saint) => (
-                <Check
-                  key={saint.id}
-                  label={saint.name}
-                  hint={`${m.name}, ${m.place} · ${formatDistance(m.distance)}`}
-                  checked={settings.church?.saints?.includes(saint.id) ?? false}
-                  onChange={(on) => {
-                    const c = settings.church!;
-                    const saints = (c.saints ?? []).filter((x) => x !== saint.id).concat(on ? [saint.id] : []);
-                    update({ church: { ...c, saints }, churchAuto: false });
-                  }}
-                />
-              )),
-            )}
-            <Hint>Άγιοι των μονών σε ακτίνα 15 χλμ. από τον ναό. Μνημονεύονται μετά τον Άγιο του ναού, όπου συνηθίζεται.</Hint>
+            {/* Dropdown με πολλαπλή επιλογή: οι Άγιοι ανά μονή, και «Επιλογή όλων». */}
+            <SaintsSelect
+              monasteries={nearMonasteries}
+              selected={settings.church.saints ?? []}
+              onChange={(saints) => update({ church: { ...settings.church!, saints }, churchAuto: false })}
+            />
+            <Hint>Άγιοι των κοντινών μονών. Μνημονεύονται μετά τον Άγιο του ναού, όπου συνηθίζεται.</Hint>
           </FieldLabel>
         )}
       </Card>
