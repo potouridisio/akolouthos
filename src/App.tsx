@@ -686,6 +686,13 @@ export default function App() {
               {ctx.commemorations.length > 0 && ` · ${ctx.commemorations.join(' · ')}`}
             </p>
           </div>
+          {/* PDF της ακολουθίας: πριν από το κείμενο (κατεβαίνει πριν, για εκτύπωση ή χωρίς σύνδεση), όχι στα πλωτά. */}
+          <div className="flex justify-center print:hidden">
+            <Button onClick={() => void downloadPdf()} disabled={pdfBusy} className="disabled:opacity-100">
+              {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
+              Λήψη σε PDF
+            </Button>
+          </div>
           {service.notes.map((n) => (
             <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">
               {n}
@@ -710,7 +717,8 @@ export default function App() {
           aria-hidden={!showFloatingSettings}
           className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
-          {/* «Πού είμαστε;» τέρμα αριστερά. Δεξιά PDF, Ρυθμίσεις και επιστροφή στην αρχή (στο κινητό μόνο εικονίδια). */}
+          {/* «Πού είμαστε;» τέρμα αριστερά. Δεξιά αυτόματη κύλιση, Ρυθμίσεις και επιστροφή στην αρχή: μόνο ό,τι χρειάζεται
+              κανείς ενώ διαβάζει (το PDF είναι στην αρχή της ανάγνωσης και στο υποσέλιδο). */}
           <div className="mx-auto flex max-w-3xl items-end justify-between gap-2 px-4 pb-4">
             <div className="flex">
               {/* «Πού είμαστε;» (beta): primary κουμπί. Όσο ακούει, το εικονίδιο πάλλεται και ξαναπάτημα σταματά. */}
@@ -753,25 +761,6 @@ export default function App() {
                 className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
               >
                 {autoScroll ? <IconPause /> : <IconPlay />}
-              </IconButton>
-              {/* PDF της ακολουθίας που διαβάζεται. Στην προετοιμασία γυρίζει μόνο το εικονίδιο. Στο κινητό μόνο εικονίδιο. */}
-              <Button
-                onClick={() => void downloadPdf()}
-                disabled={pdfBusy}
-                tabIndex={showFloatingSettings ? 0 : -1}
-                className={`shadow-lg disabled:opacity-100 max-sm:hidden dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-              >
-                {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
-                Λήψη σε PDF
-              </Button>
-              <IconButton
-                onClick={() => void downloadPdf()}
-                disabled={pdfBusy}
-                aria-label="Λήψη σε PDF"
-                tabIndex={showFloatingSettings ? 0 : -1}
-                className={`shadow-lg sm:hidden dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-              >
-                {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
               </IconButton>
               <IconButton
                 onClick={() => openDialog('settings')}
@@ -837,7 +826,7 @@ export default function App() {
           />
         )}
         </div>
-        <Footer onService={openToday} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} />
+        <Footer onService={openToday} onPdf={() => void downloadPdf()} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} />
       </div>
     </ScrollArea>
     </TooltipProvider>
