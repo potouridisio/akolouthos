@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { dataVersion, subscribeData } from './data/imported';
 import { createPortal } from 'react-dom';
 import { Button as UIButton } from '@/components/ui/button';
 import type { Block, ServiceId } from './data/types';
@@ -152,10 +153,12 @@ export default function App() {
   });
 
   const minuteKey = Math.floor(now.getTime() / 60_000);
+  // Κάθε φορά που φορτώνεται ένα κομμάτι των βιβλίων (Μηναίο ανά μήνα, Τριώδιο, Πεντηκοστάριο), η ακολουθία ξαναχτίζεται.
+  const dataVer = useSyncExternalStore(subscribeData, dataVersion);
   const { ctx, service: built } = useMemo(
     () => composeAt(serviceId, now, { church: settings.church }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [serviceId, minuteKey, route?.date.getTime(), settings.church],
+    [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer],
   );
   // Οι Βασιλικοί ψαλμοί μόνο αν τους έχει επιλέξει ο χρήστης (στην εφαρμογή και στο PDF).
   const service = useMemo(
@@ -168,7 +171,7 @@ export default function App() {
   const heroCtx = useMemo(
     () => buildDay(heroDate, { church: settings.church }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [heroDate.getTime(), settings.church],
+    [heroDate.getTime(), settings.church, dataVer],
   );
   const episkopos = episkoposText(settings);
   const stratos = stratosText(settings);

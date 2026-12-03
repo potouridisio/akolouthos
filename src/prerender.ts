@@ -9,6 +9,8 @@ import { isoDate, routePath, SERVICE_SLUGS } from './lib/route';
 import { substitute } from './lib/format';
 
 export { isoDate, routePath };
+/** Όλα τα κομμάτια των βιβλίων, πριν από τις σελίδες. */
+export { preloadAllData } from './data/imported';
 
 export interface Page {
   path: string;

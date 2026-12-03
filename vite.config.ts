@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath } from 'node:url';
+import { dataChunks } from './scripts/dataChunks.mjs';
 
 // Απόλυτο base ('/'): η εφαρμογή ζει στη ρίζα του akolouthos.gr και έχει σελίδες σε υποφακέλους (/2026-11-09/orthros/).
 // Για άλλη φιλοξενία (υποφάκελος, Capacitor): BASE_PATH (π.χ. './').
@@ -11,9 +12,10 @@ const base = process.env.BASE_PATH ?? '/';
 export default defineConfig(({ isSsrBuild }) => ({
   base,
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  // Τα λειτουργικά κείμενα είναι μέρος του κώδικα· το μέγεθος είναι αναμενόμενο.
+  // Τα λειτουργικά κείμενα είναι μέρος του κώδικα (το Μηναίο, το Τριώδιο και το Πεντηκοστάριο σε χωριστά κομμάτια).
   build: { chunkSizeWarningLimit: 25000 },
   plugins: [
+    dataChunks(),
     react(),
     tailwindcss(),
     // Στο build των στατικών σελίδων (SSR) δεν χρειάζεται service worker.
@@ -47,7 +49,7 @@ export default defineConfig(({ isSsrBuild }) => ({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,ttf}'],
         // Οι στατικές σελίδες ανά ημέρα είναι για τις μηχανές αναζήτησης· η εφαρμογή χωρίς σύνδεση δεν τις χρειάζεται.
         globIgnores: ['**/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/**', '404.html', 'og-image.png'],
-        // Τα λειτουργικά κείμενα (δική μας βάση) είναι μέσα στο bundle: να αποθηκεύονται για χρήση χωρίς δίκτυο.
+        // Τα λειτουργικά κείμενα (και τα κομμάτια των βιβλίων) αποθηκεύονται όλα, στο παρασκήνιο, για χρήση χωρίς δίκτυο.
         maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,

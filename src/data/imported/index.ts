@@ -93,10 +93,8 @@ export function joinHymns(hymns: ImportedHymn[]): string {
 
 // ───────────── Τριώδιο, Πεντηκοστάριο, Μηναίο (κοινή μορφή «ημέρας») ─────────────
 
-import triodionJson from './triodion.json';
-import pentecostarionJson from './pentecostarion.json';
-import menaionJson from './menaion.json';
 import greekMenaionJson from './greek-menaion.json';
+import feastKaiNyn from 'virtual:feast-kai-nyn';
 
 export interface DayTexts {
   title: string;
@@ -151,40 +149,121 @@ interface DayBook {
   days: Record<string, DayTexts>;
 }
 
-export const IMPORTED_TRIODION = triodionJson as unknown as DayBook;
-export const IMPORTED_PENTECOSTARION = pentecostarionJson as unknown as DayBook;
-export const IMPORTED_MENAION = menaionJson as unknown as DayBook;
+// ───────────── Φόρτωση σε κομμάτια ─────────────
+// Το Μηναίο (ανά μήνα), το Τριώδιο και το Πεντηκοστάριο δεν είναι στο κύριο bundle: φορτώνονται όταν χρειαστούν (και ο
+// service worker τα αποθηκεύει όλα για χρήση χωρίς σύνδεση). Η ανάγνωση μένει σύγχρονη: ό,τι δεν έχει φορτωθεί ακόμη
+// επιστρέφει null και ζητείται, και μόλις έρθει, όσοι ακούν (η εφαρμογή) ξαναχτίζουν την ακολουθία.
+
+type Days = Record<string, DayTexts>;
+type Loader = () => Promise<{ default: unknown }>;
+
+/** Τα κομμάτια: «menaion-MM», «triodion», «pentecostarion». (Ρητά imports, για να τα βρίσκει το Vite.) */
+const LOADERS: Record<string, Loader> = {
+  'menaion-01': () => import('virtual:menaion/01'),
+  'menaion-02': () => import('virtual:menaion/02'),
+  'menaion-03': () => import('virtual:menaion/03'),
+  'menaion-04': () => import('virtual:menaion/04'),
+  'menaion-05': () => import('virtual:menaion/05'),
+  'menaion-06': () => import('virtual:menaion/06'),
+  'menaion-07': () => import('virtual:menaion/07'),
+  'menaion-08': () => import('virtual:menaion/08'),
+  'menaion-09': () => import('virtual:menaion/09'),
+  'menaion-10': () => import('virtual:menaion/10'),
+  'menaion-11': () => import('virtual:menaion/11'),
+  'menaion-12': () => import('virtual:menaion/12'),
+  triodion: () => import('./triodion.json'),
+  pentecostarion: () => import('./pentecostarion.json'),
+};
+
+const chunks = new Map<string, Days>();
+const pending = new Map<string, Promise<void>>();
+const listeners = new Set<() => void>();
+let version = 0;
+
+function loadChunk(name: string): Promise<void> {
+  if (chunks.has(name)) return Promise.resolve();
+  let p = pending.get(name);
+  if (!p) {
+    p = LOADERS[name]!()
+      .then((m) => {
+        const data = m.default as Days | DayBook;
+        // (Τριώδιο/Πεντηκοστάριο: ολόκληρο το βιβλίο, με τις ημέρες στο «days».)
+        chunks.set(name, 'days' in data && typeof data.days === 'object' ? (data as DayBook).days : (data as Days));
+        version++;
+        listeners.forEach((l) => l());
+      })
+      .catch(() => {
+        // (Χωρίς σύνδεση και χωρίς αποθήκευση: θα ξαναζητηθεί την επόμενη φορά.)
+        pending.delete(name);
+      });
+    pending.set(name, p);
+  }
+  return p;
+}
+
+/** Οι ημέρες ενός κομματιού, αν έχει φορτωθεί. Αλλιώς ζητείται (και επιστρέφει undefined). */
+function chunk(name: string): Days | undefined {
+  const d = chunks.get(name);
+  if (!d) void loadChunk(name);
+  return d;
+}
+
+/** Φόρτωση κομματιών (π.χ. πριν από την πρώτη εμφάνιση). */
+export function ensureData(names: string[]): Promise<void> {
+  return Promise.all(names.filter((n) => n in LOADERS).map(loadChunk)).then(() => undefined);
+}
+
+/** Όλα τα κομμάτια (tests, στατικές σελίδες). */
+export function preloadAllData(): Promise<void> {
+  return ensureData(Object.keys(LOADERS));
+}
+
+/** Ειδοποίηση όταν φορτωθεί νέο κομμάτι (για useSyncExternalStore). */
+export function subscribeData(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** Αυξάνει με κάθε κομμάτι που φορτώνεται. */
+export function dataVersion(): number {
+  return version;
+}
+
+/** Ο μήνας του Μηναίου («menaion-MM») για μια ημερομηνία ή ένα κλειδί «MM-DD». */
+export function menaionChunk(key: string | Date): string {
+  const mm = typeof key === 'string' ? key.slice(0, 2) : String(key.getMonth() + 1).padStart(2, '0');
+  return `menaion-${mm}`;
+}
+
+/**
+ * Τα κομμάτια που χρειάζεται μια ημέρα: ο μήνας της και οι γειτονικοί (Εσπερινός της επομένης, προεόρτια και μεθέορτα),
+ * και από Ιανουάριο ως Ιούλιο το Τριώδιο και το Πεντηκοστάριο.
+ */
+export function dataFor(date: Date): string[] {
+  const out = [-1, 0, 1].map((d) => menaionChunk(new Date(date.getFullYear(), date.getMonth() + d, 1)));
+  if (date.getMonth() <= 6) out.push('triodion', 'pentecostarion');
+  return out;
+}
 
 /** Τριώδιο (Πάσχα −70 … −1) ή Πεντηκοστάριο (Πάσχα 0 … +56), κατά την απόσταση από το Πάσχα. */
 export function seasonTexts(offset: number | '1-george'): DayTexts | null {
-  if (offset === '1-george') return IMPORTED_PENTECOSTARION.days[offset] ?? null;
-  if (offset >= -70 && offset < 0) return IMPORTED_TRIODION.days[String(offset)] ?? null;
+  if (offset === '1-george') return chunk('pentecostarion')?.[offset] ?? null;
+  if (offset >= -70 && offset < 0) return chunk('triodion')?.[String(offset)] ?? null;
   // Κυριακή του Πάσχα: ο Εσπερινός της (Μ. Σάββατο πρωί) είναι στο Τριώδιο.
   if (offset === 0) {
-    const p = IMPORTED_PENTECOSTARION.days['0'] ?? null;
-    const sat = IMPORTED_TRIODION.days['0']?.vespers;
+    const p = chunk('pentecostarion')?.['0'] ?? null;
+    const sat = chunk('triodion')?.['0']?.vespers;
     return p && sat && !p.vespers?.stichera?.length ? { ...p, vespers: sat } : p;
   }
-  if (offset >= 0 && offset <= 56) return IMPORTED_PENTECOSTARION.days[String(offset)] ?? null;
+  if (offset >= 0 && offset <= 56) return chunk('pentecostarion')?.[String(offset)] ?? null;
   return null;
 }
 
 /**
  * «Και νυν» που στο βιβλίο είναι «Της εορτής» (μεθέορτα/προεόρτια) και όχι θεοτοκίο: τα κείμενά τους,
- * ώστε η ετικέτα του μέρους να λέει «Της εορτής».
+ * ώστε η ετικέτα του μέρους να λέει «Της εορτής». (Υπολογίζονται στο build, από όλα τα βιβλία.)
  */
-export const FEAST_KAI_NYN: ReadonlySet<string> = (() => {
-  const out = new Set<string>();
-  for (const book of [IMPORTED_MENAION, IMPORTED_TRIODION, IMPORTED_PENTECOSTARION])
-    for (const day of Object.values(book.days))
-      for (const svc of Object.values(day ?? {}))
-        if (svc && typeof svc === 'object')
-          for (const [k, h] of Object.entries(svc as Record<string, unknown>)) {
-            const hymn = h as { text?: string; label?: string } | undefined;
-            if (k.endsWith('Theotokion') && hymn?.text && /εορτ/i.test(hymn.label ?? '')) out.add(hymn.text);
-          }
-  return out;
-})();
+export const FEAST_KAI_NYN: ReadonlySet<string> = new Set(feastKaiNyn);
 
 /** Συμπλήρωμα για Αγίους του ελληνικού εορτολογίου (Όρθρος, melodos.com). */
 export const IMPORTED_GREEK_MENAION = greekMenaionJson as unknown as DayBook;
@@ -209,10 +288,14 @@ function withSupplement(day: DayTexts | null, extra: Partial<DayTexts> | undefin
 
 const MENAION_CACHE = new Map<string, DayTexts | null>();
 
-/** Μηναίο κατά «MM-DD». */
+/** Μηναίο κατά «MM-DD». (Null και όσο ο μήνας δεν έχει φορτωθεί: τότε δεν αποθηκεύεται.) */
 export function menaionTexts(key: string): DayTexts | null {
-  if (!MENAION_CACHE.has(key)) MENAION_CACHE.set(key, withSupplement(IMPORTED_MENAION.days[key] ?? null, IMPORTED_GREEK_MENAION.days[key]));
-  return MENAION_CACHE.get(key)!;
+  if (MENAION_CACHE.has(key)) return MENAION_CACHE.get(key)!;
+  const month = chunk(menaionChunk(key));
+  if (!month) return null;
+  const day = withSupplement(month[key] ?? null, IMPORTED_GREEK_MENAION.days[key]);
+  MENAION_CACHE.set(key, day);
+  return day;
 }
 
 // ───────────── Παρακλητικοί Κανόνες (Ωρολόγιο) ─────────────
