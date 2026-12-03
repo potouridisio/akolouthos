@@ -148,6 +148,19 @@ describe('Απόλυση', () => {
     expect(txt).toContain('Νικολάου');
     expect(txt).toContain('Χρυσοστόμου');
   });
+  it('Άγιοι κοντινών μονών (επιλογή για τον ναό): μετά τον Άγιο του ναού, μόνο όσοι επιλέχθηκαν', () => {
+    // Άγιος Γεώργιος, Βασιλικά: κοντά η Μονή Αγίας Αναστασίας και η Μονή Αγίου Ιωάννου Θεολόγου (Σουρωτή).
+    const church = { id: 'vasilika', name: 'Ι.Ν. Αγίου Γεωργίου', lat: 40.4812, lon: 23.1355, saints: ['anastasia-farmakolytria', 'arsenios-kappadokis', 'paisios-agioreitis'] };
+    const txt = dismissalText(buildDay(ymd(2026, 12, 3), { church }), 'liturgy');
+    const georgios = txt.indexOf('Γεωργίου');
+    expect(georgios).toBeGreaterThan(0);
+    expect(txt.indexOf('Αναστασίας της Φαρμακολυτρίας')).toBeGreaterThan(georgios);
+    expect(txt).toContain('Αρσενίου του Καππαδόκου');
+    expect(txt).toContain('Παϊσίου του Αγιορείτου');
+    expect(txt).not.toContain('Ιωάννου του Θεολόγου');
+    // Χωρίς επιλογή: κανένας.
+    expect(dismissalText(buildDay(ymd(2026, 12, 3), { church: { ...church, saints: [] } }), 'liturgy')).not.toContain('Αρσενίου');
+  });
   it('Χριστούγεννα: ειδική αρχή', () => {
     expect(dismissalText(buildDay(ymd(2026, 12, 25)), 'vespers').startsWith('Ο εν σπηλαίω γεννηθείς')).toBe(true);
   });

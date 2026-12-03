@@ -10,6 +10,8 @@ import { Button as UIButton } from '@/components/ui/button';
 import { Modal } from './Modal';
 import { Button, Card, Check, Choice, COARSE, FieldLabel, FOCUS, Hint, IconCalendar, IconClose, useTapTip } from './kit';
 import { ChurchSelect } from './ChurchPicker';
+import { monasteriesNear } from '../data/localSaints';
+import { formatDistance } from '../lib/format';
 import { formatLong } from '../calendar';
 import type { EpiskoposTitle, Ethnos, Settings as S, Theme } from '../hooks/useSettings';
 import { episkoposText, stratosText } from '../hooks/useSettings';
@@ -65,6 +67,7 @@ function TodayDayButton(props: ComponentProps<typeof CalendarDayButton>) {
 }
 
 export function Settings({ open = true, settings, update, day, pinned, today, onPickDate, onToday, onClose }: Props) {
+  const nearMonasteries = monasteriesNear(settings.church);
   const [pickDate, setPickDate] = useState(false);
   return (
     <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
@@ -144,6 +147,27 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
             αλλάζει πια αυτόματα. */}
         <ChurchSelect current={settings.church} onSelect={(c) => update({ church: c, churchAuto: false })} />
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
+        {/* Άγιοι των μονών κοντά στον ναό: ανήκουν στον επιλεγμένο ναό (με άλλον ναό, άλλες μονές και νέα επιλογή). */}
+        {settings.church && nearMonasteries.length > 0 && (
+          <FieldLabel label="Άγιοι της περιοχής στην απόλυση" className="mt-2">
+            {nearMonasteries.flatMap((m) =>
+              m.saints.map((saint) => (
+                <Check
+                  key={saint.id}
+                  label={saint.name}
+                  hint={`${m.name}, ${m.place} · ${formatDistance(m.distance)}`}
+                  checked={settings.church?.saints?.includes(saint.id) ?? false}
+                  onChange={(on) => {
+                    const c = settings.church!;
+                    const saints = (c.saints ?? []).filter((x) => x !== saint.id).concat(on ? [saint.id] : []);
+                    update({ church: { ...c, saints }, churchAuto: false });
+                  }}
+                />
+              )),
+            )}
+            <Hint>Μνημονεύονται μετά τον Άγιο του ναού, όπου το συνηθίζει ο ναός.</Hint>
+          </FieldLabel>
+        )}
       </Card>
 
       {/* Τι περιλαμβάνει η ακολουθία (πριν από τη διατύπωση των δεήσεων). */}

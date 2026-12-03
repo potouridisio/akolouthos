@@ -183,6 +183,8 @@ export interface Church {
   /** Αναγνωριστικό εορτής (Feast.id). */
   feastId?: string;
   custom?: boolean;
+  /** Άγιοι κοντινών μονών που μνημονεύονται στην απόλυση σε αυτόν τον ναό (LocalSaint.id). */
+  saints?: string[];
   /** Απόσταση σε μέτρα (μόνο για αποτελέσματα αναζήτησης). */
   distance?: number;
 }

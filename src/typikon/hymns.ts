@@ -285,6 +285,9 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'orthros' | 
   const day = [f.saint, f.movable, f.special].find((x) => x && x.genitive) ?? null;
   const cf = ctx.churchFeast;
   if (cf && cf.genitive && cf.genitive !== day?.genitive) parts.push(cf.genitive);
+  // Οι Άγιοι των κοντινών μονών που επέλεξε ο χρήστης για τον ναό του, μετά τον Άγιο του ναού (τοπική πρακτική). Όχι ξανά
+  // αν είναι ήδη ο Άγιος του ναού ή της ημέρας.
+  for (const g of ctx.localSaints) if (g !== cf?.genitive && g !== day?.genitive) parts.push(g);
   if (service === 'liturgy' && day?.genitive !== CHRYSOSTOM) parts.push(CHRYSOSTOM);
   parts.push('των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης');
   let tail = 'και πάντων των Αγίων, ελεήσαι και σώσαι ημάς, ως αγαθός και φιλάνθρωπος.';

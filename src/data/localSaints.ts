@@ -1,0 +1,88 @@
+import type { Church } from './types';
+
+/**
+ * Μονές με τους Αγίους που τιμώνται σε αυτές (αφιέρωση, λείψανα, τάφος). Σε ναούς κοντά τους ο ιερέας συχνά μνημονεύει
+ * αυτούς τους Αγίους στην απόλυση, μετά τον Άγιο του ναού. Είναι τοπική πρακτική (όχι κανόνας του Ιερατικού), γι' αυτό
+ * είναι επιλογή του χρήστη για τον ναό του. Κάθε μονή με πηγή. Νέες μονές μόνο με πηγή.
+ */
+export interface LocalSaint {
+  id: string;
+  /** Όπως φαίνεται στην επιλογή. */
+  name: string;
+  /** Όπως λέγεται στην απόλυση. */
+  genitive: string;
+}
+
+export interface LocalMonastery {
+  id: string;
+  name: string;
+  place: string;
+  lat: number;
+  lon: number;
+  saints: LocalSaint[];
+  sources: string[];
+}
+
+export const LOCAL_MONASTERIES: LocalMonastery[] = [
+  {
+    id: 'agia-anastasia-vasilika',
+    name: 'Μονή Αγίας Αναστασίας Φαρμακολυτρίας',
+    place: 'Βασιλικά',
+    // (Θέση: OpenStreetMap, node 300829481.)
+    lat: 40.49082,
+    lon: 23.20332,
+    saints: [
+      {
+        id: 'anastasia-farmakolytria',
+        name: 'Αγία Αναστασία η Φαρμακολύτρια',
+        genitive: 'της αγίας Μεγαλομάρτυρος Αναστασίας της Φαρμακολυτρίας',
+      },
+    ],
+    sources: ['https://www.allovergreece.com/Best-Sight/5/186/el'],
+  },
+  {
+    id: 'souroti-ioannis-theologos',
+    name: 'Μονή Αγίου Ιωάννου Θεολόγου',
+    place: 'Σουρωτή',
+    // (Θέση: OpenStreetMap / Nominatim, amenity=monastery.)
+    lat: 40.47456,
+    lon: 23.07141,
+    saints: [
+      { id: 'arsenios-kappadokis', name: 'Άγιος Αρσένιος ο Καππαδόκης (λείψανα)', genitive: 'του οσίου πατρός ημών Αρσενίου του Καππαδόκου' },
+      { id: 'paisios-agioreitis', name: 'Άγιος Παΐσιος ο Αγιορείτης (τάφος)', genitive: 'του οσίου πατρός ημών Παϊσίου του Αγιορείτου' },
+      {
+        id: 'ioannis-theologos',
+        name: 'Άγιος Ιωάννης ο Θεολόγος (αφιέρωση)',
+        genitive: 'του αγίου ενδόξου Αποστόλου και Ευαγγελιστού Ιωάννου του Θεολόγου',
+      },
+    ],
+    sources: [
+      'https://www.wikipedia.org/wiki/Monastery_of_Saint_John_the_Theologian_(Souroti)',
+      'https://www.saint.gr/12973/downloadpdf.aspx',
+    ],
+  },
+];
+
+/** Πόσο κοντά στον ναό μετρά μια μονή ως «της περιοχής» (μέτρα). */
+export const LOCAL_RADIUS_M = 15_000;
+
+function meters(aLat: number, aLon: number, bLat: number, bLon: number): number {
+  const rad = (x: number) => (x * Math.PI) / 180;
+  const h = Math.sin(rad(bLat - aLat) / 2) ** 2 + Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(rad(bLon - aLon) / 2) ** 2;
+  return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
+}
+
+/** Οι μονές κοντά στον ναό (με απόσταση), οι κοντινότερες πρώτα. Χωρίς θέση ναού: καμία. */
+export function monasteriesNear(church: Church | null): (LocalMonastery & { distance: number })[] {
+  if (church?.lat === undefined || church.lon === undefined) return [];
+  return LOCAL_MONASTERIES.map((m) => ({ ...m, distance: meters(church.lat!, church.lon!, m.lat, m.lon) }))
+    .filter((m) => m.distance <= LOCAL_RADIUS_M)
+    .sort((a, b) => a.distance - b.distance);
+}
+
+/** Οι γενικές των Αγίων που επέλεξε ο χρήστης για τον ναό του (μόνο από τις κοντινές μονές), με τη σειρά της λίστας. */
+export function localSaintGenitives(church: Church | null): string[] {
+  const chosen = new Set(church?.saints ?? []);
+  if (!chosen.size) return [];
+  return monasteriesNear(church).flatMap((m) => m.saints.filter((s) => chosen.has(s.id)).map((s) => s.genitive));
+}

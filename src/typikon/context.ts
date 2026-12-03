@@ -1,4 +1,5 @@
 import type { Church, Feast, Ref } from '../data/types';
+import { localSaintGenitives } from '../data/localSaints';
 import { menaionTexts } from '../data/imported';
 import {
   dayFeasts,
@@ -44,6 +45,8 @@ export interface DayContext {
   lection: string;
   church: Church | null;
   churchFeast: Feast | null;
+  /** Άγιοι κοντινών μονών που μνημονεύονται στην απόλυση (επιλογή του χρήστη για τον ναό του), στη γενική. */
+  localSaints: string[];
   /** Δεσποτική εορτή (παραλείπονται τα αναστάσιμα). */
   despotic: boolean;
   /** Εορτή με Μεγάλη Δοξολογία / μεγάλο Εσπερινό. */
@@ -95,6 +98,7 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
     lection: lectionLabel(d),
     church,
     churchFeast,
+    localSaints: localSaintGenitives(church),
     despotic,
     festal,
     commemorations,
