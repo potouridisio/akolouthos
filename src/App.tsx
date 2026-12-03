@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Button as UIButton } from '@/components/ui/button';
 import type { Block, ServiceId } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
@@ -669,6 +670,26 @@ export default function App() {
               <IconBook className={`size-4 flex-none ${NOTE}`} />
               <span className={`hidden min-w-0 truncate sm:inline ${NOTE} text-sm leading-6`}>{barBook}</span>
             </TapTip>
+            {/* PDF της ακολουθίας που φαίνεται: διακριτικό εικονίδιο δίπλα στο βιβλίο (όχι στα πλωτά, που είναι για την
+                ανάγνωση). Στην προετοιμασία γυρίζει. */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <UIButton
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => void downloadPdf()}
+                  disabled={pdfBusy}
+                  aria-label="Λήψη σε PDF"
+                  className={`-mr-1 flex-none disabled:opacity-100 ${NOTE}`}
+                >
+                  {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
+                </UIButton>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="px-3 py-2 text-left">
+                Λήψη σε PDF
+              </TooltipContent>
+            </Tooltip>
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
@@ -685,13 +706,6 @@ export default function App() {
               {formatLong(ctx.date)}
               {ctx.commemorations.length > 0 && ` · ${ctx.commemorations.join(' · ')}`}
             </p>
-          </div>
-          {/* PDF της ακολουθίας: πριν από το κείμενο (κατεβαίνει πριν, για εκτύπωση ή χωρίς σύνδεση), όχι στα πλωτά. */}
-          <div className="flex justify-center print:hidden">
-            <Button onClick={() => void downloadPdf()} disabled={pdfBusy} className="disabled:opacity-100">
-              {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
-              Λήψη σε PDF
-            </Button>
           </div>
           {service.notes.map((n) => (
             <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">
