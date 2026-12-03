@@ -1,17 +1,15 @@
 import { useState } from 'react';
 import { Tabs } from 'radix-ui';
 import { el } from 'date-fns/locale';
-import type { ComponentProps } from 'react';
-import { Calendar, CalendarDayButton } from '@/components/ui/calendar';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button as UIButton } from '@/components/ui/button';
 import { Modal } from './modal';
-import { Button, Card, Check, Choice, COARSE, FieldLabel, FOCUS, Hint, IconCalendar, IconClose, useTapTip } from './kit';
+import { Button, Card, Check, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconClose } from './kit';
 import { ChurchSelect, SaintsSelect } from './church-picker';
 import { monasteriesNear } from '../data/local-saints';
-import { formatLong } from '../calendar';
+import { formatLong, startOfDay } from '../calendar';
 import type { EpiskoposTitle, Ethnos, Settings as S, Theme } from '../hooks/use-settings';
 import { episkoposText, stratosText } from '../hooks/use-settings';
 
@@ -40,29 +38,6 @@ interface Props {
   onToday: () => void;
   onClose: () => void;
   /** Ανοίγει την επιλογή ναού. */
-}
-
-/**
- * Η σημερινή ημέρα στο ημερολόγιο: ανενεργή (ισχύει χωρίς επιλογή), με tooltip που το εξηγεί. (Το κουμπί είναι ανενεργό,
- * οπότε το tooltip πιάνεται από το περίβλημά του. Στην αφή ανοίγει με πάτημα, όπως οι ημέρες της Νηστείας.)
- */
-function TodayDayButton(props: ComponentProps<typeof CalendarDayButton>) {
-  const { open, setOpen, toggle } = useTapTip();
-  const [hover, setHover] = useState(false);
-  if (!props.modifiers.disabled) return <CalendarDayButton {...props} />;
-  return (
-    <Tooltip open={hover || open} onOpenChange={setHover}>
-      <TooltipTrigger asChild>
-        <span className="block w-full" tabIndex={0} onClick={() => COARSE && toggle()} onBlur={() => setOpen(false)}>
-          {/* (Πλήρης αντίθεση αντί για το μισοσβησμένο «ανενεργό»: φαίνεται καθαρά, απλώς δεν επιλέγεται.) */}
-          <CalendarDayButton {...props} className={`${props.className ?? ''} text-foreground disabled:opacity-100`} />
-        </span>
-      </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={8} collisionPadding={16}>
-        Η σημερινή ημέρα ισχύει από προεπιλογή.
-      </TooltipContent>
-    </Tooltip>
-  );
 }
 
 export function Settings({ open = true, settings, update, day, pinned, today, onPickDate, onToday, onClose }: Props) {
@@ -100,7 +75,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
                   {pinned ? (
                     <span className="min-w-0 truncate">{formatLong(day)}</span>
                   ) : (
-                    <span className="min-w-0 truncate text-muted-foreground">Επιλογή ημέρας</span>
+                    <span className="min-w-0 truncate text-muted-foreground">Σήμερα</span>
                   )}
                 </Button>
               </PopoverTrigger>
@@ -122,15 +97,15 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
             <Calendar
               mode="single"
               locale={el}
-              selected={pinned ? day : undefined}
-              defaultMonth={day}
-              // Η σημερινή δεν επιλέγεται: ισχύει όταν δεν έχει επιλεγεί ημέρα (το Χ καθαρίζει την επιλογή).
-              disabled={today}
-              // (Χωρίς το μισοσβησμένο «ανενεργό» του shadcn: η σημερινή φαίνεται καθαρά, απλώς δεν επιλέγεται.)
-              classNames={{ disabled: 'text-foreground' }}
-              components={{ DayButton: TodayDayButton }}
+              // Χωρίς επιλογή, επιλεγμένη είναι η σημερινή (αυτήν ακολουθεί η εφαρμογή). Η σημερινή επιστρέφει στη σημερινή,
+              // όπως το Χ. (Πάτημα στην ήδη επιλεγμένη ημέρα: καμία αλλαγή.)
+              selected={pinned ? day : today}
+              defaultMonth={pinned ? day : today}
               onSelect={(date) => {
-                if (date) onPickDate(date);
+                if (date) {
+                  if (startOfDay(date).getTime() === startOfDay(today).getTime()) onToday();
+                  else onPickDate(date);
+                }
                 setPickDate(false);
               }}
             />
@@ -139,7 +114,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         <Hint>
           {pinned
             ? 'Δείχνει την επιλεγμένη ημέρα. Αν την καθαρίσεις, ακολουθεί τη σημερινή.'
-            : 'Χωρίς επιλογή ακολουθεί τη σημερινή ημέρα και ώρα.'}
+            : 'Ακολουθεί τη σημερινή ημέρα και ώρα.'}
         </Hint>
         </>
         )}

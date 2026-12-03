@@ -38,6 +38,7 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
   const [around, setAround] = useState<Church[] | null>(null);
   const [locating, setLocating] = useState(false);
   const [widening, setWidening] = useState(false);
+  const [widened, setWidened] = useState(false);
   const [nearError, setNearError] = useState<string | null>(null);
   const origin = useRef<{ lat: number; lon: number } | undefined>(undefined);
   const geo = useGeolocation();
@@ -48,28 +49,35 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
     try {
       const pos = await geo.request();
       origin.current = { lat: pos.lat, lon: pos.lon };
-      // Πρώτα οι πολύ κοντινοί (γρήγορα, συνήθως ήδη αποθηκευμένοι), και μετά, στο παρασκήνιο, όλη η ακτίνα (αργεί).
+      // Οι κοντινοί (γρήγορα, συνήθως ήδη αποθηκευμένοι). Η μεγάλη ακτίνα μόνο με το κουμπί (αργεί).
       try {
         setAround(await fetchNearestChurches(pos.lat, pos.lon));
       } catch {
         if (ask) setNearError("Δε βρέθηκαν κοντινοί ναοί αυτή τη στιγμή.");
       }
-      // (Όσο έρχεται η μεγάλη ακτίνα: γραμμή φόρτωσης στο τέλος της λίστας, και η λίστα κρατά το τελικό της ύψος, ώστε να
-      // μη «πηδά» το πλαίσιο όταν προστίθενται οι υπόλοιποι.)
-      setWidening(true);
-      void fetchNearbyChurches(pos.lat, pos.lon, AROUND_M)
-        .then((wide) =>
-          setAround((prev) => {
-            const ids = new Set(wide.map((c) => c.id));
-            return [...wide, ...(prev ?? []).filter((c) => !ids.has(c.id))].sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
-          }),
-        )
-        .catch(() => undefined)
-        .finally(() => setWidening(false));
     } catch (e) {
       if (ask) setNearError((e as Error).message);
     } finally {
       setLocating(false);
+    }
+  }
+
+  /** «Αναζήτηση σε μεγαλύτερη απόσταση»: οι ναοί σε όλη την ακτίνα, μαζί με όσους ήδη φαίνονται. */
+  async function widen() {
+    const pos = origin.current;
+    if (!pos) return;
+    setWidening(true);
+    try {
+      const wide = await fetchNearbyChurches(pos.lat, pos.lon, AROUND_M);
+      setAround((prev) => {
+        const ids = new Set(wide.map((c) => c.id));
+        return [...wide, ...(prev ?? []).filter((c) => !ids.has(c.id))].sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
+      });
+      setWidened(true);
+    } catch {
+      setNearError("Η αναζήτηση σε μεγαλύτερη απόσταση δεν είναι διαθέσιμη αυτή τη στιγμή.");
+    } finally {
+      setWidening(false);
     }
   }
 
@@ -109,7 +117,8 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
     };
   }, [q]);
   // (Όσοι είναι ήδη στα «Κοντά σας» δεν ξαναφαίνονται.)
-  const far = (results ?? []).filter((c) => !around || c.distance === undefined || c.distance > AROUND_M);
+  const nearIds = new Set(near.map((c) => c.id));
+  const far = (results ?? []).filter((c) => !nearIds.has(c.id));
 
   // Όνομα και απόσταση. Από κάτω πού είναι (συνοικία, πόλη) και η εορτή του: ξεχωρίζουν οι πολλοί ναοί με το ίδιο όνομα.
   const item = (c: Church) => {
@@ -140,16 +149,16 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
     // (Χωρίς φίλτρο του cmdk: τα αποτελέσματα έρχονται ήδη φιλτραρισμένα.)
     <Command shouldFilter={false} className={cn("bg-transparent", className)}>
       <CommandInput value={query} onValueChange={setQuery} aria-label="Αναζήτηση ναού" placeholder="Όνομα ναού ή περιοχή" className="focus-visible:shadow-none" />
-      <CommandList className={cn("max-h-80", widening && "min-h-80")}>
+      <CommandList className="max-h-80">
         {!q ? (
           // Χωρίς κείμενο: οι κοντινότεροι, ή η αναζήτησή τους.
           <CommandGroup heading="Κοντινοί ναοί">
             {around?.slice(0, 30).map(item)}
-            {around && widening && (
-              <div className={`flex items-center justify-center gap-2 px-3 py-4 ${NOTE}`}>
-                <IconSpinner className="animate-spin" />
-                Αναζήτηση σε μεγαλύτερη απόσταση…
-              </div>
+            {around && !widened && (
+              <CommandItem value="__wider" onSelect={() => void widen()} disabled={widening} className="px-3 py-2">
+                {widening ? <IconSpinner className="animate-spin" /> : <IconPin />}
+                {widening ? "Αναζήτηση…" : "Αναζήτηση σε μεγαλύτερη απόσταση"}
+              </CommandItem>
             )}
             {!around && locateItem}
             {(nearError || (around && around.length === 0)) && status(nearError ?? "Δε βρέθηκαν ναοί κοντά σας.")}
