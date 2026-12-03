@@ -96,6 +96,32 @@ export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
     else container.scrollLeft = left;
   }, [activeId]);
 
+  // Σύρσιμο με το ποντίκι (στην αφή κυλά ήδη μόνη της): πάτημα και κίνηση αριστερά-δεξιά. Αν σύρθηκε, το chip κάτω από
+  // τον δείκτη δεν «πατιέται». Αν απλώς πατήθηκε, μεταβαίνει στην ενότητα όπως πάντα.
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !bar.current) return;
+    drag.current = { x: e.clientX, left: bar.current.scrollLeft, moved: false };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || !bar.current) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved && Math.abs(dx) < 5) return;
+    d.moved = true;
+    bar.current.scrollLeft = d.left - dx;
+  };
+  const onPointerUp = () => {
+    // (Το click έρχεται μετά το pointerup: το «σύρθηκε» μένει ώς τότε.)
+    window.setTimeout(() => (drag.current = null), 0);
+  };
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (drag.current?.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
   return (
     <ScrollArea
       orientation="horizontal"
@@ -106,7 +132,16 @@ export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
       // Σβήνει σταδιακά στις άκρες, αντί να κόβεται απότομα.
       style={{ maskImage: edgeFade(edges.left, edges.right), WebkitMaskImage: edgeFade(edges.left, edges.right) }}
     >
-      <div className="flex gap-2 px-4 py-1">
+      <div
+        className="flex gap-2 px-4 py-1 select-none"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerLeave={onPointerUp}
+        onClickCapture={onClickCapture}
+        // (Χωρίς το εγγενές «σύρσιμο» συνδέσμων/εικόνων του browser.)
+        onDragStart={(e) => e.preventDefault()}
+      >
         {sections.map((s) => (
           <Chip key={s.id} gold={s.hasVariable} active={s.id === activeId} onClick={() => onJump(s.id)}>
             {s.title}
