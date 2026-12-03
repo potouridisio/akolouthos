@@ -230,13 +230,14 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [service.id, ctx.date.getTime()]);
 
-  // Πλωτά κουμπιά (κάτω): εμφανίζονται μόλις η μπάρα κολλήσει πάνω και κρύβονται όταν φαίνεται το υποσέλιδο (που έχει
+  // Πλωτά κουμπιά (κάτω): εμφανίζονται μαζί με τη μικρή (sticky) μπάρα και κρύβονται όταν φαίνεται το υποσέλιδο (που έχει
   // τις ίδιες ενέργειες), με μετάβαση.
   const floating = useRef<HTMLDivElement>(null);
   const [floatOn, setFloatOn] = useState(false);
   const showFloatingSettings = floatOn;
   // Η μπάρα: μεγάλη στη θέση της (όχι sticky). Μόλις φύγει από την οθόνη, εμφανίζεται από πάνω μικρή και sticky.
   const [compact, setCompact] = useState(false);
+  const compactNow = useRef(false);
   // Το βιβλίο στη μπάρα: μόνο το όνομά του («Οκτώηχος», «Ωρολόγιο»). Η πλήρης παραπομπή είναι στο πλαίσιο του μεταβλητού.
   const barBook = (nav.book || service.fixedBook).split(' · ')[0] ?? service.fixedBook;
 
@@ -335,11 +336,13 @@ export default function App() {
         const stuck = top >= largeEnd - 1;
         // Η μικρή (sticky) εμφανίζεται λίγο αργότερα (160px μετά), και κρύβεται μόνο όταν ξαναφανεί η μεγάλη: χωρίς
         // αναβόσβημα γύρω από το όριο.
-        setCompact((c) => (c ? stuck : top >= largeEnd + 160));
-        // Πλωτά κουμπιά: όσο η μπάρα είναι κολλημένη και δε φαίνεται το υποσέλιδο (που έχει τις ίδιες ενέργειες).
+        const on = compactNow.current ? stuck : top >= largeEnd + 160;
+        compactNow.current = on;
+        setCompact(on);
+        // Πλωτά κουμπιά: μαζί με τη μικρή μπάρα, εκτός όταν φαίνεται το υποσέλιδο (που έχει τις ίδιες ενέργειες).
         const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
         const footerVisible = !!footer && !!sc && footer.getBoundingClientRect().top < sc.getBoundingClientRect().bottom;
-        setFloatOn(stuck && !footerVisible);
+        setFloatOn(on && !footerVisible);
       });
     };
     measure();
