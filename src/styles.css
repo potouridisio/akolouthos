@@ -19,6 +19,14 @@
   src: local('Helvetica Neue'), local('Helvetica'), local('Arial'), local('Roboto'), local('Segoe UI');
   unicode-range: U+0374, U+0384, U+02B9, U+1FBD, U+2019;
 }
+/* Και στα πλάγια (τυπικά): η πλάγια μορφή της ίδιας γραμματοσειράς. Χωρίς αυτήν ο browser γέρνει την όρθια και η κεραία
+   μετακινείται («Α ΄6» αντί για «Α΄ 6»). */
+@font-face {
+  font-family: 'Keraia';
+  font-style: italic;
+  src: local('Helvetica Neue Italic'), local('HelveticaNeue-Italic'), local('Helvetica Oblique'), local('Arial Italic'), local('Arial-ItalicMT'), local('Roboto Italic'), local('Roboto-Italic'), local('Segoe UI Italic'), local('SegoeUI-Italic');
+  unicode-range: U+0374, U+0384, U+02B9, U+1FBD, U+2019;
+}
 
 /*
  * Ακόλουθος: λιτή παλέτα, ένα χρώμα και ουδέτερα.
