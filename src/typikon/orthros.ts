@@ -47,11 +47,11 @@ import {
 import { CHRISTOS_ANESTI } from '../data/movable';
 import { ODES, type OdeNumber } from '../data/katavasiai';
 import { EOTHINA, OCTOECHOS } from '../data/octoechos';
-import { eothinonLetter, eothinonName, greekNumeral, RANK_ORDER, rankValue, toneName, WEEKDAYS } from '../calendar';
+import { asTone, eothinonLetter, eothinonName, greekNumeral, RANK_ORDER, rankValue, toneName, WEEKDAYS } from '../calendar';
 import { lectionRef, orthrosGospel } from './lectionary';
 import { LECTIONARY } from '../data/imported';
 import { feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
-import { apolOf, apolytikiaBlocks, dismissalBlocks, kontakionBlock } from './hymns';
+import { apolOf, apolytikiaBlocks, apolytikiaPicks, dismissalBlocks, kontakionBlock } from './hymns';
 import { expandStichera, interleave, rubricVerses } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechosTexts';
 import { ainoiTexts, apostichaTexts, feastTexts, joined, menaionDay, odeHymns, seasonDay, texts, withRepeats } from './sources';
@@ -244,10 +244,13 @@ export function buildOrthros(ctx: DayContext): Service {
 
   // 4. Θεός Κύριος
   const tk: Block[] = [];
+  // Το κείμενο (εφύμνιο και στίχοι) είναι του Ωρολογίου. Ψάλλεται στον ήχο του πρώτου απολυτικίου που ακολουθεί
+  // (την Κυριακή του αναστάσιμου, δηλαδή στον ήχο της εβδομάδας).
   const tone = ctx.tone;
+  const firstApol = apolytikiaPicks(ctx, 'orthros')[0]?.hymn.tone;
   tk.push(
-    v('Θεός Κύριος', tone ? ref('Οκτώηχος', toneName(tone), 'Θεός Κύριος') : ref('Ωρολόγιο', 'Θεός Κύριος'), THEOS_KYRIOS.refrain, {
-      tone: tone ? toneName(tone) : undefined,
+    v('Θεός Κύριος', ref('Ωρολόγιο', 'Θεός Κύριος'), THEOS_KYRIOS.refrain, {
+      tone: firstApol ? toneName(asTone(firstApol)) : undefined,
     }),
   );
   THEOS_KYRIOS.verses.forEach((s) => tk.push(t(s, 'St'), t(THEOS_KYRIOS.refrain, 'X')));
