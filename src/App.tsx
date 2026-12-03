@@ -19,7 +19,7 @@ import { FastCalendar } from './components/FastCalendar';
 import { Footer } from './components/Footer';
 import { Settings } from './components/Settings';
 import { ChurchPicker } from './components/ChurchPicker';
-import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, IconTop, NOTE, TapTip } from './components/kit';
+import { Button, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, NOTE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
 import { buildIndex, locate, type Match } from './lib/locate';
@@ -535,10 +535,10 @@ export default function App() {
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
             <Separator />
           </div>
-          {/* Μία γραμμή, κεντραρισμένα κάθετα (όλα σε ύψος 24px): ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
+          {/* Μία γραμμή (ύψος 24px): ακολουθία (έντονα, 18px) και μνήμη (14px) στην ίδια γραμμή βάσης, και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
           <div className="mb-2 flex h-6 items-center gap-4">
-            <div className="flex min-w-0 flex-1 items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-baseline gap-2">
               <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
               {/* Η μνήμη και το βιβλίο κόβονται με «…». Ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
               <TapTip
@@ -556,7 +556,7 @@ export default function App() {
                     : undefined
                 }
               >
-                <span className={`min-w-0 truncate ${NOTE} text-base leading-6`}>{ctx.commemorations.join(' · ')}</span>
+                <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{ctx.commemorations.join(' · ')}</span>
               </TapTip>
               {/* PDF της ακολουθίας: δίπλα στον τίτλο και τη μνήμη της (όχι δίπλα στο βιβλίο, που θα έμοιαζε να κατεβάζει το
                   βιβλίο, ούτε στα πλωτά, που είναι για την ανάγνωση). Στην προετοιμασία γυρίζει. */}
@@ -569,7 +569,7 @@ export default function App() {
                     onClick={() => void downloadPdf()}
                     disabled={pdfBusy}
                     aria-label="Λήψη σε PDF"
-                    className={`flex-none disabled:opacity-100 ${NOTE}`}
+                    className={`flex-none self-center disabled:opacity-100 ${NOTE}`}
                   >
                     {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
                   </UIButton>
@@ -605,10 +605,10 @@ export default function App() {
               <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
                 <Separator />
               </div>
-              {/* Μία γραμμή, κεντραρισμένα κάθετα (όλα σε ύψος 24px): ακολουθία (έντονα, 18px), μνήμη (16px), και δεξιά το βιβλίο (το πολύ 40%).
+              {/* Μία γραμμή (ύψος 24px): ακολουθία (έντονα, 18px) και μνήμη (14px) στην ίδια γραμμή βάσης, και δεξιά το βιβλίο (το πολύ 40%).
                   Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
               <div className="mb-2 flex h-6 items-center gap-4">
-                <div className="flex min-w-0 flex-1 items-center gap-2">
+                <div className="flex min-w-0 flex-1 items-baseline gap-2">
                   <span className={`flex-none ${HEADING} leading-6`}>{service.title}</span>
                   {/* Η μνήμη και το βιβλίο κόβονται με «…». Ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
                   <TapTip
@@ -626,7 +626,7 @@ export default function App() {
                         : undefined
                     }
                   >
-                    <span className={`min-w-0 truncate ${NOTE} text-base leading-6`}>{ctx.commemorations.join(' · ')}</span>
+                    <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{ctx.commemorations.join(' · ')}</span>
                   </TapTip>
                   {/* PDF της ακολουθίας: δίπλα στον τίτλο και τη μνήμη της (όχι δίπλα στο βιβλίο, που θα έμοιαζε να κατεβάζει το
                       βιβλίο, ούτε στα πλωτά, που είναι για την ανάγνωση). Στην προετοιμασία γυρίζει. */}
@@ -639,7 +639,7 @@ export default function App() {
                         onClick={() => void downloadPdf()}
                         disabled={pdfBusy}
                         aria-label="Λήψη σε PDF"
-                        className={`flex-none disabled:opacity-100 ${NOTE}`}
+                        className={`flex-none self-center disabled:opacity-100 ${NOTE}`}
                       >
                         {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
                       </UIButton>
@@ -695,8 +695,8 @@ export default function App() {
           aria-hidden={!showFloatingSettings}
           className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
-          {/* «Πού είμαστε;» τέρμα αριστερά. Δεξιά Ρυθμίσεις και επιστροφή στην αρχή: μόνο ό,τι χρειάζεται κανείς ενώ διαβάζει
-              (το PDF είναι στη μπάρα, δίπλα στον τίτλο, και στο υποσέλιδο). */}
+          {/* «Πού είμαστε;» αριστερά, Ρυθμίσεις δεξιά: μόνο ό,τι χρειάζεται κανείς ενώ διαβάζει. (Το PDF είναι στη μπάρα και
+              στο υποσέλιδο. Στην αρχή της ακολουθίας πηγαίνει το πρώτο chip της μπάρας.) */}
           <div className="mx-auto flex max-w-3xl items-end justify-between gap-2 px-4 pb-4">
             <div className="flex">
               {/* «Πού είμαστε;» (beta): primary κουμπί. Όσο ακούει, το εικονίδιο πάλλεται και ξαναπάτημα σταματά. */}
@@ -736,15 +736,6 @@ export default function App() {
                 className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
               >
                 <IconSettings />
-              </IconButton>
-              {/* Τέρμα δεξιά, στη γωνία, όπως συνηθίζεται για την επιστροφή στην αρχή. */}
-              <IconButton
-                onClick={() => scrollPageTo(0, true)}
-                aria-label="Επιστροφή στην αρχή"
-                tabIndex={showFloatingSettings ? 0 : -1}
-                className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-              >
-                <IconTop />
               </IconButton>
             </div>
           </div>
