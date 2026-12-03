@@ -1,8 +1,10 @@
 /**
  * Η δική μας βάση κειμένων, εισαγμένη μία φορά από ψηφιακή πηγή (βλ. scripts/import/).
- * Η εφαρμογή ΔΕΝ κάνει ποτέ fetch για κείμενα: όλα είναι μέσα στο bundle και στο offline precache.
+ * Τα μεγάλα βιβλία είναι σε κομμάτια της εφαρμογής (όχι από κάποιον server): φορτώνονται όταν χρειαστούν και ο service
+ * worker τα αποθηκεύει όλα για χρήση χωρίς σύνδεση (βλ. «Φόρτωση σε κομμάτια» και scripts/data-chunks.mjs).
  */
-import octoechosJson from './octoechos.json';
+import octoechosBase from 'virtual:octoechos/base';
+import lectionaryBase from 'virtual:lectionary/base';
 
 export interface ImportedHymn {
   text: string;
@@ -66,7 +68,21 @@ interface ImportedOctoechos {
   eothina: ImportedEothinon[];
 }
 
-export const IMPORTED_OCTOECHOS = octoechosJson as unknown as ImportedOctoechos;
+/** Η Οκτώηχος: οι ήχοι σε χωριστά κομμάτια («octoechos-N»), η πηγή και τα εωθινά στο κύριο bundle. */
+export const IMPORTED_OCTOECHOS: ImportedOctoechos = {
+  ...(octoechosBase as unknown as Omit<ImportedOctoechos, 'tones'>),
+  tones: lazyDict(
+    (tone) => `octoechos-${tone}`,
+    (data) => data as ImportedOctoechos['tones'][string],
+    ['1', '2', '3', '4', '5', '6', '7', '8'].map((t) => `octoechos-${t}`),
+    (name) => [name.slice('octoechos-'.length)],
+  ),
+};
+
+/** Το κομμάτι ενός ήχου της Οκτωήχου (για προφόρτωση). */
+export function octoechosChunk(tone: number): string {
+  return `octoechos-${tone}`;
+}
 
 /** Κυριακή του ήχου (1–8). */
 export function octoechosSunday(tone: number): OctoechosSunday | null {
@@ -157,6 +173,36 @@ interface DayBook {
 type Days = Record<string, DayTexts>;
 type Loader = () => Promise<{ default: unknown }>;
 
+/**
+ * Λεξικό που διαβάζεται σύγχρονα αλλά τα δεδομένα του είναι σε κομμάτια: κάθε κλειδί ανήκει σε ένα κομμάτι
+ * (chunkFor). Αν δεν έχει φορτωθεί, ζητείται και η τιμή είναι undefined (μόλις έρθει, η εφαρμογή ξαναχτίζει).
+ * (Proxy: ο υπόλοιπος κώδικας το διαβάζει σαν απλό αντικείμενο, LECTIONARY.gospel['F:12-03'] κ.λπ.)
+ */
+function lazyDict<T>(
+  chunkFor: (key: string) => string,
+  select: (data: unknown, key: string) => T | undefined,
+  names: string[],
+  keysOf: (name: string, data: unknown) => string[],
+): Record<string, T> {
+  const value = (key: string) => {
+    // (Μόνο κλειδιά με υπαρκτό κομμάτι: όχι π.χ. «toJSON» που ζητά το JSON.stringify.)
+    const name = chunkFor(key);
+    if (!(name in LOADERS)) return undefined;
+    const data = chunk<unknown>(name);
+    return data === undefined ? undefined : select(data, key);
+  };
+  const loadedKeys = () => names.flatMap((n) => (chunks.has(n) ? keysOf(n, chunks.get(n)) : []));
+  return new Proxy({} as Record<string, T>, {
+    get: (_t, key) => (typeof key === 'string' ? value(key) : undefined),
+    has: (_t, key) => typeof key === 'string' && value(key) !== undefined,
+    ownKeys: () => loadedKeys(),
+    getOwnPropertyDescriptor: (_t, key) => {
+      const v = typeof key === 'string' ? value(key) : undefined;
+      return v === undefined ? undefined : { value: v, enumerable: true, configurable: true, writable: false };
+    },
+  });
+}
+
 /** Τα κομμάτια: «menaion-MM», «triodion», «pentecostarion». (Ρητά imports, για να τα βρίσκει το Vite.) */
 const LOADERS: Record<string, Loader> = {
   'menaion-01': () => import('virtual:menaion/01'),
@@ -173,9 +219,30 @@ const LOADERS: Record<string, Loader> = {
   'menaion-12': () => import('virtual:menaion/12'),
   triodion: () => import('./triodion.json'),
   pentecostarion: () => import('./pentecostarion.json'),
+  'octoechos-1': () => import('virtual:octoechos/1'),
+  'octoechos-2': () => import('virtual:octoechos/2'),
+  'octoechos-3': () => import('virtual:octoechos/3'),
+  'octoechos-4': () => import('virtual:octoechos/4'),
+  'octoechos-5': () => import('virtual:octoechos/5'),
+  'octoechos-6': () => import('virtual:octoechos/6'),
+  'octoechos-7': () => import('virtual:octoechos/7'),
+  'octoechos-8': () => import('virtual:octoechos/8'),
+  'lectionary-cycle': () => import('virtual:lectionary/cycle'),
+  'lectionary-01': () => import('virtual:lectionary/01'),
+  'lectionary-02': () => import('virtual:lectionary/02'),
+  'lectionary-03': () => import('virtual:lectionary/03'),
+  'lectionary-04': () => import('virtual:lectionary/04'),
+  'lectionary-05': () => import('virtual:lectionary/05'),
+  'lectionary-06': () => import('virtual:lectionary/06'),
+  'lectionary-07': () => import('virtual:lectionary/07'),
+  'lectionary-08': () => import('virtual:lectionary/08'),
+  'lectionary-09': () => import('virtual:lectionary/09'),
+  'lectionary-10': () => import('virtual:lectionary/10'),
+  'lectionary-11': () => import('virtual:lectionary/11'),
+  'lectionary-12': () => import('virtual:lectionary/12'),
 };
 
-const chunks = new Map<string, Days>();
+const chunks = new Map<string, unknown>();
 const pending = new Map<string, Promise<void>>();
 const listeners = new Set<() => void>();
 let version = 0;
@@ -186,9 +253,8 @@ function loadChunk(name: string): Promise<void> {
   if (!p) {
     p = LOADERS[name]!()
       .then((m) => {
-        const data = m.default as Days | DayBook;
-        // (Τριώδιο/Πεντηκοστάριο: ολόκληρο το βιβλίο, με τις ημέρες στο «days».)
-        chunks.set(name, 'days' in data && typeof data.days === 'object' ? (data as DayBook).days : (data as Days));
+        // (Τριώδιο/Πεντηκοστάριο: ολόκληρο το βιβλίο, κρατιούνται οι ημέρες του.)
+        chunks.set(name, name === 'triodion' || name === 'pentecostarion' ? (m.default as DayBook).days : m.default);
         version++;
         listeners.forEach((l) => l());
       })
@@ -201,10 +267,10 @@ function loadChunk(name: string): Promise<void> {
   return p;
 }
 
-/** Οι ημέρες ενός κομματιού, αν έχει φορτωθεί. Αλλιώς ζητείται (και επιστρέφει undefined). */
-function chunk(name: string): Days | undefined {
-  const d = chunks.get(name);
-  if (!d) void loadChunk(name);
+/** Τα δεδομένα ενός κομματιού, αν έχει φορτωθεί. Αλλιώς ζητείται (και επιστρέφει undefined). */
+function chunk<T = Days>(name: string): T | undefined {
+  const d = chunks.get(name) as T | undefined;
+  if (d === undefined) void loadChunk(name);
   return d;
 }
 
@@ -236,11 +302,13 @@ export function menaionChunk(key: string | Date): string {
 }
 
 /**
- * Τα κομμάτια που χρειάζεται μια ημέρα: ο μήνας της και οι γειτονικοί (Εσπερινός της επομένης, προεόρτια και μεθέορτα),
- * και από Ιανουάριο ως Ιούλιο το Τριώδιο και το Πεντηκοστάριο.
+ * Τα κομμάτια που χρειάζεται μια ημέρα: Μηναίο και αναγνώσματα του Μηνολογίου για τον μήνα της και τους γειτονικούς
+ * (Εσπερινός της επομένης, προεόρτια και μεθέορτα), ο κύκλος των αναγνωσμάτων, και από Ιανουάριο ως Ιούλιο το Τριώδιο
+ * και το Πεντηκοστάριο. (Οι ήχοι της Οκτωήχου: octoechosChunk, κατά τον ήχο της εβδομάδας.)
  */
 export function dataFor(date: Date): string[] {
-  const out = [-1, 0, 1].map((d) => menaionChunk(new Date(date.getFullYear(), date.getMonth() + d, 1)));
+  const months = [-1, 0, 1].map((d) => String(new Date(date.getFullYear(), date.getMonth() + d, 1).getMonth() + 1).padStart(2, '0'));
+  const out = [...months.map((m) => `menaion-${m}`), 'lectionary-cycle', ...months.map((m) => `lectionary-${m}`)];
   if (date.getMonth() <= 6) out.push('triodion', 'pentecostarion');
   return out;
 }
@@ -316,7 +384,6 @@ export const IMPORTED_PARAKLESIS = paraklesisJson as unknown as {
 
 // ───────────── Ευαγγέλιο και Απόστολος (λειτουργικά βιβλία) ─────────────
 
-import lectionaryJson from './lectionary.json';
 
 export interface VerseBlock {
   tone: string;
@@ -343,7 +410,20 @@ export interface LectionEntry {
  * Κλειδιά: P:<απόσταση από Πάσχα>, T:<απόσταση>, M/L:<εβδομάδα>:<ημέρα> (Ευαγγέλιο),
  * A:<εβδομάδα>:<ημέρα> (Απόστολος), F:<ΜΜ-ΗΗ> (Μηνολόγιο), S:<ειδική Κυριακή>.
  */
-export const LECTIONARY = lectionaryJson as unknown as {
+type LectionChunk = { gospel: Record<string, LectionEntry[]>; apostle: Record<string, LectionEntry[]> };
+const LECTION_CHUNKS = ['cycle', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'].map((p) => `lectionary-${p}`);
+/** Το κομμάτι ενός κλειδιού: του Μηνολογίου («F:MM-DD») ανά μήνα, όλα τα άλλα στον κύκλο. */
+const lectionChunk = (key: string) => (key.startsWith('F:') ? `lectionary-${key.slice(2, 4)}` : 'lectionary-cycle');
+const lectionDict = (kind: 'gospel' | 'apostle') =>
+  lazyDict<LectionEntry[]>(lectionChunk, (data, key) => (data as LectionChunk)[kind][key], LECTION_CHUNKS, (_n, data) =>
+    Object.keys((data as LectionChunk)[kind]),
+  );
+
+export const LECTIONARY = {
+  ...(lectionaryBase as object),
+  gospel: lectionDict('gospel'),
+  apostle: lectionDict('apostle'),
+} as unknown as {
   gospel: Record<string, LectionEntry[]>;
   apostle: Record<string, LectionEntry[]>;
   /** Προκείμενο και αλληλουιάριο των Κυριακών ανά ήχο («Α΄», «ΠΛ. Δ΄», «ΒΑΡΥΣ»). */

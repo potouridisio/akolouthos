@@ -7,3 +7,11 @@ declare module 'virtual:feast-kai-nyn' {
   const texts: string[];
   export default texts;
 }
+declare module 'virtual:octoechos/*' {
+  const data: unknown;
+  export default data;
+}
+declare module 'virtual:lectionary/*' {
+  const data: unknown;
+  export default data;
+}

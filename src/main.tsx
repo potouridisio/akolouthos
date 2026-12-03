@@ -7,7 +7,8 @@ import '@fontsource-variable/inter/wght-italic.css';
 import '@fontsource-variable/manrope/wght.css';
 import './styles.css';
 import App from './app';
-import { dataFor, ensureData, menaionChunk } from './data/imported';
+import { dataFor, ensureData, menaionChunk, octoechosChunk } from './data/imported';
+import { addDays, toneOfWeek } from './calendar';
 import { feastById, feastHome, matchChurchFeast } from './typikon/church';
 
 /**
@@ -15,7 +16,13 @@ import { feastById, feastHome, matchChurchFeast } from './typikon/church';
  * ημέρα για το απολυτίκιο του Ναού). Τα υπόλοιπα φορτώνονται όταν χρειαστούν.
  */
 function initialData(): string[] {
-  const names = dataFor(new Date());
+  const now = new Date();
+  const names = dataFor(now);
+  // Οι ήχοι της Οκτωήχου για σήμερα και αύριο (ο Εσπερινός του Σαββάτου ανήκει ήδη στον ήχο της Κυριακής).
+  for (const d of [now, addDays(now, 1)]) {
+    const tone = toneOfWeek(d);
+    if (tone) names.push(octoechosChunk(tone));
+  }
   try {
     const church = JSON.parse(localStorage.getItem('analogion.settings.v1') ?? '{}')?.church;
     const feast = church ? (feastById(church.feastId) ?? matchChurchFeast(church.name ?? '')) : null;
