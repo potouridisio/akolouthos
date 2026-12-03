@@ -42,7 +42,7 @@ function Day({ date, today }: { date: Date; today: boolean }) {
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label={`${formatLong(date)}: ${fast.label}`}
+          aria-label={`${today ? 'Σήμερα, ' : ''}${formatLong(date)}: ${fast.label}`}
           onClick={() => COARSE && toggle()}
           onBlur={() => setPinned(false)}
           className={cn(
@@ -53,19 +53,17 @@ function Day({ date, today }: { date: Date; today: boolean }) {
           )}
         >
           {date.getDate()}
-          {/* Η σημερινή ημέρα: σήμα «Σήμερα» πάνω στην άκρη του τετραγώνου, λευκό με περίγραμμα, για να ξεχωρίζει σε κάθε χρώμα νηστείας. Όχι
-              δακτύλιος (θα έμοιαζε με επιλεγμένη ημέρα, ενώ οι ημέρες δεν επιλέγονται) ούτε γέμισμα (το φόντο είναι το
-              χρώμα της νηστείας). */}
-          {today && (
-            <span className="absolute -top-2 left-1/2 -translate-x-1/2 rounded-lg border bg-card px-1.5 text-xs leading-4 font-semibold text-ink shadow-sm">
-              Σήμερα
-            </span>
-          )}
+          {/* Η σημερινή ημέρα: κουκκίδα κάτω από τον αριθμό (όπως στα ημερολόγια του κινητού), στο χρώμα του αριθμού, ώστε
+              να φαίνεται σε κάθε χρώμα νηστείας. Όχι δακτύλιος ή γέμισμα (θα έμοιαζε με επιλεγμένη ημέρα). */}
+          {today && <span aria-hidden="true" className="absolute bottom-1.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current" />}
         </button>
       </TooltipTrigger>
       {/* Η ημερομηνία, η περίοδος και (με το χρώμα του υπομνήματος) τι ισχύει, σε γραμμές. */}
       <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="flex max-w-64 flex-col gap-1 px-3 py-2 text-left">
-        <span className="font-semibold">{formatLong(date)}</span>
+        <span className="font-semibold">
+          {today && 'Σήμερα · '}
+          {formatLong(date)}
+        </span>
         {fast.period && <span className="opacity-80">{fast.period}</span>}
         <span className="flex items-center gap-2">
           <span className={cn('size-3 flex-none rounded-sm', cls)} />
