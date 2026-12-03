@@ -4,9 +4,6 @@ dev-dist
 *.log
 .DS_Store
 coverage
-# Capacitor (όταν προστεθεί)
-android
-ios
 .cache
 
 audit-report.md
@@ -15,3 +12,4 @@ dist-ssr
 # Προσωρινά: το test των κειμένων που λείπουν και η έξοδός του
 *.tmp.test.ts
 gaps.tsv
+dist-app

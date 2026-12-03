@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { canLocate, currentPosition, isNative } from '../lib/native';
 
 interface Position {
   lat: number;
@@ -7,9 +8,6 @@ interface Position {
 
 type GeoStatus = 'idle' | 'locating' | 'ok' | 'error';
 
-function getPosition(options: PositionOptions): Promise<GeolocationPosition> {
-  return new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, options));
-}
 
 function message(e: unknown): string {
   const err = e as GeolocationPositionError | undefined;
@@ -34,21 +32,22 @@ export function useGeolocation(): {
       setError(msg);
       throw new Error(msg);
     };
-    if (!window.isSecureContext) {
+    // (Στην εφαρμογή κινητού η θέση έρχεται από το plugin του Capacitor, με άδεια της εφαρμογής.)
+    if (!isNative && !window.isSecureContext) {
       return fail('Ο εντοπισμός θέσης λειτουργεί μόνο μέσω HTTPS (π.χ. από τη διεύθυνση του GitHub Pages).');
     }
-    if (!('geolocation' in navigator)) return fail('Η συσκευή δεν υποστηρίζει εντοπισμό θέσης.');
+    if (!canLocate()) return fail('Η συσκευή δεν υποστηρίζει εντοπισμό θέσης.');
     setStatus('locating');
     setError(null);
-    let p: GeolocationPosition;
+    let p: Pick<GeolocationPosition, 'coords'>;
     try {
       // Πρώτα γρήγορη θέση από δίκτυο/Wi-Fi (αρκεί για ναούς σε ακτίνα χιλιομέτρων). Το GPS μέσα σε κτίριο αργεί.
-      p = await getPosition({ enableHighAccuracy: false, timeout: 8_000, maximumAge: 300_000 });
+      p = await currentPosition({ enableHighAccuracy: false, timeout: 8_000, maximumAge: 300_000 });
     } catch (e) {
       if ((e as GeolocationPositionError).code === 1) return fail(message(e));
       try {
         // Εφεδρικά: GPS.
-        p = await getPosition({ enableHighAccuracy: true, timeout: 10_000, maximumAge: 600_000 });
+        p = await currentPosition({ enableHighAccuracy: true, timeout: 10_000, maximumAge: 600_000 });
       } catch (e2) {
         return fail(message(e2));
       }

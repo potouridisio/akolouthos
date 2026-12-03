@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ακόλουθος</string>
+    <string name="title_activity_main">Ακόλουθος</string>
+    <string name="package_name">gr.akolouthos.app</string>
+    <string name="custom_url_scheme">gr.akolouthos.app</string>
+</resources>

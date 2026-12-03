@@ -9,17 +9,19 @@ import { dataChunks } from './scripts/data-chunks.mjs';
 // Για άλλη φιλοξενία (υποφάκελος, Capacitor): BASE_PATH (π.χ. './').
 const base = process.env.BASE_PATH ?? '/';
 
-export default defineConfig(({ isSsrBuild }) => ({
+// Εφαρμογή κινητού (Capacitor): «vite build --mode app» → dist-app, χωρίς service worker (τα αρχεία είναι ήδη στη συσκευή).
+export default defineConfig(({ isSsrBuild, mode }) => ({
   base,
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // Τα λειτουργικά κείμενα είναι μέρος του κώδικα (το Μηναίο, το Τριώδιο και το Πεντηκοστάριο σε χωριστά κομμάτια).
-  build: { chunkSizeWarningLimit: 25000 },
+  build: { chunkSizeWarningLimit: 25000, ...(mode === 'app' ? { outDir: 'dist-app' } : {}) },
   plugins: [
     dataChunks(),
     react(),
     tailwindcss(),
     // Στο build των στατικών σελίδων (SSR) δεν χρειάζεται service worker.
     !isSsrBuild &&
+    mode !== 'app' &&
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',

@@ -11,6 +11,7 @@ import { feastById, matchChurchFeast } from "../typikon/church";
 import { useGeolocation } from "../hooks/use-geolocation";
 import { fetchNearbyChurches, fetchNearestChurches, nameMatches, searchChurches } from "../lib/overpass";
 import { formatDistance } from "../lib/format";
+import { locationPermission } from "../lib/native";
 import { cn } from "@/lib/utils";
 
 function feastLabel(c: Church): string {
@@ -84,12 +85,9 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
   // Αν η άδεια θέσης έχει ήδη δοθεί, η θέση και οι γύρω ναοί χωρίς ερώτηση. (Χωρίς άδεια δε ζητείται εδώ: μόνο με την
   // «Αναζήτηση κοντινών ναών».)
   useEffect(() => {
-    void navigator.permissions
-      ?.query({ name: "geolocation" })
-      .then((st) => {
-        if (st.state === "granted") void locate(false);
-      })
-      .catch(() => undefined);
+    void locationPermission().then((st) => {
+      if (st === "granted") void locate(false);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

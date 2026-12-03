@@ -1,5 +1,9 @@
 {
   "appId": "gr.akolouthos.app",
   "appName": "Ακόλουθος",
-  "webDir": "dist"
+  "webDir": "dist-app",
+  "server": {
+    "androidScheme": "https"
+  },
+  "appendUserAgent": "Akolouthos/0.1 (+https://akolouthos.gr)"
 }

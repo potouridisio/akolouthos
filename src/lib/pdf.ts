@@ -6,6 +6,7 @@ import interItalic from '@expo-google-fonts/inter/400Regular_Italic/Inter_400Reg
 import interSemi from '@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf?url';
 import manropeBold from '@expo-google-fonts/manrope/700Bold/Manrope_700Bold.ttf?url';
 import { PDF_OPTIONS, pdfFileName, renderServicePdf, type ServicePdfInput } from './pdf-doc';
+import { saveFile } from './native';
 
 let fonts: Promise<ArrayBuffer[]> | null = null;
 const loadFonts = () => (fonts ??= Promise.all([interRegular, interItalic, interSemi, manropeBold].map(async (u) => (await fetch(u)).arrayBuffer())));
@@ -25,12 +26,6 @@ export async function downloadServicePdf(opts: ServicePdfInput) {
   renderServicePdf(doc, opts);
   doc.end();
   await done;
-  const url = URL.createObjectURL(new Blob(chunks as BlobPart[], { type: 'application/pdf' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = pdfFileName(opts);
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  // (Στον browser λήψη, στην εφαρμογή κινητού αποθήκευση και μενού κοινοποίησης.)
+  await saveFile(new Blob(chunks as BlobPart[], { type: 'application/pdf' }), pdfFileName(opts));
 }

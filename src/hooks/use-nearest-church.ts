@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Church } from '../data/types';
 import { fetchNearestChurches } from '../lib/overpass';
+import { canLocate, currentPosition, locationPermission } from '../lib/native';
 
 /**
  * Αυτόματος ναός: όσο είναι ενεργό, σε κάθε άνοιγμα βρίσκει τη θέση και διαλέγει τον κοντινότερο ναό.
@@ -8,30 +9,21 @@ import { fetchNearestChurches } from '../lib/overpass';
  */
 export function useNearestChurch(enabled: boolean, current: Church | null, onFound: (c: Church) => void): void {
   useEffect(() => {
-    if (!enabled || !window.isSecureContext || !navigator.geolocation) return;
+    if (!enabled || !canLocate()) return;
     let cancelled = false;
-    const locate = () =>
-      navigator.geolocation.getCurrentPosition(
-        async (p) => {
-          try {
-            const found = await fetchNearestChurches(p.coords.latitude, p.coords.longitude);
-            if (!cancelled && found[0] && found[0].id !== current?.id) onFound(found[0]);
-          } catch {
-            /* χωρίς δίκτυο: μένει ο τελευταίος ναός */
-          }
-        },
-        () => {},
-        { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
-      );
-    // Χωρίς Permissions API (π.χ. παλιό Safari): ρωτάμε απευθείας.
-    if (!navigator.permissions) locate();
-    else
-      navigator.permissions
-        .query({ name: 'geolocation' })
-        .then((perm) => {
-          if (!cancelled && perm.state !== 'denied') locate();
-        })
-        .catch(locate);
+    const locate = async () => {
+      try {
+        const p = await currentPosition({ enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 });
+        const found = await fetchNearestChurches(p.coords.latitude, p.coords.longitude);
+        if (!cancelled && found[0] && found[0].id !== current?.id) onFound(found[0]);
+      } catch {
+        /* χωρίς άδεια ή δίκτυο: μένει ο τελευταίος ναός */
+      }
+    };
+    // (Αν έχει αρνηθεί κανείς, δεν ξαναρωτά. Στην εφαρμογή κινητού μέσω του plugin του Capacitor.)
+    void locationPermission().then((st) => {
+      if (!cancelled && st !== 'denied') void locate();
+    });
     return () => {
       cancelled = true;
     };
