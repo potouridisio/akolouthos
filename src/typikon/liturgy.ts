@@ -24,7 +24,7 @@ import {
   trisagionBlocks,
 } from '../data/liturgy';
 import { CHRISTOS_ANESTI } from '../data/movable';
-import { asTone, toneName } from '../calendar';
+import { asTone, dayMonth, toneName } from '../calendar';
 import { feastRef, ref, shortName, type DayContext } from './context';
 import { cycleKeys, lectionRef, liturgyLections, sundayToneVerses, weekdayVerses } from './lectionary';
 import { feastTexts } from './sources';
@@ -117,7 +117,16 @@ export function buildLiturgy(ctx: DayContext): Service {
   // 7. Απόστολος: από τον Απόστολο της βάσης (προκείμενο, ανάγνωσμα, αλληλουιάριο).
   const reads = liturgyReadings(ctx);
   const lect = liturgyLections(ctx);
-  const sourceName = lect.source === 'day' ? ctx.lection : reads.source;
+  // Από πού είναι το ανάγνωσμα: της ημέρας (κινητός κύκλος) ή του Αγίου/της εορτής (Μηνολόγιο). (Όταν ο Άγιος δεν έχει
+  // δικά του στο Μηναίο, το liturgyReadings επιστρέφει την ημέρα: τότε το όνομα του Αγίου, ή η ημερομηνία του Μηνολογίου.)
+  const sourceName =
+    lect.source === 'day'
+      ? ctx.lection
+      : reads.source !== ctx.lection
+        ? reads.source
+        : f.saint
+          ? shortName(f.saint)
+          : `Μηνολόγιο, ${dayMonth(ctx.date)}`;
   const { pk, ref: pkRef } = prokeimenonPick(ctx);
   // Χωρίς δικά τους: των Κυριακών κατά τον ήχο, ή της καθημερινής (Ασωμάτων, Προδρόμου κ.λπ.).
   const toneVerses = lect.source === 'day' ? (ctx.isSunday ? sundayToneVerses(ctx.tone) : weekdayVerses(ctx.weekday)) : undefined;
@@ -127,10 +136,21 @@ export function buildLiturgy(ctx: DayContext): Service {
   const toneFirst = ctx.isSunday && lect.source === 'day' && ctx.period === 'ordinary' && (!sk.startsWith('S:') || /cross/.test(sk));
   const bookPk = toneFirst ? (toneVerses?.prokeimenon ?? lect.apostle?.prokeimenon) : (lect.apostle?.prokeimenon ?? toneVerses?.prokeimenon);
   const verseText = (b: VerseBlock) => [b.text, ...b.verses.map((s) => `Στίχ. ${s}`)].join('\n');
+  // Η πηγή ενός προκειμένου/αλληλουιαρίου: του ίδιου του αναγνώσματος, του ήχου της Κυριακής, ή της καθημερινής
+  // (Απόστολος, «Των Καθημερινών»: π.χ. Πέμπτη, των Αγίων Αποστόλων) όταν το ανάγνωσμα δεν έχει δικά του.
+  const weekdayV = !ctx.isSunday ? weekdayVerses(ctx.weekday) : undefined;
+  const verseRef = (b: VerseBlock, label: string) =>
+    b === lect.apostle?.prokeimenon || b === lect.apostle?.alleluia
+      ? ref('Απόστολος', sourceName, label)
+      : weekdayV && (b === weekdayV.prokeimenon || b === weekdayV.alleluia)
+        ? ref('Απόστολος', ...weekdayV.name.split(', '), label)
+        : ctx.tone
+          ? ref('Απόστολος', toneName(ctx.tone), label)
+          : ref('Απόστολος', sourceName, label);
   const ap: Block[] = [...BEFORE_APOSTLE];
   ap.push(
     bookPk
-      ? v('Προκείμενο', ref('Απόστολος', sourceName, 'Προκείμενο'), verseText(bookPk), { tone: `Ήχος ${bookPk.tone.toLowerCase()}` })
+      ? v('Προκείμενο', verseRef(bookPk, 'Προκείμενο'), verseText(bookPk), { tone: `Ήχος ${bookPk.tone.toLowerCase()}` })
       : v('Προκείμενο', pkRef, pk ? prokeimenonText(pk) : undefined, pk?.tone ? { tone: toneName(asTone(pk.tone)) } : {}),
   );
   ap.push(t('Σοφία.', 'D'));
@@ -144,7 +164,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   const alleluia = (toneFirst ? (toneVerses?.alleluia ?? lect.apostle?.alleluia) : (lect.apostle?.alleluia ?? toneVerses?.alleluia)) ?? (!ctx.isSunday ? weekdayVerses(ctx.weekday)?.alleluia : undefined);
   ap.push(
     alleluia
-      ? v('Αλληλουιάριο', ref('Απόστολος', sourceName, 'Αλληλουιάριο'), verseText(alleluia), { tone: `Ήχος ${alleluia.tone.toLowerCase()}` })
+      ? v('Αλληλουιάριο', verseRef(alleluia, 'Αλληλουιάριο'), verseText(alleluia), { tone: `Ήχος ${alleluia.tone.toLowerCase()}` })
       : v(
           'Αλληλουιάριο',
           ctx.isSunday && ctx.tone ? ref('Οκτώηχος', toneName(ctx.tone), 'Αλληλουιάριο') : ref('Αποστολοευαγγέλιο', reads.source, 'Αλληλουιάριο'),
