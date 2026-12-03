@@ -454,8 +454,10 @@ export default function App() {
     // Όσο ο δείκτης είναι πάνω σε κάτι με tooltip (σήμα ρόλου, βιβλίο, μνήμη), παύση: αλλιώς το στοιχείο φεύγει κάτω από
     // τον δείκτη και το tooltip κλείνει αμέσως.
     let hovering = false;
+    // (Μόνο αν έχει πράγματι tooltip: το βιβλίο και η μνήμη έχουν μόνο όταν το κείμενο κόβεται.)
+    const withTip = (t: EventTarget | null) => !!(t as Element | null)?.closest?.(TIP_TRIGGER)?.querySelector('[role="tooltip"]');
     const over = (e: Event) => {
-      hovering = !!(e.target as Element | null)?.closest?.(TIP_TRIGGER);
+      hovering = withTip(e.target);
     };
     document.addEventListener('pointerover', over, { passive: true });
     const tick = (now: number) => {
@@ -480,7 +482,7 @@ export default function App() {
     // (Τα πλωτά κουμπιά και το πάτημα σε tooltip δεν τη σταματούν: το tooltip ανοίγει και κυλά μαζί με το κείμενο.
     // Τη σταματούν μόνο όπου έχει νόημα: η παύση, η επιστροφή στην αρχή, ένας διάλογος.)
     const stop = (e: Event) => {
-      if ((e.target as Element | null)?.closest?.(`[data-floating], ${TIP_TRIGGER}`)) return;
+      if ((e.target as Element | null)?.closest?.('[data-floating]') || withTip(e.target)) return;
       setAutoScroll(false);
     };
     const opts = { passive: true, capture: true } as const;
