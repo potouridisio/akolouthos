@@ -149,7 +149,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
         {/* Άγιοι των μονών κοντά στον ναό: ανήκουν στον επιλεγμένο ναό (με άλλον ναό, άλλες μονές και νέα επιλογή). */}
         {settings.church && nearMonasteries.length > 0 && (
-          <FieldLabel label="Άγιοι της περιοχής στην απόλυση" className="mt-2">
+          <FieldLabel label="Μνημόνευση στην απόλυση" className="mt-2">
             {nearMonasteries.flatMap((m) =>
               m.saints.map((saint) => (
                 <Check
@@ -165,7 +165,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
                 />
               )),
             )}
-            <Hint>Μνημονεύονται μετά τον Άγιο του ναού, όπου το συνηθίζει ο ναός.</Hint>
+            <Hint>Άγιοι των κοντινών μονών. Μνημονεύονται μετά τον Άγιο του ναού, όπου συνηθίζεται.</Hint>
           </FieldLabel>
         )}
       </Card>
