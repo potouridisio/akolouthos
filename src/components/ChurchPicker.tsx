@@ -185,7 +185,11 @@ export function ChurchSelect({ current, onSelect }: { current: Church | null; on
           <PopoverTrigger asChild>
             <Button role="combobox" aria-expanded={open} className={cn("w-full justify-start font-normal", current && "pr-12")}>
               <IconChurch className="text-muted-foreground" />
-              <span className="truncate">{current?.name ?? "Δεν έχει επιλεγεί ναός"}</span>
+              {current ? (
+                <span className="truncate">{current.name}</span>
+              ) : (
+                <span className="truncate text-muted-foreground">Επιλογή ναού</span>
+              )}
             </Button>
           </PopoverTrigger>
           {/* Καταργεί την επιλογή: χωρίς απολυτίκιο/κοντάκιο Ναού και θρονική εορτή. (Πάνω στο πεδίο, όχι μέσα στο κουμπί του:
@@ -195,7 +199,7 @@ export function ChurchSelect({ current, onSelect }: { current: Church | null; on
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Αφαίρεση ναού"
+              aria-label="Καθαρισμός ναού"
               onClick={() => onSelect(null)}
               className="absolute top-1 right-1 text-muted-foreground"
             >

@@ -718,6 +718,7 @@ export default function App() {
             update={update}
             day={heroDate}
             pinned={otherDay || !!settings.testDateTime}
+            today={liveNow}
             onPickDate={(date) => {
               if (settings.testDateTime) update({ testDateTime: null });
               // Η σημερινή ημέρα: πίσω στο «τώρα» (χωρίς καρφωμένη διεύθυνση).
