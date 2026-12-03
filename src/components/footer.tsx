@@ -1,4 +1,5 @@
 import type { ServiceId } from '../data/types';
+import { StoreBadges } from './app-download';
 import type { ReactNode } from 'react';
 import { Separator } from '@/components/ui/separator';
 import { Logo, LABEL, MOTION, NOTE, SECTION_TITLE } from './kit';
@@ -11,6 +12,8 @@ interface Props {
   onSettings: () => void;
   /** Λήψη της ακολουθίας που φαίνεται σε PDF. */
   onPdf: () => void;
+  /** «Εφαρμογή για κινητό» (όχι μέσα στην ίδια την εφαρμογή). */
+  onApp?: () => void;
 }
 
 /** Σύνδεσμος του υποσέλιδου: κείμενο σε γκρι, με χρώμα στο πέρασμα του δείκτη. */
@@ -48,7 +51,7 @@ function FooterLink({ href, onClick, children }: { href?: string; onClick?: () =
  * Υποσέλιδο σε όλο το πλάτος (ίδιο φόντο με τη ζώνη της κεφαλίδας): το λογότυπο με μια φράση, σύνδεσμοι προς τις
  * σελίδες «σήμερα» (Όρθρος, Θεία Λειτουργία, Εσπερινός, Απόδειπνο, Νηστεία) και τα εργαλεία της εφαρμογής.
  */
-export function Footer({ onService, onFast, onChurch, onSettings, onPdf }: Props) {
+export function Footer({ onService, onFast, onChurch, onSettings, onPdf, onApp }: Props) {
   return (
     <footer data-part="footer" className="mt-16 border-t border-line bg-paper-2 print:hidden">
       <div className="mx-auto grid max-w-3xl gap-8 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr]">
@@ -58,6 +61,12 @@ export function Footer({ onService, onFast, onChurch, onSettings, onPdf }: Props
             Ακόλουθος
           </p>
           <p className={`mt-4 max-w-xs ${NOTE} text-sm leading-6`}>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στον ναό, με οδηγίες για τους πιστούς, και σε PDF. Λειτουργεί και χωρίς σύνδεση.</p>
+          {/* Σήματα καταστημάτων (όχι μέσα στην ίδια την εφαρμογή κινητού). */}
+          {onApp && (
+            <div className="mt-4">
+              <StoreBadges onMore={onApp} />
+            </div>
+          )}
         </div>
         <nav aria-label="Σήμερα">
           <h2 className={`mb-4 ${SECTION_TITLE}`}>Σήμερα</h2>
@@ -85,7 +94,13 @@ export function Footer({ onService, onFast, onChurch, onSettings, onPdf }: Props
       <div className="mx-auto max-w-3xl">
         <div className="flex flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
           <p className={NOTE}>Κείμενα από τα λειτουργικά βιβλία της Εκκλησίας.</p>
-          <p className={`flex-none ${LABEL} text-xs`}>© {new Date().getFullYear()} Ακόλουθος</p>
+          <p className={`flex flex-none items-center gap-4 ${LABEL} text-xs`}>
+            {/* (Ανεξάρτητη στατική σελίδα: πλήρης φόρτωση, όχι μέσα στην εφαρμογή.) */}
+            <a href="/aporrito/" className="underline-offset-4 hover:underline">
+              Απόρρητο
+            </a>
+            <span>© {new Date().getFullYear()} Ακόλουθος</span>
+          </p>
         </div>
       </div>
     </footer>

@@ -54,6 +54,8 @@ export default defineConfig(({ isSsrBuild, mode }) => ({
         // Τα λειτουργικά κείμενα (και τα κομμάτια των βιβλίων) αποθηκεύονται όλα, στο παρασκήνιο, για χρήση χωρίς δίκτυο.
         maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,
         navigateFallback: 'index.html',
+        // (Το απόρρητο είναι ανεξάρτητη στατική σελίδα, όχι η εφαρμογή.)
+        navigateFallbackDenylist: [/^\/aporrito\//],
         cleanupOutdatedCaches: true,
       },
     }),
