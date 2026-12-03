@@ -19,7 +19,7 @@ export async function currentPosition(options: PositionOptions): Promise<Pick<Ge
       timeout: options.timeout,
       maximumAge: options.maximumAge,
     });
-    return { coords: p.coords as GeolocationCoordinates };
+    return { coords: p.coords as unknown as GeolocationCoordinates };
   } catch (e) {
     const msg = String((e as Error)?.message ?? e);
     throw { code: /denied|permission/i.test(msg) ? 1 : /time/i.test(msg) ? 3 : 2, message: msg };
