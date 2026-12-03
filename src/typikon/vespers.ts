@@ -240,7 +240,7 @@ export function buildVespers(ctx: DayContext): Service {
   } else if (kathisma) {
     kathBlocks.push(
       v('Κάθισμα Ψαλτηρίου', ref('Ψαλτήριο', kathisma), kathismaText(kathisma), {
-        note: 'Στις ενορίες συχνά παραλείπεται ή στιχολογείται το ιη΄ κάθισμα.',
+        note: 'Στις ενορίες συχνά παραλείπεται.',
       }),
       ...smallLitany(EKPH.kratos),
     );

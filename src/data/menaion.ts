@@ -424,8 +424,9 @@ export const MENAION: Record<string, Feast[]> = {
       rank: 'doxology',
       category: 'female-martyr',
       keywords: [['βαρβαρ']],
+      // (Ήχος πλ. δ΄, όπως στο ελληνικό Μηναίο: GOA Digital Chant Stand, Εσπερινός 4ης Δεκεμβρίου.)
       apolytikion: {
-        tone: 4,
+        tone: 8,
         text: 'Βαρβάραν την αγίαν τιμήσωμεν· εχθρού γαρ τας παγίδας συνέτριψε, και ως στρουθίον ερρύσθη εξ αυτών, βοηθεία και όπλω του Σταυρού, η πάνσεμνος.',
       },
       kontakion: {},
