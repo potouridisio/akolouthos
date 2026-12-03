@@ -37,6 +37,7 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
   /** Οι ναοί γύρω από τη θέση: η αναζήτηση φιλτράρει πρώτα αυτούς. */
   const [around, setAround] = useState<Church[] | null>(null);
   const [locating, setLocating] = useState(false);
+  const [widening, setWidening] = useState(false);
   const [nearError, setNearError] = useState<string | null>(null);
   const origin = useRef<{ lat: number; lon: number } | undefined>(undefined);
   const geo = useGeolocation();
@@ -53,6 +54,9 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
       } catch {
         if (ask) setNearError("Δε βρέθηκαν κοντινοί ναοί αυτή τη στιγμή.");
       }
+      // (Όσο έρχεται η μεγάλη ακτίνα: γραμμή φόρτωσης στο τέλος της λίστας, και η λίστα κρατά το τελικό της ύψος, ώστε να
+      // μη «πηδά» το πλαίσιο όταν προστίθενται οι υπόλοιποι.)
+      setWidening(true);
       void fetchNearbyChurches(pos.lat, pos.lon, AROUND_M)
         .then((wide) =>
           setAround((prev) => {
@@ -60,7 +64,8 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
             return [...wide, ...(prev ?? []).filter((c) => !ids.has(c.id))].sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0));
           }),
         )
-        .catch(() => undefined);
+        .catch(() => undefined)
+        .finally(() => setWidening(false));
     } catch (e) {
       if (ask) setNearError((e as Error).message);
     } finally {
@@ -116,7 +121,8 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
           {place && <span className="truncate text-xs text-ink">{place}</span>}
           <span className={`truncate ${NOTE}`}>{feastLabel(c)}</span>
         </span>
-        {c.distance !== undefined && <span className={`flex-none ${NOTE}`}>{formatDistance(c.distance)}</span>}
+        {/* (Ύψος γραμμής όσο του ονόματος: όνομα, απόσταση και τικ στην ίδια ευθεία.) */}
+        {c.distance !== undefined && <span className={`flex-none leading-5 ${NOTE}`}>{formatDistance(c.distance)}</span>}
         <PhCheck className={cn("mt-0.5 size-4 text-brand", current?.id === c.id ? "opacity-100" : "opacity-0")} />
       </CommandItem>
     );
@@ -134,11 +140,17 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
     // (Χωρίς φίλτρο του cmdk: τα αποτελέσματα έρχονται ήδη φιλτραρισμένα.)
     <Command shouldFilter={false} className={cn("bg-transparent", className)}>
       <CommandInput value={query} onValueChange={setQuery} aria-label="Αναζήτηση ναού" placeholder="Όνομα ναού ή περιοχή" className="focus-visible:shadow-none" />
-      <CommandList className="max-h-80">
+      <CommandList className={cn("max-h-80", widening && "min-h-80")}>
         {!q ? (
           // Χωρίς κείμενο: οι κοντινότεροι, ή η αναζήτησή τους.
           <CommandGroup heading="Κοντινοί ναοί">
             {around?.slice(0, 30).map(item)}
+            {around && widening && (
+              <div className={`flex items-center justify-center gap-2 px-3 py-4 ${NOTE}`}>
+                <IconSpinner className="animate-spin" />
+                Αναζήτηση σε μεγαλύτερη απόσταση…
+              </div>
+            )}
             {!around && locateItem}
             {(nearError || (around && around.length === 0)) && status(nearError ?? "Δε βρέθηκαν ναοί κοντά σας.")}
           </CommandGroup>
