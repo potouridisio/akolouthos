@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { dataVersion, subscribeData } from './data/imported';
 import { AppDownload } from './components/app-download';
-import { isNative } from './lib/native';
+import { isNative, setStatusBarDark } from './lib/native';
 import { createPortal } from 'react-dom';
 import { Button as UIButton } from '@/components/ui/button';
 import type { Block, ServiceId } from './data/types';
@@ -210,6 +210,16 @@ export default function App() {
     root.style.setProperty('--scale', String(Math.min(1.5, Math.max(0.85, settings.fontScale))));
   }, [settings.theme, settings.fontScale]);
 
+  // Εφαρμογή κινητού: η γραμμή κατάστασης κατά το θέμα (και κατά το θέμα της συσκευής, όταν είναι «Αυτόματο»).
+  useEffect(() => {
+    if (!isNative) return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => void setStatusBarDark(settings.theme === 'dark' || (settings.theme === 'auto' && media.matches));
+    apply();
+    media.addEventListener('change', apply);
+    return () => media.removeEventListener('change', apply);
+  }, [settings.theme]);
+
   // Η σελίδα κυλά μέσα στο ScrollArea (shadcn/ui), όχι στο παράθυρο.
   const scroller = useRef<HTMLDivElement>(null);
   /** Η ενότητα του τελευταίου άλματος (chip/βέλη): ενεργή ώσπου να κυλήσει κανείς μόνος του. */
@@ -383,7 +393,8 @@ export default function App() {
 
   // «Πού είμαστε;» (δοκιμαστικό): ακούει μία φορά, βρίσκει το κομμάτι της ακολουθίας και πηγαίνει εκεί («είμαι εδώ»).
   const listen = useListen();
-  const [canListen] = useState(speechSupported);
+  // (Στην εφαρμογή κινητού η αναγνώριση φωνής του WebView δεν λειτουργεί: χωρίς το κουμπί.)
+  const [canListen] = useState(() => !isNative && speechSupported());
   const whereAreWe = () => {
     if (listen.listening) return listen.stop();
     const nodes = [...document.querySelectorAll<HTMLElement>('main [data-code]')];
@@ -567,7 +578,8 @@ export default function App() {
           <div
             aria-hidden={!compact}
             inert={!compact}
-            className={`fixed inset-x-0 top-0 z-20 bg-paper transition duration-200 print:hidden ${compact ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'}`}
+            // (pt-safe: κάτω από τη γραμμή κατάστασης του κινητού, στην εφαρμογή και σε εγκατεστημένη PWA.)
+            className={`fixed inset-x-0 top-0 z-20 bg-paper pt-[env(safe-area-inset-top,0px)] transition duration-200 print:hidden ${compact ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'}`}
           >
             <div className="relative mx-auto max-w-3xl px-4 pb-5 pt-3">
               {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω

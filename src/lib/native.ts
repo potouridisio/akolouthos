@@ -70,3 +70,11 @@ export async function saveFile(blob: Blob, name: string): Promise<void> {
   const { uri } = await Filesystem.writeFile({ path: name, data, directory: Directory.Cache });
   await Share.share({ title: name, files: [uri] });
 }
+
+/** Εικονίδια της γραμμής κατάστασης (ώρα, μπαταρία) ανοιχτά στο σκοτεινό θέμα, σκούρα στο φωτεινό. Μόνο στην εφαρμογή. */
+export async function setStatusBarDark(dark: boolean): Promise<void> {
+  if (!isNative) return;
+  const { StatusBar, Style } = await import('@capacitor/status-bar');
+  // (Style.Dark = ανοιχτό κείμενο, για σκούρο φόντο.)
+  await StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => undefined);
+}
