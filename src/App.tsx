@@ -447,9 +447,14 @@ export default function App() {
     const el = scroller.current;
     if (!el) return;
     const speed = SCROLL_SPEED[settings.scrollSpeed] * Math.min(1.5, Math.max(0.85, settings.fontScale));
-    // Δική της θέση, με κλάσματα του pixel (η σελίδα στρογγυλεύει στο ακέραιο και τα μικρά βήματα θα χάνονταν). Ξεκινά
-    // από τη θέση της Lenis (με κλάσματα), όχι από το scrollTop: αλλιώς στο πρώτο καρέ «κουμπώνει» ένα pixel πάνω ή κάτω.
-    let pos = lenis.current ? lenis.current.animatedScroll : el.scrollTop;
+    // Δική της θέση, με κλάσματα του pixel (η σελίδα στρογγυλεύει στο ακέραιο και τα μικρά βήματα θα χάνονταν).
+    // Η πραγματική θέση είναι πάντα το scrollTop: η Lenis δεν ακολουθεί την κύλιση με το δάχτυλο (ούτε την ορμή της στο
+    // κινητό). Από τη Lenis μόνο τα κλάσματα, όταν συμφωνεί με τη σελίδα (αλλιώς «κουμπώνει» ένα pixel στο ξεκίνημα).
+    const real = () => {
+      const l = lenis.current;
+      return l && Math.abs(l.animatedScroll - el.scrollTop) < 1 ? l.animatedScroll : el.scrollTop;
+    };
+    let pos = real();
     let last = performance.now();
     let id = 0;
     // Όσο ο δείκτης είναι πάνω σε κάτι με tooltip (σήμα ρόλου, βιβλίο, μνήμη), παύση: αλλιώς το στοιχείο φεύγει κάτω από
@@ -469,8 +474,8 @@ export default function App() {
       // Αν τη σελίδα τη μετακίνησε κάτι άλλο (π.χ. άλμα του «Πού είμαστε;»), συνεχίζει από εκεί. Όσο γίνεται ομαλό
       // άλμα, περιμένει να τελειώσει.
       const l = lenis.current;
-      const actual = l ? l.animatedScroll : el.scrollTop;
-      if (l && l.isScrolling === 'smooth') pos = actual;
+      const actual = real();
+      if (l && l.isScrolling === 'smooth') pos = el.scrollTop;
       else {
         if (Math.abs(actual - pos) > 3) pos = actual;
         if (!hovering) pos += (speed * dt) / 1000;
@@ -664,32 +669,32 @@ export default function App() {
               >
                 <span className={`min-w-0 truncate ${NOTE} text-base leading-6`}>{ctx.commemorations.join(' · ')}</span>
               </TapTip>
+              {/* PDF της ακολουθίας: δίπλα στον τίτλο και τη μνήμη της (όχι δίπλα στο βιβλίο, που θα έμοιαζε να κατεβάζει το
+                  βιβλίο, ούτε στα πλωτά, που είναι για την ανάγνωση). Στην προετοιμασία γυρίζει. */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <UIButton
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => void downloadPdf()}
+                    disabled={pdfBusy}
+                    aria-label="Λήψη σε PDF"
+                    className={`flex-none disabled:opacity-100 ${NOTE}`}
+                  >
+                    {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
+                  </UIButton>
+                </TooltipTrigger>
+                <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="px-3 py-2 text-left">
+                  Λήψη σε PDF
+                </TooltipContent>
+              </Tooltip>
             </div>
             {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
             <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
               <IconBook className={`size-4 flex-none ${NOTE}`} />
               <span className={`hidden min-w-0 truncate sm:inline ${NOTE} text-sm leading-6`}>{barBook}</span>
             </TapTip>
-            {/* PDF της ακολουθίας που φαίνεται: διακριτικό εικονίδιο δίπλα στο βιβλίο (όχι στα πλωτά, που είναι για την
-                ανάγνωση). Στην προετοιμασία γυρίζει. */}
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <UIButton
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={() => void downloadPdf()}
-                  disabled={pdfBusy}
-                  aria-label="Λήψη σε PDF"
-                  className={`-mr-1 flex-none disabled:opacity-100 ${NOTE}`}
-                >
-                  {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
-                </UIButton>
-              </TooltipTrigger>
-              <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="px-3 py-2 text-left">
-                Λήψη σε PDF
-              </TooltipContent>
-            </Tooltip>
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
