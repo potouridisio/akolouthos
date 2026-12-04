@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { DeviceMobile, DownloadSimple, Export, GooglePlayLogo } from "@phosphor-icons/react";
 import { Modal } from "./modal";
-import { Button, Card, COARSE, Hint, NOTE } from "./kit";
-import { canInstall, isAndroid, isInstalled, isIOS, promptInstall, subscribeInstall } from "../lib/install";
+import { Button, Card, Hint } from "./kit";
+import { canInstall, isInstalled, isIOS, promptInstall, subscribeInstall } from "../lib/install";
 
 /**
  * Το Google Play: η διεύθυνση (από το appId του capacitor.config.json) και αν η εφαρμογή έχει δημοσιευτεί. Μέχρι τότε το
@@ -80,10 +80,9 @@ function Steps({ children }: { children: React.ReactNode[] }) {
 }
 
 /**
- * «Εφαρμογή για κινητό» (/efarmogi/), ανάλογα με τη συσκευή:
+ * «Εφαρμογή για κινητό» (/efarmogi/): μόνο κουμπιά, χωρίς οδηγίες.
+ *   Υπολογιστής και Android: «Εγκατάσταση» από τον browser (όπου το επιτρέπει) και Google Play.
  *   iPhone: τα βήματα για την οθόνη Αφετηρίας (δεν υπάρχει κουμπί εγκατάστασης στο iPhone).
- *   Android: Google Play, και «Εγκατάσταση» κατευθείαν από τον Chrome.
- *   Υπολογιστής: QR για άνοιγμα στο κινητό, Google Play, και «Εγκατάσταση» όπου το επιτρέπει ο browser.
  */
 export function AppDownload({ open = true, onClose }: { open?: boolean; onClose: () => void }) {
   const installable = useSyncExternalStore(subscribeInstall, canInstall, () => false);
@@ -128,20 +127,6 @@ export function AppDownload({ open = true, onClose }: { open?: boolean; onClose:
         </div>
       )}
 
-      {/* Android χωρίς κουμπί εγκατάστασης (π.χ. άλλος browser): η αντίστοιχη επιλογή του μενού. */}
-      {!installed && isAndroid && !installable && (
-        <p className={`mt-4 ${NOTE} text-sm leading-6`}>Ή από τον Chrome: μενού ⋮ → «Εγκατάσταση εφαρμογής».</p>
-      )}
-
-      {/* Στον υπολογιστή: QR για να ανοίξει η ίδια σελίδα στο κινητό (στο κινητό είναι ήδη εδώ). */}
-      {!COARSE && !isIOS && !isAndroid && (
-        <Card title="Στο κινητό" className="mt-4">
-          <div className="flex items-center gap-4">
-            <img src="/qr-efarmogi.svg" alt="QR για τη σελίδα akolouthos.gr/efarmogi" width={112} height={112} className="size-28 flex-none rounded-lg border" />
-            <p className={`${NOTE} text-sm leading-6`}>Σκανάρετε τον κωδικό με την κάμερα του κινητού: ανοίγει αυτή η σελίδα, με τα βήματα για τη συσκευή σας.</p>
-          </div>
-        </Card>
-      )}
     </Modal>
   );
 }
