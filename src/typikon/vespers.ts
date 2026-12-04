@@ -159,7 +159,8 @@ function kekragarionPlanRaw(ctx: DayContext): StichiraGroup[] {
     const n = fromBook ?? bookCount(st) ?? (st?.length === 3 && withRepeats(st)!.length === 3 ? 6 : 8);
     return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: fillSlots(st, n) }];
   }
-  if (top >= RANK_ORDER.doxology) {
+  // (Και η «εορτάσιμη» κατά το Μηναίο, με Αίνους και δοξαστικό: όλα του Μηναίου, όπως στο βιβλίο του melodos.com, 27 Ιαν.)
+  if (top >= RANK_ORDER.doxology || ctx.festal) {
     const n = fromBook ?? 6;
     return [{ label: menLabel.replace(/^· /, ''), count: n, ref: menaion, texts: fillSlots(st, n) }];
   }
@@ -493,14 +494,16 @@ export function buildVespers(ctx: DayContext): Service {
       if (h.verse) ap.push(t(h.verse, 'St'));
       ap.push(v(`Απόστιχο ${i + 1}/${afterDay.aposticha!.length} · της εορτής`, menaionRef(ctx, 'Εσπερινός', 'Απόστιχα', `${i + 1}ο`), h.text));
     });
-  } else if (ctx.festal && (f.main || f.saint)) {
-    const src = (f.main ?? f.saint)!;
-    const aps = feastTexts(src, ctx)?.vespers?.aposticha;
+  } else if (ctx.festal && (f.main || f.saint || (ctx.period === 'ordinary' && menaionDay(ctx)?.vespers?.aposticha?.length))) {
+    // (Χωρίς δική μας εγγραφή, «εορτάσιμη» κατά το Μηναίο: τα απόστιχα του Μηναίου, όπως στο βιβλίο του melodos.com.)
+    const src = f.main ?? f.saint;
+    const aps = src ? feastTexts(src, ctx)?.vespers?.aposticha : menaionDay(ctx)?.vespers?.aposticha;
     if (aps?.length) {
       // Κάθε απόστιχο με τον στίχο του Μηναίου (το πρώτο ψάλλεται χωρίς στίχο).
       aps.forEach((h, i) => {
         if (h.verse) ap.push(t(h.verse, 'St'));
-        ap.push(v(`Απόστιχο ${i + 1}/${aps.length}`, feastRef(src, ctx, 'Εσπερινός', 'Απόστιχα', `${i + 1}ο`), h.text));
+        const at = `${i + 1}ο`;
+        ap.push(v(`Απόστιχο ${i + 1}/${aps.length}`, src ? feastRef(src, ctx, 'Εσπερινός', 'Απόστιχα', at) : menaionRef(ctx, 'Εσπερινός', 'Απόστιχα', at), h.text));
       });
     } else {
       // Το Μηναίο δεν δίνει στιχηρά (μόνο δοξαστικό): της Οκτωήχου, όπως ορίζει το βιβλίο.

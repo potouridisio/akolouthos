@@ -125,14 +125,17 @@ export function apolytikiaPicks(ctx: DayContext, service: 'vespers' | 'orthros' 
   if (f.special?.apolytikion) {
     picks.push({ label: `Απολυτίκιο · ${shortName(f.special)}`, hymn: apolOf(f.special, ctx), ref: menaionRef(ctx, shortName(f.special), 'Απολυτίκιο'), source: 'special' });
   }
-  if (f.saint && f.saint.apolytikion) {
+  const md = menaionDay(ctx);
+  // Κυριακή: του Αγίου μόνο αν δοξολογείται (δοξαστικό στον Εσπερινό ή τον Όρθρο), αλλιώς μόνο το αναστάσιμο. (Όπως
+  // στις ακολουθίες των ενοριών του melodos.com: 29 Νοε. και 4 Οκτ. 2026 χωρίς τον Άγιο, 1 και 8 Νοε. με τον Άγιο.)
+  const sundaySkip = ctx.isSunday && !!md && !doxologized(md) && !(f.saint && rankValue(f.saint) >= RANK_ORDER.doxology);
+  if (f.saint && f.saint.apolytikion && !sundaySkip) {
     picks.push({ label: 'Απολυτίκιο του Αγίου', hymn: apolOf(f.saint, ctx), ref: feastRef(f.saint, ctx, 'Απολυτίκιο'), source: 'saint' });
   }
-  const md = menaionDay(ctx);
   // Απλή ημέρα του Μηναίου (χωρίς εορτή): τα απολυτίκια όλων των Αγίων της, με τον ήχο τους (π.χ. 4 Δεκ. της Αγίας
   // Βαρβάρας ΚΑΙ του Οσίου Ιωάννου), όπως στις ενορίες.
   const plainDay = !f.main && !f.special && !f.afterfeast && !f.nativityForefeastApolytikion && ctx.period === 'ordinary';
-  if (plainDay) {
+  if (plainDay && !sundaySkip) {
     const all = md?.vespers?.apolytikia ?? (md?.vespers?.apolytikion ? [{ text: md.vespers.apolytikion.text }] : []);
     const more = f.saint ? (f.saint.moreApolytikia ?? all) : all;
     for (const a of more) {
@@ -225,9 +228,12 @@ function theotokionPick(ctx: DayContext, picks: HymnPick[], end = false): HymnPi
   // (rubric του melodos.com: «Επειδή μη εορτάσιμη, λέγε το ομόηχο Θεοτοκίο του εβδομαδιαίου κύκλου»).
   const daily = !ctx.isSunday && (!ctx.festal || end) ? THEOTOKIA.tones[String(tone)]?.[String(ctx.weekday)] : undefined;
   const dailyText = daily ? (end ? daily.endOrthros : daily.theosKyrios) ?? daily.theosKyrios : undefined;
+  // Εορτάσιμη καθημερινή: τα θεοτοκία των απολυτικίων του Ωρολογίου, που είναι του Σαββάτου στην Οκτώηχο (στον β΄ ήχο
+  // «Πάντα υπέρ έννοιαν», όχι το αναστάσιμο «Υπερευλογημένη»· melodos.com, 26 Σεπτ. 2026).
+  const festalText = !ctx.isSunday && ctx.festal && !end ? THEOTOKIA.tones[String(tone)]?.['6']?.theosKyrios : undefined;
   return {
     label,
-    hymn: { tone, text: dailyText ?? OCTOECHOS[tone]?.theotokion },
+    hymn: { tone, text: dailyText ?? festalText ?? OCTOECHOS[tone]?.theotokion },
     ref: dailyText
       ? ref('Οκτώηχος', toneName(tone), 'Θεοτοκία', end ? 'Εις το τέλος του Όρθρου' : 'Εις το «Θεός Κύριος»')
       : ref('Ωρολόγιο', 'Θεοτοκία των απολυτικίων', toneName(tone)),
@@ -248,6 +254,19 @@ export function apolytikiaBlocks(ctx: DayContext, service: 'vespers' | 'orthros'
     return out;
   }
   if (service === 'liturgy') return [...out, ...hymns];
+  // Προεόρτια/μεθέορτα με άλλα απολυτίκια: στο «Και νυν» το της εορτής, αντί θεοτοκίου. Την Κυριακή μόνο εκεί
+  // (αναστάσιμο, Δόξα του Αγίου, Και νυν της εορτής), τις καθημερινές και πρώτο (της εορτής, Δόξα του Αγίου, Και νυν
+  // της εορτής). Όπως melodos.com: 22 και 25 Νοε., 1 Φεβρ., 10 Μαΐου 2026· και το Μηναίο, 20 Δεκ.: «Το Προεόρτιον πάλιν».
+  const fp = !end ? picks.find((p) => p.source === 'afterfeast' || p.source === 'forefeast') : undefined;
+  if (fp && picks.filter((p) => p.source !== 'church').length >= 2) {
+    const body = ctx.isSunday ? hymns.filter((_, i) => picks[i] !== fp) : hymns;
+    const bodyPicks = ctx.isSunday ? picks.filter((p) => p !== fp) : picks;
+    const n = bodyPicks.filter((p) => p.source !== 'church').length;
+    if (n >= 2) out.push(...body.slice(0, n - 1), t(DOXA, 'X'), ...body.slice(n - 1), t(KAI_NYN, 'X'));
+    else out.push(...body, t(`${DOXA} ${KAI_NYN}`, 'X'));
+    out.push(hymnBlock(fp));
+    return out;
+  }
   const th = theotokionPick(ctx, picks, end);
   if (!th) return [...out, ...hymns];
   // Με δύο ή περισσότερα της ημέρας: «Δόξα» πριν από το τελευταίο, «Και νυν» πριν από το θεοτοκίο (όπως melodos.com).

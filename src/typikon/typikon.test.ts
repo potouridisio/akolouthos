@@ -35,14 +35,31 @@ describe('Σειρά απολυτικίων', () => {
     expect(last?.kind === 'var' && last.label.startsWith('Θεοτοκίο')).toBe(true);
   });
 
-  it('Κυριακή με Άγιο: «Δόξα» πριν από του Αγίου, θεοτοκίο στον ήχο του (όπως melodos.com, 6 Δεκ. 2026)', () => {
-    // (29 Νοε. 2026: αναστάσιμο α΄ ήχου, του Μάρτυρος Παραμόνου δ΄ ήχου → «Το απ᾽ αιώνος» του δ΄.)
+  it('Κυριακή με Άγιο χωρίς δοξαστικό: μόνο το αναστάσιμο και το θεοτοκίο του (βιβλίο melodos.com, 29 Νοε. 2026)', () => {
     const ctx = buildDay(ymd(2026, 11, 29));
+    expect(apolytikiaPicks(ctx, 'orthros').map((p) => p.source)).toEqual(['resurrection']);
     const blocks = buildService('orthros', ctx).sections.find((s) => s.id === 'theos-kyrios')!.blocks;
     const th = blocks.find((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίο'));
+    expect(th && th.kind === 'var' && th.text).toContain('Του Γαβριήλ');
+  });
+
+  it('Κυριακή με Άγιο που δοξολογείται: αναστάσιμο, «Δόξα» του Αγίου, θεοτοκίο στον ήχο του (8 Νοε. 2026)', () => {
+    const ctx = buildDay(ymd(2026, 11, 8));
+    const blocks = buildService('vespers', ctx).sections.find((s) => s.id === 'apolytikia')!.blocks;
+    const i = blocks.findIndex((b) => b.kind === 'var' && /Αρχιστράτηγοι/.test(b.text ?? ''));
+    expect(i).toBeGreaterThan(0);
+    expect(blocks[i - 1]?.kind === 'text' ? blocks[i - 1]?.text : '').toMatch(/^Δόξα/);
+    const th = blocks.find((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίο'));
     expect(th && th.kind === 'var' && th.text).toContain('Το απ᾽ αιώνος');
-    const i = blocks.findIndex((b) => b.kind === 'var' && b.label === 'Απολυτίκιο του Αγίου');
-    expect(blocks[i - 1]?.kind === 'text' && blocks[i - 1]?.text).toMatch(/^Δόξα/);
+  });
+
+  it('Μεθέορτα: το της εορτής στο «Και νυν», χωρίς θεοτοκίο (22 Νοε. Κυριακή, 25 Νοε. απόδοση)', () => {
+    for (const d of [ymd(2026, 11, 22), ymd(2026, 11, 25)]) {
+      const blocks = buildService('vespers', buildDay(d)).sections.find((s) => s.id === 'apolytikia')!.blocks;
+      expect(blocks.some((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίο'))).toBe(false);
+      const last = blocks[blocks.length - 1];
+      expect(last?.kind === 'var' && last.text).toContain('Σήμερον της ευδοκίας');
+    }
   });
 
   it('Κυριακή με μεθέορτα και Άγιο: αναστάσιμο, μεθέορτο, …, του Αγίου', () => {
