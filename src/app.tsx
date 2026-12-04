@@ -24,7 +24,7 @@ import { FastCalendar } from './components/fast-calendar';
 import { Footer } from './components/footer';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { BOOK_CHIP, Button, COARSE, HEADING, IconBook, IconButton, IconPdf, IconSettings, IconListen, IconSpinner, TapTip } from './components/kit';
+import { BOOK_CHIP, Button, COARSE, HEADING, IconBook, IconPdf, IconSettings, IconListen, IconSpinner, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
 import { buildIndex, locate, type Match } from './lib/locate';
@@ -711,18 +711,16 @@ export default function App() {
                   tabIndex={showFloatingSettings ? 0 : -1}
                   aria-pressed={listen.listening}
                   aria-label={listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}
-                  // Στο κινητό μόνο το εικονίδιο (40×40, όπως τα άλλα πλωτά): αλλιώς δε χωρούν όλα τα κουμπιά.
-                  className={`border-brand bg-brand text-byz-ink shadow-lg hover:bg-rubric hover:text-byz-ink max-sm:size-10 max-sm:px-0 dark:border-brand dark:bg-brand dark:hover:bg-role-d ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+                  // Εικονίδιο και ολόκληρη λέξη, σε κινητό και υπολογιστή.
+                  className={`h-10 border-brand bg-brand text-byz-ink shadow-lg hover:bg-rubric hover:text-byz-ink dark:border-brand dark:bg-brand dark:hover:bg-role-d ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
                 >
                   <IconListen className={listen.listening ? 'animate-pulse' : ''} />
-                  <span className="max-sm:hidden">{listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}</span>
-                  <span className="rounded-sm bg-byz-ink/20 px-1 text-xs font-medium leading-4 max-sm:hidden">beta</span>
+                  <span>{listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}</span>
+                  <span className="rounded-sm bg-byz-ink/20 px-1 text-xs font-medium leading-4">beta</span>
                 </Button>
                 </TooltipTrigger>
                 {/* Τι κάνει (όπως τα tooltip των άλλων κουμπιών). */}
                 <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="flex max-w-64 flex-col gap-1 px-3 py-2 text-left">
-                  {/* (Ο τίτλος μόνο στο κινητό, όπου το κουμπί είναι μόνο εικονίδιο.) */}
-                  <span className="font-semibold sm:hidden">Πού είμαστε; (beta)</span>
                   <span className="opacity-80">
                     Δοκιμαστική λειτουργία. Ακούει για λίγα δευτερόλεπτα τι λέγεται στον ναό και σας μεταφέρει στο αντίστοιχο
                     σημείο της ακολουθίας. Στους ψαλμούς η αναγνώριση δεν είναι ακόμη αξιόπιστη.
@@ -732,14 +730,14 @@ export default function App() {
               )}
             </div>
             <div className="flex gap-2">
-              <IconButton
+              <Button
                 onClick={() => openDialog('settings')}
-                aria-label="Ρυθμίσεις"
                 tabIndex={showFloatingSettings ? 0 : -1}
-                className={`shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+                className={`h-10 shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
               >
                 <IconSettings />
-              </IconButton>
+                <span>Ρυθμίσεις</span>
+              </Button>
             </div>
           </div>
         </div>
