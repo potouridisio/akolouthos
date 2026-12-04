@@ -66,17 +66,23 @@ export default function App() {
   // Οι διάλογοι με δική τους διεύθυνση (Νηστεία, Ρυθμίσεις, Ναός), όπως τα intercepting routes: από την εφαρμογή ανοίγουν
   // πάνω από τη σελίδα που φαίνεται και το «Πίσω» τους κλείνει. Με απευθείας άνοιγμα, πάνω από την αρχική.
   const [dialog, setDialog] = useState<Dialog | null>(() => dialogAt(window.location.pathname));
+  const dialogRef = useRef(dialog);
+  dialogRef.current = dialog;
   useEffect(() => {
     const onPop = () => {
       const path = window.location.pathname;
       const d = dialogAt(path);
+      // Κλείνει διάλογος («Πίσω» από Ρυθμίσεις, Ναό, Νηστεία): η σελίδα από κάτω μένει όπως ήταν, με την ακολουθία
+      // που είχε επιλεγεί (στην αρχική η επιλογή δεν έχει δική της διεύθυνση).
+      const closingDialog = !!dialogRef.current && !d;
       setDialog(d);
       // (Σε διάλογο μένει η σελίδα από κάτω.)
       if (d) return;
       setRoute(parseRoute(path));
       // Σελίδα «σήμερα» μιας ακολουθίας («/orthros/»): αυτή η ακολουθία.
       const t = parseTodayRoute(path);
-      setManual(t && t !== 'fast' ? { id: t, forAuto: serviceForTime(liveNowRef.current) } : null);
+      if (t && t !== 'fast') setManual({ id: t, forAuto: serviceForTime(liveNowRef.current) });
+      else if (!closingDialog) setManual(null);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -208,7 +214,7 @@ export default function App() {
   const code = SERVICE_CODES[service.id];
 
   // Αυτόματος ναός: ο κοντινότερος, σε κάθε άνοιγμα (μέχρι να διαλέξει κάποιος ναό με το χέρι).
-  useNearestChurch(settings.churchAuto, settings.church, (c) => update({ church: c }));
+  const churchSearching = useNearestChurch(settings.churchAuto, settings.church, (c) => update({ church: c }));
   // Παλιά επιλογή που δεν είναι ορθόδοξος ναός (π.χ. τζαμί από την παλιά αναζήτηση): καθαρίζεται.
   useEffect(() => {
     const c = settings.church;
@@ -515,6 +521,7 @@ export default function App() {
           onToday={() => navigate(null)}
           onFast={() => openDialog('fast')}
           onChurch={() => openDialog('church')}
+          churchSearching={churchSearching}
           onSettings={() => openDialog('settings')}
           tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} />}
         />

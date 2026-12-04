@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ComponentType } from 'react';
 import { Card } from '@/components/ui/card';
-import { BADGE, Button, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconMusic, IconSettings, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
+import { BADGE, Button, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
 
 import { dayMonth, eothinonName, fastFor, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
@@ -22,6 +22,8 @@ interface Props {
   onFast: () => void;
   /** Ανοίγει την επιλογή ναού. */
   onChurch?: () => void;
+  /** Ο αυτόματος ναός ψάχνει ακόμα τον κοντινότερο ναό. */
+  churchSearching?: boolean;
   /** Ανοίγει τις ρυθμίσεις. */
   onSettings?: () => void;
 }
@@ -60,7 +62,7 @@ function Fact({ icon: Icon, caption, children, onClick, part }: { icon: Componen
  * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία, περίοδος, ναός) και οι ακολουθίες της ως πλακίδια.
  * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
  */
-export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onFast, onChurch, onSettings }: Props) {
+export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onFast, onChurch, churchSearching = false, onSettings }: Props) {
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const fastToday = fastFor(startOfDay(now));
   const [fastPeriod, fastLevel] = fastToday.label.includes(' · ') ? fastToday.label.split(' · ') : [null, fastToday.label];
@@ -124,7 +126,15 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
           {ctx.lection}
         </Fact>
         <Fact icon={IconChurch} caption="Ναός" onClick={onChurch}>
-          {ctx.church?.name ?? <span className="font-normal text-ink-soft">Επιλογή ναού</span>}
+          {ctx.church?.name ??
+            (churchSearching ? (
+              <span className="inline-flex items-center gap-1.5 font-normal text-ink-soft">
+                <IconSpinner className="animate-spin" />
+                Αναζήτηση ναού…
+              </span>
+            ) : (
+              <span className="font-normal text-ink-soft">Επιλογή ναού</span>
+            ))}
         </Fact>
       </Card>
 
