@@ -29,7 +29,7 @@ interface Props {
 }
 
 /** Ένα στοιχείο της ημέρας: εικονίδιο, μικρή ετικέτα και τιμή (κουμπί όταν ανοίγει κάτι). */
-function Fact({ icon: Icon, caption, children, onClick, part }: { icon: ComponentType<{ className?: string }>; caption: string; children: ReactNode; onClick?: () => void; part?: string }) {
+function Fact({ icon: Icon, caption, children, onClick, part, busy = false }: { icon: ComponentType<{ className?: string }>; caption: string; children: ReactNode; onClick?: () => void; part?: string; busy?: boolean }) {
   // Ετικέτα και τιμή. Τα κελιά της ίδιας σειράς έχουν ίσο ύψος (το grid τα τεντώνει).
   const body = (
     <>
@@ -45,6 +45,15 @@ function Fact({ icon: Icon, caption, children, onClick, part }: { icon: Componen
   );
   // (relative + z-10 στην εστίαση: ο δακτύλιος φαίνεται πάνω από τα διπλανά κελιά.)
   const box = 'relative flex h-full items-start gap-2 bg-card px-4 py-4 text-left focus-visible:z-10 sm:py-5';
+  // Σε αναμονή (π.χ. ο αυτόματος ναός ψάχνει): ανενεργό, με ένδειξη φόρτωσης στη θέση του βέλους.
+  if (onClick && busy) {
+    return (
+      <button type="button" data-part={part} disabled aria-busy="true" className={`${box} cursor-default`}>
+        {body}
+        <IconSpinner className="animate-spin self-center text-ink-soft" />
+      </button>
+    );
+  }
   return onClick ? (
     // Πατιέται: βέλος δεξιά (όπως στις λίστες) και χρώμα στο πέρασμα του δείκτη.
     <button type="button" data-part={part} onClick={onClick} className={`group ${box} cursor-pointer hover:bg-gold-bg ${MOTION}`}>
@@ -125,16 +134,8 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
         <Fact icon={IconCalendar} caption="Περίοδος">
           {ctx.lection}
         </Fact>
-        <Fact icon={IconChurch} caption="Ναός" onClick={onChurch}>
-          {ctx.church?.name ??
-            (churchSearching ? (
-              <span className="inline-flex items-center gap-1.5 font-normal text-ink-soft">
-                <IconSpinner className="animate-spin" />
-                Αναζήτηση ναού…
-              </span>
-            ) : (
-              <span className="font-normal text-ink-soft">Επιλογή ναού</span>
-            ))}
+        <Fact icon={IconChurch} caption="Ναός" onClick={onChurch} busy={churchSearching && !ctx.church}>
+          {ctx.church?.name ?? <span className="font-normal text-ink-soft">{churchSearching ? 'Αναζήτηση ναού…' : 'Επιλογή ναού'}</span>}
         </Fact>
       </Card>
 
