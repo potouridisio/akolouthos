@@ -159,7 +159,8 @@ export interface DcsDay {
     /** Ολόκληρος ο Όρθρος του DCS, ανά σελιδοδείκτη (με σημάδια για όσα συνθέτει η εφαρμογή). */
     full?: { bk: string; items: DcsItem[] }[];
   };
-  compline?: { middle?: DcsItem[]; canon?: DcsItem[] };
+  /** Μικρό: middle (τα της ημέρας) και ephrem (Σαρακοστή: λέγεται η Ευχή του Αγίου Εφραίμ). Μέγα: canon. */
+  compline?: { middle?: DcsItem[]; ephrem?: boolean; canon?: DcsItem[] };
   /** Οι Μεγάλες Ώρες (Μ. Παρασκευή, Παραμονές Χριστουγέννων και Θεοφανείων), ανά Ώρα. */
   royalHours?: { title: string; items: DcsItem[] }[];
   presanctified?: { readings?: DcsItem[] };

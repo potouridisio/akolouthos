@@ -1,4 +1,4 @@
-import type { Section, Service } from '../data/types';
+import type { Block, Section, Service } from '../data/types';
 import { GLORY_BOTH_NOW, r, t, v } from '../data/build';
 import {
   SPOTLESS,
@@ -63,7 +63,7 @@ export function buildCompline(ctx: DayContext): Service {
     const sections: Section[] = [
       { id: 'start', title: 'Αρχή · Ψαλμοί 50, 69, 142 · Δοξολογία · Πιστεύω', blocks: SC_START },
       { id: 'canon', title: 'Τα της ημέρας', blocks: dcsBlocks(dcs.middle, 'Απόδειπνο', 'Τροπάριον') },
-      { id: 'end', title: 'Κύριε, ελέησον (μ΄) · Ευχαί', blocks: SC_END },
+      { id: 'end', title: 'Κύριε, ελέησον (μ΄) · Ευχαί', blocks: withEphrem(SC_END, dcs.ephrem) },
       {
         id: 'dismissal',
         title: 'Απόλυσις',
@@ -161,4 +161,12 @@ export function buildCompline(ctx: DayContext): Service {
     },
   ];
   return { id: 'compline', title: 'Μικρό Απόδειπνο', fixedBook: 'Ωρολόγιον', sections, notes };
+}
+
+/** Σαρακοστή (κατά το DCS): η Ευχή του Αγίου Εφραίμ με το Τρισάγιο, πριν από το «Κύριε, ελέησον (ιβ΄)», όπως στο Μέγα. */
+function withEphrem(end: Block[], ephrem?: boolean): Block[] {
+  const twelve = (b: Block) => b.kind === 'text' && b.text.startsWith('Κύριε, ελέησον. (ιβ΄)');
+  const i = end.findIndex(twelve);
+  if (!ephrem || i < 0) return end;
+  return [...end.slice(0, i), ...GC_EPHREM.slice(0, GC_EPHREM.findIndex(twelve)), ...end.slice(i)];
 }

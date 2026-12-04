@@ -478,6 +478,13 @@ for (const f of fs.readdirSync(`${dir}/flow`)) {
     const c = L.findIndex((x) => /^Πιστεύω εις ένα/.test(x.text));
     const k = L.findIndex((x, i) => i > c && /^Κύριε, ελέησον\. \(μ΄\)/.test(x.text));
     if (c >= 0 && k > c) co.middle = flowItems(L.slice(c + 1, k).map((x) => (x.cls === 'reading' && !x.keys.includes('ps') ? { ...x, cls: 'dialog', reader: true } : x)));
+    // Σαρακοστή: λέγεται η Ευχή του Αγίου Εφραίμ (με το Τρισάγιο) μετά το «Ο Θεός οικτιρήσαι», πριν από το «Κύριε, ελέησον (ιβ΄)».
+    const g = L.findIndex((x, i) => i > k && /^Ο Θεός οικτιρήσαι/.test(x.text));
+    const a = L.findIndex((x, i) => i > g && x.text === 'Αμήν.');
+    const z = L.findIndex((x, i) => i > a && /^Κύριε, ελέησον\. \(ιβ΄\)/.test(x.text));
+    if (g > k && a > g && z > a && L.slice(a, z).some((x) => /^Ευχή του Αγίου Εφραίμ/.test(x.text))) {
+      co.ephrem = true;
+    }
   } else {
     const dx = L.findIndex((x) => x.cls === 'designation' && /^Δοξολογία/.test(x.text));
     const o1 = L.findIndex((x, i) => i > dx && x.cls === 'designation' && /^Ωδή α΄/.test(x.text));
