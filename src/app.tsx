@@ -5,7 +5,7 @@ import { isNative, setStatusBarDark } from './lib/native';
 import { createPortal } from 'react-dom';
 import { Button as UIButton } from '@/components/ui/button';
 import type { Block, ServiceId } from './data/types';
-import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
+import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES, servicesOn } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
 import { isCovered } from './lib/coverage';
 import { r } from './data/build';
@@ -523,7 +523,7 @@ export default function App() {
           onChurch={() => openDialog('church')}
           churchSearching={churchSearching}
           onSettings={() => openDialog('settings')}
-          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} />}
+          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} available={servicesOn(route?.date ?? liturgicalDate('matins', liveNow))} />}
         />
 
         <div className="mx-auto w-full max-w-3xl flex-1">

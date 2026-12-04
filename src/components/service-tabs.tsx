@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type JSX } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
-import { Chip, FOCUS, HEADING, IconCompline, IconLiturgy, IconMatins, IconParaklesis, IconVespers, MOTION, SELECTED } from './kit';
+import { Chip, FOCUS, HEADING, IconCompline, IconHours, IconLiturgy, IconMatins, IconParaklesis, IconVespers, MOTION, SELECTED } from './kit';
 import { ScrollArea } from './ui/scroll-area';
 
 interface Props {
@@ -9,11 +9,14 @@ interface Props {
   /** Η ακολουθία που τελείται τώρα. Null όταν φαίνεται άλλη ημέρα. */
   current: ServiceId | null;
   onSelect: (id: ServiceId) => void;
+  /** Οι ακολουθίες της ημέρας (οι Μεγάλες Ώρες μόνο όπου υπάρχουν). */
+  available?: ServiceId[];
 }
 
 /** Εικονίδια των ακολουθιών (Phosphor). */
 const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
   matins: IconMatins,
+  hours: IconHours,
   liturgy: IconLiturgy,
   vespers: IconVespers,
   compline: IconCompline,
@@ -48,10 +51,10 @@ function ServiceTile({ id, on, now, onSelect }: { id: ServiceId; on: boolean; no
  * Πλακίδια ακολουθιών (πίνακας «Σήμερα»): εικονίδιο και όνομα. Η επιλεγμένη γεμάτη με το χρώμα έμφασης·
  * αυτή που τελείται τώρα με την ετικέτα «Τώρα».
  */
-export function ServiceTabs({ active, current, onSelect }: Props) {
+export function ServiceTabs({ active, current, onSelect, available = SERVICE_ORDER }: Props) {
   return (
     <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="tablist">
-      {SERVICE_ORDER.map((id) => (
+      {available.map((id) => (
         <ServiceTile key={id} id={id} on={id === active} now={id === current} onSelect={onSelect} />
       ))}
     </nav>

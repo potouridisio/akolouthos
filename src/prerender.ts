@@ -4,7 +4,7 @@
 import type { Block, ServiceId } from './data/types';
 import { ROLE_LABELS } from './data/types';
 import { addDays, eothinonName, fastFor, formatLong, inRangeMMDD, toneName } from './calendar';
-import { buildDay, buildService, SERVICE_NAMES, SERVICE_ORDER } from './typikon';
+import { buildDay, buildService, SERVICE_NAMES, servicesOn } from './typikon';
 import { isoDate, routePath, SERVICE_SLUGS } from './lib/route';
 import { substitute } from './lib/format';
 
@@ -24,7 +24,7 @@ const para = (s: string) => esc(substitute(s, '(του δείνος)')).replace(
 
 /** Οι ακολουθίες που έχουν σελίδα την ημέρα αυτή (η Παράκληση μόνο τον Δεκαπενταύγουστο). */
 export function servicesOf(date: Date): ServiceId[] {
-  return SERVICE_ORDER.filter((id) => id !== 'paraklesis' || inRangeMMDD(date, '08-01', '08-13'));
+  return servicesOn(date).filter((id) => id !== 'paraklesis' || inRangeMMDD(date, '08-01', '08-13'));
 }
 
 function block(b: Block): string {

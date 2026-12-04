@@ -6,6 +6,7 @@ import { isCovered } from './coverage';
 export const SERVICE_SLUGS: Record<ServiceId, string> = {
   // Οι διευθύνσεις μένουν ελληνικές (δημόσιες, ήδη σε συνδέσμους και αναζητήσεις).
   matins: 'orthros',
+  hours: 'megales-ores',
   liturgy: 'leitourgia',
   vespers: 'esperinos',
   compline: 'apodeipno',
@@ -62,6 +63,8 @@ export function routeMoment(date: Date, service: ServiceId): Date {
   switch (service) {
     case 'matins':
       return at(0, 6);
+    case 'hours':
+      return at(0, 8);
     case 'liturgy':
       return at(0, 10);
     case 'vespers':

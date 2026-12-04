@@ -3,6 +3,9 @@ import { addDays, startOfDay } from '../calendar';
 import { buildDay, type BuildOptions, type DayContext } from './context';
 import { buildVespers } from './vespers';
 import { buildMatins } from './matins';
+import { buildRoyalHours } from './hours';
+import { DCS_DAYS } from '../data/imported';
+import { isoDate } from '../lib/route';
 import { buildLiturgy } from './liturgy';
 import { buildCompline } from './compline';
 import { buildParaklesis, type ParaklesisKind } from './paraklesis';
@@ -14,10 +17,16 @@ export * from './context';
 export * from './hymns';
 export * from './church';
 
-export const SERVICE_ORDER: ServiceId[] = ['matins', 'liturgy', 'vespers', 'compline', 'paraklesis'];
+export const SERVICE_ORDER: ServiceId[] = ['matins', 'hours', 'liturgy', 'vespers', 'compline', 'paraklesis'];
+
+/** Οι ακολουθίες μιας ημέρας: οι Μεγάλες Ώρες μόνο όπου τις έχει το DCS (Μ. Παρασκευή, Παραμονές). */
+export function servicesOn(date: Date): ServiceId[] {
+  return SERVICE_ORDER.filter((id) => id !== 'hours' || !!DCS_DAYS[isoDate(date)]?.royalHours?.length);
+}
 
 export const SERVICE_NAMES: Record<ServiceId, string> = {
   matins: 'Όρθρος',
+  hours: 'Μεγάλες Ώρες',
   liturgy: 'Λειτουργία',
   vespers: 'Εσπερινός',
   compline: 'Απόδειπνο',
@@ -27,6 +36,7 @@ export const SERVICE_NAMES: Record<ServiceId, string> = {
 /** Κωδικός για τη «Λειτουργία ελέγχου». */
 export const SERVICE_CODES: Record<ServiceId, string> = {
   matins: 'ΟΡΘ',
+  hours: 'ΩΡΕ',
   liturgy: 'ΛΕΙ',
   vespers: 'ΕΣΠ',
   compline: 'ΑΠΟ',
@@ -75,6 +85,8 @@ function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): 
       return buildVespers(ctx);
     case 'matins':
       return buildMatins(ctx);
+    case 'hours':
+      return buildRoyalHours(ctx);
     case 'liturgy':
       return buildLiturgy(ctx);
     case 'compline':

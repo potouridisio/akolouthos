@@ -178,6 +178,8 @@ export interface DcsDay {
     full?: { bk: string; items: DcsItem[] }[];
   };
   compline?: { middle?: DcsItem[]; canon?: DcsItem[] };
+  /** Οι Μεγάλες Ώρες (Μ. Παρασκευή, Παραμονές Χριστουγέννων και Θεοφανείων), ανά Ώρα. */
+  royalHours?: { title: string; items: DcsItem[] }[];
   presanctified?: { readings?: DcsItem[] };
   liturgy?: {
     /** Ολόκληρη η Εσπερινή Λειτουργία (Παραμονές, Μ. Πέμπτη, Μ. Σάββατο). */

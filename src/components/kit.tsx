@@ -9,6 +9,7 @@ import {
   Cross,
   FilePdf,
   Flame,
+  Clock,
   ForkKnife,
   Gear,
   Lightbulb,
@@ -82,6 +83,7 @@ export const IconVespers = ph(SunDim);
 export const IconCompline = ph(MoonStars);
 /** Παράκληση: φλόγα του κεριού. */
 export const IconParaklesis = ph(Flame);
+export const IconHours = ph(Clock);
 
 // ───────────── Κουμπιά ─────────────
 

@@ -38,7 +38,9 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
       const s = endingBeforeDismissal().find((b) => b.kind === 'text' && /Στερεώσαι/.test(b.text));
       if (s?.kind === 'text') out.push(t(s.text.replace(/^Αμήν\. /, ''), 'X'));
     } else if (x.kind === 'dismissal') {
+      // (Χωρίς σύνθεση από την εφαρμογή: η απόλυση όπως στο DCS.)
       if (render) out.push(v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(render.ctx, render.service), { role: 'I' }));
+      else if (x.text) out.push(t(x.text, 'I'));
     }
     else if (x.kind === 'verse') out.push(t(x.text ?? '', 'St'));
     else if (x.kind === 'refrain') out.push(t(x.text ?? '', 'X'));

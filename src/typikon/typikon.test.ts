@@ -13,6 +13,7 @@ import {
   liturgicalDate,
   matchChurchFeast,
   serviceForTime,
+  servicesOn,
 } from './index';
 
 const nikolaos = CHURCHES.find((c) => c.id === 'saint-nicholas-piraeus')!;
@@ -273,5 +274,14 @@ describe('Μνήμη της ημέρας από το Μηναίον', () => {
       const first = sec.blocks[0];
       expect(first?.kind === 'rubric' && first.text.trim() === sec.title.trim()).toBe(false);
     }
+  });
+});
+
+describe('Μεγάλες Ώρες (όπως στο DCS)', () => {
+  it('Μ. Παρασκευή: οι τέσσερις Ώρες· μόνο τις ημέρες που τις έχει το DCS', () => {
+    const s = buildService('hours', buildDay(ymd(2027, 4, 30)));
+    expect(s.sections.map((x) => x.title)).toEqual(['Ώρα Α΄', 'Ώρα Γ΄', 'Ώρα Ϛ΄', 'Ώρα Θ΄']);
+    expect(servicesOn(ymd(2026, 12, 24))).toContain('hours');
+    expect(servicesOn(ymd(2026, 12, 23))).not.toContain('hours');
   });
 });

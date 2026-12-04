@@ -74,7 +74,7 @@ export interface Section {
   blocks: Block[];
 }
 
-export type ServiceId = 'matins' | 'liturgy' | 'vespers' | 'compline' | 'paraklesis';
+export type ServiceId = 'matins' | 'hours' | 'liturgy' | 'vespers' | 'compline' | 'paraklesis';
 
 export interface Service {
   id: ServiceId;
