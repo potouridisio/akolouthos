@@ -141,7 +141,7 @@ function paschalOrthros(ctx: DayContext): Service {
   sections.push({ id: 'eirinika', title: 'Τα Ειρηνικά', blocks: greatLitany() });
   const canon: Block[] = [];
   for (const n of ODES) {
-    canon.push(v(`${odeName(n)} · Κανών του Πάσχα`, ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Κανών', odeName(n)), joined(odeHymns(seasonTexts(0)?.orthros?.canon, n)), { note: 'Τροπάρια της ωδής' }));
+    canon.push(v(`${odeName(n)} · Κανών του Πάσχα`, ref('Πεντηκοστάριον', 'Κυριακή του Πάσχα', 'Κανών', odeName(n)), joined(odeHymns(seasonTexts(0)?.orthros?.canon, n)), { note: 'Τροπάρια της ωδής' }));
     canon.push(katavasiaBlock(ctx, n));
     canon.push(t(`${CHRISTOS_ANESTI} (τρις)`, 'X'));
     if (n === 3) {
@@ -163,10 +163,10 @@ function paschalOrthros(ctx: DayContext): Service {
   sections.push({
     id: 'exaposteilaria',
     title: 'Εξαποστειλάριον',
-    blocks: [v('Εξαποστειλάριο του Πάσχα', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Εξαποστειλάριον'), SARKI_YPNOSAS, { note: '(τρις)' })],
+    blocks: [v('Εξαποστειλάριον του Πάσχα', ref('Πεντηκοστάριον', 'Κυριακή του Πάσχα', 'Εξαποστειλάριον'), SARKI_YPNOSAS, { note: '(τρις)' })],
   });
   const ainoi: Block[] = [r('Αίνοι (Ψαλμοί 148–150)'), ...AINOI_START.map((s) => t(s, 'X'))];
-  ainoi.push(v('Στιχηρά των Αίνων', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Αίνοι'), octoechosSunday(1)?.orthros.ainoi.slice(0, 4).join('\n') || undefined, { note: 'Στιχηρά αναστάσιμα του α΄ ήχου.' }));
+  ainoi.push(v('Στιχηρά των Αίνων', ref('Πεντηκοστάριον', 'Κυριακή του Πάσχα', 'Αίνοι'), octoechosSunday(1)?.orthros.ainoi.slice(0, 4).join('\n') || undefined, { note: 'Στιχηρά αναστάσιμα του α΄ ήχου.' }));
   PASCHA_VERSES.forEach((s, i) => {
     ainoi.push(t(s, 'St'), t(PASCHA_STICHERA[i] ?? '', 'X'));
   });
@@ -261,7 +261,7 @@ export function buildOrthros(ctx: DayContext): Service {
   const kath = ORTHROS_KATHISMATA[ctx.weekday] ?? [];
   const st: Block[] = [];
   kath.forEach((k, i) => {
-    st.push(v(`Στιχολογία · ${k}`, ref('Ψαλτήριο', k), kathismaText(k), { note: 'Στις ενορίες συχνά παραλείπεται.' }));
+    st.push(v(`Στιχολογία · ${k}`, ref('Ψαλτήριον', k), kathismaText(k)));
     st.push(...smallLitany(i === 0 ? EKPH.kratos : EKPH.agathos));
     const kSrc = sunday ? seasonRef(ctx, 'Όρθρος', `Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`) : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', `Καθίσματα ${greekNumeral(i + 1)}`);
     // Οκτώηχος (Κυριακή ή απλή καθημερινή). Στις εορτές του Μηναίου/της εορτής. Αλλιώς της περιόδου.
@@ -278,7 +278,7 @@ export function buildOrthros(ctx: DayContext): Service {
     if (!noneInBook) st.push(v(`Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`, kSrc, kOct ? joinHymns(kOct) : undefined));
   });
   if (rankValue(f.main ?? f.saint) >= RANK_ORDER.polyeleos) {
-    st.push(v('Πολυέλεος', ref('Ψαλτήριο', 'Ψαλμοί 134–135 («Δούλοι, Κύριον»)'), psalmsText([134, 135]), { note: 'Στις εορτές με πολυέλεο. Σε πολλούς ναούς ψάλλονται επιλεγμένοι στίχοι με το «Αλληλούϊα».' }));
+    st.push(v('Πολυέλεος', ref('Ψαλτήριον', 'Ψαλμοί 134–135 («Δούλοι, Κύριον»)'), psalmsText([134, 135]), { note: 'Στις εορτές με πολυέλεο.' }));
   }
   sections.push({ id: 'stichologia', title: 'Στιχολογία · Καθίσματα', blocks: st });
 

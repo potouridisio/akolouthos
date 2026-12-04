@@ -240,9 +240,7 @@ export function buildVespers(ctx: DayContext): Service {
     kathBlocks.push(...smallLitany(EKPH.kratos));
   } else if (kathisma) {
     kathBlocks.push(
-      v('Κάθισμα του Ψαλτηρίου', ref('Ψαλτήριον', kathisma), kathismaText(kathisma), {
-        note: 'Στις ενορίες συχνά παραλείπεται.',
-      }),
+      v('Κάθισμα του Ψαλτηρίου', ref('Ψαλτήριον', kathisma), kathismaText(kathisma)),
       ...smallLitany(EKPH.kratos),
     );
   } else {
@@ -314,7 +312,7 @@ export function buildVespers(ctx: DayContext): Service {
     const byTone = !th && !noDoxa ? octoTheotokionOfTone(doxa?.tone, ctx, 'kekragarion') : undefined;
     kekr.push(
       byTone
-        ? v('Θεοτοκίο του ήχου', byTone.ref, byTone.text, { note: 'Το Μηναίο δεν δίνει θεοτοκίο: της Οκτωήχου, στον ήχο του δοξαστικού.' })
+        ? v('Θεοτοκίον του ήχου', byTone.ref, byTone.text, { note: 'Το Μηναίον δεν δίνει θεοτοκίο: της Οκτωήχου, στον ήχο του δοξαστικού.' })
         : v('Θεοτοκίον', menaionRef(ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Θεοτοκίον'), th?.text),
     );
   }
@@ -556,11 +554,11 @@ export function buildVespers(ctx: DayContext): Service {
       ? octoechosWeekday(ctx.tone, ctx.weekday)?.vespers.apostichaTheotokion
       : undefined;
   if (apByTone) {
-    ap.push(v('Θεοτοκίο του ήχου', apByTone.ref, apByTone.text, { note: 'Το Μηναίο δεν δίνει θεοτοκίο: της Οκτωήχου, στον ήχο του δοξαστικού.' }));
+    ap.push(v('Θεοτοκίον του ήχου', apByTone.ref, apByTone.text, { note: 'Το Μηναίον δεν δίνει θεοτοκίο: της Οκτωήχου, στον ήχο του δοξαστικού.' }));
   } else if (apWeekTone) {
     ap.push(
       v('Θεοτοκίον της Οκτωήχου', ref('Οκτώηχος', toneName(ctx.tone!), WEEKDAY_EVE[ctx.weekday] ?? '', 'Απόστιχα', 'Θεοτοκίον'), apWeekTone, {
-        note: 'Το Μηναίο δεν δίνει θεοτοκίο: της Οκτωήχου, του ήχου της εβδομάδας.',
+        note: 'Το Μηναίον δεν δίνει θεοτοκίο: της Οκτωήχου, του ήχου της εβδομάδας.',
       }),
     );
   } else if (!combinedDoxa) ap.push(

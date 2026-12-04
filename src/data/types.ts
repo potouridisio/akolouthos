@@ -72,8 +72,6 @@ export interface Section {
   id: string;
   title: string;
   blocks: Block[];
-  /** Ενότητα που κρύβεται εκ προεπιλογής (π.χ. Βασιλικοί ψαλμοί). */
-  optional?: boolean;
 }
 
 export type ServiceId = 'orthros' | 'liturgy' | 'vespers' | 'compline' | 'paraklisi';

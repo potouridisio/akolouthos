@@ -89,7 +89,6 @@ export function buildCompline(ctx: DayContext): Service {
     {
       id: 'kanon',
       title: 'Κανών',
-      optional: true,
       blocks: [
         // Κανών του Αγίου της επομένης (το Απόδειπνο ανήκει ήδη σε αυτήν), από το Μηναίο.
         v('Κανών της ημέρας', saintCanon ? menaionRef(ctx, 'Όρθρος', 'Κανών') : seasonRef(ctx, 'Απόδειπνο', 'Κανών'), saintCanon, {

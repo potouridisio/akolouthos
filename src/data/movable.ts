@@ -192,7 +192,7 @@ export const MOVABLE: Record<number, Feast> = {
     category: 'lord',
     apolytikion: { tone: 8, text: APOL_NYMFIOS },
     kontakion: {},
-    note: 'Οι ακολουθίες της Μεγάλης Εβδομάδος τελούνται κατά το Τριώδιο.',
+    note: 'Οι ακολουθίες της Μεγάλης Εβδομάδος τελούνται κατά το Τριώδιον.',
   },
   [-5]: {
     id: 'm-megali-triti',
@@ -202,7 +202,7 @@ export const MOVABLE: Record<number, Feast> = {
     category: 'lord',
     apolytikion: { tone: 8, text: APOL_NYMFIOS },
     kontakion: {},
-    note: 'Οι ακολουθίες της Μεγάλης Εβδομάδος τελούνται κατά το Τριώδιο.',
+    note: 'Οι ακολουθίες της Μεγάλης Εβδομάδος τελούνται κατά το Τριώδιον.',
   },
   [-4]: {
     id: 'm-megali-tetarti',
@@ -212,7 +212,7 @@ export const MOVABLE: Record<number, Feast> = {
     category: 'lord',
     apolytikion: { tone: 8, text: APOL_NYMFIOS },
     kontakion: {},
-    note: 'Οι ακολουθίες της Μεγάλης Εβδομάδος τελούνται κατά το Τριώδιο.',
+    note: 'Οι ακολουθίες της Μεγάλης Εβδομάδος τελούνται κατά το Τριώδιον.',
   },
   [-3]: {
     id: 'm-megali-pempti',
