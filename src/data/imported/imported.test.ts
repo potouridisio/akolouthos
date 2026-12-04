@@ -58,7 +58,8 @@ describe('Κείμενα Οκτωήχου στις ακολουθίες', () => 
   it('Κυριακή Όρθρος: Εωθινό Ευαγγέλιο Δ΄ ολόκληρο, δοξαστικό και Αίνοι', () => {
     const txt = allText('matins', ymd(2026, 11, 29));
     expect(txt).toContain('Τη μιά των σαββάτων');
-    expect(txt).toContain(importedEothinon(4)!.doxastikon!.slice(0, 30));
+    // Το δοξαστικό εωθινό των Αίνων όπως στο DCS.
+    expect(txt).toContain('Όρθρος ην βαθύς, και αι γυναίκες ήλθον');
     expect(txt).toContain(octoechosSunday(1)!.matins.lauds[0]!.slice(0, 30));
   });
 

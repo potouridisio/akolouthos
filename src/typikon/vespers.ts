@@ -37,7 +37,7 @@ import { asTone, RANK_ORDER, rankValue, toneName } from '../calendar';
 import { eveName, feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
-import { dcsBlocks, dcsDay } from './dcs';
+import { dcsBlocks, dcsDay, withChurch } from './dcs';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechos-texts';
 import { apostichaTexts, feastTexts, joined, menaionDay, seasonDay, texts, withRepeats } from './sources';
@@ -230,13 +230,6 @@ export function readingAnnouncement(label: string): Block[] {
 }
 
 /** Το απολυτίκιο του ναού (το DCS δεν το γνωρίζει): πριν από το «Δόξα» των απολυτικίων. */
-function withChurch(blocks: Block[], ctx: DayContext): Block[] {
-  const church = apolytikiaBlocks(ctx, 'vespers').filter((b) => b.kind === 'var' && /του Ναού/.test(b.label));
-  if (!church.length) return blocks;
-  const i = blocks.findIndex((b) => b.kind === 'text' && /^Δόξα Πατρί/.test(b.text));
-  return i < 0 ? [...blocks, ...church] : [...blocks.slice(0, i), ...church, ...blocks.slice(i)];
-}
-
 export function buildVespers(ctx: DayContext): Service {
   const f = ctx.feasts;
   const isSatEve = ctx.isSunday;
@@ -629,7 +622,7 @@ export function buildVespers(ctx: DayContext): Service {
   sections.push({
     id: 'apolytikia',
     title: 'Νυν απολύεις · Απολυτίκια',
-    blocks: [t(SONG_OF_SIMEON, 'An'), ...trisagionPrayers(), ...(lentenEnding ? [r('Απολυτίκια. Ήχος πλ. α΄.'), ...LENTEN_VESPERS_TROPARIA] : dcs?.apolytikia?.length ? withChurch(dcsBlocks(dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον'), ctx) : apolytikiaBlocks(ctx, 'vespers'))],
+    blocks: [t(SONG_OF_SIMEON, 'An'), ...trisagionPrayers(), ...(lentenEnding ? [r('Απολυτίκια. Ήχος πλ. α΄.'), ...LENTEN_VESPERS_TROPARIA] : dcs?.apolytikia?.length ? withChurch(dcsBlocks(dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον'), ctx, 'vespers') : apolytikiaBlocks(ctx, 'vespers'))],
   });
 
   // 10. Απόλυση

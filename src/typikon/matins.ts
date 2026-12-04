@@ -1,5 +1,6 @@
 import { NO_AXION_MATINS, NO_MAGNIFICAT } from '../data/dcs-days';
 import { isoDate } from '../lib/route';
+import { dcsBlocks, dcsDay, withChurch } from './dcs';
 import type { Block, Section, Service, VariableBlock } from '../data/types';
 import { GLORY, GLORY_BOTH_NOW, BOTH_NOW, r, t, v } from '../data/build';
 import {
@@ -83,6 +84,9 @@ function heirmos(src: DayTexts | null, n: OdeNumber): string | undefined {
 function katavasiaBlock(ctx: DayContext, n: OdeNumber): Block {
   const k = ctx.katavasia;
   // Του Τριωδίου: «Υγράν διοδεύσας» (Ειρμολόγιο). Των εορτών: οι ειρμοί του κανόνα της εορτής.
+  // Οι ημέρες του DCS: οι καταβασίες της ημέρας όπως στο DCS (το όνομα από την αρχή της α΄ ωδής).
+  const dk = dcsDay(ctx)?.matins?.katavasia;
+  if (dk?.[n]) return v(`Καταβασία ${greekNumeral(n)} ωδής · «${(dk['1'] ?? dk[n]).split(/[,·.]/)[0]}»`, { book: k.book, path: [odeName(n)] }, dk[n]);
   const text = k.odes[n] ?? (k.id === 'triodion' ? KATAVASIAS_TRIODION.odes[String(n)] : undefined) ?? heirmos(KATAVASIA_SOURCE[k.id]?.() ?? null, n);
   return v(`Καταβασία ${greekNumeral(n)} ωδής · «${k.name}»`, { book: k.book, path: [odeName(n)] }, text);
 }
@@ -257,7 +261,9 @@ export function buildMatins(ctx: DayContext): Service {
     }),
   );
   GOD_IS_THE_LORD.verses.forEach((s) => tk.push(t(s, 'St'), t(GOD_IS_THE_LORD.refrain, 'X')));
-  tk.push(...apolytikiaBlocks(ctx, 'matins'));
+  // Οι ημέρες του DCS: τα απολυτίκια όπως στο DCS (με το απολυτίκιο του ναού).
+  const dcs = dcsDay(ctx)?.matins;
+  tk.push(...(dcs?.godIsTheLord?.length ? withChurch(dcsBlocks(dcs.godIsTheLord, 'Όρθρος', 'Απολυτίκιον'), ctx, 'matins') : apolytikiaBlocks(ctx, 'matins')));
   sections.push({ id: 'god-is-the-lord', title: 'Θεός Κύριος · Απολυτίκια', blocks: tk });
 
   // 5. Στιχολογία
@@ -279,7 +285,9 @@ export function buildMatins(ctx: DayContext): Service {
       (!sunday && tone ? octoechosWeekday(tone, ctx.weekday)?.matins.kathismata[i] : undefined);
     // Μ. Εβδομάδα: μόνο όσα καθίσματα τυπώνει το Τριώδιο (π.χ. η Μ. Πέμπτη δεν έχει).
     const noneInBook = holyWeekWeekday(ctx) && !kOct && Array.isArray(seasonDay(ctx)?.matins?.kathismata) && !seasonDay(ctx)?.matins?.kathismata?.length;
-    if (!noneInBook) st.push(v(`Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`, kSrc, kOct ? joinHymns(kOct) : undefined));
+    // (Μετά την τελευταία στιχολογία και όσα καθίσματα του DCS περισσεύουν, π.χ. το Γ΄ της Οκτωήχου.)
+    if (dcs?.kathismata) for (const k of i === kath.length - 1 ? dcs.kathismata.slice(i) : [dcs.kathismata[i] ?? []]) st.push(...dcsBlocks(k, 'Όρθρος', `Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`));
+    else if (!noneInBook) st.push(v(`Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`, kSrc, kOct ? joinHymns(kOct) : undefined));
   });
   if (rankValue(f.main ?? f.saint) >= RANK_ORDER.polyeleos) {
     st.push(v('Πολυέλεος', ref('Ψαλτήριον', 'Ψαλμοί 134–135 («Δούλοι, Κύριον»)'), psalmsText([134, 135]), { note: 'Στις εορτές με πολυέλεο.' }));
@@ -297,9 +305,7 @@ export function buildMatins(ctx: DayContext): Service {
     ev.push(v('Προκείμενον', ref('Οκτώηχος', toneName(tone), 'Προκείμενον Όρθρου'), pk.text, { tone: toneName(tone) }));
     if (pk.verse) ev.push(t(pk.verse, 'St'), t(pk.text, 'X'));
     ev.push(t('Του Κυρίου δεηθώμεν.', 'D'), t('Κύριε, ελέησον.', 'X'), t(EKPH.holy, 'I'), t('Αμήν.', 'X'));
-    ev.push(t('Πάσα πνοή αινεσάτω τον Κύριον. (δις)', 'X'));
-    ev.push(t('Αινείτε τον Θεόν εν τοις αγίοις αυτού, αινείτε αυτόν εν στερεώματι της δυνάμεως αυτού.', 'St'));
-    ev.push(t('Πάσα πνοή αινεσάτω τον Κύριον.', 'X'));
+    ev.push(t('Πάσα πνοή αινεσάτω τον Κύριον. (δις) Αινεσάτω πνοή πάσα τον Κύριον.', 'X'));
     ev.push(
       t('Και υπέρ του καταξιωθήναι ημάς της ακροάσεως του αγίου Ευαγγελίου, Κύριον τον Θεόν ημών ικετεύσωμεν.', 'D'),
       t('Κύριε, ελέησον. (τρις)', 'X'),
@@ -438,7 +444,12 @@ export function buildMatins(ctx: DayContext): Service {
     }
     if (n === 9) {
       canon.push(...smallLitany(EKPH.praiseYou));
-      if (ctx.isSunday) canon.push(t('Άγιος Κύριος ο Θεός ημών. (τρις)', 'X'));
+      if (ctx.isSunday)
+        canon.push(
+          t('Άγιος Κύριος ο Θεός ημών. (δις)', 'X'),
+          t('Υψούτε Κύριον τον Θεόν ημών και προσκυνείτε τω υποποδίω των ποδών αυτού.', 'St'),
+          t('Ότι άγιός εστι.', 'X'),
+        );
     }
   }
   sections.push({ id: 'canons', title: 'Κανόνες · Καταβασίαι', blocks: canon });
@@ -561,7 +572,8 @@ export function buildMatins(ctx: DayContext): Service {
   } else {
     lauds.push(...LAUDS_VERSES.map((s) => t(s, 'X')), t(GLORY_BOTH_NOW, 'X'));
   }
-  sections.push({ id: 'lauds', title: 'Αίνοι', blocks: lauds });
+  // Οι ημέρες του DCS: οι Αίνοι όπως στο DCS (διαβαστοί ή ψαλλόμενοι, με τα στιχηρά).
+  sections.push({ id: 'lauds', title: 'Αίνοι', blocks: dcs?.lauds?.length ? dcsBlocks(dcs.lauds, 'Όρθρος · Αίνοι', 'Στιχηρόν') : lauds });
 
   // 11. Δοξολογία
   if (greatDoxology) {
@@ -587,8 +599,10 @@ export function buildMatins(ctx: DayContext): Service {
       ...completionLitany('εωθινήν', EKPH.godOfMercy, MATINS_FINAL_EKPH),
     ];
     // Μεθέορτα (σταθερής εορτής): τα Απόστιχα του Όρθρου όπως τα τυπώνει το Μηναίο της ημέρας (όχι Οκτώηχος).
-    const afterOr = !f.main && f.afterfeast && !/^m-/.test(f.afterfeast.feast.id) ? menaionDay(ctx)?.matins : undefined;
-    if (afterOr?.aposticha?.length) {
+    const afterOr = dcs?.aposticha?.length ? undefined : !f.main && f.afterfeast && !/^m-/.test(f.afterfeast.feast.id) ? menaionDay(ctx)?.matins : undefined;
+    if (dcs?.aposticha?.length) {
+      dx.push(r('Απόστιχα του Όρθρου'), ...dcsBlocks(dcs.aposticha, 'Όρθρος · Απόστιχα', 'Απόστιχον'));
+    } else if (afterOr?.aposticha?.length) {
       dx.push(r('Απόστιχα του Όρθρου'));
       afterOr.aposticha.forEach((h, i) => {
         if (h.verse) dx.push(t(h.verse, 'St'));
@@ -629,8 +643,80 @@ export function buildMatins(ctx: DayContext): Service {
         : v('Θεοτοκίον', menaionRef(ctx, 'Όρθρος', 'Απόστιχα', 'Θεοτοκίον'), menTh),
     );
     }
-    dx.push(t(IT_IS_GOOD, 'An'), ...trisagionPrayers(), ...apolytikiaBlocks(ctx, 'matins', true), ...ferventLitany());
+    dx.push(t(IT_IS_GOOD, 'An'), ...trisagionPrayers(), ...(dcs?.apolytikia?.length ? withChurch(dcsBlocks(dcs.apolytikia, 'Όρθρος', 'Απολυτίκιον'), ctx, 'matins') : apolytikiaBlocks(ctx, 'matins', true)), ...ferventLitany());
     sections.push({ id: 'doxology', title: 'Δοξολογία · Απόστιχα', blocks: dx });
+  }
+
+  // Κυριακή (Τυπικό της Μεγάλης Εκκλησίας, όπως στο DCS): το Εωθινό Ευαγγέλιο, ο Ν΄ ψαλμός και το «Σώσον ο Θεός…»
+  // μετά την καταβασία της η΄ ωδής, πριν από το «Την Θεοτόκον και μητέρα του φωτός».
+  if (sunday) {
+    const gs = sections.find((x) => x.id === 'gospel');
+    const p50 = sections.findIndex((x) => x.id === 'psalm-50');
+    const cs = sections.find((x) => x.id === 'canons');
+    const from = gs ? gs.blocks.findIndex((b, i) => i > 0 && b.kind === 'text' && b.text === 'Του Κυρίου δεηθώμεν.' && gs.blocks[i - 1]?.kind !== 'rubric' && gs.blocks.slice(0, i).some((x) => x.kind === 'var' && x.label === 'Προκείμενον')) : -1;
+    const at = cs ? cs.blocks.findIndex((b) => b.kind === 'text' && /^Την Θεοτόκον και μητέρα του φωτός/.test(b.text)) : -1;
+    if (gs && cs && from > 0 && p50 >= 0 && at > 0) {
+      const moved = [...gs.blocks.slice(from), ...sections[p50]!.blocks];
+      gs.blocks = gs.blocks.slice(0, from);
+      gs.title = 'Ευλογητάρια · Υπακοή · Αναβαθμοί';
+      sections.splice(p50, 1);
+      cs.blocks = [...cs.blocks.slice(0, at), ...moved, ...cs.blocks.slice(at)];
+    }
+  }
+
+  // Εορτή καθημερινής με Ευαγγέλιο Όρθρου στο DCS: Αναβαθμοί, προκείμενο, Ευαγγέλιο και Ν΄ ψαλμός όπως στο DCS.
+  if (!sunday && dcs?.feastGospel?.length) {
+    const gb = dcsBlocks(dcs.feastGospel, 'Όρθρος', 'Αντίφωνον');
+    const gi = sections.findIndex((x) => x.id === 'gospel');
+    const pi = sections.findIndex((x) => x.id === 'psalm-50');
+    if (gi >= 0) sections[gi] = { ...sections[gi]!, title: 'Αναβαθμοί · Ευαγγέλιον του Όρθρου', blocks: gb };
+    else if (pi >= 0) sections.splice(pi, 0, { id: 'gospel', title: 'Αναβαθμοί · Ευαγγέλιον του Όρθρου', blocks: gb });
+    const p = sections.find((x) => x.id === 'psalm-50');
+    if (p && dcs.psalm50?.length) p.blocks = dcsBlocks(dcs.psalm50, 'Όρθρος', 'Ιδιόμελον');
+  }
+
+  // Οι ημέρες του DCS: προκείμενο, Ευαγγέλιο, κοντάκια και οίκοι όπως στο DCS.
+  if (dcs) {
+    for (const sec of sections) {
+      const b = sec.blocks;
+      const pi = b.findIndex((x) => x.kind === 'var' && x.label === 'Προκείμενον');
+      if (pi >= 0 && dcs.prokeimenon) {
+        const old = b[pi]!;
+        const oldText = old.kind === 'var' ? old.text : undefined;
+        b[pi] = v('Προκείμενον', old.kind === 'var' ? old.ref : ref('Όρθρος', 'Προκείμενον'), dcs.prokeimenon.text, old.kind === 'var' && old.tone ? { tone: old.tone } : {});
+        const nx = b[pi + 1];
+        if (nx?.kind === 'text' && nx.role === 'St' && dcs.prokeimenon.verse) b[pi + 1] = t(dcs.prokeimenon.verse, 'St');
+        const rp = b[pi + 2];
+        if (rp?.kind === 'text' && rp.text === oldText) b[pi + 2] = t(dcs.prokeimenon.text, 'X');
+      }
+      if (dcs.gospel) {
+        const gi = b.findIndex((x) => x.kind === 'var' && /^(Εωθινόν )?Ευαγγέλιον/.test(x.label));
+        if (gi >= 0) {
+          const g = b[gi]!;
+          if (g.kind === 'var') b[gi] = v(g.label, g.ref, dcs.gospel.text, g.role ? { role: g.role } : {});
+          const ai = b.findIndex((x, i) => i < gi && x.kind === 'text' && /Ευαγγελίου το ανάγνωσμα\.$/.test(x.text));
+          const ab = ai >= 0 ? b[ai] : undefined;
+          if (ab?.kind === 'text') b[ai] = t(dcs.gospel.announce, ab.role);
+        }
+      }
+      const ki = b.findIndex((x) => x.kind === 'var' && /^Κοντάκιον/.test(x.label));
+      if (ki >= 0 && dcs.kontakia?.length && sec.id === 'canons') {
+        let ke = ki;
+        while (ke < b.length && b[ke]!.kind === 'var' && /^(Κοντάκιον|Οίκος)/.test((b[ke] as { label: string }).label)) ke++;
+        b.splice(ki, ke - ki, ...dcsBlocks(dcs.kontakia, 'Όρθρος', 'Κοντάκιον'));
+      }
+    }
+  }
+
+  // Οι ημέρες του DCS: τα εξαποστειλάρια όπως στο DCS.
+  if (dcs?.exaposteilaria?.length) {
+    const ex = dcsBlocks(dcs.exaposteilaria, 'Όρθρος · Εξαποστειλάρια', 'Εξαποστειλάριον');
+    const sec = sections.find((x) => x.id === 'exaposteilaria');
+    if (sec) sec.blocks = ex;
+    else {
+      const li = sections.findIndex((x) => x.id === 'lauds');
+      sections.splice(li < 0 ? sections.length : li, 0, { id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
+    }
   }
 
   // 12. Απόλυση

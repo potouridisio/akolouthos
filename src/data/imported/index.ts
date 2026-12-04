@@ -521,7 +521,9 @@ export const KATAVASIAS_TRIODION = katavasiasTriodionJson as unknown as { odes: 
 
 /** Ένα μεταβλητό του DCS: στίχος, ύμνος (με ετικέτα, ήχο, πηγή) ή «Δόξα»/«Και νυν». */
 export interface DcsItem {
-  kind: 'verse' | 'hymn' | 'glory' | 'bothnow' | 'glorybothnow' | 'church' | 'refrain';
+  kind: 'verse' | 'hymn' | 'glory' | 'bothnow' | 'glorybothnow' | 'church' | 'refrain' | 'heading' | 'read' | 'say';
+  /** Για το «say»: ποιος το λέει (D, I, X, L, An). */
+  role?: string;
   text?: string;
   label?: string;
   tone?: string;
@@ -530,6 +532,20 @@ export interface DcsItem {
 }
 export interface DcsDay {
   vespers?: { lordIHaveCried?: DcsItem[]; aposticha?: DcsItem[]; apolytikia?: DcsItem[] };
+  matins?: {
+    godIsTheLord?: DcsItem[];
+    kathismata?: DcsItem[][];
+    prokeimenon?: { text: string; verse?: string };
+    kontakia?: DcsItem[];
+    gospel?: { announce: string; text: string };
+    feastGospel?: DcsItem[];
+    psalm50?: DcsItem[];
+    katavasia?: Record<string, string>;
+    exaposteilaria?: DcsItem[];
+    lauds?: DcsItem[];
+    aposticha?: DcsItem[];
+    apolytikia?: DcsItem[];
+  };
   liturgy?: {
     antiphons?: DcsItem[][];
     eisodikon?: string;
