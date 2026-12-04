@@ -353,11 +353,10 @@ export function buildVespers(ctx: DayContext): Service {
       );
     }
   } else {
-    entr.push(
-      v(`Προκείμενον ${eve(ctx)}`, ref('Ωρολόγιον', 'Εσπερινός', 'Προκείμενα της εβδομάδος', eve(ctx)), pk.text, {
-        tone: toneName(asTone(pk.tone)),
-      }),
-    );
+    // Όπως στο DCS: με έναν στίχο ο χορός ψάλλει το προκείμενο δύο φορές, ο στίχος και πάλι το προκείμενο· με δύο
+    // στίχους (Σάββατο εσπέρας) μία φορά πριν από κάθε στίχο και στο τέλος.
+    entr.push(r(`Προκείμενον. ${toneName(asTone(pk.tone))}.`), t(pk.text, 'X'));
+    if (pk.verses.length === 1) entr.push(t(pk.text, 'X'));
     for (const verse of pk.verses) entr.push(t(verse, 'St'), t(pk.text, 'X'));
   }
   sections.push({ id: 'eisodos', title: 'Η Είσοδος · Φως Ιλαρόν · Προκείμενον', blocks: entr });
