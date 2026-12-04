@@ -8,7 +8,6 @@ import {
   AND_GRANT_US,
   AT_ALL_TIMES,
   MAY_GOD_BE_GRACIOUS,
-  PASCHA_HOURS,
   PSALM_142,
   PSALM_50,
   PSALM_69,
@@ -19,7 +18,6 @@ import {
   readDoxology,
   trisagionPrayers,
 } from '../data/horologion';
-import { CHRIST_IS_RISEN } from '../data/movable';
 import {
   GC_AFTER1,
   GC_CREED,
@@ -37,6 +35,7 @@ import {
   GC_TROPARIA_TUE_THU,
 } from '../data/great-compline';
 import { SC_END, SC_PRAYERS, SC_START } from '../data/small-compline';
+import { PASCHAL_COMPLINE, PASCHAL_COMPLINE_END } from '../data/paschal-compline';
 import { dcsBlocks, dcsDay } from './dcs';
 import { menaionRef, ref, seasonRef, type DayContext } from './context';
 import { dismissalBlocks, dismissalText, kontakionBlock, kontakionPick } from './hymns';
@@ -55,23 +54,17 @@ export function buildCompline(ctx: DayContext): Service {
   const extraKontakion = men?.kontakion && kontakionPick(ctx).source !== 'saint' ? men.kontakion.text : undefined;
 
   if (ctx.offset >= 0 && ctx.offset <= 6) {
+    // Διακαινήσιμος: το Απόδειπνο του Πάσχα (οι Ώρες του Πάσχα τρεις φορές), όπως στο DCS.
     notes.push('Διακαινήσιμος: αντί του Αποδείπνου ψάλλονται οι Ώρες του Πάσχα.');
     const sections: Section[] = [
+      { id: 'paschal-hours', title: 'Ώραι του Πάσχα', blocks: PASCHAL_COMPLINE },
       {
-        id: 'paschal-hours',
-        title: 'Ώραι του Πάσχα',
-        blocks: [
-          t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
-          t('Αμήν.', 'X'),
-          t(`${CHRIST_IS_RISEN} (τρις)`, 'X'),
-          ...PASCHA_HOURS.map((s) => t(s, 'X')),
-          t('Εν ονόματι Κυρίου ευλόγησον, πάτερ.', 'An'),
-          t('Δι᾽ ευχών των αγίων πατέρων ημών, Κύριε Ιησού Χριστέ ο Θεός ημών, ελέησον και σώσον ημάς.', 'I'),
-          t('Αμήν.', 'X'),
-        ],
+        id: 'dismissal',
+        title: 'Απόλυσις',
+        blocks: [v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, 'compline'), { role: 'I' }), ...SC_PRAYERS, ...PASCHAL_COMPLINE_END],
       },
     ];
-    return { id: 'compline', title: 'Ώραι του Πάσχα', fixedBook: 'Πεντηκοστάριον', sections, notes };
+    return { id: 'compline', title: 'Απόδειπνο του Πάσχα', fixedBook: 'Πεντηκοστάριον', sections, notes };
   }
 
   // Οι ημέρες του DCS με Μικρό Απόδειπνο: η αρχή και το τέλος του Ωρολογίου και τα μεταβλητά της ημέρας (Άξιόν εστιν,
