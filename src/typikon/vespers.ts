@@ -31,6 +31,7 @@ import { lectionRef } from './lectionary';
 import { asTone, RANK_ORDER, rankValue, toneName } from '../calendar';
 import { eveName, feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
+import { buildPresanctified } from './presanctified';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechos-texts';
 import { apostichaTexts, feastTexts, joined, menaionDay, seasonDay, texts, withRepeats } from './sources';
@@ -384,7 +385,8 @@ export function buildVespers(ctx: DayContext): Service {
   const bookWithLiturgy = !!seasonTexts?.vespers?.readings?.length && !seasonTexts?.vespers?.aposticha?.length && (!isSatEve || basil);
   // (Και η Παρασκευή πριν από τον Λάζαρο: κινητή «εορτή» του Τριωδίου, με Προηγιασμένη.)
   const presanctified = bookWithLiturgy && !basil && ((ctx.period === 'lent' && (!f.main || /^m-/.test(f.main.id))) || ctx.period === 'holyweek');
-  if (presanctified || (basil && bookWithLiturgy)) {
+  if (presanctified) return buildPresanctified(ctx, sections, impReadings ?? [], dayRef, notes);
+  if (basil && bookWithLiturgy) {
     sections.push({
       id: 'presanctified',
       title: basil ? 'Λειτουργία του Μεγάλου Βασιλείου' : 'Λειτουργία των Προηγιασμένων',

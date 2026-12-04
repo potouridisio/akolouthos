@@ -1,0 +1,88 @@
+// Εσπερινός με τη Λειτουργία των Προηγιασμένων Δώρων, όπως στο GOA Digital Chant Stand (dcs.goarch.org):
+// «Ευλογημένη η βασιλεία», το ιη΄ κάθισμα σε τρεις στάσεις, «Κύριε εκέκραξα» (της ημέρας), Είσοδος, «Φως ιλαρόν»
+// (αναγνωστικά), τα αναγνώσματα με το «Φως Χριστού φαίνει πάσι», «Κατευθυνθήτω» και η Λειτουργία.
+import type { Block, Section, Service } from '../data/types';
+import { r, t, v } from '../data/build';
+import { DEFTE_PROSKYNISOMEN, FOS_ILARON, PSALM_103 } from '../data/horologion';
+import {
+  PRES_AFTER_DISMISSAL,
+  PRES_BEFORE_DISMISSAL,
+  PRES_CATECHUMENS,
+  PRES_COMMUNION,
+  PRES_EKTENI,
+  PRES_ENTRANCE,
+  PRES_FAITHFUL,
+  PRES_HEAD_BOWING,
+  PRES_KATEUTHYNTHITO,
+  PRES_KATHISMA,
+  PRES_LORDS_PRAYER,
+  PRES_PLIROTIKA,
+  PRES_START,
+  PRES_THANKSGIVING,
+} from '../data/presanctified';
+import { ref, seasonRef, type DayContext, eveName } from './context';
+import { dismissalText } from './hymns';
+import type { Ref } from '../data/types';
+
+type Reading = { label?: string; text?: string };
+
+/**
+ * Από τις ενότητες του Εσπερινού που έχουν ήδη συντεθεί (ειρηνικά, «Κύριε εκέκραξα» με τα στιχηρά της ημέρας)
+ * φτιάχνει την ακολουθία της Προηγιασμένης.
+ */
+export function buildPresanctified(
+  ctx: DayContext,
+  built: Section[],
+  readings: Reading[],
+  dayRef: (...path: string[]) => Ref,
+  notes: string[],
+): Service {
+  const keep = (id: string) => built.find((s) => s.id === id);
+  const sections: Section[] = [];
+
+  sections.push({
+    id: 'arxi',
+    title: 'Έναρξις · Ο Προοιμιακός Ψαλμός',
+    blocks: [...PRES_START, ...DEFTE_PROSKYNISOMEN.map((s) => t(s, 'An')), r('Ψαλμός 103 (Προοιμιακός)'), ...PSALM_103.map((s) => t(s, 'An'))],
+  });
+  const eirinika = keep('eirinika');
+  if (eirinika) sections.push(eirinika);
+  sections.push({ id: 'kathisma', title: 'Η Στιχολογία του Ψαλτηρίου', blocks: PRES_KATHISMA });
+  const kekr = keep('kekragarion');
+  if (kekr) sections.push(kekr);
+  sections.push({
+    id: 'eisodos',
+    title: 'Η Είσοδος',
+    blocks: [r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ορθοί.', 'D'), t(FOS_ILARON, 'An')],
+  });
+
+  // Αναγνώσματα: προκείμενο πριν από κάθε ανάγνωσμα· πριν από το τελευταίο το «Φως Χριστού φαίνει πάσι».
+  const rb: Block[] = [t('Εσπέρας προκείμενον.', 'D')];
+  readings.forEach((rd, i) => {
+    const last = i === readings.length - 1;
+    rb.push(v('Προκείμενον', seasonRef(ctx, eveName(ctx), 'Προκείμενον')));
+    if (last && readings.length > 1) rb.push(t('Κέλευσον.', 'An'), t('Σοφία. Ορθοί.', 'I'), t('Φως Χριστού φαίνει πάσι.', 'I'));
+    rb.push(t('Σοφία. Πρόσχωμεν.', 'D'), v(rd.label ?? `Ανάγνωσμα ${i + 1}`, dayRef('Αναγνώσματα', `${i + 1}ο`), rd.text || undefined));
+  });
+  rb.push(t('Ειρήνη σοι.', 'I'), ...PRES_KATEUTHYNTHITO);
+  sections.push({ id: 'anagnosmata', title: 'Τα Αναγνώσματα · Το «Κατευθυνθήτω»', blocks: rb });
+
+  sections.push({ id: 'ektenis', title: 'Η Εκτενής Δέησις', blocks: PRES_EKTENI });
+  sections.push({ id: 'katichoumenoi', title: 'Δέησις υπέρ των Κατηχουμένων', blocks: PRES_CATECHUMENS });
+  sections.push({ id: 'pistoi', title: 'Δεήσεις των Πιστών', blocks: PRES_FAITHFUL });
+  sections.push({ id: 'megali-eisodos', title: 'Η Είσοδος των Προηγιασμένων Δώρων', blocks: PRES_ENTRANCE });
+  sections.push({ id: 'plirotika', title: 'Τα Πληρωτικά · Κυριακή Προσευχή', blocks: [...PRES_PLIROTIKA, ...PRES_LORDS_PRAYER] });
+  sections.push({ id: 'kefaloklisia', title: 'Κεφαλοκλισία', blocks: PRES_HEAD_BOWING });
+  sections.push({ id: 'metalipsis', title: 'Μελισμός · Μετάληψις', blocks: PRES_COMMUNION });
+  sections.push({ id: 'eucharistia', title: 'Ευχαριστία', blocks: PRES_THANKSGIVING });
+  sections.push({
+    id: 'apolysi',
+    title: 'Απόλυσις',
+    blocks: [
+      ...PRES_BEFORE_DISMISSAL,
+      v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, 'vespers'), { role: 'I' }),
+      ...PRES_AFTER_DISMISSAL,
+    ],
+  });
+  return { id: 'vespers', title: 'Εσπερινός (Προηγιασμένη)', fixedBook: 'Ιερατικόν', sections, notes };
+}
