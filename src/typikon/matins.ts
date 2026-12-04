@@ -1,6 +1,7 @@
 import { NO_AXION_MATINS, NO_MAGNIFICAT } from '../data/dcs-days';
 import { isoDate } from '../lib/route';
 import { dcsBlocks, dcsDay, withChurch } from './dcs';
+import type { DcsItem } from '../data/imported';
 import type { Block, Section, Service, VariableBlock } from '../data/types';
 import { GLORY, GLORY_BOTH_NOW, BOTH_NOW, r, t, v } from '../data/build';
 import {
@@ -708,6 +709,18 @@ export function buildMatins(ctx: DayContext): Service {
     }
   }
 
+  // Οι ημέρες του DCS: από το τέλος των καθισμάτων ώς πριν από τα εξαποστειλάρια (Ευλογητάρια, Αναβαθμοί, Ευαγγέλιο,
+  // Ψαλμός 50, κοντάκιο, Συναξάριο, καταβασίες ή ειρμοί, θ΄ ωδή) όπως στο DCS, σε ενότητες ανά σελιδοδείκτη του DCS.
+  if (dcs?.middle?.length) {
+    const drop = new Set(['gospel', 'psalm-50', 'canons']);
+    const at = sections.findIndex((x) => drop.has(x.id));
+    const kept = sections.filter((x) => !drop.has(x.id));
+    const mid = dcs.middle.map((p, i) => ({ id: `dcs-${p.bk}-${i}`, title: middleTitle(p.items), blocks: dcsBlocks(p.items, 'Όρθρος', 'Τροπάριον') }));
+    const pos = at < 0 ? kept.findIndex((x) => x.id === 'exaposteilaria' || x.id === 'lauds') : at;
+    sections.length = 0;
+    sections.push(...kept.slice(0, pos), ...mid, ...kept.slice(pos));
+  }
+
   // Οι ημέρες του DCS: τα εξαποστειλάρια όπως στο DCS.
   if (dcs?.exaposteilaria?.length) {
     const ex = dcsBlocks(dcs.exaposteilaria, 'Όρθρος · Εξαποστειλάρια', 'Εξαποστειλάριον');
@@ -728,4 +741,24 @@ export function buildMatins(ctx: DayContext): Service {
 /** Μ. Δευτέρα έως Μ. Σάββατο: ο Όρθρος ακολουθεί κατά γράμμα το Τριώδιο. */
 function holyWeekWeekday(ctx: DayContext): boolean {
   return ctx.offset >= -6 && ctx.offset <= -1;
+}
+
+/** Ο τίτλος μιας ενότητας του DCS από το περιεχόμενό της. */
+function middleTitle(items: DcsItem[]): string {
+  const has = (re: RegExp) => items.some((x) => re.test(`${x.label ?? ''} ${x.kind === 'heading' || x.kind === 'say' ? (x.text ?? '') : ''}`));
+  const parts: string[] = [];
+  if (has(/Ευλογητάρια/)) parts.push('Ευλογητάρια');
+  if (has(/Υπακοή/)) parts.push('Υπακοή');
+  if (has(/Αντίφωνον/)) parts.push('Αναβαθμοί');
+  if (has(/Προκείμενον/)) parts.push('Προκείμενον');
+  if (has(/Ευαγγελίου το ανάγνωσμα/)) parts.push('Ευαγγέλιον');
+  if (has(/^\s*Ψαλμός 50|Ψαλμός 50/)) parts.push('Ψαλμός 50');
+  if (has(/Κοντάκιον/)) parts.push('Κοντάκιον');
+  if (has(/Οίκος/)) parts.push('Οίκος');
+  if (items.some((x) => x.kind === 'read' && /^Τη .* (του αυτού μηνός|ημέρα)/.test(x.text ?? ''))) parts.push('Συναξάριον');
+  if (has(/Καταβασία/)) parts.push('Καταβασίαι');
+  else if (has(/Ωδή|Ειρμός/)) parts.push('Κανών');
+  if (has(/Μεγαλυνάριον|Την Θεοτόκον και μητέρα του φωτός/)) parts.push('Ωδή θ΄');
+  if (items.some((x) => /^Άγιος Κύριος ο Θεός ημών/.test(x.text ?? ''))) parts.push('Άγιος Κύριος ο Θεός ημών');
+  return parts.length ? [...new Set(parts)].join(' · ') : 'Όρθρος';
 }

@@ -1,6 +1,7 @@
 import type { Church, Feast, Ref } from '../data/types';
 import { localSaintGenitives } from '../data/local-saints';
-import { menaionTexts } from '../data/imported';
+import { DCS_DAYS, menaionTexts } from '../data/imported';
+import { isoDate } from '../lib/route';
 import {
   dayFeasts,
   dayMonth,
@@ -86,7 +87,8 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
     commemorations.push(af.apodosis ? `Απόδοση της εορτής: ${shortName(af.feast)}` : `Μεθέορτα: ${shortName(af.feast)}`);
   }
   for (const f of feasts.fixed) push(f);
-  if (commemorations.length === 0) commemorations.push(menaionTexts(mmdd(d))?.memory ?? 'Μνήμη των Αγίων της ημέρας (βλ. Μηναίον)');
+  // Χωρίς δική μας εγγραφή: η μνήμη της ημέρας όπως στο DCS.
+  if (commemorations.length === 0) commemorations.push(DCS_DAYS[isoDate(d)]?.memory ?? menaionTexts(mmdd(d))?.memory ?? 'Μνήμη των Αγίων της ημέρας (βλ. Μηναίον)');
 
   return {
     date: d,

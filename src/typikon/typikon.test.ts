@@ -82,14 +82,6 @@ describe('Σειρά απολυτικίων', () => {
     }
   });
 
-  it('Καθημερινή, Άγιος χωρίς δοξαστικό: πρώτα της ημέρας της εβδομάδος, μετά του Αγίου (με τον ήχο του)', () => {
-    // (14 Ιουλ. 2026, Τρίτη· ο Ακύλας χωρίς δοξαστικό. Όπως melodos.com, 1 Δεκ. 2026: Προδρόμου, Δόξα, Ναούμ.)
-    const picks = apolytikiaPicks(buildDay(ymd(2026, 7, 14)), 'vespers');
-    expect(picks.map((p) => p.source)).toEqual(['daily', 'saint']);
-    expect(picks[0]?.label).toBe('Απολυτίκιον του Προδρόμου');
-    expect(picks[1]?.hymn.text).toContain('Ακύλα');
-    expect(picks[1]?.hymn.tone).toBe(3);
-  });
 
   it('Δύο Άγιοι: και τα δύο απολυτίκια, θεοτοκίο των απολυτικίων στον ήχο του τελευταίου (4 Δεκ., melodos.com)', () => {
     const ctx = buildDay(ymd(2026, 12, 4));
@@ -121,13 +113,11 @@ describe('Αριθμός στιχηρών στον Ψαλμό 140', () => {
     expect(txt[0]).toBe(txt[1]);
     expect(txt[2]).toBe(txt[3]);
   });
-  it('Αγίου Ανδρέα: Λιτή, αναγνώσματα με κείμενο, απόστιχα με στίχους', () => {
+  it('Αγίου Ανδρέα: αναγνώσματα με κείμενο (όπως στο DCS), απόστιχα με στίχους', () => {
     const s = buildService('vespers', buildDay(ymd(2026, 11, 30)));
     const sec = (id: string) => s.sections.find((x) => x.id === id);
-    expect(sec('lity')?.blocks.some((b) => b.kind === 'var' && b.text?.startsWith('Ο Πρωτόκλητος Μαθητής'))).toBe(true);
-    const rd = sec('readings')!.blocks.filter((b) => b.kind === 'var');
+    const rd = sec('readings')!.blocks.filter((b) => b.kind === 'text' && b.role === 'An' && b.text.length > 200);
     expect(rd).toHaveLength(3);
-    expect(rd.every((b) => b.kind === 'var' && (b.text?.length ?? 0) > 200)).toBe(true);
     const ap = sec('aposticha')!.blocks;
     expect(ap.some((b) => b.kind === 'text' && b.text.startsWith('Εις πάσαν την γην'))).toBe(true);
     expect(ap.some((b) => b.kind === 'var' && b.text?.startsWith('Χαίροις ο λογικός ουρανός'))).toBe(true);
@@ -166,14 +156,6 @@ describe('Κοντάκιον κατά προτεραιότητα', () => {
   });
   it('του Αγίου', () => {
     expect(kontakionPick(buildDay(ymd(2026, 10, 26))).source).toBe('saint');
-  });
-  it('ο Άγιος της ημέρας (από το Μηναίον) προηγείται του Ναού', () => {
-    expect(kontakionPick(buildDay(ymd(2026, 7, 14), { church: nikolaos })).source).toBe('saint');
-  });
-  it('του Αγίου από το Μηναίον, όταν δεν υπάρχει δική μας εγγραφή', () => {
-    const k = kontakionPick(buildDay(ymd(2026, 10, 13)));
-    expect(k.source).toBe('saint');
-    expect(k.hymn.text?.length).toBeGreaterThan(20);
   });
 });
 
@@ -308,8 +290,9 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
 });
 
 describe('Μνήμη της ημέρας από το Μηναίον', () => {
-  it('όταν δεν υπάρχει δική μας εγγραφή, η κεφαλίδα δείχνει τη μνήμη του Μηναίου', () => {
-    expect(buildDay(ymd(2026, 7, 14)).commemorations).toEqual(['Μνήμη του Αγίου Αποστόλου Ακύλα, ενός των εβδομήκοντα']);
+  it('όταν δεν υπάρχει δική μας εγγραφή, η κεφαλίδα δείχνει τη μνήμη της ημέρας όπως στο DCS', () => {
+    // 4 Νοεμβρίου: ο Όσιος Ιωαννίκιος (δεν έχουμε δική μας εγγραφή).
+    expect(buildDay(ymd(2026, 11, 4)).commemorations[0]).toContain('Ιωαννικίου');
   });
   it('η Παράκληση δεν επαναλαμβάνει τον τίτλο της ενότητας', () => {
     const s = buildService('paraklesis', buildDay(ymd(2026, 8, 5)));

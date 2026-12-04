@@ -1,6 +1,7 @@
 // Εσπερινός με τη Λειτουργία των Προηγιασμένων Δώρων, όπως στο GOA Digital Chant Stand (dcs.goarch.org):
 // «Ευλογημένη η βασιλεία», το ιη΄ κάθισμα σε τρεις στάσεις, «Κύριε εκέκραξα» (της ημέρας), Είσοδος, «Φως ιλαρόν»
 // (αναγνωστικά), τα αναγνώσματα με το «Φως Χριστού φαίνει πάσι», «Κατευθυνθήτω» και η Λειτουργία.
+import { dcsBlocks, dcsDay } from './dcs';
 import type { Block, Section, Service } from '../data/types';
 import { r, t, v } from '../data/build';
 import { COME_LET_US_WORSHIP, JOYFUL_LIGHT, PSALM_103, VESPERS_ENTRANCE } from '../data/horologion';
@@ -58,14 +59,17 @@ export function buildPresanctified(
   });
 
   // Αναγνώσματα: προκείμενο πριν από κάθε ανάγνωσμα· πριν από το τελευταίο το «Φως Χριστού φαίνει πάσι».
-  const rb: Block[] = [t('Εσπέρας προκείμενον.', 'D')];
-  readings.forEach((rd, i) => {
+  // Οι ημέρες του DCS: τα αναγνώσματα με τα προκείμενά τους όπως στο DCS.
+  const dcsReadings = dcsDay(ctx)?.presanctified?.readings;
+  const rb: Block[] = dcsReadings?.length ? dcsBlocks(dcsReadings, 'Αναγνώσματα', 'Ανάγνωσμα') : [t('Εσπέρας προκείμενον.', 'D')];
+  if (!dcsReadings?.length) readings.forEach((rd, i) => {
     const last = i === readings.length - 1;
     rb.push(v('Προκείμενον', seasonRef(ctx, eveName(ctx), 'Προκείμενον')));
     if (last && readings.length > 1) rb.push(t('Κέλευσον.', 'An'), t('Σοφία. Ορθοί.', 'I'), t('Φως Χριστού φαίνει πάσι.', 'I'));
     rb.push(...readingAnnouncement(rd.label ?? ''), v(rd.label ?? `Ανάγνωσμα ${i + 1}`, dayRef('Αναγνώσματα', `${i + 1}ο`), rd.text || undefined));
   });
-  rb.push(t('Ειρήνη σοι.', 'I'), ...PRES_LET_MY_PRAYER);
+  if (!dcsReadings?.length) rb.push(t('Ειρήνη σοι.', 'I'));
+  rb.push(...PRES_LET_MY_PRAYER);
   sections.push({ id: 'readings', title: 'Τα Αναγνώσματα · Το «Κατευθυνθήτω»', blocks: rb });
 
   sections.push({ id: 'fervent-litany', title: 'Η Εκτενής Δέησις', blocks: PRES_FERVENT_LITANY });

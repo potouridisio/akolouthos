@@ -1,10 +1,9 @@
 /**
- * Η δική μας βάση κειμένων, εισαγμένη μία φορά από ψηφιακή πηγή (azbyka.ru, melodos.com, Βικιθήκη)· διορθώνεται πλέον μόνο με το GOA Digital Chant Stand.
+ * Τα κείμενα: GOA Digital Chant Stand (dcs.json, ανά ημέρα) και το Ψαλτήριο του GOA (glt.goarch.org). Τα βιβλία που
+ * είχαν εισαχθεί από άλλες πηγές (azbyka.ru, melodos.com) αφαιρέθηκαν: οι συναρτήσεις τους μένουν και επιστρέφουν κενό.
  * Τα μεγάλα βιβλία είναι σε κομμάτια της εφαρμογής (όχι από κάποιον server): φορτώνονται όταν χρειαστούν και ο service
  * worker τα αποθηκεύει όλα για χρήση χωρίς σύνδεση (βλ. «Φόρτωση σε κομμάτια» και scripts/data-chunks.mjs).
  */
-import octoechosBase from 'virtual:octoechos/base';
-import lectionaryBase from 'virtual:lectionary/base';
 
 export interface ImportedHymn {
   text: string;
@@ -70,13 +69,9 @@ interface ImportedOctoechos {
 
 /** Η Οκτώηχος: οι ήχοι σε χωριστά κομμάτια («octoechos-N»), η πηγή και τα εωθινά στο κύριο bundle. */
 export const IMPORTED_OCTOECHOS: ImportedOctoechos = {
-  ...(octoechosBase as unknown as Omit<ImportedOctoechos, 'tones'>),
-  tones: lazyDict(
-    (tone) => `octoechos-${tone}`,
-    (data) => data as ImportedOctoechos['tones'][string],
-    ['1', '2', '3', '4', '5', '6', '7', '8'].map((t) => `octoechos-${t}`),
-    (name) => [name.slice('octoechos-'.length)],
-  ),
+  source: { title: '', url: '', retrieved: '' },
+  tones: {},
+  eothina: [],
 };
 
 /** Το κομμάτι ενός ήχου της Οκτωήχου (για προφόρτωση). */
@@ -109,8 +104,6 @@ export function joinHymns(hymns: ImportedHymn[]): string {
 
 // ───────────── Τριώδιο, Πεντηκοστάριο, Μηναίο (κοινή μορφή «ημέρας») ─────────────
 
-import greekMenaionJson from './greek-menaion.json';
-import feastKaiNyn from 'virtual:feast-kai-nyn';
 
 export interface DayTexts {
   title: string;
@@ -162,11 +155,6 @@ export interface DayTexts {
   };
 }
 
-interface DayBook {
-  source: { title: string; url: string; retrieved: string };
-  days: Record<string, DayTexts>;
-}
-
 // ───────────── Φόρτωση σε κομμάτια ─────────────
 // Το Μηναίο (ανά μήνα), το Τριώδιο και το Πεντηκοστάριο δεν είναι στο κύριο bundle: φορτώνονται όταν χρειαστούν (και ο
 // service worker τα αποθηκεύει όλα για χρήση χωρίς σύνδεση). Η ανάγνωση μένει σύγχρονη: ό,τι δεν έχει φορτωθεί ακόμη
@@ -207,29 +195,6 @@ function lazyDict<T>(
 
 /** Τα κομμάτια: «menaion-MM», «triodion», «pentecostarion». (Ρητά imports, για να τα βρίσκει το Vite.) */
 const LOADERS: Record<string, Loader> = {
-  'menaion-01': () => import('virtual:menaion/01'),
-  'menaion-02': () => import('virtual:menaion/02'),
-  'menaion-03': () => import('virtual:menaion/03'),
-  'menaion-04': () => import('virtual:menaion/04'),
-  'menaion-05': () => import('virtual:menaion/05'),
-  'menaion-06': () => import('virtual:menaion/06'),
-  'menaion-07': () => import('virtual:menaion/07'),
-  'menaion-08': () => import('virtual:menaion/08'),
-  'menaion-09': () => import('virtual:menaion/09'),
-  'menaion-10': () => import('virtual:menaion/10'),
-  'menaion-11': () => import('virtual:menaion/11'),
-  'menaion-12': () => import('virtual:menaion/12'),
-  triodion: () => import('./triodion.json'),
-  pentecostarion: () => import('./pentecostarion.json'),
-  'octoechos-1': () => import('virtual:octoechos/1'),
-  'octoechos-2': () => import('virtual:octoechos/2'),
-  'octoechos-3': () => import('virtual:octoechos/3'),
-  'octoechos-4': () => import('virtual:octoechos/4'),
-  'octoechos-5': () => import('virtual:octoechos/5'),
-  'octoechos-6': () => import('virtual:octoechos/6'),
-  'octoechos-7': () => import('virtual:octoechos/7'),
-  'octoechos-8': () => import('virtual:octoechos/8'),
-  'lectionary-cycle': () => import('virtual:lectionary/cycle'),
   'dcs-2026-11': () => import('virtual:dcs/2026-11'),
   'dcs-2026-12': () => import('virtual:dcs/2026-12'),
   'dcs-2027-01': () => import('virtual:dcs/2027-01'),
@@ -238,18 +203,6 @@ const LOADERS: Record<string, Loader> = {
   'dcs-2027-04': () => import('virtual:dcs/2027-04'),
   'dcs-2027-05': () => import('virtual:dcs/2027-05'),
   'dcs-2027-06': () => import('virtual:dcs/2027-06'),
-  'lectionary-01': () => import('virtual:lectionary/01'),
-  'lectionary-02': () => import('virtual:lectionary/02'),
-  'lectionary-03': () => import('virtual:lectionary/03'),
-  'lectionary-04': () => import('virtual:lectionary/04'),
-  'lectionary-05': () => import('virtual:lectionary/05'),
-  'lectionary-06': () => import('virtual:lectionary/06'),
-  'lectionary-07': () => import('virtual:lectionary/07'),
-  'lectionary-08': () => import('virtual:lectionary/08'),
-  'lectionary-09': () => import('virtual:lectionary/09'),
-  'lectionary-10': () => import('virtual:lectionary/10'),
-  'lectionary-11': () => import('virtual:lectionary/11'),
-  'lectionary-12': () => import('virtual:lectionary/12'),
 };
 
 const chunks = new Map<string, unknown>();
@@ -263,8 +216,7 @@ function loadChunk(name: string): Promise<void> {
   if (!p) {
     p = LOADERS[name]!()
       .then((m) => {
-        // (Τριώδιο/Πεντηκοστάριο: ολόκληρο το βιβλίο, κρατιούνται οι ημέρες του.)
-        chunks.set(name, name === 'triodion' || name === 'pentecostarion' ? (m.default as DayBook).days : m.default);
+        chunks.set(name, m.default);
         version++;
         listeners.forEach((l) => l());
       })
@@ -280,7 +232,7 @@ function loadChunk(name: string): Promise<void> {
 /** Τα δεδομένα ενός κομματιού, αν έχει φορτωθεί. Αλλιώς ζητείται (και επιστρέφει undefined). */
 function chunk<T = Days>(name: string): T | undefined {
   const d = chunks.get(name) as T | undefined;
-  if (d === undefined) void loadChunk(name);
+  if (d === undefined && name in LOADERS) void loadChunk(name);
   return d;
 }
 
@@ -317,9 +269,7 @@ export function menaionChunk(key: string | Date): string {
  * και το Πεντηκοστάριο. (Οι ήχοι της Οκτωήχου: octoechosChunk, κατά τον ήχο της εβδομάδας.)
  */
 export function dataFor(date: Date): string[] {
-  const months = [-1, 0, 1].map((d) => String(new Date(date.getFullYear(), date.getMonth() + d, 1).getMonth() + 1).padStart(2, '0'));
-  const out = [...months.map((m) => `menaion-${m}`), 'lectionary-cycle', ...months.map((m) => `lectionary-${m}`)];
-  if (date.getMonth() <= 6) out.push('triodion', 'pentecostarion');
+  const out: string[] = [];
   for (const d of [-1, 0, 1]) {
     const m = new Date(date.getFullYear(), date.getMonth() + d, 1);
     const name = `dcs-${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`;
@@ -328,74 +278,18 @@ export function dataFor(date: Date): string[] {
   return out;
 }
 
-/** Τριώδιο (Πάσχα −70 … −1) ή Πεντηκοστάριο (Πάσχα 0 … +56), κατά την απόσταση από το Πάσχα. */
-export function seasonTexts(offset: number | '1-george'): DayTexts | null {
-  if (offset === '1-george') return chunk('pentecostarion')?.[offset] ?? null;
-  if (offset >= -70 && offset < 0) return chunk('triodion')?.[String(offset)] ?? null;
-  // Κυριακή του Πάσχα: ο Εσπερινός της (Μ. Σάββατο πρωί) είναι στο Τριώδιο.
-  if (offset === 0) {
-    const p = chunk('pentecostarion')?.['0'] ?? null;
-    const sat = chunk('triodion')?.['0']?.vespers;
-    return p && sat && !p.vespers?.stichera?.length ? { ...p, vespers: sat } : p;
-  }
-  if (offset >= 0 && offset <= 56) return chunk('pentecostarion')?.[String(offset)] ?? null;
+/** Τριώδιο/Πεντηκοστάριο: δεν υπάρχει πια εισαγμένο βιβλίο (τα κείμενα της ημέρας από το DCS). */
+export function seasonTexts(_offset: number | '1-george'): DayTexts | null {
   return null;
 }
 
-/**
- * «Και νυν» που στο βιβλίο είναι «Της εορτής» (μεθέορτα/προεόρτια) και όχι θεοτοκίο: τα κείμενά τους,
- * ώστε η ετικέτα του μέρους να λέει «Της εορτής». (Υπολογίζονται στο build, από όλα τα βιβλία.)
- */
-export const FEAST_BOTH_NOW: ReadonlySet<string> = new Set(feastKaiNyn);
+/** «Και νυν» που είναι «Της εορτής» (από τα εισαγμένα βιβλία): κενό. */
+export const FEAST_BOTH_NOW: ReadonlySet<string> = new Set();
 
-/** Συμπλήρωμα για Αγίους του ελληνικού εορτολογίου (Όρθρος, melodos.com). */
-const IMPORTED_GREEK_MENAION = greekMenaionJson as unknown as DayBook;
-
-/** Κείμενο κομμένο στην πηγή (τελειώνει σε κόμμα ή αποσιωπητικά). */
-const truncated = (h?: ImportedHymn) => !!h && /[,…]\s*$/.test(h.text);
-
-/**
- * Το συμπλήρωμα γεμίζει μόνο ό,τι λείπει από το Μηναίο (ή είναι κομμένο), χωρίς να αλλάζει τα υπόλοιπα.
- */
-function withSupplement(day: DayTexts | null, extra: Partial<DayTexts> | undefined): DayTexts | null {
-  if (!extra?.matins) return day;
-  const base = day ?? { title: '' };
-  const matins: Record<string, unknown> = { ...(base.matins ?? {}) };
-  for (const [k, v] of Object.entries(extra.matins)) {
-    const cur = matins[k];
-    const empty = cur === undefined || (Array.isArray(cur) && !cur.length);
-    if (empty || (k === 'kontakion' && truncated(cur as ImportedHymn))) matins[k] = v;
-  }
-  return { ...base, matins: matins as DayTexts['matins'] };
+/** Μηναίο: δεν υπάρχει πια εισαγμένο βιβλίο (τα κείμενα της ημέρας από το DCS). */
+export function menaionTexts(_key: string): DayTexts | null {
+  return null;
 }
-
-const MENAION_CACHE = new Map<string, DayTexts | null>();
-
-/** Μηναίο κατά «MM-DD». (Null και όσο ο μήνας δεν έχει φορτωθεί: τότε δεν αποθηκεύεται.) */
-export function menaionTexts(key: string): DayTexts | null {
-  if (MENAION_CACHE.has(key)) return MENAION_CACHE.get(key)!;
-  const month = chunk(menaionChunk(key));
-  if (!month) return null;
-  const day = withSupplement(month[key] ?? null, IMPORTED_GREEK_MENAION.days[key]);
-  MENAION_CACHE.set(key, day);
-  return day;
-}
-
-// ───────────── Παρακλητικοί Κανόνες (Ωρολόγιο) ─────────────
-
-import paraklesisJson from './paraklesis.json';
-import type { Section } from '../types';
-
-interface ImportedService {
-  title: string;
-  sections: Section[];
-}
-
-export const IMPORTED_PARAKLESIS = paraklesisJson as unknown as {
-  source: { title: string; url: string; retrieved: string };
-  small: ImportedService;
-  great: ImportedService;
-};
 
 // ───────────── Ευαγγέλιο και Απόστολος (λειτουργικά βιβλία) ─────────────
 
@@ -425,19 +319,11 @@ export interface LectionEntry {
  * Κλειδιά: P:<απόσταση από Πάσχα>, T:<απόσταση>, M/L:<εβδομάδα>:<ημέρα> (Ευαγγέλιο),
  * A:<εβδομάδα>:<ημέρα> (Απόστολος), F:<ΜΜ-ΗΗ> (Μηνολόγιο), S:<ειδική Κυριακή>.
  */
-type LectionChunk = { gospel: Record<string, LectionEntry[]>; apostle: Record<string, LectionEntry[]> };
-const LECTION_CHUNKS = ['cycle', '01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'].map((p) => `lectionary-${p}`);
-/** Το κομμάτι ενός κλειδιού: του Μηνολογίου («F:MM-DD») ανά μήνα, όλα τα άλλα στον κύκλο. */
-const lectionChunk = (key: string) => (key.startsWith('F:') ? `lectionary-${key.slice(2, 4)}` : 'lectionary-cycle');
-const lectionDict = (kind: 'gospel' | 'apostle') =>
-  lazyDict<LectionEntry[]>(lectionChunk, (data, key) => (data as LectionChunk)[kind][key], LECTION_CHUNKS, (_n, data) =>
-    Object.keys((data as LectionChunk)[kind]),
-  );
-
 export const LECTIONARY = {
-  ...(lectionaryBase as object),
-  gospel: lectionDict('gospel'),
-  apostle: lectionDict('apostle'),
+  gospel: {},
+  apostle: {},
+  tones: {},
+  weekdays: {},
 } as unknown as {
   gospel: Record<string, LectionEntry[]>;
   apostle: Record<string, LectionEntry[]>;
@@ -484,10 +370,9 @@ export function kathismaText(name: string): string | undefined {
 
 // ───────────── Θεοτοκία των απολυτικίων (Οκτώηχος) ─────────────
 
-import theotokiaJson from './theotokia.json';
 
 /** tones[ήχος][λειτουργική ημέρα 1…6] = { theosKyrios, endOrthros }. */
-export const THEOTOKIA = theotokiaJson as unknown as {
+export const THEOTOKIA = { tones: {} } as unknown as {
   tones: Record<string, Record<string, { godIsTheLord?: string; endMatins?: string }>>;
 };
 
@@ -504,18 +389,16 @@ export function psalmsText(nums: number[]): string | undefined {
 
 // ───────────── Παράρτημα Οκτωήχου: Φωταγωγικά, Εξαποστειλάρια της εβδομάδος ─────────────
 
-import appendixJson from './octoechos-appendix.json';
 
-export const OCTOECHOS_APPENDIX = appendixJson as unknown as {
+export const OCTOECHOS_APPENDIX = { photagogika: {}, exaposteilaria: {} } as unknown as {
   photagogika: Record<string, string>;
   exaposteilaria: Record<string, { text?: string; text2?: string; theotokion?: string }>;
 };
 
 // ───────────── Καταβασίες του Τριωδίου («Υγράν διοδεύσας») ─────────────
 
-import katavasiasTriodionJson from './katavasias-triodion.json';
 
-export const KATAVASIAS_TRIODION = katavasiasTriodionJson as unknown as { odes: Record<string, string> };
+export const KATAVASIAS_TRIODION: { odes: Record<string, string> } = { odes: {} };
 
 // ───────────── GOA Digital Chant Stand ─────────────
 
@@ -531,7 +414,9 @@ export interface DcsItem {
   book?: string;
 }
 export interface DcsDay {
-  vespers?: { lordIHaveCried?: DcsItem[]; aposticha?: DcsItem[]; apolytikia?: DcsItem[] };
+  /** Η μνήμη της ημέρας όπως στο εξώφυλλο του Όρθρου στο DCS (Μηναίον). */
+  memory?: string;
+  vespers?: { lordIHaveCried?: DcsItem[]; aposticha?: DcsItem[]; apolytikia?: DcsItem[]; readings?: DcsItem[] };
   matins?: {
     godIsTheLord?: DcsItem[];
     kathismata?: DcsItem[][];
@@ -541,12 +426,15 @@ export interface DcsDay {
     feastGospel?: DcsItem[];
     psalm50?: DcsItem[];
     katavasia?: Record<string, string>;
+    /** Από το τέλος των καθισμάτων ώς πριν από τα εξαποστειλάρια, ανά σελιδοδείκτη του DCS. */
+    middle?: { bk: string; items: DcsItem[] }[];
     exaposteilaria?: DcsItem[];
     lauds?: DcsItem[];
     aposticha?: DcsItem[];
     apolytikia?: DcsItem[];
   };
   compline?: { middle?: DcsItem[]; canon?: DcsItem[] };
+  presanctified?: { readings?: DcsItem[] };
   liturgy?: {
     antiphons?: DcsItem[][];
     eisodikon?: string;

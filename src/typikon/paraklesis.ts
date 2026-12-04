@@ -1,7 +1,9 @@
 import type { Service } from '../data/types';
-import { IMPORTED_PARAKLESIS } from '../data/imported';
+import { PARAKLESIS_GREAT, PARAKLESIS_GREAT_END, PARAKLESIS_SMALL, PARAKLESIS_SMALL_END } from '../data/paraklesis';
+import { v } from '../data/build';
+import { dismissalText } from './hymns';
 import { inRangeMMDD } from '../calendar';
-import type { DayContext } from './context';
+import { ref, type DayContext } from './context';
 
 export type ParaklesisKind = 'small' | 'great';
 
@@ -30,34 +32,26 @@ function noParaklesis(date: Date): boolean {
   return date.getMonth() === 7 && date.getDate() <= 13 && (date.getDay() === 6 || date.getDate() === 5);
 }
 
-/** Παρακλητικός Κανών (Μικρός ή Μέγας), από το Ωρολόγιο της δικής μας βάσης. */
+/** Παρακλητικός Κανών (Μικρός ή Μέγας), όπως στο DCS (Ωρολόγιον). Η απόλυση συντίθεται κατά την ημέρα. */
 export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = paraklesisKind(ctx.date)): Service {
-  const src = IMPORTED_PARAKLESIS[kind];
   const notes: string[] = [];
   if (noParaklesis(ctx.date)) {
     notes.push('Στον Δεκαπενταύγουστο δεν ψάλλεται Παράκληση το Σάββατο εσπέρας και την παραμονή της Μεταμορφώσεως.');
   } else if (inRangeMMDD(ctx.date, '08-01', '08-13')) {
     notes.push('Δεκαπενταύγουστος: εναλλάξ ο Μικρός και ο Μέγας Παρακλητικός Κανών. Τις Κυριακές και στις 6 Αυγούστου ο Μέγας.');
   }
+  const src = kind === 'great' ? PARAKLESIS_GREAT : PARAKLESIS_SMALL;
+  const end = kind === 'great' ? PARAKLESIS_GREAT_END : PARAKLESIS_SMALL_END;
+  const last = src[src.length - 1]!;
   return {
     id: 'paraklesis',
-    title: src.title,
+    title: kind === 'great' ? 'Μέγας Παρακλητικός Κανών' : 'Μικρός Παρακλητικός Κανών',
     fixedBook: 'Ωρολόγιον',
-    // Χωρίς υπότιτλο που επαναλαμβάνει τον τίτλο της ενότητας (π.χ. «Ψαλμός 142»).
-    // Το Ευαγγέλιο (το κείμενο αμέσως μετά το «Δόξα σοι, Κύριε, δόξα σοι») το διαβάζει ο ιερέας, όπως και του Όρθρου
-    // (Wikipedia, «Matins Gospel»). Στο βιβλίο δεν σημειώνεται ρόλος.
-    sections: src.sections.map((s) => ({
-      ...s,
-      blocks: s.blocks
-        .filter((b, i) => !(i === 0 && b.kind === 'rubric' && b.text.trim() === s.title.trim()))
-        .map((b, i, all) => {
-          const prev = all[i - 1];
-          if (b.kind === 'text' && !b.role && prev?.kind === 'text' && /^Δόξα σοι, Κύριε, δόξα σοι/.test(prev.text)) return { ...b, role: 'I' as const };
-          // «Σοφία. Ορθοί…» και «Πρόσχωμεν» τα λέει ο διάκονος, όπως στον Όρθρο και στη Λειτουργία (το «Ειρήνη πάσι» ο ιερέας).
-          if (b.kind === 'text' && b.role === 'I' && /^(Σοφία|Πρόσχωμεν)/.test(b.text)) return { ...b, role: 'D' as const };
-          return b;
-        }),
-    })),
+    // (Χωρίς υπότιτλο που επαναλαμβάνει τον τίτλο της ενότητας, π.χ. «Ψαλμός 142».)
+    sections: [
+      ...src.slice(0, -1).map((sec) => ({ ...sec, blocks: sec.blocks.filter((b, i) => !(i === 0 && b.kind === 'rubric' && b.text.trim() === sec.title.trim())) })),
+      { ...last, blocks: [...last.blocks, v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, 'vespers'), { role: 'I' }), ...end] },
+    ],
     notes,
   };
 }

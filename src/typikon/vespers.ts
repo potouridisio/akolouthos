@@ -401,7 +401,11 @@ export function buildVespers(ctx: DayContext): Service {
   const impReadings = (isBrightEve(ctx) ? seasonTexts : ownDay?.vespers?.readings?.length ? ownDay : seasonTexts)?.vespers?.readings?.filter((rd) => rd.label);
   // Στην απόδοση ψάλλονται «τα πάντα της εορτής, πλην των αναγνωσμάτων».
   const readSrc = isBrightEve(ctx) ? undefined : [f.main, f.saint].find((x) => x?.readings?.vespers?.length);
-  if (impReadings?.length) {
+  const dcsReadings = dcsDay(ctx)?.vespers?.readings;
+  if (dcsReadings?.length) {
+    // Οι ημέρες του DCS: τα αναγνώσματα όπως στο DCS.
+    sections.push({ id: 'readings', title: 'Τα Αναγνώσματα', blocks: dcsBlocks(dcsReadings, 'Αναγνώσματα', 'Ανάγνωσμα') });
+  } else if (impReadings?.length) {
     const rb: Block[] = [];
     impReadings.forEach((rd, i) => {
       rb.push(...readingAnnouncement(rd.label!), v(rd.label!, dayRef('Αναγνώσματα', `${i + 1}ο`), rd.text || undefined));
@@ -421,7 +425,8 @@ export function buildVespers(ctx: DayContext): Service {
   const basil = ctx.offset === -2 || ctx.offset === 0;
   const bookWithLiturgy = !!seasonTexts?.vespers?.readings?.length && !seasonTexts?.vespers?.aposticha?.length && (!isSatEve || basil);
   // (Και η Παρασκευή πριν από τον Λάζαρο: κινητή «εορτή» του Τριωδίου, με Προηγιασμένη.)
-  const presanctified = bookWithLiturgy && !basil && ((ctx.period === 'lent' && (!f.main || /^m-/.test(f.main.id))) || ctx.period === 'holyweek');
+  // Οι ημέρες του DCS: όπου το DCS έχει Προηγιασμένη.
+  const presanctified = !!dcsDay(ctx)?.presanctified || bookWithLiturgy && !basil && ((ctx.period === 'lent' && (!f.main || /^m-/.test(f.main.id))) || ctx.period === 'holyweek');
   if (presanctified) return buildPresanctified(ctx, sections, impReadings ?? [], dayRef, notes);
   if (basil && bookWithLiturgy) {
     sections.push({
