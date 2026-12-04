@@ -59,13 +59,12 @@ npm run og-image   # εικόνα κοινοποίησης (public/og-image.png)
 > Windows: τα tests τρέχουν από PowerShell (στο Git Bash το Vitest μπορεί να βγάλει
 > `Cannot read properties of undefined (reading 'config')`).
 
-### Κείμενα (εισαγωγή)
+### Κείμενα
 
-Τα κείμενα βρίσκονται στο `src/data/imported/*.json` και παράγονται από τα scripts του `scripts/import/`:
+Τα κείμενα βρίσκονται στο `src/data/imported/*.json` (εισήχθησαν αρχικά από τις πηγές παρακάτω) και στα σταθερά του
+`src/data/`. Μοναδικό σημείο αναφοράς για τη διόρθωσή τους είναι το [GOA Digital Chant Stand](https://dcs.goarch.org/).
 
 ```bash
-npm run import:all                       # όλη η αλυσίδα (από τα αποθηκευμένα αρχεία στο .cache/)
-node scripts/import/melodos-fetch.mjs    # κατεβάζει τα κείμενα Αγίων που λείπουν (melodos.com)
 node scripts/abbrev-gen.mjs              # ξαναφτιάχνει το λεξικό συντομογραφιών (src/lib/abbrev.ts)
 ```
 
