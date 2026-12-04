@@ -1,7 +1,11 @@
+import { NO_AXION_MATINS } from '../data/dcs-days';
+import { isoDate } from '../lib/route';
 import type { Block, Section, Service, VariableBlock } from '../data/types';
 import { GLORY, GLORY_BOTH_NOW, BOTH_NOW, r, t, v } from '../data/build';
 import {
   AFTER_PSALM50_SUNDAY,
+  SAVE_O_GOD_LITANY,
+  IT_IS_TRULY_RIGHT,
   IT_IS_GOOD,
   LAUDS_START,
   LAUDS_SUNDAY_VERSES,
@@ -305,7 +309,7 @@ export function buildMatins(ctx: DayContext): Service {
     );
     if (ctx.eothinon) {
       const e = EOTHINA[ctx.eothinon]!;
-      ev.push(t(`Εκ του κατά ${e.evangelist} αγίου Ευαγγελίου το ανάγνωσμα.`, 'I'), t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
+      ev.push(t(`Εκ του κατά ${e.evangelist} αγίου Ευαγγελίου το ανάγνωσμα.`, 'I'), t('Πρόσχωμεν.', 'D'), t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
       ev.push(v(`Εωθινόν Ευαγγέλιον ${eothinonLetter(ctx.eothinon)}`, ref('Ευαγγέλιον', eothinonName(ctx.eothinon), e.perikope), e.text ?? importedEothinon(ctx.eothinon)?.gospel));
     } else {
       const og = matinsGospel(ctx);
@@ -364,7 +368,7 @@ export function buildMatins(ctx: DayContext): Service {
 
   // 7. Ψαλμός 50
   const p50: Block[] = [r('Ψαλμός 50'), ...PSALM_50.map((s) => t(s, 'An'))];
-  if (sunday) p50.push(...AFTER_PSALM50_SUNDAY);
+  if (sunday) p50.push(...AFTER_PSALM50_SUNDAY, ...SAVE_O_GOD_LITANY);
   else {
     // Εορτή ή Άγιος με πολυέλεο: ιδιόμελο μετά τον Ψαλμό 50 (από τη βάση).
     const idSrc = f.main ?? (rankValue(f.saint) >= RANK_ORDER.polyeleos ? f.saint : null);
@@ -373,6 +377,7 @@ export function buildMatins(ctx: DayContext): Service {
     // (Κινητή εορτή: μόνο αν το τυπώνει το βιβλίο της περιόδου.)
     const movableIdSrc = !!idSrc && /^m-/.test(idSrc.id);
     if (idi || (idSrc && !holyWeekWeekday(ctx) && !movableIdSrc)) p50.push(v('Ιδιόμελον μετά τον Ψαλμό 50', idSrc ? feastRef(idSrc, ctx, 'Όρθρος', 'μετά τον Ψαλμό 50') : menaionRef(ctx, 'Όρθρος', 'μετά τον Ψαλμό 50'), idi?.text));
+    if (idSrc && !holyWeekWeekday(ctx)) p50.push(...SAVE_O_GOD_LITANY);
   }
   sections.push({ id: 'psalm-50', title: 'Ψαλμός 50', blocks: p50 });
 
@@ -385,7 +390,7 @@ export function buildMatins(ctx: DayContext): Service {
         // Όπως το Μηναίο: «Η Τιμιωτέρα ου στιχολογείται». Ψάλλεται η θ΄ ωδή της εορτής (τα τροπάριά της ακολουθούν).
         canon.push(r('Η Τιμιωτέρα ου στιχολογείται. Ψάλλεται η θ΄ ωδή της εορτής.'));
       } else {
-        canon.push(t('Την Θεοτόκον και μητέρα του φωτός εν ύμνοις τιμώντες μεγαλύνομεν.', 'I'));
+        canon.push(t('Την Θεοτόκον και μητέρα του φωτός εν ύμνοις τιμώντες μεγαλύνωμεν.', 'D'));
         for (const verse of MAGNIFICAT.verses) canon.push(t(verse, 'St'), t(MAGNIFICAT.refrain, 'X'));
       }
     }
@@ -394,6 +399,8 @@ export function buildMatins(ctx: DayContext): Service {
     if (!(ctx.period === 'holyweek' && cb.kind === 'var' && !cb.text)) canon.push(cb);
     if (n === 8) canon.push(t('Αινούμεν, ευλογούμεν και προσκυνούμεν τον Κύριον.', 'X'));
     canon.push(katavasiaBlock(ctx, n));
+    // Καθημερινή: «Άξιόν εστιν» μετά την καταβασία της θ΄ ωδής, εκτός από τις ημέρες που δεν το έχει το DCS.
+    if (n === 9 && !sunday && !NO_AXION_MATINS.has(isoDate(ctx.date))) canon.push(t(IT_IS_TRULY_RIGHT, 'X'));
     if (n === 3) {
       canon.push(...smallLitany(EKPH.ourGod));
       const ks = f.main ?? f.afterfeast?.feast ?? f.saint;
