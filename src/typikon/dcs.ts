@@ -51,7 +51,7 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
     else if (x.kind === 'bothnow') (out.push(t(BOTH_NOW, 'X')), (after = 'bothnow'));
     else if (x.kind === 'glorybothnow') (out.push(t(GLORY_BOTH_NOW, 'X')), (after = 'bothnow'));
     else {
-      const label = (x.label ?? (after === 'glory' ? 'Δοξαστικόν' : after === 'bothnow' ? 'Θεοτοκίον' : fallbackLabel)).replace(/\. /g, ' · ');
+      const label = (x.label ?? (after === 'glory' ? 'Δοξαστικόν' : after === 'bothnow' ? 'Θεοτοκίον' : fallbackLabel)).replace(/\. /, ' · '); // (μόνο ο πρώτος διαχωρισμός: όχι οι συντομογραφίες, π.χ. «Αγ. Βαρβάρας»)
       out.push(
         v(label, ref(x.book ?? 'Μηναίον', place), x.text, {
           ...(x.tone ? { tone: `Ήχος ${x.tone}` } : {}),
