@@ -1,6 +1,7 @@
 // Διευθύνσεις ανά ημέρα και ακολουθία: «/2026-11-09/» και «/2026-11-09/orthros/».
 // Η ημερομηνία είναι η ΛΕΙΤΟΥΡΓΙΚΗ ημέρα (ο Εσπερινός της 9/11 τελείται το εσπέρας της 8/11).
 import type { ServiceId } from '../data/types';
+import { isCovered } from './coverage';
 
 export const SERVICE_SLUGS: Record<ServiceId, string> = {
   orthros: 'orthros',
@@ -41,6 +42,8 @@ export function parseRoute(pathname: string): Route | null {
   if (!m) return null;
   const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   if (isoDate(date) !== `${m[1]}-${m[2]}-${m[3]}`) return null;
+  // Ημέρα χωρίς πηγή: η εφαρμογή πηγαίνει στη σημερινή.
+  if (!isCovered(date)) return null;
   if (m[4] && !BY_SLUG[m[4]]) return null;
   return { date, service: m[4] ? BY_SLUG[m[4]]! : null };
 }

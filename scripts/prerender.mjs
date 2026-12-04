@@ -38,7 +38,11 @@ const today = new Date();
 const from = process.env.PRERENDER_FROM
   ? new Date(`${process.env.PRERENDER_FROM}T00:00`)
   : new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7);
-const days = Number(process.env.PRERENDER_DAYS ?? 400);
+// Μόνο οι ημέρες για τις οποίες έχουμε πηγή (GOA Digital Chant Stand): 1/11/2026 – 30/6/2027 (src/lib/coverage.ts).
+const COVER_FROM = new Date(2026, 10, 1);
+const COVER_TO = new Date(2027, 5, 30);
+if (from < COVER_FROM) from.setTime(COVER_FROM.getTime());
+const days = Math.max(0, Math.min(Number(process.env.PRERENDER_DAYS ?? 400), Math.round((COVER_TO - from) / 86400000) + 1));
 
 const urls = [{ loc: `${SITE}/`, freq: 'daily', priority: '1.0' }];
 
@@ -83,6 +87,7 @@ writeFileSync(
 const intro = /<!--ssr-->\s*<main class="ssr">([\s\S]*?)<\/main>/.exec(template)?.[1] ?? '';
 const upcoming = Array.from({ length: 8 }, (_, i) => {
   const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+  if (date < COVER_FROM || date > COVER_TO) return '';
   const p = dayPage(date);
   const links = servicesOf(date).map((id) => servicePage(date, id)).map((s) => `<a href="${s.path}">${s.title.split(' · ')[0]}</a>`);
   return `<li><a href="${p.path}">${p.title.split(' · Εορτολόγιο')[0]}</a><br>${links.join(' · ')}</li>`;

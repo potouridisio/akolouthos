@@ -17,12 +17,12 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const pascha = toISODate(orthodoxPascha(2026));
-const afterfeast = toISODate(addDays(orthodoxPascha(2026), 3));
+const pascha = toISODate(orthodoxPascha(2027));
+const afterfeast = toISODate(addDays(orthodoxPascha(2027), 3));
 
 const DAYS: [string, string][] = [
   ['Κυριακή', '2026-11-29T07:00'],
-  ['καθημερινή', '2026-10-13T07:00'],
+  ['καθημερινή', '2026-11-17T07:00'],
   ['Σάββατο εσπέρας', '2026-11-28T18:00'],
   ['Χριστούγεννα', '2026-12-25T07:00'],
   ['Θεοφάνεια', '2027-01-06T07:00'],

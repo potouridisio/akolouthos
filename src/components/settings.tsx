@@ -10,6 +10,7 @@ import { Button, Card, Check, Choice, FieldLabel, FOCUS, Hint, IconCalendar, Ico
 import { ChurchSelect, PatronSelect, SaintsSelect } from './church-picker';
 import { monasteriesNear } from '../data/local-saints';
 import { formatLong, startOfDay } from '../calendar';
+import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import type { EpiskoposTitle, Ethnos, Settings as S, Theme } from '../hooks/use-settings';
 import { episkoposText, stratosText } from '../hooks/use-settings';
 
@@ -101,6 +102,10 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
               // όπως το Χ. (Πάτημα στην ήδη επιλεγμένη ημέρα: καμία αλλαγή.)
               selected={pinned ? day : today}
               defaultMonth={pinned ? day : today}
+              // Μόνο οι ημέρες για τις οποίες έχουμε πηγή (GOA Digital Chant Stand).
+              startMonth={COVERAGE_FROM}
+              endMonth={COVERAGE_TO}
+              disabled={{ before: COVERAGE_FROM, after: COVERAGE_TO }}
               onSelect={(date) => {
                 if (date) {
                   if (startOfDay(date).getTime() === startOfDay(today).getTime()) onToday();

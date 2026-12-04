@@ -7,6 +7,8 @@ import { Button as UIButton } from '@/components/ui/button';
 import type { Block, ServiceId } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
+import { isCovered } from './lib/coverage';
+import { r } from './data/build';
 import { parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
 import { useSettings, episkoposText, stratosText } from './hooks/use-settings';
 import { useNow } from './hooks/use-now';
@@ -164,10 +166,22 @@ export default function App() {
     [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer],
   );
   // Οι Βασιλικοί ψαλμοί μόνο αν τους έχει επιλέξει ο χρήστης (στην εφαρμογή και στο PDF).
-  const service = useMemo(
-    () => (settings.royalPsalms ? built : { ...built, sections: built.sections.filter((s) => s.id !== 'vasilikoi') }),
-    [built, settings.royalPsalms],
-  );
+  // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το GOA Digital Chant Stand): καμία ακολουθία, μόνο ενημέρωση.
+  const service = useMemo(() => {
+    if (!isCovered(ctx.date))
+      return {
+        ...built,
+        notes: [],
+        sections: [
+          {
+            id: 'xoris-pigi',
+            title: 'Χωρίς πηγή για αυτή την ημέρα',
+            blocks: [r('Οι ακολουθίες δίνονται μόνο για τις ημέρες 1 Νοεμβρίου 2026 – 30 Ιουνίου 2027, για τις οποίες έχουμε πηγή (GOA Digital Chant Stand).')],
+          },
+        ],
+      };
+    return settings.royalPsalms ? built : { ...built, sections: built.sections.filter((s) => s.id !== 'vasilikoi') };
+  }, [built, ctx.date, settings.royalPsalms]);
   // Η κεφαλίδα δείχνει πάντα την ημέρα τέλεσης (σήμερα ή την επιλεγμένη), όχι τη λειτουργική ημέρα της ακολουθίας:
   // ο Εσπερινός ανήκει στην επόμενη ημέρα, αλλά η κεφαλίδα μένει στη σημερινή (η μπάρα ανάγνωσης δείχνει της ακολουθίας).
   const heroDate = route ? servedDay(route) : startOfDay(liveNow);
