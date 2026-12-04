@@ -65,9 +65,10 @@ export function serviceForTime(now: Date): ServiceId {
  */
 export function liturgicalDate(service: ServiceId, now: Date): Date {
   const day = startOfDay(now);
-  if (service === 'vespers' || service === 'compline') {
-    return now.getHours() < 4 ? day : addDays(day, 1);
-  }
+  // Ο Εσπερινός: πάντα ο επόμενος, του σημερινού απογεύματος (μετά τα μεσάνυχτα ο χθεσινός έχει ήδη τελεστεί).
+  if (service === 'vespers') return addDays(day, 1);
+  // Το Απόδειπνο: μετά τα μεσάνυχτα (πριν τις 04:00) ακόμη της χθεσινής νύχτας.
+  if (service === 'compline') return now.getHours() < 4 ? day : addDays(day, 1);
   return day;
 }
 

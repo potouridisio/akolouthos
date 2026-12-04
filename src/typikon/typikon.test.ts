@@ -184,6 +184,8 @@ describe('Ώρα και λειτουργική ημέρα', () => {
     expect(liturgicalDate('vespers', new Date(2026, 10, 28, 18, 0)).getDate()).toBe(29);
     expect(liturgicalDate('compline', new Date(2026, 10, 28, 21, 0)).getDate()).toBe(29);
     expect(liturgicalDate('compline', new Date(2026, 10, 29, 1, 0)).getDate()).toBe(29);
+    // Μετά τα μεσάνυχτα: ο αποψινός Εσπερινός (της επόμενης), όχι ο χθεσινός που τελέστηκε.
+    expect(liturgicalDate('vespers', new Date(2026, 11, 5, 1, 38)).getDate()).toBe(6);
     expect(liturgicalDate('matins', new Date(2026, 10, 29, 6, 0)).getDate()).toBe(29);
   });
 });
