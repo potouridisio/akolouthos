@@ -1,3 +1,5 @@
+import { DISMISSAL_SAINTS } from '../data/dcs-days';
+import { isoDate } from '../lib/route';
 import type { Block, Feast, Hymn, Prokeimenon, Ref, VariableBlock } from '../data/types';
 import { THEOTOKIA } from '../data/imported';
 import { GLORY, BOTH_NOW, t, v } from '../data/build';
@@ -370,7 +372,10 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
   for (const g of ctx.localSaints) if (g !== cf?.genitive && g !== day?.genitive) parts.push(g);
   if (service === 'liturgy' && day?.genitive !== CHRYSOSTOM) parts.push(CHRYSOSTOM);
   let text = `${parts.join('· ')}· των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης, `;
-  if (day?.genitive) text += `${day.genitive}, ${relativePronoun(day.genitive)} και την μνήμην επιτελούμεν· `;
+  // Οι Άγιοι της ημέρας όπως στην απόλυση του DCS (για τις ημέρες που καλύπτει)· αλλιώς από τη δική μας βάση.
+  const dcsSaints = DISMISSAL_SAINTS[isoDate(ctx.date)];
+  if (dcsSaints !== undefined) text += dcsSaints;
+  else if (day?.genitive) text += `${day.genitive}, ${relativePronoun(day.genitive)} και την μνήμην επιτελούμεν· `;
   return `${text}και πάντων των αγίων, ελεήσαι και σώσαι ημάς, ως αγαθός και φιλάνθρωπος και ελεήμων Θεός.`;
 }
 
