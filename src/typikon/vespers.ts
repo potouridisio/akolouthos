@@ -37,6 +37,7 @@ import { asTone, RANK_ORDER, rankValue, toneName } from '../calendar';
 import { eveName, feastRef, menaionRef, ref, seasonRef, shortName, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
+import { dcsBlocks, dcsDay } from './dcs';
 import { expandStichera, interleave, repeatToFill, rubricVerses, versesRubric, type StichiraGroup } from './stichera';
 import { sundayOctoechos, triodionWithOctoechos, weekdayOctoechos } from './octoechos-texts';
 import { apostichaTexts, feastTexts, joined, menaionDay, seasonDay, texts, withRepeats } from './sources';
@@ -228,6 +229,14 @@ export function readingAnnouncement(label: string): Block[] {
   return [...(book ? [t(`${book} το ανάγνωσμα.`, 'An')] : []), t('Σοφία. Πρόσχωμεν.', 'D')];
 }
 
+/** Το απολυτίκιο του ναού (το DCS δεν το γνωρίζει): πριν από το «Δόξα» των απολυτικίων. */
+function withChurch(blocks: Block[], ctx: DayContext): Block[] {
+  const church = apolytikiaBlocks(ctx, 'vespers').filter((b) => b.kind === 'var' && /του Ναού/.test(b.label));
+  if (!church.length) return blocks;
+  const i = blocks.findIndex((b) => b.kind === 'text' && /^Δόξα Πατρί/.test(b.text));
+  return i < 0 ? [...blocks, ...church] : [...blocks.slice(0, i), ...church, ...blocks.slice(i)];
+}
+
 export function buildVespers(ctx: DayContext): Service {
   const f = ctx.feasts;
   const isSatEve = ctx.isSunday;
@@ -345,6 +354,13 @@ export function buildVespers(ctx: DayContext): Service {
         ? v('Θεοτοκίον του ήχου', byTone.ref, byTone.text, { note: 'Το Μηναίον δεν δίνει θεοτοκίο: της Οκτωήχου, στον ήχο του δοξαστικού.' })
         : v('Θεοτοκίον', menaionRef(ctx, 'Εσπερινός', LORD_I_HAVE_CRIED_TITLE, 'Θεοτοκίον'), th?.text),
     );
+  }
+  // Οι ημέρες του DCS: στιχηρά, δοξαστικό και θεοτοκίο με τη σειρά του DCS (μετά τους Ψαλμούς 140 και 141).
+  const dcs = dcsDay(ctx)?.vespers;
+  if (dcs?.lordIHaveCried?.length) {
+    const head = kekr.slice(1, 3 + PSALM_140_141.length);
+    kekr.length = 0;
+    kekr.push(...head, ...dcsBlocks(dcs.lordIHaveCried, LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν'));
   }
   sections.push({ id: 'lord-i-have-cried', title: LORD_I_HAVE_CRIED_TITLE, blocks: kekr });
 
@@ -603,7 +619,7 @@ export function buildVespers(ctx: DayContext): Service {
       apTheotokion,
     ),
   );
-  sections.push({ id: 'aposticha', title: 'Απόστιχα', blocks: ap });
+  sections.push({ id: 'aposticha', title: 'Απόστιχα', blocks: dcs?.aposticha?.length ? dcsBlocks(dcs.aposticha, 'Απόστιχα', 'Απόστιχον') : ap });
 
   // Στη Σαρακοστή, Κυριακή έως Πέμπτη εσπέρας (όχι εορτή ή μεθέορτα): τα τροπάρια της Σαρακοστής και το τέλος με την Ευχή
   // του Οσίου Εφραίμ· Δευτέρα έως Πέμπτη και ο Ψαλμός 33 (DCS).
@@ -613,7 +629,7 @@ export function buildVespers(ctx: DayContext): Service {
   sections.push({
     id: 'apolytikia',
     title: 'Νυν απολύεις · Απολυτίκια',
-    blocks: [t(SONG_OF_SIMEON, 'An'), ...trisagionPrayers(), ...(lentenEnding ? [r('Απολυτίκια. Ήχος πλ. α΄.'), ...LENTEN_VESPERS_TROPARIA] : apolytikiaBlocks(ctx, 'vespers'))],
+    blocks: [t(SONG_OF_SIMEON, 'An'), ...trisagionPrayers(), ...(lentenEnding ? [r('Απολυτίκια. Ήχος πλ. α΄.'), ...LENTEN_VESPERS_TROPARIA] : dcs?.apolytikia?.length ? withChurch(dcsBlocks(dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον'), ctx) : apolytikiaBlocks(ctx, 'vespers'))],
   });
 
   // 10. Απόλυση

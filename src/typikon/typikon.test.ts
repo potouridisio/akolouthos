@@ -19,7 +19,10 @@ const nikolaos = CHURCHES.find((c) => c.id === 'saint-nicholas-piraeus')!;
 
 function stichCount(service: Service, sectionId: string): number {
   const s = service.sections.find((x) => x.id === sectionId);
-  return (s?.blocks ?? []).filter((b) => b.kind === 'var' && b.label.startsWith('Στιχηρόν')).length;
+  const blocks = s?.blocks ?? [];
+  const end = blocks.findIndex((b) => b.kind === 'text' && /^Δόξα Πατρί/.test(b.text));
+  // Τα στιχηρά: οι ύμνοι πριν από το «Δόξα» (οποιαδήποτε ετικέτα: του βιβλίου ή του DCS).
+  return (end < 0 ? blocks : blocks.slice(0, end)).filter((b) => b.kind === 'var').length;
 }
 
 describe('Σειρά απολυτικίων', () => {
@@ -112,7 +115,8 @@ describe('Αριθμός στιχηρών στον Ψαλμό 140', () => {
     const s = buildService('vespers', buildDay(ymd(2026, 11, 30)));
     expect(stichCount(s, 'lord-i-have-cried')).toBe(6);
     const sec = s.sections.find((x) => x.id === 'lord-i-have-cried')!;
-    const txt = sec.blocks.filter((b) => b.kind === 'var' && b.label.startsWith('Στιχηρόν')).map((b) => (b.kind === 'var' ? b.text?.slice(0, 20) : ''));
+    const end = sec.blocks.findIndex((b) => b.kind === 'text' && /^Δόξα Πατρί/.test(b.text));
+    const txt = sec.blocks.slice(0, end).filter((b) => b.kind === 'var').map((b) => (b.kind === 'var' ? b.text?.slice(0, 20) : ''));
     expect(txt.every(Boolean)).toBe(true);
     expect(txt[0]).toBe(txt[1]);
     expect(txt[2]).toBe(txt[3]);

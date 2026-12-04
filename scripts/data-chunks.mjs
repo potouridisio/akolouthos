@@ -16,6 +16,7 @@ const MENAION = 'virtual:menaion/';
 const OCTOECHOS = 'virtual:octoechos/';
 const LECTIONARY = 'virtual:lectionary/';
 const BOTH_NOW = 'virtual:feast-kai-nyn';
+const DCS = 'virtual:dcs/';
 
 /** Κρατά μόνο τα κλειδιά που περνούν το φίλτρο. */
 const pick = (obj, keep) => Object.fromEntries(Object.entries(obj).filter(([k]) => keep(k)));
@@ -25,7 +26,7 @@ export function dataChunks() {
   return {
     name: 'analogion-data-chunks',
     resolveId(id) {
-      if (id.startsWith(MENAION) || id.startsWith(OCTOECHOS) || id.startsWith(LECTIONARY) || id === BOTH_NOW) return `\0${id}`;
+      if (id.startsWith(MENAION) || id.startsWith(OCTOECHOS) || id.startsWith(LECTIONARY) || id.startsWith(DCS) || id === BOTH_NOW) return `\0${id}`;
       return null;
     },
     load(id) {
@@ -39,6 +40,11 @@ export function dataChunks() {
       if (name.startsWith(MENAION)) {
         const month = name.slice(MENAION.length);
         return asModule(pick(read('menaion.json').days, (k) => k.startsWith(`${month}-`)));
+      }
+      if (name.startsWith(DCS)) {
+        // Τα μεταβλητά από το GOA Digital Chant Stand, ανά μήνα («YYYY-MM»).
+        const month = name.slice(DCS.length);
+        return asModule(pick(read('dcs.json').days, (k) => k.startsWith(`${month}-`)));
       }
       if (name.startsWith(OCTOECHOS)) {
         const part = name.slice(OCTOECHOS.length);

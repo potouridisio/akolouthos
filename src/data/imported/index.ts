@@ -230,6 +230,14 @@ const LOADERS: Record<string, Loader> = {
   'octoechos-7': () => import('virtual:octoechos/7'),
   'octoechos-8': () => import('virtual:octoechos/8'),
   'lectionary-cycle': () => import('virtual:lectionary/cycle'),
+  'dcs-2026-11': () => import('virtual:dcs/2026-11'),
+  'dcs-2026-12': () => import('virtual:dcs/2026-12'),
+  'dcs-2027-01': () => import('virtual:dcs/2027-01'),
+  'dcs-2027-02': () => import('virtual:dcs/2027-02'),
+  'dcs-2027-03': () => import('virtual:dcs/2027-03'),
+  'dcs-2027-04': () => import('virtual:dcs/2027-04'),
+  'dcs-2027-05': () => import('virtual:dcs/2027-05'),
+  'dcs-2027-06': () => import('virtual:dcs/2027-06'),
   'lectionary-01': () => import('virtual:lectionary/01'),
   'lectionary-02': () => import('virtual:lectionary/02'),
   'lectionary-03': () => import('virtual:lectionary/03'),
@@ -312,6 +320,11 @@ export function dataFor(date: Date): string[] {
   const months = [-1, 0, 1].map((d) => String(new Date(date.getFullYear(), date.getMonth() + d, 1).getMonth() + 1).padStart(2, '0'));
   const out = [...months.map((m) => `menaion-${m}`), 'lectionary-cycle', ...months.map((m) => `lectionary-${m}`)];
   if (date.getMonth() <= 6) out.push('triodion', 'pentecostarion');
+  for (const d of [-1, 0, 1]) {
+    const m = new Date(date.getFullYear(), date.getMonth() + d, 1);
+    const name = `dcs-${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`;
+    if (name in LOADERS) out.push(name);
+  }
   return out;
 }
 
@@ -503,3 +516,25 @@ export const OCTOECHOS_APPENDIX = appendixJson as unknown as {
 import katavasiasTriodionJson from './katavasias-triodion.json';
 
 export const KATAVASIAS_TRIODION = katavasiasTriodionJson as unknown as { odes: Record<string, string> };
+
+// ───────────── GOA Digital Chant Stand ─────────────
+
+/** Ένα μεταβλητό του DCS: στίχος, ύμνος (με ετικέτα, ήχο, πηγή) ή «Δόξα»/«Και νυν». */
+export interface DcsItem {
+  kind: 'verse' | 'hymn' | 'glory' | 'bothnow' | 'glorybothnow';
+  text?: string;
+  label?: string;
+  tone?: string;
+  melody?: string;
+  book?: string;
+}
+export interface DcsDay {
+  vespers?: { lordIHaveCried?: DcsItem[]; aposticha?: DcsItem[]; apolytikia?: DcsItem[] };
+}
+/** Τα μεταβλητά κάθε (λειτουργικής) ημέρας από το DCS, κλειδί «YYYY-MM-DD» (κομμάτια ανά μήνα). */
+export const DCS_DAYS = lazyDict<DcsDay>(
+  (key) => `dcs-${key.slice(0, 7)}`,
+  (data, key) => (data as Record<string, DcsDay>)[key],
+  Object.keys(LOADERS).filter((n) => n.startsWith('dcs-')),
+  (_n, data) => Object.keys(data as object),
+);

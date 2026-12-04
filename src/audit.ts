@@ -1,3 +1,4 @@
+import { isCovered } from './lib/coverage';
 // Έλεγχος πληρότητας για ένα ολόκληρο λειτουργικό έτος: τι λείπει και πού διαφωνούμε με το βιβλίο.
 // Τρέχει με «npm run audit» (γράφει το audit-report.md) και ως test (δεν επιτρέπει χειροτέρευση).
 import type { Service, ServiceId } from './data/types';
@@ -17,7 +18,11 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 
 function stichCount(s: Service): number {
   const sec = s.sections.find((x) => x.id === 'lord-i-have-cried');
-  return sec ? sec.blocks.filter((b) => b.kind === 'var' && b.label.startsWith('Στιχηρόν')).length : 0;
+  const s2 = sec;
+  const blocks = s2?.blocks ?? [];
+  const end = blocks.findIndex((b) => b.kind === 'text' && /^Δόξα Πατρί/.test(b.text));
+  // Τα στιχηρά: οι ύμνοι πριν από το «Δόξα» (οποιαδήποτε ετικέτα: του βιβλίου ή του DCS).
+  return (end < 0 ? blocks : blocks.slice(0, end)).filter((b) => b.kind === 'var').length;
 }
 
 /** Ετικέτα χωρίς αριθμούς, για ομαδοποίηση («Στιχηρό 4/8 · του Αγίου» → «Στιχηρό · του Αγίου»). */
@@ -37,7 +42,8 @@ export function auditYear(start = ymd(2026, 9, 1), days = 365): AuditIssue[] {
           if (b.kind === 'var' && !b.text) out.push({ date: iso(date), service: id, kind: 'κενό', detail: group(b.label) });
         }
       }
-      if (id !== 'vespers') continue;
+      // Στις ημέρες του DCS πηγή είναι το DCS, όχι το Μηναίο που είχαμε εισαγάγει.
+      if (id !== 'vespers' || isCovered(date)) continue;
       // Στίχοι: όταν το Μηναίο ορίζει αριθμό και η ημέρα ακολουθεί μόνο το Μηναίο (όχι Κυριακή/Σάββατο εσπέρας, όχι περίοδος).
       const fromBook = rubricVerses(men?.vespers?.stichera?.[0]?.label);
       const menaionOnly = !ctx.isSunday && ctx.period === 'ordinary' && ctx.festal;
