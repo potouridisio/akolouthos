@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { parsePage } from './parse-azbyka.mjs';
 import { parseDay, summary } from './day.mjs';
 import { toMonotonic } from './monotonic.mjs';
+import { apolytikiaOf } from './menaion-apolytikia.mjs';
 
 const CACHE = '.cache/azbyka';
 const OUT = 'src/data/imported/menaion.json';
@@ -100,7 +101,11 @@ for (const f of files) {
     continue;
   }
   const items = monoItems(parsePage(`${CACHE}/${f}`));
-  days[k.key] = { title: k.title, ...memoryOf(`${CACHE}/${f}`, items), ...parseDay(items, 'ΕΣΠΕΡΙΝΩ', { preferFirst: true }) };
+  const day = { title: k.title, ...memoryOf(`${CACHE}/${f}`, items), ...parseDay(items, 'ΕΣΠΕΡΙΝΩ', { preferFirst: true }) };
+  // Όλα τα απολυτίκια (π.χ. της Αγίας ΚΑΙ του Οσίου), με τον ήχο τους: για τη σειρά και το ομόηχο θεοτοκίο.
+  const apolytikia = apolytikiaOf(parsePage(`${CACHE}/${f}`));
+  if (apolytikia.length && day.vespers) day.vespers.apolytikia = apolytikia;
+  days[k.key] = day;
 }
 
 mkdirSync('src/data/imported', { recursive: true });

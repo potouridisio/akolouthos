@@ -35,11 +35,14 @@ describe('Σειρά απολυτικίων', () => {
     expect(last?.kind === 'var' && last.label.startsWith('Θεοτοκίο')).toBe(true);
   });
 
-  it('Κυριακή χωρίς Άγιο: αναστάσιμο θεοτοκίο του ήχου', () => {
+  it('Κυριακή με Άγιο: «Δόξα» πριν από του Αγίου, θεοτοκίο στον ήχο του (όπως melodos.com, 6 Δεκ. 2026)', () => {
+    // (29 Νοε. 2026: αναστάσιμο α΄ ήχου, του Μάρτυρος Παραμόνου δ΄ ήχου → «Το απ᾽ αιώνος» του δ΄.)
     const ctx = buildDay(ymd(2026, 11, 29));
     const blocks = buildService('orthros', ctx).sections.find((s) => s.id === 'theos-kyrios')!.blocks;
     const th = blocks.find((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίο'));
-    expect(th && th.kind === 'var' && th.text).toContain('Του Γαβριήλ');
+    expect(th && th.kind === 'var' && th.text).toContain('Το απ᾽ αιώνος');
+    const i = blocks.findIndex((b) => b.kind === 'var' && b.label === 'Απολυτίκιο του Αγίου');
+    expect(blocks[i - 1]?.kind === 'text' && blocks[i - 1]?.text).toMatch(/^Δόξα/);
   });
 
   it('Κυριακή με μεθέορτα και Άγιο: αναστάσιμο, μεθέορτο, …, του Αγίου', () => {
@@ -59,10 +62,22 @@ describe('Σειρά απολυτικίων', () => {
     }
   });
 
-  it('Καθημερινή χωρίς δική μας εγγραφή: απολυτίκιο του Αγίου από το Μηναίο', () => {
+  it('Καθημερινή, Άγιος χωρίς δοξαστικό: πρώτα της ημέρας της εβδομάδος, μετά του Αγίου (με τον ήχο του)', () => {
+    // (14 Ιουλ. 2026, Τρίτη· ο Ακύλας χωρίς δοξαστικό. Όπως melodos.com, 1 Δεκ. 2026: Προδρόμου, Δόξα, Ναούμ.)
     const picks = apolytikiaPicks(buildDay(ymd(2026, 7, 14)), 'vespers');
-    expect(picks).toHaveLength(1);
-    expect(picks[0]?.hymn.text).toContain('Ακύλα');
+    expect(picks.map((p) => p.source)).toEqual(['daily', 'saint']);
+    expect(picks[0]?.label).toBe('Απολυτίκιο του Προδρόμου');
+    expect(picks[1]?.hymn.text).toContain('Ακύλα');
+    expect(picks[1]?.hymn.tone).toBe(3);
+  });
+
+  it('Δύο Άγιοι: και τα δύο απολυτίκια, θεοτοκίο των απολυτικίων στον ήχο του τελευταίου (4 Δεκ., melodos.com)', () => {
+    const ctx = buildDay(ymd(2026, 12, 4));
+    const picks = apolytikiaPicks(ctx, 'vespers');
+    expect(picks.map((p) => p.hymn.text?.slice(0, 12))).toEqual(['Βαρβάραν την', 'Ορθοδοξίας ο']);
+    const blocks = buildService('vespers', ctx).sections.find((s) => s.id === 'apolytikia')!.blocks;
+    const th = blocks.find((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίο'));
+    expect(th && th.kind === 'var' && th.text).toContain('Ο δι᾽ ημάς γεννηθείς');
   });
 });
 

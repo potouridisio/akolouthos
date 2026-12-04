@@ -126,6 +126,8 @@ export interface DayTexts {
     apostichaDoxastikon?: ImportedHymn;
     apostichaTheotokion?: ImportedHymn;
     apolytikion?: ImportedHymn;
+    /** Όλα τα απολυτίκια της ημέρας (π.χ. της Αγίας ΚΑΙ του Οσίου), με τον ήχο τους, χωρίς τα «Έτερον». */
+    apolytikia?: { label?: string; tone?: number; text: string }[];
     /** Μέγα προκείμενο του Εσπερινού, όπου το τυπώνει το βιβλίο (π.χ. Διακαινήσιμος). */
     prokeimenon?: { tone: string; text: string; verses: string[] };
     /** Λιτή: ιδιόμελα, δοξαστικό, θεοτοκίο. */
