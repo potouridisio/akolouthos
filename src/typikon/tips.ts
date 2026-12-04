@@ -264,7 +264,7 @@ export const TIP_RULES: TipRule[] = [
   ...ALL.map(
     (service): TipRule => ({
       service,
-      re: /του Πατρός και του Υιού και του Αγίου Πνεύματος|τω Πατρί και τω Υιώ και τω Αγίω Πνεύματι/,
+      re: /του Πατρός και του Υιού και του [Αα]γίου Πνεύματος|τω Πατρί και τω Υιώ και τω [Αα]γίω Πνεύματι/,
       every: true,
       skip: ['exapsalmos'],
       tip: cross(M_TRIAD),
