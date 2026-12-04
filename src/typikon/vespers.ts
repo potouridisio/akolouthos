@@ -221,7 +221,7 @@ export function buildVespers(ctx: DayContext): Service {
     id: 'arxi',
     title: 'Αρχή · Προοιμιακός',
     blocks: [
-      t('Ευλογητός ο Θεός ημών, πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
+      t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
       t('Αμήν.', 'X'),
       ...DEFTE_PROSKYNISOMEN.map((s) => t(s, 'An')),
       r('Ψαλμός 103 (Προοιμιακός)'),
@@ -325,7 +325,7 @@ export function buildVespers(ctx: DayContext): Service {
   const entr: Block[] = [];
   if (great) entr.push(r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ορθοί.', 'D'));
   entr.push(t(FOS_ILARON, 'X'));
-  entr.push(t('Πρόσχωμεν. Ειρήνη πάσι. Σοφία. Πρόσχωμεν.', 'D'));
+  entr.push(t('Εσπέρας προκείμενον.', 'D'));
   // Διακαινήσιμος: μέγα προκείμενο της ημέρας από το Πεντηκοστάριο (και Ευαγγέλιο την Κυριακή του Πάσχα εσπέρας).
   // (Η εναλλακτική του Αγίου Γεωργίου έχει δικό της προκείμενο και δεν τυπώνει Ευαγγέλιο.)
   const georgeAlt = isBrightEve(ctx) && seasonTexts !== seasonTextsOf(ctx.offset);

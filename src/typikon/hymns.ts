@@ -354,15 +354,12 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'orthros' | 
     (ctx.isSunday || easterPeriod ? 'Ο αναστάς εκ νεκρών, Χριστός ο αληθινός Θεός ημών' : 'Χριστός ο αληθινός Θεός ημών');
   if (service === 'compline') start = 'Χριστός ο αληθινός Θεός ημών';
 
-  const parts = [
-    `${start}, ταις πρεσβείαις της παναχράντου και παναμώμου αγίας ενδόξου Δεσποίνης ημών Θεοτόκου και αειπαρθένου Μαρίας`,
-    'δυνάμει του τιμίου και ζωοποιού Σταυρού',
-    'προστασίαις των τιμίων επουρανίων Δυνάμεων ασωμάτων',
-    'ικεσίαις του τιμίου ενδόξου Προφήτου, Προδρόμου και Βαπτιστού Ιωάννου',
-    'των αγίων ενδόξων και πανευφήμων Αποστόλων',
-    'των αγίων ενδόξων και καλλινίκων Μαρτύρων',
-    'των οσίων και θεοφόρων πατέρων ημών',
-  ];
+  // Κείμενο και στίξη όπως στο GOA Digital Chant Stand (dcs.goarch.org).
+  const head =
+    `${start}, ταις πρεσβείαις της παναχράντου και παναμώμου αγίας αυτού Μητρός, δυνάμει του τιμίου και ζωοποιού Σταυρού, ` +
+    'προστασίαις των τιμίων επουρανίων δυνάμεων ασωμάτων, ικεσίαις του τιμίου, ενδόξου, προφήτου, προδρόμου και βαπτιστού Ιωάννου, ' +
+    'των αγίων ενδόξων και πανευφήμων αποστόλων, των αγίων ενδόξων και καλλινίκων μαρτύρων';
+  const parts = [head, 'των οσίων και θεοφόρων πατέρων ημών'];
   const day = [f.saint, f.movable, f.special].find((x) => x && x.genitive) ?? null;
   const cf = ctx.churchFeast;
   if (cf && cf.genitive && cf.genitive !== day?.genitive) parts.push(cf.genitive);
@@ -372,16 +369,15 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'orthros' | 
   // αν είναι ήδη ο Άγιος του ναού ή της ημέρας.
   for (const g of ctx.localSaints) if (g !== cf?.genitive && g !== day?.genitive) parts.push(g);
   if (service === 'liturgy' && day?.genitive !== CHRYSOSTOM) parts.push(CHRYSOSTOM);
-  parts.push('των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης');
-  let tail = 'και πάντων των Αγίων, ελεήσαι και σώσαι ημάς, ως αγαθός και φιλάνθρωπος.';
-  if (day?.genitive) tail = `${day.genitive}, ${relativePronoun(day.genitive)} και την μνήμην επιτελούμεν, ${tail}`;
-  return `${parts.join('· ')}· ${tail}`;
+  let text = `${parts.join('· ')}· των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης, `;
+  if (day?.genitive) text += `${day.genitive}, ${relativePronoun(day.genitive)} και την μνήμην επιτελούμεν· `;
+  return `${text}και πάντων των αγίων, ελεήσαι και σώσαι ημάς, ως αγαθός και φιλάνθρωπος και ελεήμων Θεός.`;
 }
 
 export function dismissalBlocks(ctx: DayContext, service: 'vespers' | 'orthros' | 'liturgy' | 'compline'): Block[] {
   const out: Block[] = [
     v('Απόλυση', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, service), { role: 'I' }),
-    t('Δι᾽ ευχών των αγίων πατέρων ημών, Κύριε Ιησού Χριστέ ο Θεός ημών, ελέησον και σώσον ημάς.', 'I'),
+    t('Δι᾽ ευχών των αγίων πατέρων ημών, Κύριε Ιησού Χριστέ ο Θεός, ελέησον ημάς.', 'I'),
     t('Αμήν.', 'X'),
   ];
   if (ctx.offset >= 0 && ctx.offset <= 38) {
