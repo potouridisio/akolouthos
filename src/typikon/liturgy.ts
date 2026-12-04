@@ -3,6 +3,7 @@ import { r, t, v } from '../data/build';
 import { EKPH, ferventLitany, greatLitany, smallLitany } from '../data/horologion';
 import {
   AFTER_IT_IS_TRULY_RIGHT,
+  PRE_COMMUNION_PRAYERS,
   ANAPHORA,
   BEFORE_APOSTLE,
   BEFORE_GOSPEL,
@@ -173,6 +174,8 @@ export function buildLiturgy(ctx: DayContext): Service {
   } else {
     ap.push(v('Απόστολος', ref('Απόστολος', reads.source, reads.apostle ?? 'κατά το Αποστολοευαγγέλιον')));
   }
+  // Όπως στο DCS: μετά τον Απόστολο ο ιερέας «Ειρήνη σοι τω αναγνόντι» και μετά το Αλληλουιάριον.
+  ap.push(t('Ειρήνη σοι τω αναγνόντι.', 'I'));
   const alleluia = (toneFirst ? (toneVerses?.alleluia ?? lect.apostle?.alleluia) : (lect.apostle?.alleluia ?? toneVerses?.alleluia)) ?? (!ctx.isSunday ? weekdayVerses(ctx.weekday)?.alleluia : undefined);
   ap.push(
     alleluia
@@ -192,7 +195,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   } else {
     gb.push(v('Ευαγγέλιον', ref('Ευαγγέλιον', reads.source, reads.gospel ?? 'κατά το Αποστολοευαγγέλιον')));
   }
-  gb.push(t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
+  gb.push(t('Ειρήνη σοι τω ευαγγελιζομένω.', 'I'), t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
   sections.push({ id: 'gospel', title: 'Ευαγγέλιον', blocks: gb });
 
   // 9. Εκτενής
@@ -212,7 +215,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   sections.push({ id: 'anaphora', title: 'Η Αγία Αναφορά', blocks: [...ANAPHORA, megalynarionBlock(ctx)] });
 
   // 13. Πάτερ ημών, Κοινωνικό
-  sections.push({ id: 'communion-hymn', title: 'Η Κυριακή Προσευχή · Κοινωνικόν', blocks: [...AFTER_IT_IS_TRULY_RIGHT, communionHymnBlock(ctx)] });
+  sections.push({ id: 'communion-hymn', title: 'Η Κυριακή Προσευχή · Κοινωνικόν', blocks: [...AFTER_IT_IS_TRULY_RIGHT, r('Ευχαί προ της Θείας Κοινωνίας.'), ...PRE_COMMUNION_PRAYERS, communionHymnBlock(ctx)] });
 
   // 14. Θεία Κοινωνία
   sections.push({ id: 'communion', title: 'Μετάληψις · Ευχαριστία', blocks: [...COMMUNION, ...afterCommunion(paschal)] });
