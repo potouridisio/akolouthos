@@ -211,6 +211,23 @@ function lordIHaveCriedPlanRaw(ctx: DayContext): StichiraGroup[] {
   ];
 }
 
+/**
+ * Η αναγγελία ενός αναγνώσματος, όπως στο DCS: ο αναγνώστης «Γενέσεως το ανάγνωσμα.», ο διάκονος «Σοφία. Πρόσχωμεν.».
+ * (Από την ετικέτα του αναγνώσματος, χωρίς αρίθμηση και παραπομπή.)
+ */
+export function readingAnnouncement(label: string): Block[] {
+  const book = label
+    .replace(/^[Α-ΩΣΤ]{1,3}[΄′]\.?\s+/, '')
+    .replace(/\s*το Ανάγνωσμα.*$/i, '')
+    .replace(/^Προφητείαις /, 'Προφητείας ')
+    .replace(/^Προφητείας, /, 'Προφητείας ')
+    .replace(/Καθολικής α΄/, 'Καθολικής Α΄')
+    .replace(/Βασιλειών τρίτης/, 'Βασιλειών Γ΄')
+    .replace(/Βασιλειών τετάρτης/, 'Βασιλειών Δ΄')
+    .trim();
+  return [...(book ? [t(`${book} το ανάγνωσμα.`, 'An')] : []), t('Σοφία. Πρόσχωμεν.', 'D')];
+}
+
 export function buildVespers(ctx: DayContext): Service {
   const f = ctx.feasts;
   const isSatEve = ctx.isSunday;
@@ -378,13 +395,13 @@ export function buildVespers(ctx: DayContext): Service {
   if (impReadings?.length) {
     const rb: Block[] = [];
     impReadings.forEach((rd, i) => {
-      rb.push(t('Σοφία.', 'D'), v(rd.label!, dayRef('Αναγνώσματα', `${i + 1}ο`), rd.text || undefined));
+      rb.push(...readingAnnouncement(rd.label!), v(rd.label!, dayRef('Αναγνώσματα', `${i + 1}ο`), rd.text || undefined));
     });
     sections.push({ id: 'readings', title: 'Τα Αναγνώσματα', blocks: rb });
   } else if (readSrc?.readings?.vespers) {
     const rb: Block[] = [];
     readSrc.readings.vespers.forEach((rd, i) => {
-      rb.push(t('Σοφία.', 'D'), v(`Ανάγνωσμα ${i + 1}`, feastRef(readSrc, ctx, 'Εσπερινός', 'Αναγνώσματα', rd)));
+      rb.push(t('Σοφία. Πρόσχωμεν.', 'D'), v(`Ανάγνωσμα ${i + 1}`, feastRef(readSrc, ctx, 'Εσπερινός', 'Αναγνώσματα', rd)));
     });
     sections.push({ id: 'readings', title: 'Τα Αναγνώσματα', blocks: rb });
   }

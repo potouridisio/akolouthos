@@ -168,7 +168,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   );
   ap.push(t('Σοφία.', 'D'));
   if (lect.apostle) {
-    ap.push(t(`${lect.apostle.book}.`, 'An'));
+    ap.push(t(`${lect.apostle.book.replace(/ το Ανάγνωσμα$/, ' το ανάγνωσμα')}.`, 'An'), t('Πρόσχωμεν.', 'D'));
     ap.push(v(`Απόστολος · ${lectionRef(lect.apostle)}`, ref('Απόστολος', sourceName, lectionRef(lect.apostle)), lect.apostle.text || undefined));
     if (lect.altApostle) ap.push(r(`${lect.source === 'day' ? 'Ή του Αγίου' : 'Ή της ημέρας'}: ${lectionRef(lect.altApostle)}.`));
   } else {
@@ -190,6 +190,8 @@ export function buildLiturgy(ctx: DayContext): Service {
   // 8. Ευαγγέλιο
   const gb: Block[] = [...BEFORE_GOSPEL];
   if (lect.gospel) {
+    // Όπως στο DCS: ο διάκονος αναγγέλλει το Ευαγγέλιο, ο ιερέας «Πρόσχωμεν», ο χορός «Δόξα σοι, Κύριε, δόξα σοι».
+    gb.push(t(`${lect.gospel.book} αγίου Ευαγγελίου το ανάγνωσμα.`, 'D'), t('Πρόσχωμεν.', 'I'), t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
     gb.push(v(`Ευαγγέλιον · ${lectionRef(lect.gospel)}`, ref('Ευαγγέλιον', sourceName, lectionRef(lect.gospel)), lect.gospel.text || undefined));
     if (lect.altGospel) gb.push(r(`${lect.source === 'day' ? 'Ή του Αγίου' : 'Ή της ημέρας'}: ${lectionRef(lect.altGospel)}.`));
   } else {

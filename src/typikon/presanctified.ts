@@ -22,6 +22,7 @@ import {
 } from '../data/presanctified';
 import { ref, seasonRef, type DayContext, eveName } from './context';
 import { dismissalText } from './hymns';
+import { readingAnnouncement } from './vespers';
 import type { Ref } from '../data/types';
 
 type Reading = { label?: string; text?: string };
@@ -62,7 +63,7 @@ export function buildPresanctified(
     const last = i === readings.length - 1;
     rb.push(v('Προκείμενον', seasonRef(ctx, eveName(ctx), 'Προκείμενον')));
     if (last && readings.length > 1) rb.push(t('Κέλευσον.', 'An'), t('Σοφία. Ορθοί.', 'I'), t('Φως Χριστού φαίνει πάσι.', 'I'));
-    rb.push(t('Σοφία. Πρόσχωμεν.', 'D'), v(rd.label ?? `Ανάγνωσμα ${i + 1}`, dayRef('Αναγνώσματα', `${i + 1}ο`), rd.text || undefined));
+    rb.push(...readingAnnouncement(rd.label ?? ''), v(rd.label ?? `Ανάγνωσμα ${i + 1}`, dayRef('Αναγνώσματα', `${i + 1}ο`), rd.text || undefined));
   });
   rb.push(t('Ειρήνη σοι.', 'I'), ...PRES_LET_MY_PRAYER);
   sections.push({ id: 'readings', title: 'Τα Αναγνώσματα · Το «Κατευθυνθήτω»', blocks: rb });
