@@ -25,7 +25,7 @@ function sectionTitle(head) {
   const ode = /Ωδή (στ|[αβγδεςζηθ])΄/.exec(h);
   if (ode) return `Ωδή ${ode[1] === 'στ' ? 'ς' : ode[1]}΄`;
   if (/^Εξαποστειλάρια|^Εξαποστειλάριον/.test(h)) return 'Εξαποστειλάρια';
-  if (/^Ευαγγέλιον|Ευαγγελίου/.test(h)) return 'Ευαγγέλιο';
+  if (/^Ευαγγέλιον|Ευαγγελίου/.test(h)) return 'Ευαγγέλιον';
   if (/^Άξιόν εστιν/.test(h)) return 'Άξιόν εστιν · Μεγαλυνάρια';
   return null;
 }

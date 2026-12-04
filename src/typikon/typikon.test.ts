@@ -299,7 +299,7 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
     expect(lit.sections.find((s) => s.id === 'trisagio')!.title).toContain('Όσοι εις Χριστόν');
     const ana = lit.sections.find((s) => s.id === 'anafora')!.blocks;
     expect(JSON.stringify(ana)).toContain('Ο Άγγελος εβόα');
-    expect(buildService('compline', buildDay(addDays(orthodoxPascha(2026), 2))).title).toBe('Ώρες του Πάσχα');
+    expect(buildService('compline', buildDay(addDays(orthodoxPascha(2026), 2))).title).toBe('Ώραι του Πάσχα');
   });
 });
 

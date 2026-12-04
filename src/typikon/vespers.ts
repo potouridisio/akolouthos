@@ -59,7 +59,7 @@ function brightTone(ctx: DayContext) {
 }
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
-const KEKRAGARION_TITLE = 'Ψαλμοί 140, 141';
+const KEKRAGARION_TITLE = 'Κύριε εκέκραξα';
 /** Στίχοι του Ψαλμού 140 μέσα στο PSALM_140_141 (οι υπόλοιποι είναι του 141). */
 const PSALM_140_LENGTH = 11;
 
@@ -219,7 +219,7 @@ export function buildVespers(ctx: DayContext): Service {
   // 1. Αρχή
   sections.push({
     id: 'arxi',
-    title: 'Αρχή · Προοιμιακός',
+    title: 'Ο Προοιμιακός Ψαλμός',
     blocks: [
       t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
       t('Αμήν.', 'X'),
@@ -230,7 +230,7 @@ export function buildVespers(ctx: DayContext): Service {
   });
 
   // 2. Ειρηνικά
-  sections.push({ id: 'eirinika', title: 'Μεγάλη Συναπτή', blocks: greatLitany() });
+  sections.push({ id: 'eirinika', title: 'Τα Ειρηνικά', blocks: greatLitany() });
 
   // 3. Κάθισμα Ψαλτηρίου
   const kathisma = VESPERS_KATHISMA[evening] ?? null;
@@ -240,7 +240,7 @@ export function buildVespers(ctx: DayContext): Service {
     kathBlocks.push(...smallLitany(EKPH.kratos));
   } else if (kathisma) {
     kathBlocks.push(
-      v('Κάθισμα Ψαλτηρίου', ref('Ψαλτήριο', kathisma), kathismaText(kathisma), {
+      v('Κάθισμα του Ψαλτηρίου', ref('Ψαλτήριο', kathisma), kathismaText(kathisma), {
         note: 'Στις ενορίες συχνά παραλείπεται.',
       }),
       ...smallLitany(EKPH.kratos),
@@ -248,7 +248,7 @@ export function buildVespers(ctx: DayContext): Service {
   } else {
     kathBlocks.push(r('Κυριακή εσπέρας: δε στιχολογείται κάθισμα Ψαλτηρίου.'));
   }
-  sections.push({ id: 'kathisma', title: 'Κάθισμα Ψαλτηρίου', blocks: kathBlocks });
+  sections.push({ id: 'kathisma', title: 'Κάθισμα του Ψαλτηρίου', blocks: kathBlocks });
 
   // 4. Ψαλμοί 140 και 141, με τους στίχους (141, 129, 116) και τα στιχηρά
   const plan = kekragarionPlan(ctx);
@@ -353,7 +353,7 @@ export function buildVespers(ctx: DayContext): Service {
     );
     for (const verse of pk.verses) entr.push(t(verse, 'St'), t(pk.text, 'X'));
   }
-  sections.push({ id: 'eisodos', title: 'Είσοδος · Φως ιλαρόν · Προκείμενο', blocks: entr });
+  sections.push({ id: 'eisodos', title: 'Η Είσοδος · Φως Ιλαρόν · Προκείμενον', blocks: entr });
 
   // Παραπομπή σε θέση του Εσπερινού της ημέρας (εορτή/Άγιος ή Μηναίο).
   const dayRef = (...path: string[]) => (doxSource ? feastRef(doxSource, ctx, 'Εσπερινός', ...path) : menaionRef(ctx, 'Εσπερινός', ...path));
@@ -370,13 +370,13 @@ export function buildVespers(ctx: DayContext): Service {
     impReadings.forEach((rd, i) => {
       rb.push(t('Σοφία.', 'D'), v(rd.label!, dayRef('Αναγνώσματα', `${i + 1}ο`), rd.text || undefined));
     });
-    sections.push({ id: 'anagnosmata', title: 'Αναγνώσματα', blocks: rb });
+    sections.push({ id: 'anagnosmata', title: 'Τα Αναγνώσματα', blocks: rb });
   } else if (readSrc?.readings?.vespers) {
     const rb: Block[] = [];
     readSrc.readings.vespers.forEach((rd, i) => {
       rb.push(t('Σοφία.', 'D'), v(`Ανάγνωσμα ${i + 1}`, feastRef(readSrc, ctx, 'Εσπερινός', 'Αναγνώσματα', rd)));
     });
-    sections.push({ id: 'anagnosmata', title: 'Αναγνώσματα', blocks: rb });
+    sections.push({ id: 'anagnosmata', title: 'Τα Αναγνώσματα', blocks: rb });
   }
 
   // Εσπερινός της Προηγιασμένης: το Τριώδιο δίνει αναγνώσματα χωρίς Απόστιχα (Τετάρτη, Παρασκευή,
@@ -408,7 +408,7 @@ export function buildVespers(ctx: DayContext): Service {
   ek.push(...plirothito('εσπερινήν', EKPH.agathos, VESPERS_FINAL_EKPH));
   sections.push({
     id: 'ektenis',
-    title: great ? 'Εκτενής · Καταξίωσον · Πληρωθήτω' : 'Καταξίωσον · Πληρωθήτω',
+    title: great ? 'Η Εκτενής · Καταξίωσον · Τα Πληρωτικά' : 'Καταξίωσον · Τα Πληρωτικά',
     blocks: ek,
   });
 
@@ -458,7 +458,7 @@ export function buildVespers(ctx: DayContext): Service {
       title: 'Νυν απολύεις · Απολυτίκια',
       blocks: [t(NYN_APOLYEIS, 'An'), ...trisagionPrayers(), ...apolytikiaBlocks(ctx, 'vespers')],
     });
-    sections.push({ id: 'apolysi', title: 'Απόλυση', blocks: [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'vespers')] });
+    sections.push({ id: 'apolysi', title: 'Απόλυσις', blocks: [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'vespers')] });
     return { id: 'vespers', title: 'Μέγας Εσπερινός', fixedBook: 'Ωρολόγιο', sections, notes };
   }
   /** Απόστιχα της Οκτωήχου (ή της περιόδου), με τους στίχους της καθημερινής. */
@@ -587,7 +587,7 @@ export function buildVespers(ctx: DayContext): Service {
   // 10. Απόλυση
   sections.push({
     id: 'apolysi',
-    title: 'Απόλυση',
+    title: 'Απόλυσις',
     blocks: [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'vespers')],
   });
 

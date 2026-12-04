@@ -138,7 +138,7 @@ function paschalOrthros(ctx: DayContext): Service {
   for (const s of PASCHA_VERSES) verses.push(t(s, 'St'), t(CHRISTOS_ANESTI, 'X'));
   verses.push(t(DOXA, 'St'), t(CHRISTOS_ANESTI, 'X'), t(KAI_NYN, 'St'), t(CHRISTOS_ANESTI, 'X'));
   sections.push({ id: 'arxi', title: 'Χριστός ανέστη', blocks: verses });
-  sections.push({ id: 'eirinika', title: 'Μεγάλη Συναπτή', blocks: greatLitany() });
+  sections.push({ id: 'eirinika', title: 'Τα Ειρηνικά', blocks: greatLitany() });
   const canon: Block[] = [];
   for (const n of ODES) {
     canon.push(v(`${odeName(n)} · Κανών του Πάσχα`, ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Κανών', odeName(n)), joined(odeHymns(seasonTexts(0)?.orthros?.canon, n)), { note: 'Τροπάρια της ωδής' }));
@@ -162,8 +162,8 @@ function paschalOrthros(ctx: DayContext): Service {
   sections.push({ id: 'kanon', title: 'Κανών του Πάσχα', blocks: canon });
   sections.push({
     id: 'exaposteilaria',
-    title: 'Εξαποστειλάριο',
-    blocks: [v('Εξαποστειλάριο του Πάσχα', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Εξαποστειλάριο'), SARKI_YPNOSAS, { note: '(τρις)' })],
+    title: 'Εξαποστειλάριον',
+    blocks: [v('Εξαποστειλάριο του Πάσχα', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Εξαποστειλάριον'), SARKI_YPNOSAS, { note: '(τρις)' })],
   });
   const ainoi: Block[] = [r('Αίνοι (Ψαλμοί 148–150)'), ...AINOI_START.map((s) => t(s, 'X'))];
   ainoi.push(v('Στιχηρά των Αίνων', ref('Πεντηκοστάριο', 'Κυριακή του Πάσχα', 'Αίνοι'), octoechosSunday(1)?.orthros.ainoi.slice(0, 4).join('\n') || undefined, { note: 'Στιχηρά αναστάσιμα του α΄ ήχου.' }));
@@ -179,7 +179,7 @@ function paschalOrthros(ctx: DayContext): Service {
   });
   sections.push({
     id: 'apolysi',
-    title: 'Εκτενής · Απόλυση',
+    title: 'Η Εκτενής · Απόλυσις',
     blocks: [...ekteni(), ...plirothito('εωθινήν', EKPH.eleous, ORTHROS_FINAL_EKPH), ...dismissalBlocks(ctx, 'orthros')],
   });
   return {
@@ -232,7 +232,7 @@ export function buildOrthros(ctx: DayContext): Service {
   });
   sections.push({
     id: 'troparia',
-    title: 'Τροπάρια · Μικρή Εκτενής',
+    title: 'Τροπάρια · Η Εκτενής',
     blocks: [...ORTHROS_TROPARIA, ...smallEkteni(), t(DOXA_TI_AGIA, 'I'), t('Αμήν.', 'An')],
   });
 
@@ -240,7 +240,7 @@ export function buildOrthros(ctx: DayContext): Service {
   sections.push({ id: 'exapsalmos', title: 'Εξάψαλμος', blocks: exapsalmos() });
 
   // 3. Ειρηνικά
-  sections.push({ id: 'eirinika', title: 'Μεγάλη Συναπτή', blocks: greatLitany() });
+  sections.push({ id: 'eirinika', title: 'Τα Ειρηνικά', blocks: greatLitany() });
 
   // 4. Θεός Κύριος
   const tk: Block[] = [];
@@ -313,7 +313,7 @@ export function buildOrthros(ctx: DayContext): Service {
     }
     ev.push(t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
     ev.push(t(ANASTASIN_CHRISTOU, 'An'));
-    sections.push({ id: 'evangelio', title: 'Ευλογητάρια · Εωθινό Ευαγγέλιο', blocks: ev });
+    sections.push({ id: 'evangelio', title: 'Ευλογητάρια · Εωθινόν Ευαγγέλιον', blocks: ev });
   } else {
     const feast = f.main ?? (rankValue(f.saint) >= RANK_ORDER.polyeleos ? f.saint : null);
     // Κινητή εορτή: το Τριώδιο/Πεντηκοστάριο τυπώνει ολόκληρη την ακολουθία. Χωρίς προκείμενο και ευαγγέλιο
@@ -358,7 +358,7 @@ export function buildOrthros(ctx: DayContext): Service {
         t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'),
       ];
       if (ctx.isSunday && ctx.tone) g.push(t(ANASTASIN_CHRISTOU, 'An'));
-      sections.push({ id: 'evangelio', title: 'Ευαγγέλιο του Όρθρου', blocks: g });
+      sections.push({ id: 'evangelio', title: 'Ευαγγέλιον του Όρθρου', blocks: g });
     }
   }
 
@@ -436,7 +436,7 @@ export function buildOrthros(ctx: DayContext): Service {
       if (ctx.isSunday) canon.push(t('Άγιος Κύριος ο Θεός ημών. (τρις)', 'X'));
     }
   }
-  sections.push({ id: 'kanones', title: 'Κανόνες · Καταβασίες', blocks: canon });
+  sections.push({ id: 'kanones', title: 'Κανόνες · Καταβασίαι', blocks: canon });
 
   // 9. Εξαποστειλάρια
   const ex: Block[] = [];
@@ -480,7 +480,7 @@ export function buildOrthros(ctx: DayContext): Service {
     ex.push(
       v(
         sunday ? 'Εξαποστειλάριο του Μηναίου' : weekdayEx?.text ? 'Εξαποστειλάριο του Αγίου' : 'Εξαποστειλάριο (Φωταγωγικό)',
-        exSrc ? feastRef(exSrc, ctx, 'Όρθρος', 'Εξαποστειλάριο') : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Εξαποστειλάριο'),
+        exSrc ? feastRef(exSrc, ctx, 'Όρθρος', 'Εξαποστειλάριον') : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Εξαποστειλάριον'),
         joined(exOwn),
       ),
     );
@@ -495,7 +495,7 @@ export function buildOrthros(ctx: DayContext): Service {
       ? v('Θεοτοκίο', ref('Οκτώηχος', 'Εξαποστειλάρια εωθινά', eothinonName(ctx.eothinon), 'Θεοτοκίο'), eoTheotokion)
       : !exTheotokion && (weekdayEx?.theotokion || dayExTheotokion)
         ? v('Θεοτοκίο', ref('Οκτώηχος', 'Εξαποστειλάρια της εβδομάδος', WEEKDAYS[ctx.weekday] ?? '', 'Θεοτοκίο'), weekdayEx?.theotokion ?? dayExTheotokion)
-        : v(lastAsKaiNyn && /εορτ|Σταυρ/i.test(exTheotokion?.label ?? '') ? 'Της εορτής' : 'Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Εξαποστειλάριο', 'Και νυν'), exTheotokion?.text),
+        : v(lastAsKaiNyn && /εορτ|Σταυρ/i.test(exTheotokion?.label ?? '') ? 'Της εορτής' : 'Θεοτοκίο', menaionRef(ctx, 'Όρθρος', 'Εξαποστειλάριον', 'Και νυν'), exTheotokion?.text),
   );
   if (!((lentPhotagogikon && !exTheotokion) || feastExNoTheotokion)) sections.push({ id: 'exaposteilaria', title: 'Εξαποστειλάρια', blocks: ex });
 
@@ -629,7 +629,7 @@ export function buildOrthros(ctx: DayContext): Service {
   }
 
   // 12. Απόλυση
-  sections.push({ id: 'apolysi', title: 'Απόλυση', blocks: [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'orthros')] });
+  sections.push({ id: 'apolysi', title: 'Απόλυσις', blocks: [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'orthros')] });
 
   return { id: 'orthros', title: 'Όρθρος', fixedBook: 'Ωρολόγιο', sections, notes };
 }

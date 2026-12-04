@@ -41,7 +41,7 @@ export function buildCompline(ctx: DayContext): Service {
     const sections: Section[] = [
       {
         id: 'ores-pascha',
-        title: 'Ώρες του Πάσχα',
+        title: 'Ώραι του Πάσχα',
         blocks: [
           t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
           t('Αμήν.', 'X'),
@@ -53,7 +53,7 @@ export function buildCompline(ctx: DayContext): Service {
         ],
       },
     ];
-    return { id: 'compline', title: 'Ώρες του Πάσχα', fixedBook: 'Πεντηκοστάριο', sections, notes };
+    return { id: 'compline', title: 'Ώραι του Πάσχα', fixedBook: 'Πεντηκοστάριο', sections, notes };
   }
 
   const sections: Section[] = [
@@ -99,7 +99,7 @@ export function buildCompline(ctx: DayContext): Service {
     },
     {
       id: 'kontakio',
-      title: 'Άξιόν εστιν · Τρισάγιο · Κοντάκιο',
+      title: 'Άξιόν εστιν · Τρισάγιον · Κοντάκιον',
       blocks: [t(AXION_ESTIN, 'An'), ...trisagionPrayers(), kontakionBlock(ctx), ...(extraKontakion ? [v('Κοντάκιο του Μηναίου', menaionRef(ctx, 'Κοντάκιο'), extraKontakion)] : [])],
     },
     {
@@ -109,7 +109,7 @@ export function buildCompline(ctx: DayContext): Service {
     },
     {
       id: 'telos',
-      title: 'Ευχές · Απόλυση',
+      title: 'Ευχαί · Απόλυσις',
       blocks: [
         t('Κύριε, ελέησον. (τρις)', 'An'),
         t(DOXA_KAI_NYN, 'An'),
