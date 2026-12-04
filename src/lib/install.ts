@@ -18,6 +18,8 @@ export const isInstalled = () =>
   typeof window !== 'undefined' &&
   (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
 
+const INSTALLED_KEY = 'analogion.installed';
+
 let deferred: InstallPromptEvent | null = null;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
@@ -31,9 +33,34 @@ if (typeof window !== 'undefined') {
   });
   window.addEventListener('appinstalled', () => {
     deferred = null;
+    try {
+      localStorage.setItem(INSTALLED_KEY, '1');
+    } catch {
+      /* χωρίς αποθήκευση */
+    }
     notify();
   });
+  // Ο browser προσφέρει ξανά εγκατάσταση: δεν είναι πια εγκατεστημένο (π.χ. απεγκαταστάθηκε).
+  window.addEventListener('beforeinstallprompt', () => {
+    try {
+      localStorage.removeItem(INSTALLED_KEY);
+    } catch {
+      /* χωρίς αποθήκευση */
+    }
+  });
 }
+
+/**
+ * Εγκαταστάθηκε από αυτόν τον browser (το συμβάν appinstalled), για να λέει το ανενεργό κουμπί «Ήδη εγκατεστημένο»
+ * αντί για «Δεν υποστηρίζεται». (Σε απλή καρτέλα ο browser δεν λέει αλλιώς αν η εφαρμογή είναι εγκατεστημένη.)
+ */
+export const wasInstalled = () => {
+  try {
+    return localStorage.getItem(INSTALLED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
 
 /** Υπάρχει κουμπί «Εγκατάσταση» (ο browser το επιτρέπει και δεν έχει εγκατασταθεί ήδη). */
 export const canInstall = () => deferred !== null;
