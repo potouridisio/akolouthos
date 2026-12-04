@@ -5,7 +5,7 @@ import { THEOTOKIA } from '../data/imported';
 import { GLORY, BOTH_NOW, t, v } from '../data/build';
 import { OCTOECHOS } from '../data/octoechos';
 import { CHRIST_IS_RISEN } from '../data/movable';
-import { IT_IS_TRULY_RIGHT, PROTECTION, REJOICE_THEOTOKOS } from '../data/horologion';
+import { IT_IS_TRULY_RIGHT_LITURGY, PROTECTION, REJOICE_THEOTOKOS } from '../data/horologion';
 import {
   DAILY_APOLYTIKIA,
   COMMUNION_HYMN_CATEGORY,
@@ -382,6 +382,8 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
 export function dismissalBlocks(ctx: DayContext, service: 'vespers' | 'matins' | 'liturgy' | 'compline'): Block[] {
   const out: Block[] = [
     v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, service), { role: 'I' }),
+    // Όπως στο DCS: στη Λειτουργία ο χορός «Τον ευλογούντα και αγιάζοντα ημάς…».
+    ...(service === 'liturgy' ? [t('Τον ευλογούντα και αγιάζοντα ημάς, Κύριε, φύλαττε εις πολλά έτη.', 'X')] : []),
     t('Δι᾽ ευχών των αγίων πατέρων ημών, Κύριε Ιησού Χριστέ ο Θεός, ελέησον ημάς.', 'I'),
     t('Αμήν.', 'X'),
   ];
@@ -435,7 +437,7 @@ export function megalynarionBlock(ctx: DayContext): Block {
     const heirmos = h?.text.replace(/^«\s*/, '').replace(/\s*»\s*/, ' ').trim();
     return v('Αντί του «Άξιόν εστιν»', feastRef(feast, ctx, 'Ειρμός θ΄ ωδής της εορτής'), heirmos);
   }
-  return t(IT_IS_TRULY_RIGHT, 'X');
+  return t(IT_IS_TRULY_RIGHT_LITURGY, 'X');
 }
 
 export function trisagionKind(ctx: DayContext): 'normal' | 'baptized' | 'cross' {

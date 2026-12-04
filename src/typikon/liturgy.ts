@@ -29,6 +29,7 @@ import { asTone, dayMonth, toneName } from '../calendar';
 import { feastRef, ref, shortName, type DayContext } from './context';
 import { cycleKeys, lectionRef, liturgyLections, sundayToneVerses, weekdayVerses } from './lectionary';
 import { feastTexts } from './sources';
+import { applyDcsLiturgy, dcsBlocks, dcsDay } from './dcs';
 import type { VerseBlock } from '../data/imported';
 import {
   apolytikiaBlocks,
@@ -77,7 +78,14 @@ export function buildLiturgy(ctx: DayContext): Service {
 
   // 2–4. Αντίφωνα
   const [a1, a2, a3] = bright ? paschaAntiphons() : antiphons(ctx.isSunday);
-  if (feastAntiphons) {
+  // Οι ημέρες του DCS: τα αντίφωνα της ημέρας όπως στο DCS (στίχοι, εφύμνια, απολυτίκια).
+  const dcsAnt = dcsDay(ctx)?.liturgy?.antiphons;
+  if (dcsAnt?.length === 3) {
+    const [d1, d2, d3] = dcsAnt.map((x) => dcsBlocks(x, 'Θεία Λειτουργία', 'Απολυτίκιον'));
+    sections.push({ id: 'antiphon-1', title: 'Αντίφωνον Α΄', blocks: [...d1!, ...smallLitany(EKPH.dominion)] });
+    sections.push({ id: 'antiphon-2', title: 'Αντίφωνον Β΄ · Ο Μονογενής', blocks: [...d2!, ...smallLitany(EKPH.good)] });
+    sections.push({ id: 'antiphon-3', title: 'Αντίφωνον Γ΄', blocks: d3! });
+  } else if (feastAntiphons) {
     sections.push({
       id: 'antiphons',
       title: 'Αντίφωνα της εορτής',
@@ -224,6 +232,9 @@ export function buildLiturgy(ctx: DayContext): Service {
 
   // 15. Απόλυση
   sections.push({ id: 'dismissal', title: 'Ευχή Οπισθάμβωνος · Απόλυσις', blocks: [...AMBO_PRAYER, ...dismissalBlocks(ctx, 'liturgy')] });
+
+  // Οι ημέρες του DCS: τα μεταβλητά του DCS.
+  applyDcsLiturgy(sections, ctx);
 
   if (f.main && f.main.rank !== 'simple') notes.unshift(`Θεία Λειτουργία της εορτής: ${shortName(f.main)}.`);
   return { id: 'liturgy', title: 'Θεία Λειτουργία', fixedBook: 'Ιερατικόν', sections, notes };

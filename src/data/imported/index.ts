@@ -521,7 +521,7 @@ export const KATAVASIAS_TRIODION = katavasiasTriodionJson as unknown as { odes: 
 
 /** Ένα μεταβλητό του DCS: στίχος, ύμνος (με ετικέτα, ήχο, πηγή) ή «Δόξα»/«Και νυν». */
 export interface DcsItem {
-  kind: 'verse' | 'hymn' | 'glory' | 'bothnow' | 'glorybothnow';
+  kind: 'verse' | 'hymn' | 'glory' | 'bothnow' | 'glorybothnow' | 'church' | 'refrain';
   text?: string;
   label?: string;
   tone?: string;
@@ -530,6 +530,15 @@ export interface DcsItem {
 }
 export interface DcsDay {
   vespers?: { lordIHaveCried?: DcsItem[]; aposticha?: DcsItem[]; apolytikia?: DcsItem[] };
+  liturgy?: {
+    antiphons?: DcsItem[][];
+    eisodikon?: string;
+    entrance?: DcsItem[];
+    prokeimenon?: { tone?: string; text: string; verses: string[] };
+    apostle?: { announce: string; ref?: string; text?: string };
+    gospel?: { announce: string; ref?: string; text?: string };
+    communionHymn?: string;
+  };
 }
 /** Τα μεταβλητά κάθε (λειτουργικής) ημέρας από το DCS, κλειδί «YYYY-MM-DD» (κομμάτια ανά μήνα). */
 export const DCS_DAYS = lazyDict<DcsDay>(
