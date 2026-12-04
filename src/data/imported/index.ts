@@ -464,7 +464,7 @@ export function kathismaText(name: string): string | undefined {
     for (const p of stasis) {
       lines.push(`[[Ψαλμός ${p.psalm}]] ${p.verses[0] ?? ''}`, ...p.verses.slice(1));
     }
-    lines.push('[[Δόξα… Και νυν…]] Αλληλούια, αλληλούια, αλληλούια. Δόξα σοι, ο Θεός. (τρις)');
+    lines.push('[[Δόξα… Και νυν…]] Αλληλούϊα, αλληλούϊα, αλληλούϊα. Δόξα σοι, ο Θεός. (τρις)');
   }
   return lines.join('\n');
 }

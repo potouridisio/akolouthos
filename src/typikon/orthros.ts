@@ -204,8 +204,8 @@ export function buildOrthros(ctx: DayContext): Service {
   const sections: Section[] = [];
   const notes: string[] = [];
   if (ctx.period === 'holyweek') notes.push('Μεγάλη Εβδομάδα: ο Όρθρος τελείται κατά το Τριώδιο. Φαίνεται το γενικό σχήμα.');
-  if (ctx.offset === -53 || ctx.offset === -51) notes.push('Τετάρτη και Παρασκευή της Τυρινής: αντί του «Θεός Κύριος» ψάλλεται το «Αλληλούια» (όπως στη Σαρακοστή).');
-  if (ctx.period === 'lent' && !ctx.isSunday) notes.push('Μεγάλη Τεσσαρακοστή: αντί του «Θεός Κύριος» ψάλλεται το «Αλληλούια» και τα τριαδικά (Τριώδιο).');
+  if (ctx.offset === -53 || ctx.offset === -51) notes.push('Τετάρτη και Παρασκευή της Τυρινής: αντί του «Θεός Κύριος» ψάλλεται το «Αλληλούϊα» (όπως στη Σαρακοστή).');
+  if (ctx.period === 'lent' && !ctx.isSunday) notes.push('Μεγάλη Τεσσαρακοστή: αντί του «Θεός Κύριος» ψάλλεται το «Αλληλούϊα» και τα τριαδικά (Τριώδιο).');
 
   // 1. Αρχή
   sections.push({
@@ -278,7 +278,7 @@ export function buildOrthros(ctx: DayContext): Service {
     if (!noneInBook) st.push(v(`Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`, kSrc, kOct ? joinHymns(kOct) : undefined));
   });
   if (rankValue(f.main ?? f.saint) >= RANK_ORDER.polyeleos) {
-    st.push(v('Πολυέλεος', ref('Ψαλτήριο', 'Ψαλμοί 134–135 («Δούλοι, Κύριον»)'), psalmsText([134, 135]), { note: 'Στις εορτές με πολυέλεο. Σε πολλούς ναούς ψάλλονται επιλεγμένοι στίχοι με το «Αλληλούια».' }));
+    st.push(v('Πολυέλεος', ref('Ψαλτήριο', 'Ψαλμοί 134–135 («Δούλοι, Κύριον»)'), psalmsText([134, 135]), { note: 'Στις εορτές με πολυέλεο. Σε πολλούς ναούς ψάλλονται επιλεγμένοι στίχοι με το «Αλληλούϊα».' }));
   }
   sections.push({ id: 'stichologia', title: 'Στιχολογία · Καθίσματα', blocks: st });
 
@@ -461,7 +461,7 @@ export function buildOrthros(ctx: DayContext): Service {
     ? OCTOECHOS_APPENDIX.exaposteilaria[String(ctx.weekday)]?.theotokion
     : undefined;
   // Καθημερινή: το εξαποστειλάριο «της όλης εβδομάδος» (Οκτώηχος). Στη Σαρακοστή το Φωταγωγικό του ήχου (εκ γ΄).
-  // Εβδομάδα της Τυρινής: Τετάρτη και Παρασκευή όπως στη Σαρακοστή (Αλληλούια, φωταγωγικό). Τις άλλες ημέρες της Οκτωήχου.
+  // Εβδομάδα της Τυρινής: Τετάρτη και Παρασκευή όπως στη Σαρακοστή (Αλληλούϊα, φωταγωγικό). Τις άλλες ημέρες της Οκτωήχου.
   const cheesefare = ctx.period === 'triodion' && !sunday && ctx.offset >= -55 && ctx.offset <= -50;
   const cheesefareFast = ctx.offset === -53 || ctx.offset === -51;
   const weekdayEx =
