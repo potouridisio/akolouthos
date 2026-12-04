@@ -1,21 +1,18 @@
 import type { Service, ServiceId } from '../data/types';
 import { addDays, startOfDay } from '../calendar';
 import { buildDay, type BuildOptions, type DayContext } from './context';
-import { buildVespers, lordIHaveCriedPlan } from './vespers';
+import { buildVespers } from './vespers';
 import { buildMatins } from './matins';
 import { buildLiturgy } from './liturgy';
 import { buildCompline } from './compline';
 import { buildParaklesis, type ParaklesisKind } from './paraklesis';
 import { inRangeMMDD } from '../calendar';
-import { FEAST_BOTH_NOW } from '../data/imported';
 import { applyTips } from './tips';
 import { applyRoles } from './roles';
 
 export * from './context';
 export * from './hymns';
-export * from './stichera';
 export * from './church';
-export { lordIHaveCriedPlan };
 
 export const SERVICE_ORDER: ServiceId[] = ['matins', 'liturgy', 'vespers', 'compline', 'paraklesis'];
 
@@ -69,15 +66,7 @@ export interface ServiceOptions extends BuildOptions {
 }
 
 export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOptions = {}): Service {
-  return applyTips(applyRoles(relabelFeastKaiNyn(buildServiceRaw(id, ctx, opts))), ctx);
-}
-
-/** Το «Και νυν» που το βιβλίο ορίζει «Της εορτής» δεν είναι θεοτοκίο: διορθώνεται η ετικέτα. */
-function relabelFeastKaiNyn(s: Service): Service {
-  for (const sec of s.sections)
-    for (const b of sec.blocks)
-      if (b.kind === 'var' && b.text && b.label.startsWith('Θεοτοκίον') && FEAST_BOTH_NOW.has(b.text)) b.label = 'Της εορτής';
-  return s;
+  return applyTips(applyRoles(buildServiceRaw(id, ctx, opts)), ctx);
 }
 
 function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): Service {

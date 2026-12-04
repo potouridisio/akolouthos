@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { Block, Service, ServiceId } from '../data/types';
+import type { Service, ServiceId } from '../data/types';
 import { addDays, orthodoxPascha, ymd } from '../calendar';
 import { CHURCHES } from '../data/churches';
+import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import {
   SERVICE_ORDER,
   apolytikiaPicks,
   buildDay,
   buildService,
   dismissalText,
-  lordIHaveCriedPlan,
   kontakionPick,
   liturgicalDate,
   matchChurchFeast,
@@ -28,14 +28,13 @@ function stichCount(service: Service, sectionId: string): number {
 describe('Σειρά απολυτικίων', () => {
   it('Κυριακή: αναστάσιμο πρώτο, του Ναού τελευταίο, μετά θεοτοκίο', () => {
     const ctx = buildDay(ymd(2026, 11, 29), { church: nikolaos });
-    const picks = apolytikiaPicks(ctx, 'vespers');
-    expect(picks[0]?.source).toBe('resurrection');
-    expect(picks[0]?.hymn.text).toContain('Του λίθου σφραγισθέντος');
-    expect(picks[picks.length - 1]?.source).toBe('church');
     const svc = buildService('vespers', ctx);
-    const blocks = svc.sections.find((s) => s.id === 'apolytikia')!.blocks;
-    const last = blocks[blocks.length - 1];
-    expect(last?.kind === 'var' && last.label.startsWith('Θεοτοκίον')).toBe(true);
+    const blocks = svc.sections.find((s) => s.id === 'apolytikia')!.blocks.filter((b) => b.kind === 'var');
+    expect(blocks[0]?.kind === 'var' && blocks[0].text).toContain('Του λίθου σφραγισθέντος');
+    // Του Ναού πριν από το «Δόξα… Και νυν…» και το θεοτοκίο.
+    const i = blocks.findIndex((b) => b.kind === 'var' && /του Ναού/.test(b.label));
+    expect(i).toBeGreaterThan(0);
+    expect(blocks[i + 1]?.kind === 'var' && blocks[i + 1]!.label.startsWith('Θεοτοκίον')).toBe(true);
   });
 
   it('Κυριακή με Άγιο χωρίς δοξαστικό: μόνο το αναστάσιμο και το θεοτοκίο του (βιβλίο melodos.com, 29 Νοε. 2026)', () => {
@@ -58,10 +57,9 @@ describe('Σειρά απολυτικίων', () => {
 
   it('Μεθέορτα: το της εορτής στο «Και νυν», χωρίς θεοτοκίο (22 Νοε. Κυριακή, 25 Νοε. απόδοση)', () => {
     for (const d of [ymd(2026, 11, 22), ymd(2026, 11, 25)]) {
-      const blocks = buildService('vespers', buildDay(d)).sections.find((s) => s.id === 'apolytikia')!.blocks;
+      const blocks = buildService('vespers', buildDay(d)).sections.find((s) => s.id === 'apolytikia')!.blocks.filter((b) => b.kind === 'var');
       expect(blocks.some((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίον'))).toBe(false);
-      const last = blocks[blocks.length - 1];
-      expect(last?.kind === 'var' && last.text).toContain('Σήμερον της ευδοκίας');
+      expect(blocks.some((b) => b.kind === 'var' && b.text?.startsWith('Σήμερον της ευδοκίας'))).toBe(true);
     }
   });
 
@@ -93,25 +91,12 @@ describe('Σειρά απολυτικίων', () => {
   });
 });
 
-describe('Αριθμός στιχηρών στον Ψαλμό 140', () => {
-  it('Σάββατο εσπέρας: 10 (7 Οκτωήχου + 3 Μηναίου)', () => {
-    const ctx = buildDay(ymd(2026, 10, 4));
-    const plan = lordIHaveCriedPlan(ctx);
-    expect(plan.map((g) => g.count)).toEqual([7, 3]);
-    expect(stichCount(buildService('vespers', ctx), 'lord-i-have-cried')).toBe(10);
+describe('Αριθμός στιχηρών στον Ψαλμό 140 (όπως στο DCS)', () => {
+  it('Σάββατο εσπέρας: 10', () => {
+    expect(stichCount(buildService('vespers', buildDay(ymd(2026, 11, 29))), 'lord-i-have-cried')).toBe(10);
   });
-  it('Εορτή: 8', () => {
-    expect(stichCount(buildService('vespers', buildDay(ymd(2026, 9, 8))), 'lord-i-have-cried')).toBe(8);
-  });
-  it('ο αριθμός στίχων από το Μηναίον: Αγίου Ανδρέα ς΄, τα 3 προσόμοια δευτερούντες', () => {
-    const s = buildService('vespers', buildDay(ymd(2026, 11, 30)));
-    expect(stichCount(s, 'lord-i-have-cried')).toBe(6);
-    const sec = s.sections.find((x) => x.id === 'lord-i-have-cried')!;
-    const end = sec.blocks.findIndex((b) => b.kind === 'text' && /^Δόξα Πατρί/.test(b.text));
-    const txt = sec.blocks.slice(0, end).filter((b) => b.kind === 'var').map((b) => (b.kind === 'var' ? b.text?.slice(0, 20) : ''));
-    expect(txt.every(Boolean)).toBe(true);
-    expect(txt[0]).toBe(txt[1]);
-    expect(txt[2]).toBe(txt[3]);
+  it('Εορτή (Εισόδια): 6 όπως στο DCS', () => {
+    expect(stichCount(buildService('vespers', buildDay(ymd(2026, 11, 21))), 'lord-i-have-cried')).toBe(6);
   });
   it('Αγίου Ανδρέα: αναγνώσματα με κείμενο (όπως στο DCS), απόστιχα με στίχους', () => {
     const s = buildService('vespers', buildDay(ymd(2026, 11, 30)));
@@ -122,20 +107,8 @@ describe('Αριθμός στιχηρών στον Ψαλμό 140', () => {
     expect(ap.some((b) => b.kind === 'text' && b.text.startsWith('Εις πάσαν την γην'))).toBe(true);
     expect(ap.some((b) => b.kind === 'var' && b.text?.startsWith('Χαίροις ο λογικός ουρανός'))).toBe(true);
   });
-  it('Καθημερινή: 6 (3 + 3)', () => {
-    const ctx = buildDay(ymd(2026, 10, 13));
-    expect(lordIHaveCriedPlan(ctx).map((g) => g.count)).toEqual([3, 3]);
-    expect(stichCount(buildService('vespers', ctx), 'lord-i-have-cried')).toBe(6);
-  });
-  it('οι πρώτοι στίχοι διαβάζονται χωρίς στιχηρό', () => {
-    const blocks = buildService('vespers', buildDay(ymd(2026, 10, 13))).sections.find((s) => s.id === 'lord-i-have-cried')!.blocks;
-    const verses = blocks.filter((b): b is Extract<Block, { kind: 'text' }> => b.kind === 'text' && b.role === 'St');
-    const first = verses[0]!;
-    const idx = blocks.indexOf(first);
-    expect(first.text.startsWith('ι΄')).toBe(true);
-    expect(blocks[idx + 1]?.kind).toBe('text'); // όχι στιχηρό μετά τον ι΄ στίχο
-    const sixth = verses.find((b) => b.text.startsWith('ς΄'))!;
-    expect(blocks[blocks.indexOf(sixth) + 1]?.kind).toBe('var');
+  it('Καθημερινή: 6', () => {
+    expect(stichCount(buildService('vespers', buildDay(ymd(2026, 11, 17))), 'lord-i-have-cried')).toBe(6);
   });
   it('Αίνοι: εις η΄ την Κυριακή', () => {
     expect(stichCount(buildService('matins', buildDay(ymd(2026, 11, 29))), 'lauds')).toBe(8);
@@ -254,11 +227,11 @@ function problems(service: Service): string[] {
 }
 
 describe('Όλες οι ακολουθίες όλων των ημερών', () => {
-  for (const year of [2026, 2027]) {
-    it(`έτος ${year}: χωρίς σφάλμα, «undefined» ή κενό`, () => {
+  {
+    it('όλες οι ημέρες της κάλυψης του DCS: χωρίς σφάλμα, «undefined» ή κενό', () => {
       const errors: string[] = [];
-      let day = ymd(year, 1, 1);
-      while (day.getFullYear() === year) {
+      let day = COVERAGE_FROM;
+      while (day <= COVERAGE_TO) {
         for (const church of [null, nikolaos]) {
           const ctx = buildDay(day, { church });
           for (const id of SERVICE_ORDER as ServiceId[]) {
@@ -279,13 +252,13 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
   }
 
   it('Πάσχα: Όρθρος του Πάσχα, «Όσοι εις Χριστόν», «Ο Άγγελος εβόα»', () => {
-    const ctx = buildDay(orthodoxPascha(2026));
-    expect(buildService('matins', ctx).title).toBe('Όρθρος του Πάσχα');
+    const ctx = buildDay(orthodoxPascha(2027));
+    expect(JSON.stringify(buildService('matins', ctx))).toContain('Χριστός ανέστη');
     const lit = buildService('liturgy', ctx);
     expect(lit.sections.find((s) => s.id === 'trisagion')!.title).toContain('Όσοι εις Χριστόν');
     const ana = lit.sections.find((s) => s.id === 'anaphora')!.blocks;
-    expect(JSON.stringify(ana)).toContain('Ο Άγγελος εβόα');
-    expect(buildService('compline', buildDay(addDays(orthodoxPascha(2026), 2))).title).toBe('Απόδειπνο του Πάσχα');
+    expect(JSON.stringify(ana)).toMatch(/Ο [ΑΆ]γγελος εβόα/);
+    expect(buildService('compline', buildDay(addDays(orthodoxPascha(2027), 2))).title).toBe('Απόδειπνο του Πάσχα');
   });
 });
 

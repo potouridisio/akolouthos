@@ -1,14 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { ymd } from '../calendar';
+import { CHURCHES } from '../data/churches';
+import { apolytikiaPicks, buildDay, kontakionPick } from './index';
 
-// Ημέρα χωρίς κείμενα στο Μηναίο: ελέγχουμε τις εφεδρείες του Τυπικού.
-vi.mock('../data/imported', async (orig) => {
-  const real = await orig<typeof import('../data/imported')>();
-  return { ...real, menaionTexts: (key: string) => (key === '07-14' ? null : real.menaionTexts(key)) };
-});
-
-const { ymd } = await import('../calendar');
-const { CHURCHES } = await import('../data/churches');
-const { apolytikiaPicks, buildDay, kontakionPick } = await import('./index');
+// Ημέρα χωρίς δική μας εγγραφή και χωρίς DCS: οι εφεδρείες του Τυπικού.
 
 const nikolaos = CHURCHES.find((c) => c.id === 'saint-nicholas-piraeus')!;
 

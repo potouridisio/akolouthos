@@ -4,7 +4,6 @@
  */
 
 export type OdeNumber = 1 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
-export const ODES: OdeNumber[] = [1, 3, 4, 5, 6, 7, 8, 9];
 
 export interface Katavasia {
   id: string;

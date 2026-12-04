@@ -21,24 +21,15 @@ import {
   PRES_START,
   PRES_THANKSGIVING,
 } from '../data/presanctified';
-import { ref, seasonRef, type DayContext, eveName } from './context';
+import { ref, type DayContext } from './context';
 import { dismissalText } from './hymns';
-import { readingAnnouncement } from './vespers';
-import type { Ref } from '../data/types';
 
-type Reading = { label?: string; text?: string };
 
 /**
  * Από τις ενότητες του Εσπερινού που έχουν ήδη συντεθεί (ειρηνικά, «Κύριε εκέκραξα» με τα στιχηρά της ημέρας)
  * φτιάχνει την ακολουθία της Προηγιασμένης.
  */
-export function buildPresanctified(
-  ctx: DayContext,
-  built: Section[],
-  readings: Reading[],
-  dayRef: (...path: string[]) => Ref,
-  notes: string[],
-): Service {
+export function buildPresanctified(ctx: DayContext, built: Section[], notes: string[]): Service {
   const keep = (id: string) => built.find((s) => s.id === id);
   const sections: Section[] = [];
 
@@ -59,16 +50,9 @@ export function buildPresanctified(
   });
 
   // Αναγνώσματα: προκείμενο πριν από κάθε ανάγνωσμα· πριν από το τελευταίο το «Φως Χριστού φαίνει πάσι».
-  // Οι ημέρες του DCS: τα αναγνώσματα με τα προκείμενά τους όπως στο DCS.
+  // Τα αναγνώσματα με τα προκείμενά τους όπως στο DCS.
   const dcsReadings = dcsDay(ctx)?.presanctified?.readings;
-  const rb: Block[] = dcsReadings?.length ? dcsBlocks(dcsReadings, 'Αναγνώσματα', 'Ανάγνωσμα') : [t('Εσπέρας προκείμενον.', 'D')];
-  if (!dcsReadings?.length) readings.forEach((rd, i) => {
-    const last = i === readings.length - 1;
-    rb.push(v('Προκείμενον', seasonRef(ctx, eveName(ctx), 'Προκείμενον')));
-    if (last && readings.length > 1) rb.push(t('Κέλευσον.', 'An'), t('Σοφία. Ορθοί.', 'I'), t('Φως Χριστού φαίνει πάσι.', 'I'));
-    rb.push(...readingAnnouncement(rd.label ?? ''), v(rd.label ?? `Ανάγνωσμα ${i + 1}`, dayRef('Αναγνώσματα', `${i + 1}ο`), rd.text || undefined));
-  });
-  if (!dcsReadings?.length) rb.push(t('Ειρήνη σοι.', 'I'));
+  const rb: Block[] = dcsReadings?.length ? dcsBlocks(dcsReadings, 'Αναγνώσματα', 'Ανάγνωσμα') : [];
   rb.push(...PRES_LET_MY_PRAYER);
   sections.push({ id: 'readings', title: 'Τα Αναγνώσματα · Το «Κατευθυνθήτω»', blocks: rb });
 

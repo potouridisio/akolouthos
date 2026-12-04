@@ -37,22 +37,11 @@ import {
 import { SC_END, SC_PRAYERS, SC_START } from '../data/small-compline';
 import { PASCHAL_COMPLINE, PASCHAL_COMPLINE_END } from '../data/paschal-compline';
 import { dcsBlocks, dcsDay } from './dcs';
-import { menaionRef, ref, seasonRef, type DayContext } from './context';
-import { dismissalBlocks, dismissalText, kontakionBlock, kontakionPick } from './hymns';
-import { joinHymns } from '../data/imported';
-import { menaionDay } from './sources';
-import { greekNumeral } from '../calendar';
+import { ref, type DayContext } from './context';
+import { dismissalBlocks, dismissalText, kontakionBlock } from './hymns';
 
 export function buildCompline(ctx: DayContext): Service {
   const notes: string[] = [];
-  const men = menaionDay(ctx)?.matins;
-  // Ο κανόνας του Μηναίου ανά ωδή (οι ωδές με επικεφαλίδα).
-  const saintCanon = men?.canon?.length
-    ? men.canon.map((o) => `[[Ωδή ${greekNumeral(o.ode)}]]\n${joinHymns(o.hymns)}`).join('\n')
-    : undefined;
-  // Το κοντάκιο του Μηναίου, όταν δεν ψάλλεται ήδη ως «κοντάκιο του Αγίου».
-  const extraKontakion = men?.kontakion && kontakionPick(ctx).source !== 'saint' ? men.kontakion.text : undefined;
-
   if (ctx.offset >= 0 && ctx.offset <= 6) {
     // Διακαινήσιμος: το Απόδειπνο του Πάσχα (οι Ώρες του Πάσχα τρεις φορές), όπως στο DCS.
     notes.push('Διακαινήσιμος: αντί του Αποδείπνου ψάλλονται οι Ώρες του Πάσχα.');
@@ -139,19 +128,9 @@ export function buildCompline(ctx: DayContext): Service {
       blocks: [r('Δοξολογία (αναγνωστική)'), ...readDoxology('νυκτί').map((s) => t(s, 'An')), t(CREED_TEXT, 'An')],
     },
     {
-      id: 'canon',
-      title: 'Κανών',
-      blocks: [
-        // Κανών του Αγίου της επομένης (το Απόδειπνο ανήκει ήδη σε αυτήν), από το Μηναίο.
-        v('Κανών της ημέρας', saintCanon ? menaionRef(ctx, 'Όρθρος', 'Κανών') : seasonRef(ctx, 'Απόδειπνο', 'Κανών'), saintCanon, {
-          note: 'Προαιρετικά. Ή ο κανών της Θεοτόκου από την Παρακλητική.',
-        }),
-      ],
-    },
-    {
       id: 'kontakio',
       title: 'Άξιόν εστιν · Τρισάγιον · Κοντάκιον',
-      blocks: [t(IT_IS_TRULY_RIGHT, 'An'), ...trisagionPrayers(), kontakionBlock(ctx), ...(extraKontakion ? [v('Κοντάκιον του Μηναίου', menaionRef(ctx, 'Κοντάκιον'), extraKontakion)] : [])],
+      blocks: [t(IT_IS_TRULY_RIGHT, 'An'), ...trisagionPrayers(), kontakionBlock(ctx)],
     },
     {
       id: 'at-all-times',

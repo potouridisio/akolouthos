@@ -60,7 +60,3 @@ const EOTHINA_LETTERS = ['Α΄', 'Β΄', 'Γ΄', 'Δ΄', 'Ε΄', 'ΣΤ΄', 'Ζ΄
 export function eothinonName(n: number): string {
   return `Εωθινόν ${EOTHINA_LETTERS[n - 1] ?? String(n)}`;
 }
-
-export function eothinonLetter(n: number): string {
-  return EOTHINA_LETTERS[n - 1] ?? String(n);
-}

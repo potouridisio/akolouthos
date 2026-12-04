@@ -25,26 +25,31 @@ import {
   trisagionBlocks,
 } from '../data/liturgy';
 import { CHRIST_IS_RISEN } from '../data/movable';
-import { asTone, dayMonth, toneName } from '../calendar';
+import { asTone, toneName } from '../calendar';
 import { feastRef, ref, shortName, type DayContext } from './context';
-import { cycleKeys, lectionRef, liturgyLections, sundayToneVerses, weekdayVerses } from './lectionary';
-import { feastTexts } from './sources';
 import { applyDcsLiturgy, dcsBlocks, dcsDay } from './dcs';
-import type { VerseBlock } from '../data/imported';
 import {
   apolytikiaBlocks,
   apolytikiaPicks,
   dismissalBlocks,
   kontakionBlock,
   communionHymnBlock,
-  liturgyReadings,
   megalynarionBlock,
-  prokeimenonPick,
-  prokeimenonText,
   trisagionKind,
 } from './hymns';
 
 export function buildLiturgy(ctx: DayContext): Service {
+  // Εσπερινή Λειτουργία (Παραμονές Χριστουγέννων και Φώτων, Μ. Πέμπτη, Μ. Σάββατο): ολόκληρη όπως στο DCS.
+  const vesperal = dcsDay(ctx)?.liturgy?.full;
+  if (vesperal?.length) {
+    const sections: Section[] = vesperal.map((p, i) => ({
+      id: `dcs-${p.bk}-${i}`,
+      title: i === 0 ? 'Εσπερινός' : `Εσπερινή Λειτουργία (${i + 1})`,
+      blocks: dcsBlocks(p.items, 'Θεία Λειτουργία', 'Τροπάριον', [], { ctx, service: 'liturgy' }),
+    }));
+    return { id: 'liturgy', title: 'Εσπερινή Λειτουργία του Μεγάλου Βασιλείου', fixedBook: 'Ιερατικόν', sections, notes: [] };
+  }
+
   const f = ctx.feasts;
   const paschal = ctx.offset >= 0 && ctx.offset <= 38;
   const bright = ctx.offset >= 0 && ctx.offset <= 6;
@@ -90,7 +95,7 @@ export function buildLiturgy(ctx: DayContext): Service {
       id: 'antiphons',
       title: 'Αντίφωνα της εορτής',
       blocks: [
-        v('Α΄, Β΄ και Γ΄ αντίφωνο της εορτής', feastRef(f.main!, ctx, 'Θεία Λειτουργία', 'Αντίφωνα'), feastTexts(f.main!, ctx)?.liturgy?.antiphons),
+        v('Α΄, Β΄ και Γ΄ αντίφωνο της εορτής', feastRef(f.main!, ctx, 'Θεία Λειτουργία', 'Αντίφωνα'), undefined),
         ...smallLitany(EKPH.dominion),
         t(ONLY_BEGOTTEN, 'X'),
         ...smallLitany(EKPH.good),
@@ -121,7 +126,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   // 5. Είσοδος
   const eis: Block[] = [r('Μικρά Είσοδος.'), t('Σοφία. Ορθοί.', 'D')];
   if (bright) eis.push(t(ENTRANCE_HYMN_PASCHA, 'X'));
-  else if (feastAntiphons) eis.push(v('Εισοδικό της εορτής', feastRef(f.main!, ctx, 'Θεία Λειτουργία', 'Εισοδικό'), feastTexts(f.main!, ctx)?.liturgy?.entranceHymn));
+  else if (feastAntiphons) eis.push(v('Εισοδικό της εορτής', feastRef(f.main!, ctx, 'Θεία Λειτουργία', 'Εισοδικό'), undefined));
   else eis.push(t(ctx.isSunday ? ENTRANCE_HYMN_SUNDAY : ENTRANCE_HYMN_WEEKDAY, 'X'));
   eis.push(...apolytikiaBlocks(ctx, 'liturgy'));
   eis.push(kontakionBlock(ctx));
@@ -135,78 +140,13 @@ export function buildLiturgy(ctx: DayContext): Service {
     blocks: trisagionBlocks(tk),
   });
 
-  // 7. Απόστολος: από τον Απόστολο της βάσης (προκείμενο, ανάγνωσμα, αλληλουιάριο).
-  const reads = liturgyReadings(ctx);
-  const lect = liturgyLections(ctx);
-  // Από πού είναι το ανάγνωσμα: της ημέρας (κινητός κύκλος) ή του Αγίου/της εορτής (Μηνολόγιο). (Όταν ο Άγιος δεν έχει
-  // δικά του στο Μηναίο, το liturgyReadings επιστρέφει την ημέρα: τότε το όνομα του Αγίου, ή η ημερομηνία του Μηνολογίου.)
-  const sourceName =
-    lect.source === 'day'
-      ? ctx.lection
-      : reads.source !== ctx.lection
-        ? reads.source
-        : f.saint
-          ? shortName(f.saint)
-          : `Μηνολόγιο, ${dayMonth(ctx.date)}`;
-  const { pk, ref: pkRef } = prokeimenonPick(ctx);
-  // Χωρίς δικά τους: των Κυριακών κατά τον ήχο, ή της καθημερινής (Ασωμάτων, Προδρόμου κ.λπ.).
-  const toneVerses = lect.source === 'day' ? (ctx.isSunday ? sundayToneVerses(ctx.tone) : weekdayVerses(ctx.weekday)) : undefined;
-  // Απλή Κυριακή της κοινής περιόδου: του ήχου της εβδομάδας (το βιβλίο τυπώνει για έναν «υποθετικό» ήχο).
-  // (Οι Κυριακές προ/μετά της Υψώσεως ακολουθούν κι αυτές τον ήχο, δικά τους έχουν Χριστούγεννα, Φώτα, Προπάτορες, Πατέρες.)
-  const sk = cycleKeys(ctx.date).apostle[0]!;
-  const toneFirst = ctx.isSunday && lect.source === 'day' && ctx.period === 'ordinary' && (!sk.startsWith('S:') || /cross/.test(sk));
-  const bookPk = toneFirst ? (toneVerses?.prokeimenon ?? lect.apostle?.prokeimenon) : (lect.apostle?.prokeimenon ?? toneVerses?.prokeimenon);
-  const verseText = (b: VerseBlock) => [b.text, ...b.verses.map((s) => `Στίχ. ${s}`)].join('\n');
-  // Η πηγή ενός προκειμένου/αλληλουιαρίου: του ίδιου του αναγνώσματος, του ήχου της Κυριακής, ή της καθημερινής
-  // (Απόστολος, «Των Καθημερινών»: π.χ. Πέμπτη, των Αγίων Αποστόλων) όταν το ανάγνωσμα δεν έχει δικά του.
-  const weekdayV = !ctx.isSunday ? weekdayVerses(ctx.weekday) : undefined;
-  const verseRef = (b: VerseBlock, label: string) =>
-    b === lect.apostle?.prokeimenon || b === lect.apostle?.alleluia
-      ? ref('Απόστολος', sourceName, label)
-      : weekdayV && (b === weekdayV.prokeimenon || b === weekdayV.alleluia)
-        ? ref('Απόστολος', ...weekdayV.name.split(', '), label)
-        : ctx.tone
-          ? ref('Απόστολος', toneName(ctx.tone), label)
-          : ref('Απόστολος', sourceName, label);
-  const ap: Block[] = [...BEFORE_APOSTLE];
-  ap.push(
-    bookPk
-      ? v('Προκείμενον', verseRef(bookPk, 'Προκείμενον'), verseText(bookPk), { tone: `Ήχος ${bookPk.tone.toLowerCase()}` })
-      : v('Προκείμενον', pkRef, pk ? prokeimenonText(pk) : undefined, pk?.tone ? { tone: toneName(asTone(pk.tone)) } : {}),
-  );
-  ap.push(t('Σοφία.', 'D'));
-  if (lect.apostle) {
-    ap.push(t(`${lect.apostle.book.replace(/ το Ανάγνωσμα$/, ' το ανάγνωσμα')}.`, 'An'), t('Πρόσχωμεν.', 'D'));
-    ap.push(v(`Απόστολος · ${lectionRef(lect.apostle)}`, ref('Απόστολος', sourceName, lectionRef(lect.apostle)), lect.apostle.text || undefined));
-    if (lect.altApostle) ap.push(r(`${lect.source === 'day' ? 'Ή του Αγίου' : 'Ή της ημέρας'}: ${lectionRef(lect.altApostle)}.`));
-  } else {
-    ap.push(v('Απόστολος', ref('Απόστολος', reads.source, reads.apostle ?? 'κατά το Αποστολοευαγγέλιον')));
-  }
-  // Όπως στο DCS: μετά τον Απόστολο ο ιερέας «Ειρήνη σοι τω αναγνόντι» και μετά το Αλληλουιάριον.
-  ap.push(t('Ειρήνη σοι τω αναγνόντι.', 'I'));
-  const alleluia = (toneFirst ? (toneVerses?.alleluia ?? lect.apostle?.alleluia) : (lect.apostle?.alleluia ?? toneVerses?.alleluia)) ?? (!ctx.isSunday ? weekdayVerses(ctx.weekday)?.alleluia : undefined);
-  ap.push(
-    alleluia
-      ? v('Αλληλουιάριον', verseRef(alleluia, 'Αλληλουιάριον'), verseText(alleluia), { tone: `Ήχος ${alleluia.tone.toLowerCase()}` })
-      : v(
-          'Αλληλουιάριον',
-          ctx.isSunday && ctx.tone ? ref('Οκτώηχος', toneName(ctx.tone), 'Αλληλουιάριον') : ref('Αποστολοευαγγέλιον', reads.source, 'Αλληλουιάριον'),
-        ),
-  );
-  sections.push({ id: 'epistle', title: 'Προκείμενον · Απόστολος', blocks: ap });
-
-  // 8. Ευαγγέλιο
-  const gb: Block[] = [...BEFORE_GOSPEL];
-  if (lect.gospel) {
-    // Όπως στο DCS: ο διάκονος αναγγέλλει το Ευαγγέλιο, ο ιερέας «Πρόσχωμεν», ο χορός «Δόξα σοι, Κύριε, δόξα σοι».
-    gb.push(t(`${lect.gospel.book} αγίου Ευαγγελίου το ανάγνωσμα.`, 'D'), t('Πρόσχωμεν.', 'I'), t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
-    gb.push(v(`Ευαγγέλιον · ${lectionRef(lect.gospel)}`, ref('Ευαγγέλιον', sourceName, lectionRef(lect.gospel)), lect.gospel.text || undefined));
-    if (lect.altGospel) gb.push(r(`${lect.source === 'day' ? 'Ή του Αγίου' : 'Ή της ημέρας'}: ${lectionRef(lect.altGospel)}.`));
-  } else {
-    gb.push(v('Ευαγγέλιον', ref('Ευαγγέλιον', reads.source, reads.gospel ?? 'κατά το Αποστολοευαγγέλιον')));
-  }
-  gb.push(t('Ειρήνη σοι τω ευαγγελιζομένω.', 'I'), t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
-  sections.push({ id: 'gospel', title: 'Ευαγγέλιον', blocks: gb });
+  // 7–8. Απόστολος και Ευαγγέλιο (προκείμενο, ανάγνωσμα, αλληλουιάριο, ευαγγέλιο) όπως στο DCS.
+  const rd = dcsDay(ctx)?.liturgy?.readings ?? [];
+  const gi = rd.findIndex((x) => x.kind === 'say' && /^Σοφία\. Ορθοί\. Ακούσωμεν/.test(x.text ?? ''));
+  const apItems = gi < 0 ? rd : rd.slice(0, gi);
+  const goItems = gi < 0 ? [] : rd.slice(gi);
+  sections.push({ id: 'epistle', title: 'Προκείμενον · Απόστολος', blocks: apItems.length ? dcsBlocks(apItems, 'Απόστολος', 'Απόστολος') : [...BEFORE_APOSTLE, v('Απόστολος', ref('Αποστολοευαγγέλιον', ctx.lection, 'Απόστολος'))] });
+  sections.push({ id: 'gospel', title: 'Ευαγγέλιον', blocks: goItems.length ? dcsBlocks(goItems, 'Ευαγγέλιον', 'Ευαγγέλιον') : [...BEFORE_GOSPEL, v('Ευαγγέλιον', ref('Αποστολοευαγγέλιον', ctx.lection, 'Ευαγγέλιον'))] });
 
   // 9. Εκτενής
   sections.push({ id: 'fervent-litany', title: 'Η Εκτενής', blocks: ferventLitany() });
@@ -222,7 +162,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   sections.push({ id: 'creed', title: 'Τα Πληρωτικά · Ασπασμός και Ομολογία', blocks: [...OFFERTORY_LITANY, ...CREED] });
 
   // 12. Αναφορά, Άξιόν εστιν
-  sections.push({ id: 'anaphora', title: 'Η Αγία Αναφορά', blocks: [...ANAPHORA, megalynarionBlock(ctx)] });
+  sections.push({ id: 'anaphora', title: 'Η Αγία Αναφορά', blocks: [...ANAPHORA, ...(dcsDay(ctx)?.liturgy?.axion?.length ? dcsBlocks(dcsDay(ctx)!.liturgy!.axion!, 'Θεία Λειτουργία', 'Ύμνος εις την Θεοτόκον') : [megalynarionBlock(ctx)])] });
 
   // 13. Πάτερ ημών, Κοινωνικό
   sections.push({ id: 'communion-hymn', title: 'Η Κυριακή Προσευχή · Κοινωνικόν', blocks: [...AFTER_IT_IS_TRULY_RIGHT, r('Ευχαί προ της Θείας Κοινωνίας.'), ...PRE_COMMUNION_PRAYERS, communionHymnBlock(ctx)] });

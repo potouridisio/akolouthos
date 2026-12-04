@@ -12,8 +12,8 @@ describe('GOA Digital Chant Stand: κάλυψη', () => {
   it('κάθε ημέρα της κάλυψης έχει κείμενα του DCS', () => {
     const missing: string[] = [];
     for (let d = COVERAGE_FROM; d <= COVERAGE_TO; d = addDays(d, 1)) if (!DCS_DAYS[isoDate(d)]) missing.push(isoDate(d));
-    // (Μ. Παρασκευή: το DCS δεν έχει δική της σελίδα· ο Όρθρος της ψάλλεται τη Μ. Πέμπτη εσπέρας.)
-    expect(missing).toEqual(['2027-04-30']);
+    // (Μ. Παρασκευή: ο Όρθρος της, από τη σελίδα της Μ. Πέμπτης εσπέρας.)
+    expect(missing).toEqual([]);
   });
 });
 
@@ -30,15 +30,15 @@ describe('Κείμενα του DCS στις ακολουθίες', () => {
     expect(txt).toContain('Όρθρος ην βαθύς, και αι γυναίκες ήλθον');
   });
 
-  it('κάθε εβδομάδα: τα στιχηρά του Εσπερινού, τα απόστιχα του Όρθρου και ο Απόστολος της ημέρας', () => {
+  it('κάθε εβδομάδα: τα στιχηρά του Εσπερινού, ο πρώτος ύμνος του Όρθρου και ο Απόστολος της ημέρας', () => {
     for (let d = COVERAGE_FROM; d <= COVERAGE_TO; d = addDays(d, 9)) {
       const day = DCS_DAYS[isoDate(d)];
       if (!day) continue;
       const k = firstHymn(day.vespers?.lordIHaveCried);
       if (k && !day.presanctified) expect(allText('vespers', d), `${isoDate(d)} Εσπερινός`).toContain(k.slice(0, 40));
-      const ap = firstHymn(day.matins?.aposticha);
+      const ap = firstHymn(day.matins?.full?.flatMap((p) => p.items));
       if (ap) expect(allText('matins', d), `${isoDate(d)} Όρθρος`).toContain(ap.slice(0, 40));
-      const apostle = day.liturgy?.apostle?.text;
+      const apostle = day.liturgy?.readings?.find((x) => x.kind === 'read')?.text;
       if (apostle) expect(allText('liturgy', d), `${isoDate(d)} Λειτουργία`).toContain(apostle.slice(0, 40));
     }
   });

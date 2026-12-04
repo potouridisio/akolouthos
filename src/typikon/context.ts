@@ -1,6 +1,6 @@
 import type { Church, Feast, Ref } from '../data/types';
 import { localSaintGenitives } from '../data/local-saints';
-import { DCS_DAYS, menaionTexts } from '../data/imported';
+import { DCS_DAYS } from '../data/imported';
 import { isoDate } from '../lib/route';
 import {
   dayFeasts,
@@ -11,16 +11,13 @@ import {
   katavasiaFor,
   lectionLabel,
   menaionBook,
-  mmdd,
   MONTHS_GEN,
   orthodoxPascha,
   periodOf,
   rankValue,
   RANK_ORDER,
-  seasonalBook,
   toneName,
   toneOfWeek,
-  WEEKDAYS,
   type DayFeasts,
   type FastInfo,
   type Period,
@@ -72,8 +69,7 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
   const top = Math.max(rankValue(main), rankValue(feasts.saint), rankValue(feasts.movable));
   // (Και όταν το Μηναίο της ημέρας έχει Αίνους με δοξαστικό, δηλαδή Μεγάλη Δοξολογία: «εορτάσιμη», με Είσοδο, όπως στις
   // ακολουθίες του melodos.com, π.χ. 27 Ιαν. του Χρυσοστόμου.)
-  const menaionDoxology = periodOf(d) === 'ordinary' && !!menaionTexts(mmdd(d))?.matins?.laudsDoxastikon;
-  const festal = top >= RANK_ORDER.doxology || !!feasts.afterfeast?.apodosis || main?.doxology === true || menaionDoxology;
+  const festal = top >= RANK_ORDER.doxology || !!feasts.afterfeast?.apodosis || main?.doxology === true;
 
   const commemorations: string[] = [];
   const push = (f: Feast | null | undefined) => {
@@ -88,7 +84,7 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
   }
   for (const f of feasts.fixed) push(f);
   // Χωρίς δική μας εγγραφή: η μνήμη της ημέρας όπως στο DCS.
-  if (commemorations.length === 0) commemorations.push(DCS_DAYS[isoDate(d)]?.memory ?? menaionTexts(mmdd(d))?.memory ?? 'Μνήμη των Αγίων της ημέρας (βλ. Μηναίον)');
+  if (commemorations.length === 0) commemorations.push(DCS_DAYS[isoDate(d)]?.memory ?? 'Μνήμη των Αγίων της ημέρας (βλ. Μηναίον)');
 
   return {
     date: d,
@@ -128,21 +124,8 @@ export function menaionRef(ctx: DayContext, ...path: string[]): Ref {
   return ref(menaionBook(ctx.date), dayMonth(ctx.date), ...path);
 }
 
-/** Το εποχικό βιβλίο (Οκτώηχος / Τριώδιο / Πεντηκοστάριο) με ήχο, όπου υπάρχει. */
-export function seasonRef(ctx: DayContext, ...path: string[]): Ref {
-  const book = seasonalBook(ctx.period);
-  if (book === 'Οκτώηχος' && ctx.tone) return ref(book, toneName(ctx.tone), ...path);
-  if (book === 'Οκτώηχος') return ref(book, ...path);
-  return ref(book, ctx.lection, ...path);
-}
-
 export function octoechosRef(tone: Tone, ...path: string[]): Ref {
   return ref('Οκτώηχος', toneName(tone), ...path);
-}
-
-/** «Σάββατο εσπέρας» για τον Εσπερινό της λειτουργικής ημέρας. */
-export function eveName(ctx: DayContext): string {
-  return `${WEEKDAYS[(ctx.weekday + 6) % 7]} εσπέρας`;
 }
 
 /** Παραπομπή στο βιβλίο όπου βρίσκεται η εορτή. */
