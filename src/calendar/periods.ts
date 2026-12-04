@@ -14,21 +14,6 @@ export function periodOf(d: Date): Period {
   return 'ordinary';
 }
 
-/** Το βιβλίο που αντικαθιστά την Οκτώηχο στην περίοδο. */
-export function seasonalBook(p: Period): string {
-  switch (p) {
-    case 'triodion':
-    case 'lent':
-    case 'holyweek':
-      return 'Τριώδιον';
-    case 'bright':
-    case 'pentecostarion':
-      return 'Πεντηκοστάριον';
-    default:
-      return 'Οκτώηχος';
-  }
-}
-
 /** Η πρώτη Κυριακή μετά την Ύψωση (14/9) του έτους. */
 export function sundayAfterElevation(year: number): Date {
   return sundayAfter(ymd(year, 9, 14));

@@ -120,23 +120,6 @@ export type SaintCategory =
   | 'saints'
   | 'other';
 
-export interface Readings {
-  /** Αναγνώσματα Εσπερινού (π.χ. «Ησ. 11:1-10»). */
-  vespers?: string[];
-  /** Ευαγγέλιο Όρθρου. */
-  matinsGospel?: string;
-  /** Απόστολος Λειτουργίας. */
-  apostle?: string;
-  /** Ευαγγέλιο Λειτουργίας. */
-  gospel?: string;
-}
-
-export interface Prokeimenon {
-  tone?: number;
-  text: string;
-  verse?: string;
-}
-
 export interface Feast {
   /** Μοναδικό αναγνωριστικό, π.χ. «11-30-andreas» ή «m-pentecost». */
   id: string;
@@ -155,9 +138,6 @@ export interface Feast {
    */
   moreApolytikia?: (Hymn & { label: string })[];
   kontakion?: Hymn;
-  readings?: Readings;
-  /** Προκείμενο Αποστόλου (Λειτουργία). */
-  prokeimenon?: Prokeimenon;
   /** Ειδικό κοινωνικό. */
   communionHymn?: string;
   /** Αντί του «Άξιόν εστιν» (εορτή και μεθέορτα). */
@@ -168,8 +148,6 @@ export interface Feast {
   trisagion?: 'baptized' | 'cross';
   /** Απόδοση: «MM-DD» για τις ακίνητες, ή αριθμός ημερών μεθεόρτων για τις κινητές. */
   apodosis?: string | number;
-  /** Ψάλλεται Μεγάλη Δοξολογία ακόμη και αν η βαθμίδα δεν το δηλώνει. */
-  doxology?: boolean;
   /** Ελεύθερη σημείωση τυπικού. */
   note?: string;
 }

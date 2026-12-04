@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DCS_DAYS, kathismaText, psalmsText, type DcsItem } from './index';
+import { DCS_DAYS, kathismaText, type DcsItem } from './index';
 import { buildDay, buildService } from '../../typikon';
 import { addDays, ymd } from '../../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../../lib/coverage';
@@ -51,7 +51,6 @@ describe('Κείμενα του DCS στις ακολουθίες', () => {
 describe('Ψαλτήριο (GOA)', () => {
   it('όλοι οι ψαλμοί, ο 118ος ολόκληρος', () => {
     expect(kathismaText('Κάθισμα ιζ΄')!.split('\n').length).toBeGreaterThanOrEqual(176);
-    expect(psalmsText([134, 135])).toContain('Αινείτε το όνομα Κυρίου');
     for (const k of ['α', 'ε', 'ι', 'ιε', 'κ']) expect(kathismaText(`Κάθισμα ${k}΄`)).toBeTruthy();
   });
   it('μονοτονικό: χωρίς πνεύματα και περισπωμένες', () => {

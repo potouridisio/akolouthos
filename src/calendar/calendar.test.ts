@@ -6,7 +6,6 @@ import {
   dayFeasts,
   eothinonOf,
   fastFor,
-  katavasiaFor,
   lectionLabel,
   orthodoxPascha,
   periodOf,
@@ -161,19 +160,6 @@ describe('Μεθέορτα και αποδόσεις', () => {
     expect(dayFeasts(ymd(2027, 5, 3)).fixed.some((f) => f.id === '04-23-george')).toBe(true);
     // 2026: Πάσχα 12/4, άρα 23/4 κανονικά
     expect(dayFeasts(ymd(2026, 4, 23)).fixed.some((f) => f.id === '04-23-george')).toBe(true);
-  });
-});
-
-describe('Καταβασίες', () => {
-  it('ανά περίοδο', () => {
-    expect(katavasiaFor(ymd(2026, 10, 4)).id).toBe('anoixo');
-    expect(katavasiaFor(ymd(2026, 11, 21)).id).toBe('christougenna');
-    expect(katavasiaFor(ymd(2026, 12, 31)).id).toBe('christougenna');
-    expect(katavasiaFor(ymd(2027, 1, 10)).id).toBe('theofaneia');
-    expect(katavasiaFor(ymd(2026, 9, 14)).id).toBe('stavros');
-    expect(katavasiaFor(ymd(2026, 8, 6)).id).toBe('metamorfosi');
-    expect(katavasiaFor(ymd(2026, 8, 15)).id).toBe('koimisi');
-    expect(katavasiaFor(orthodoxPascha(2026)).id).toBe('pascha');
   });
 });
 

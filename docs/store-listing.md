@@ -96,4 +96,4 @@
    - iOS: `CURRENT_PROJECT_VERSION` και `MARKETING_VERSION` στο Xcode.
 3. Ανεβάζετε τη νέα έκδοση στα καταστήματα.
 
-Όταν δημοσιευτεί η εφαρμογή, ενεργοποιούνται τα κουμπιά του ιστότοπου: `live: true`, και η διεύθυνση του App Store, στο `STORES` του `src/components/app-download.tsx`.
+Όταν δημοσιευτεί η εφαρμογή, ενεργοποιείται το κουμπί του Google Play στο υποσέλιδο: `live: true` στο `PLAY` του `src/components/app-download.tsx`.

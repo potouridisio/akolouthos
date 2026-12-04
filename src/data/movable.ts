@@ -35,7 +35,6 @@ export const MOVABLE: Record<number, Feast> = {
       tone: 4,
       text: 'Φαρισαίου φύγωμεν υψηγορίαν, και Τελώνου μάθωμεν, το ταπεινόν εν στεναγμοίς, προς τον Σωτήρα κραυγάζοντες· Ίλαθι μόνε ημίν ευδιάλλακτε.',
     },
-    readings: { apostle: 'Β΄ Τιμ. 3:10-15', gospel: 'Λουκ. 18:10-14' },
   },
   [-63]: {
     id: 'm-prodigal-son',
@@ -44,7 +43,6 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'simple',
     category: 'other',
     kontakion: {},
-    readings: { apostle: 'Α΄ Κορ. 6:12-20', gospel: 'Λουκ. 15:11-32' },
   },
   [-57]: {
     id: 'm-soul-saturday-1',
@@ -61,7 +59,6 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'simple',
     category: 'other',
     kontakion: {},
-    readings: { apostle: 'Α΄ Κορ. 8:8-9:2', gospel: 'Ματθ. 25:31-46' },
   },
   [-49]: {
     id: 'm-cheesefare',
@@ -70,7 +67,6 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'simple',
     category: 'other',
     kontakion: {},
-    readings: { apostle: 'Ρωμ. 13:11-14:4', gospel: 'Ματθ. 6:14-21' },
   },
   [-48]: {
     id: 'm-clean-monday',
@@ -90,7 +86,6 @@ export const MOVABLE: Record<number, Feast> = {
       text: 'Την άχραντον Εικόνα σου προσκυνούμεν αγαθέ, αιτούμενοι συγχώρησιν των πταισμάτων ημών, Χριστέ ο Θεός· βουλήσει γαρ ηυδόκησας σαρκί, ανελθείν εν τω Σταυρώ, ίνα ρύση ους έπλασας, εκ της δουλείας του εχθρού· όθεν ευχαρίστως βοώμέν σοι· Χαράς επλήρωσας τα πάντα ο Σωτήρ ημών, παραγενόμενος εις το σώσαι τον κόσμον.',
     },
     kontakion: { tone: 8, text: KONT_TO_THE_CHAMPION },
-    readings: { apostle: 'Εβρ. 11:24-26, 32-40', gospel: 'Ιω. 1:44-52' },
     note: 'Τελείται η Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
   [-35]: {
@@ -104,7 +99,6 @@ export const MOVABLE: Record<number, Feast> = {
       text: 'Ορθοδοξίας ο φωστήρ, Εκκλησίας το στήριγμα και διδάσκαλε, των μοναστών η καλλονή, των θεολόγων υπέρμαχος απροσμάχητος, Γρηγόριε θαυματουργέ, Θεσσαλονίκης το καύχημα, κήρυξ της χάριτος, ικέτευε διά παντός, σωθήναι τας ψυχάς ημών.',
     },
     kontakion: { tone: 8, text: KONT_TO_THE_CHAMPION },
-    readings: { apostle: 'Εβρ. 1:10-2:3', gospel: 'Μάρκ. 2:1-12' },
     note: 'Τελείται η Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
   [-28]: {
@@ -118,7 +112,6 @@ export const MOVABLE: Record<number, Feast> = {
       text: 'Σώσον, Κύριε, τον λαόν σου, και ευλόγησον την κληρονομίαν σου, νίκας τοις βασιλεύσι κατά βαρβάρων δωρούμενος, και το σον φυλάττων, διά του Σταυρού σου πολίτευμα.',
     },
     kontakion: { tone: 8, text: KONT_TO_THE_CHAMPION },
-    readings: { apostle: 'Εβρ. 4:14-5:6', gospel: 'Μάρκ. 8:34-9:1' },
     trisagion: 'cross',
     note: 'Τελείται η Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
@@ -130,7 +123,6 @@ export const MOVABLE: Record<number, Feast> = {
     category: 'monastic',
     apolytikion: {},
     kontakion: { tone: 8, text: KONT_TO_THE_CHAMPION },
-    readings: { apostle: 'Εβρ. 6:13-20', gospel: 'Μάρκ. 9:17-31' },
     note: 'Τελείται η Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
   [-15]: {
@@ -149,7 +141,6 @@ export const MOVABLE: Record<number, Feast> = {
     category: 'monastic',
     apolytikion: {},
     kontakion: { tone: 8, text: KONT_TO_THE_CHAMPION },
-    readings: { apostle: 'Εβρ. 9:11-14', gospel: 'Μάρκ. 10:32-45' },
     note: 'Τελείται η Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
   [-8]: {
@@ -161,7 +152,6 @@ export const MOVABLE: Record<number, Feast> = {
     keywords: [['λαζαρ']],
     apolytikion: { tone: 1, text: APOL_LAZARUS },
     kontakion: {},
-    readings: { apostle: 'Εβρ. 12:28-13:8', gospel: 'Ιω. 11:1-45' },
     communionHymn: 'Εκ στόματος νηπίων και θηλαζόντων κατηρτίσω αίνον. Αλληλούϊα.',
     trisagion: 'baptized',
   },
@@ -177,7 +167,6 @@ export const MOVABLE: Record<number, Feast> = {
       tone: 6,
       text: 'Τω θρόνω εν ουρανώ, τω πώλω επί της γης, εποχούμενος Χριστέ ο Θεός, των Αγγέλων την αίνεσιν, και των Παίδων ανύμνησιν προσεδέξω βοώντων σοι· Ευλογημένος ει ο ερχόμενος, τον Αδάμ ανακαλέσασθαι.',
     },
-    readings: { matinsGospel: 'Ματθ. 21:1-11, 15-17', apostle: 'Φιλιπ. 4:4-9', gospel: 'Ιω. 12:1-18' },
     communionHymn: 'Ευλογημένος ο ερχόμενος εν ονόματι Κυρίου· Θεός Κύριος, και επέφανεν ημίν. Αλληλούϊα.',
     megalynarion:
       'Θεός Κύριος, και επέφανεν ημίν· συστήσασθε εορτήν, και αγαλλόμενοι, δεύτε μεγαλύνωμεν Χριστόν, μετά βαΐων και κλάδων, ύμνοις κραυγάζοντες· Ευλογημένος ο ερχόμενος, εν ονόματι Κυρίου, Σωτήρος ημών.',
@@ -225,7 +214,6 @@ export const MOVABLE: Record<number, Feast> = {
       text: 'Ότε οι ένδοξοι Μαθηταί, εν τω νιπτήρι του Δείπνου εφωτίζοντο, τότε Ιούδας ο δυσσεβής, φιλαργυρίαν νοσήσας εσκοτίζετο, και ανόμοις κριταίς, σε τον δίκαιον Κριτήν παραδίδωσι. Βλέπε χρημάτων εραστά, τον διά ταύτα αγχόνη χρησάμενον· φεύγε ακόρεστον ψυχήν, την Διδασκάλω τοιαύτα τολμήσασαν. Ο περί πάντας αγαθός, Κύριε δόξα σοι.',
     },
     kontakion: {},
-    readings: { apostle: 'Α΄ Κορ. 11:23-32', gospel: 'Ματθ. 26:2-20, Ιω. 13:3-17, Ματθ. 26:21-39, Λουκ. 22:43-45, Ματθ. 26:40-27:2' },
     communionHymn:
       'Του δείπνου σου του μυστικού σήμερον, Υιέ Θεού, κοινωνόν με παράλαβε· ου μη γαρ τοις εχθροίς σου το μυστήριον είπω· ου φίλημά σοι δώσω καθάπερ ο Ιούδας· αλλ᾽ ως ο ληστής ομολογώ σοι· Μνήσθητί μου, Κύριε, εν τη βασιλεία σου. Αλληλούϊα.',
     note: 'Τελείται ο Εσπερινός με τη Θεία Λειτουργία του Μεγάλου Βασιλείου.',
@@ -262,12 +250,6 @@ export const MOVABLE: Record<number, Feast> = {
     keywords: [['αναστασ', 'χριστου'], ['αναστασεως']],
     apolytikion: { tone: 5, text: CHRIST_IS_RISEN },
     kontakion: { tone: 8, text: KONT_PASCHA },
-    readings: { apostle: 'Πράξ. 1:1-8', gospel: 'Ιω. 1:1-17' },
-    prokeimenon: {
-      tone: 8,
-      text: 'Αύτη η ημέρα, ην εποίησεν ο Κύριος· αγαλλιασώμεθα και ευφρανθώμεν εν αυτή.',
-      verse: 'Εξομολογείσθε τω Κυρίω, ότι αγαθός, ότι εις τον αιώνα το έλεος αυτού.',
-    },
     communionHymn: 'Σώμα Χριστού μεταλάβετε, πηγής αθανάτου γεύσασθε. Αλληλούϊα.',
     megalynarion:
       'Ο Άγγελος εβόα τη Κεχαριτωμένη· Αγνή Παρθένε, χαίρε, και πάλιν ερώ, χαίρε· ο σος Υιός ανέστη τριήμερος εκ τάφου, και τους νεκρούς εγείρας· λαοί, αγαλλιάσθε. Φωτίζου, φωτίζου, η νέα Ιερουσαλήμ· η γαρ δόξα Κυρίου επί σε ανέτειλε. Χόρευε νυν και αγάλλου, Σιών· συ δε, αγνή, τέρπου, Θεοτόκε, εν τη εγέρσει του τόκου σου.',
@@ -297,7 +279,6 @@ export const MOVABLE: Record<number, Feast> = {
       text: 'Εσφραγισμένου του μνήματος, η ζωή εκ τάφου ανέτειλας, Χριστέ ο Θεός· και των θυρών κεκλεισμένων, τοις Μαθηταίς επέστης, η πάντων ανάστασις, πνεύμα ευθές δι᾽ αυτών εγκαινίζων ημίν, κατά το μέγα σου έλεος.',
     },
     kontakion: {},
-    readings: { apostle: 'Πράξ. 5:12-20', gospel: 'Ιω. 20:19-31' },
     communionHymn: 'Επαίνει, Ιερουσαλήμ, τον Κύριον· αίνει τον Θεόν σου, Σιών. Αλληλούϊα.',
   },
   [14]: {
@@ -308,7 +289,6 @@ export const MOVABLE: Record<number, Feast> = {
     category: 'saints',
     apolytikion: { tone: 2, text: APOL_NOBLE_JOSEPH },
     kontakion: {},
-    readings: { apostle: 'Πράξ. 6:1-7', gospel: 'Μάρκ. 15:43-16:8' },
   },
   [21]: {
     id: 'm-paralytic',
@@ -317,7 +297,6 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'simple',
     category: 'other',
     kontakion: {},
-    readings: { apostle: 'Πράξ. 9:32-42', gospel: 'Ιω. 5:1-15' },
   },
   [24]: {
     id: 'm-mid-pentecost',
@@ -330,7 +309,6 @@ export const MOVABLE: Record<number, Feast> = {
       text: 'Μεσούσης της εορτής, διψώσάν μου την ψυχήν, ευσεβείας πότισον νάματα· ότι πάσι Σωτήρ εβόησας· Ο διψών, ερχέσθω προς με και πινέτω. Η πηγή της ζωής, Χριστέ ο Θεός, δόξα σοι.',
     },
     kontakion: {},
-    readings: { apostle: 'Πράξ. 14:6-18', gospel: 'Ιω. 7:14-30' },
     communionHymn: 'Ο τρώγων μου την σάρκα, και πίνων μου το αίμα, εν εμοί μένει, καγώ εν αυτώ, λέγει ο Κύριος. Αλληλούϊα.',
     apodosis: 7,
   },
@@ -341,7 +319,6 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'simple',
     category: 'other',
     kontakion: {},
-    readings: { apostle: 'Πράξ. 11:19-30', gospel: 'Ιω. 4:5-42' },
   },
   [35]: {
     id: 'm-blind-man',
@@ -350,7 +327,6 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'simple',
     category: 'other',
     kontakion: {},
-    readings: { apostle: 'Πράξ. 16:16-34', gospel: 'Ιω. 9:1-38' },
   },
   [39]: {
     id: 'm-ascension',
@@ -367,7 +343,6 @@ export const MOVABLE: Record<number, Feast> = {
       tone: 6,
       text: 'Την υπέρ ημών πληρώσας οικονομίαν, και τα επί γης ενώσας τοις ουρανίοις, ανελήφθης εν δόξη, Χριστέ ο Θεός ημών, ουδαμόθεν χωριζόμενος, αλλά μένων αδιάστατος, και βοών τοις αγαπώσί σε· Εγώ ειμί μεθ᾽ υμών, και ουδείς καθ᾽ υμών.',
     },
-    readings: { matinsGospel: 'Μάρκ. 16:9-20', apostle: 'Πράξ. 1:1-12', gospel: 'Λουκ. 24:36-53' },
     communionHymn: 'Ανέβη ο Θεός εν αλαλαγμώ, Κύριος εν φωνή σάλπιγγος. Αλληλούϊα.',
     megalynarion:
       'Σε την υπέρ νουν, και λόγον Μητέρα Θεού, την εν χρόνω τον άχρονον αφράστως κυήσασαν, οι πιστοί ομοφρόνως μεγαλύνομεν.',
@@ -383,7 +358,6 @@ export const MOVABLE: Record<number, Feast> = {
     category: 'fathers',
     apolytikion: { tone: 8, text: APOL_FATHERS },
     kontakion: {},
-    readings: { apostle: 'Πράξ. 20:16-18, 28-36', gospel: 'Ιω. 17:1-13' },
   },
   [48]: {
     id: 'm-soul-saturday-2',
@@ -402,7 +376,6 @@ export const MOVABLE: Record<number, Feast> = {
     keywords: [['πεντηκοστ']],
     apolytikion: { tone: 8, text: APOL_PENTECOST },
     kontakion: { tone: 8, text: KONT_PENTECOST },
-    readings: { matinsGospel: 'Ιω. 20:19-23', apostle: 'Πράξ. 2:1-11', gospel: 'Ιω. 7:37-52, 8:12' },
     communionHymn: 'Το πνεύμά σου το αγαθόν οδηγήσει με εν γη ευθεία. Αλληλούϊα.',
     dismissalStart:
       'Ο εν είδει πυρίνων γλωσσών εξ ουρανών καταπέμψας το Πανάγιον Πνεύμα επί τους αγίους αυτού Μαθητάς και Αποστόλους, Χριστός ο αληθινός Θεός ημών',
@@ -418,7 +391,6 @@ export const MOVABLE: Record<number, Feast> = {
     keywords: [['αγια', 'τριαδ'], ['αγιας', 'τριαδ'], ['αγιου', 'πνευματ'], ['τριαδ']],
     apolytikion: { tone: 8, text: APOL_PENTECOST },
     kontakion: { tone: 8, text: KONT_PENTECOST },
-    readings: { apostle: 'Εφ. 5:8-19', gospel: 'Ματθ. 18:10-20' },
     communionHymn: 'Το πνεύμά σου το αγαθόν οδηγήσει με εν γη ευθεία. Αλληλούϊα.',
   },
   [56]: {
@@ -436,7 +408,6 @@ export const MOVABLE: Record<number, Feast> = {
       tone: 8,
       text: 'Ως απαρχάς της φύσεως, τω φυτουργώ της κτίσεως, η οικουμένη προσφέρει σοι Κύριε, τους θεοφόρους Μάρτυρας· ταις αυτών ικεσίαις, εν ειρήνη βαθεία, την Εκκλησίαν σου, διά της Θεοτόκου συντήρησον, πολυέλεε.',
     },
-    readings: { apostle: 'Εβρ. 11:33-12:2', gospel: 'Ματθ. 10:32-33, 37-38, 19:27-30' },
   },
 };
 
@@ -468,7 +439,6 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       category: 'righteous',
       apolytikion: { tone: 2, text: APOL_FOREFATHERS },
       kontakion: {},
-      readings: { apostle: 'Κολ. 3:4-11', gospel: 'Λουκ. 14:16-24' },
     },
   },
   {
@@ -482,7 +452,6 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       category: 'righteous',
       apolytikion: { tone: 2, text: APOL_FATHERS_BEFORE },
       kontakion: {},
-      readings: { apostle: 'Εβρ. 11:9-10, 32-40', gospel: 'Ματθ. 1:1-25' },
     },
   },
   {
@@ -496,7 +465,6 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       category: 'righteous',
       apolytikion: {},
       kontakion: {},
-      readings: { apostle: 'Γαλ. 1:11-19', gospel: 'Ματθ. 2:13-23' },
     },
   },
   {
@@ -508,7 +476,6 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       genitive: '',
       rank: 'simple',
       category: 'other',
-      readings: { apostle: 'Β΄ Τιμ. 4:5-8', gospel: 'Μάρκ. 1:1-8' },
     },
   },
   {
@@ -520,7 +487,6 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       genitive: '',
       rank: 'simple',
       category: 'other',
-      readings: { apostle: 'Εφ. 4:7-13', gospel: 'Ματθ. 4:12-17' },
     },
   },
   {
@@ -534,7 +500,6 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       category: 'fathers',
       apolytikion: { tone: 8, text: APOL_FATHERS },
       kontakion: {},
-      readings: { apostle: 'Τιτ. 3:8-15', gospel: 'Ματθ. 5:14-19' },
     },
   },
   {
@@ -548,7 +513,6 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       category: 'fathers',
       apolytikion: { tone: 8, text: APOL_FATHERS },
       kontakion: {},
-      readings: { apostle: 'Τιτ. 3:8-15', gospel: 'Λουκ. 8:5-15' },
     },
   },
 ];
