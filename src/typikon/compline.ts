@@ -36,8 +36,10 @@ import {
   GC_TROPARIA_MON_WED,
   GC_TROPARIA_TUE_THU,
 } from '../data/great-compline';
-import { menaionRef, seasonRef, type DayContext } from './context';
-import { dismissalBlocks, kontakionBlock, kontakionPick } from './hymns';
+import { SC_END, SC_PRAYERS, SC_START } from '../data/small-compline';
+import { dcsBlocks, dcsDay } from './dcs';
+import { menaionRef, ref, seasonRef, type DayContext } from './context';
+import { dismissalBlocks, dismissalText, kontakionBlock, kontakionPick } from './hymns';
 import { joinHymns } from '../data/imported';
 import { menaionDay } from './sources';
 import { greekNumeral } from '../calendar';
@@ -72,6 +74,28 @@ export function buildCompline(ctx: DayContext): Service {
     return { id: 'compline', title: 'Ώραι του Πάσχα', fixedBook: 'Πεντηκοστάριον', sections, notes };
   }
 
+  // Οι ημέρες του DCS με Μικρό Απόδειπνο: η αρχή και το τέλος του Ωρολογίου και τα μεταβλητά της ημέρας (Άξιόν εστιν,
+  // Τρισάγιο, υπακοή, κοντάκια, ή κανόνας και Χαιρετισμοί/Μέγας Κανών), όπως στο DCS.
+  const dcs = dcsDay(ctx)?.compline;
+  if (dcs?.middle?.length) {
+    const sections: Section[] = [
+      { id: 'start', title: 'Αρχή · Ψαλμοί 50, 69, 142 · Δοξολογία · Πιστεύω', blocks: SC_START },
+      { id: 'canon', title: 'Τα της ημέρας', blocks: dcsBlocks(dcs.middle, 'Απόδειπνο', 'Τροπάριον') },
+      { id: 'end', title: 'Κύριε, ελέησον (μ΄) · Ευχαί', blocks: SC_END },
+      {
+        id: 'dismissal',
+        title: 'Απόλυσις',
+        blocks: [
+          v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, 'compline'), { role: 'I' }),
+          ...SC_PRAYERS,
+          t('Δι᾽ ευχών των αγίων πατέρων ημών, Κύριε Ιησού Χριστέ ο Θεός, ελέησον ημάς.', 'I'),
+          t('Αμήν.', 'X'),
+        ],
+      },
+    ];
+    return { id: 'compline', title: 'Μικρό Απόδειπνο', fixedBook: 'Ωρολόγιον', sections, notes };
+  }
+
   // Μέγα Απόδειπνο: Δευτέρα έως Πέμπτη εσπέρας της Σαρακοστής (όχι παραμονή εορτής), όπως στο DCS.
   const evening = (ctx.weekday + 6) % 7;
   if (ctx.period === 'lent' && evening >= 1 && evening <= 4 && !ctx.feasts.main) {
@@ -82,6 +106,8 @@ export function buildCompline(ctx: DayContext): Service {
       { id: 'creed', title: 'Το Πιστεύω · Τρισάγιον', blocks: [...GC_CREED, ...(monWed ? GC_TROPARIA_MON_WED : GC_TROPARIA_TUE_THU), ...GC_AFTER1] },
       { id: 'second', title: 'Ψαλμοί 50, 101 · Προσευχή Μανασσή', blocks: GC_SECOND },
       { id: 'third', title: 'Ψαλμοί 69, 142 · Δοξολογία', blocks: GC_THIRD },
+      // Ο κανόνας της ημέρας μετά τη Δοξολογία (π.χ. ο Μέγας Κανών την Α΄ εβδομάδα), όπως στο DCS.
+      ...(dcs?.canon?.length ? [{ id: 'canon', title: 'Κανών', blocks: dcsBlocks(dcs.canon, 'Απόδειπνο', 'Τροπάριον') }] : []),
       { id: 'lord-of-powers', title: 'Κύριε των Δυνάμεων', blocks: GC_DYNAMEON },
       { id: 'ephrem', title: 'Ευχή του Αγίου Εφραίμ · Ευχαί', blocks: GC_EPHREM },
       { id: 'dismissal', title: 'Απόλυσις', blocks: [...GC_LITANY, ...(monWed ? GC_LAST_MON_WED : GC_LAST_TUE_THU), ...GC_END] },

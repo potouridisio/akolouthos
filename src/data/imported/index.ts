@@ -546,6 +546,7 @@ export interface DcsDay {
     aposticha?: DcsItem[];
     apolytikia?: DcsItem[];
   };
+  compline?: { middle?: DcsItem[]; canon?: DcsItem[] };
   liturgy?: {
     antiphons?: DcsItem[][];
     eisodikon?: string;
