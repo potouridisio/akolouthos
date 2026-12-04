@@ -1,4 +1,4 @@
-import { NO_AXION_MATINS } from '../data/dcs-days';
+import { NO_AXION_MATINS, NO_MAGNIFICAT } from '../data/dcs-days';
 import { isoDate } from '../lib/route';
 import type { Block, Section, Service, VariableBlock } from '../data/types';
 import { GLORY, GLORY_BOTH_NOW, BOTH_NOW, r, t, v } from '../data/build';
@@ -149,7 +149,6 @@ function paschalMatins(ctx: DayContext): Service {
     canon.push(katavasiaBlock(ctx, n));
     canon.push(t(`${CHRIST_IS_RISEN} (τρις)`, 'X'));
     if (n === 3) {
-      canon.push(...smallLitany(EKPH.ourGod));
       canon.push(
         v('Υπακοή', ref('Πεντηκοστάριον', 'Κυριακή του Πάσχα', 'Υπακοή'),
           'Προλαβούσαι τον όρθρον αι περί Μαριάμ, και ευρούσαι τον λίθον αποκυλισθέντα του μνήματος, ήκουον εκ του Αγγέλου· Τον εν φωτί αϊδίω υπάρχοντα, μετά νεκρών τι ζητείτε ως άνθρωπον; βλέπετε τα εντάφια σπάργανα· δράμετε, και τω κόσμω κηρύξατε, ως ηγέρθη ο Κύριος, θανατώσας τον θάνατον· ότι υπάρχει Θεού Υιός, του σώζοντος το γένος των ανθρώπων.',
@@ -266,7 +265,8 @@ export function buildMatins(ctx: DayContext): Service {
   const st: Block[] = [];
   kath.forEach((k, i) => {
     st.push(v(`Στιχολογία · ${k}`, ref('Ψαλτήριον', k), kathismaText(k)));
-    st.push(...smallLitany(i === 0 ? EKPH.dominion : EKPH.good));
+    // Όπως στο DCS: μικρή συναπτή μόνο μετά την πρώτη στιχολογία.
+    if (i === 0) st.push(...smallLitany(EKPH.dominion));
     const kSrc = sunday ? seasonRef(ctx, 'Όρθρος', `Καθίσματα μετά την ${greekNumeral(i + 1)} στιχολογία`) : seasonRef(ctx, WEEKDAYS[ctx.weekday] ?? '', 'Όρθρος', `Καθίσματα ${greekNumeral(i + 1)}`);
     // Οκτώηχος (Κυριακή ή απλή καθημερινή). Στις εορτές του Μηναίου/της εορτής. Αλλιώς της περιόδου.
     const kSrcFeast = f.main ?? f.afterfeast?.feast ?? f.saint;
@@ -382,11 +382,10 @@ export function buildMatins(ctx: DayContext): Service {
   sections.push({ id: 'psalm-50', title: 'Ψαλμός 50', blocks: p50 });
 
   // 8. Κανόνες
-  const greatFeast = f.main && (f.main.rank === 'despotic' || f.main.rank === 'theometoric');
   const canon: Block[] = [];
   for (const n of ODES) {
     if (n === 9) {
-      if (greatFeast) {
+      if (NO_MAGNIFICAT.has(isoDate(ctx.date))) {
         // Όπως το Μηναίο: «Η Τιμιωτέρα ου στιχολογείται». Ψάλλεται η θ΄ ωδή της εορτής (τα τροπάριά της ακολουθούν).
         canon.push(r('Η Τιμιωτέρα ου στιχολογείται. Ψάλλεται η θ΄ ωδή της εορτής.'));
       } else {
@@ -402,7 +401,6 @@ export function buildMatins(ctx: DayContext): Service {
     // Καθημερινή: «Άξιόν εστιν» μετά την καταβασία της θ΄ ωδής, εκτός από τις ημέρες που δεν το έχει το DCS.
     if (n === 9 && !sunday && !NO_AXION_MATINS.has(isoDate(ctx.date))) canon.push(t(IT_IS_TRULY_RIGHT, 'X'));
     if (n === 3) {
-      canon.push(...smallLitany(EKPH.ourGod));
       const ks = f.main ?? f.afterfeast?.feast ?? f.saint;
       // Από τη βάση: της εορτής/του Αγίου, αλλιώς του Μηναίου της ημέρας ή της περιόδου.
       // Στα μεθέορτα: της ημέρας (Μηναίο ή Πεντηκοστάριο) πριν από της εορτής.
