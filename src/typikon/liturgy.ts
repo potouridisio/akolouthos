@@ -50,8 +50,20 @@ export function buildLiturgy(ctx: DayContext): Service {
   const sections: Section[] = [];
   const notes: string[] = [];
   for (const x of [f.main, f.movable, ...f.fixed]) if (x?.note && !notes.includes(x.note)) notes.push(x.note);
-  if (ctx.period === 'lent' && ctx.weekday >= 1 && ctx.weekday <= 5) {
-    notes.push('Καθημερινή της Μ. Τεσσαρακοστής: δεν τελείται Λειτουργία του Χρυσοστόμου (Τετάρτη και Παρασκευή τελείται η Προηγιασμένη).');
+
+  // Καθημερινές της Τεσσαρακοστής (Δευτέρα–Παρασκευή), εκτός από εορτή, Μ. Δευτέρα–Μ. Τετάρτη και Τετάρτη/Παρασκευή
+  // της Τυρινής: δεν τελείται Θεία Λειτουργία (όπως στο DCS, όπου εκείνες τις ημέρες δεν υπάρχει Λειτουργία).
+  const holyWeekPresanctified = ctx.offset >= -6 && ctx.offset <= -4;
+  const cheesefareWedFri = ctx.offset === -53 || ctx.offset === -51;
+  const lentWeekday = (ctx.period === 'lent' && ctx.weekday >= 1 && ctx.weekday <= 5 && !f.main) || holyWeekPresanctified || cheesefareWedFri;
+  if (lentWeekday) {
+    const presanctified = holyWeekPresanctified || ctx.weekday === 3 || ctx.weekday === 5;
+    const text = cheesefareWedFri
+      ? 'Τετάρτη και Παρασκευή της Τυρινής δεν τελείται Θεία Λειτουργία. Στις Ώρες αναγινώσκονται τα αναγνώσματα της Προφητείας.'
+      : presanctified
+        ? 'Σήμερα δεν τελείται Θεία Λειτουργία. Τελείται η Λειτουργία των Προηγιασμένων, μαζί με τον Εσπερινό (στην καρτέλα του Εσπερινού).'
+        : 'Τις καθημερινές της Τεσσαρακοστής δεν τελείται Θεία Λειτουργία.';
+    return { id: 'liturgy', title: 'Θεία Λειτουργία', fixedBook: 'Ιερατικόν', sections: [{ id: 'ouk', title: 'Δεν τελείται Θεία Λειτουργία', blocks: [r(text)] }], notes };
   }
 
   // 1. Αρχή
@@ -170,26 +182,7 @@ export function buildLiturgy(ctx: DayContext): Service {
           ctx.isSunday && ctx.tone ? ref('Οκτώηχος', toneName(ctx.tone), 'Αλληλουιάριον') : ref('Αποστολοευαγγέλιον', reads.source, 'Αλληλουιάριον'),
         ),
   );
-  // Καθημερινές της Τεσσαρακοστής (Δευτέρα–Παρασκευή): δεν τελείται Θεία Λειτουργία (εκτός από εορτή).
-  // Επίσης: Μ. Δευτέρα–Μ. Τετάρτη (Προηγιασμένη) και Τετάρτη/Παρασκευή της Τυρινής («αλειτούργητοι»).
-  const holyWeekPresanctified = ctx.offset >= -6 && ctx.offset <= -4;
-  const cheesefareWedFri = ctx.offset === -53 || ctx.offset === -51;
-  const lentWeekday = (ctx.period === 'lent' && ctx.weekday >= 1 && ctx.weekday <= 5 && !f.main) || holyWeekPresanctified || cheesefareWedFri;
-  if (lentWeekday) {
-    sections.push({
-      id: 'apostolos',
-      title: 'Προκείμενον · Απόστολος',
-      blocks: [
-        r(
-          cheesefareWedFri
-            ? 'Τετάρτη και Παρασκευή της Τυρινής δεν τελείται Θεία Λειτουργία. Στις Ώρες αναγινώσκονται τα αναγνώσματα της Προφητείας.'
-            : holyWeekPresanctified
-              ? 'Τελείται η Λειτουργία των Προηγιασμένων. Μετά τα αναγνώσματα του Εσπερινού αναγινώσκεται το Ευαγγέλιον της ημέρας, χωρίς Απόστολο.'
-              : 'Τις καθημερινές της Τεσσαρακοστής δεν τελείται Θεία Λειτουργία. Τετάρτη και Παρασκευή η Λειτουργία των Προηγιασμένων (χωρίς Απόστολο και Ευαγγέλιον, εκτός από εορτή).',
-        ),
-      ],
-    });
-  } else sections.push({ id: 'apostolos', title: 'Προκείμενον · Απόστολος', blocks: ap });
+  sections.push({ id: 'apostolos', title: 'Προκείμενον · Απόστολος', blocks: ap });
 
   // 8. Ευαγγέλιο
   const gb: Block[] = [...BEFORE_GOSPEL];
@@ -200,7 +193,7 @@ export function buildLiturgy(ctx: DayContext): Service {
     gb.push(v('Ευαγγέλιον', ref('Ευαγγέλιον', reads.source, reads.gospel ?? 'κατά το Αποστολοευαγγέλιον')));
   }
   gb.push(t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
-  if (!lentWeekday || holyWeekPresanctified) sections.push({ id: 'evangelio', title: 'Ευαγγέλιον', blocks: gb });
+  sections.push({ id: 'evangelio', title: 'Ευαγγέλιον', blocks: gb });
 
   // 9. Εκτενής
   sections.push({ id: 'ektenis', title: 'Η Εκτενής', blocks: ekteni() });
