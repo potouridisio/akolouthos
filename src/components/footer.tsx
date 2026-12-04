@@ -12,8 +12,8 @@ interface Props {
   onSettings: () => void;
   /** Λήψη της ακολουθίας που φαίνεται σε PDF. */
   onPdf: () => void;
-  /** «Εφαρμογή για κινητό» (όχι μέσα στην ίδια την εφαρμογή). */
-  onApp?: () => void;
+  /** Το κουμπί του Google Play (όχι μέσα στην ίδια την εφαρμογή). */
+  storeBadge?: boolean;
 }
 
 /** Σύνδεσμος του υποσέλιδου: κείμενο σε γκρι, με χρώμα στο πέρασμα του δείκτη. */
@@ -51,7 +51,7 @@ function FooterLink({ href, onClick, children }: { href?: string; onClick?: () =
  * Υποσέλιδο σε όλο το πλάτος (ίδιο φόντο με τη ζώνη της κεφαλίδας): το λογότυπο με μια φράση, σύνδεσμοι προς τις
  * σελίδες «σήμερα» (Όρθρος, Θεία Λειτουργία, Εσπερινός, Απόδειπνο, Νηστεία) και τα εργαλεία της εφαρμογής.
  */
-export function Footer({ onService, onFast, onChurch, onSettings, onPdf, onApp }: Props) {
+export function Footer({ onService, onFast, onChurch, onSettings, onPdf, storeBadge = false }: Props) {
   return (
     <footer data-part="footer" className="mt-16 border-t border-line bg-paper-2 print:hidden">
       <div className="mx-auto grid max-w-3xl gap-8 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr]">
@@ -62,9 +62,9 @@ export function Footer({ onService, onFast, onChurch, onSettings, onPdf, onApp }
           </p>
           <p className={`mt-4 max-w-xs ${NOTE} text-sm leading-6`}>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στον ναό, με οδηγίες για τους πιστούς, και σε PDF. Λειτουργεί και χωρίς σύνδεση.</p>
           {/* Σήματα καταστημάτων (όχι μέσα στην ίδια την εφαρμογή κινητού). */}
-          {onApp && (
+          {storeBadge && (
             <div className="mt-4">
-              <StoreBadges onMore={onApp} />
+              <StoreBadges />
             </div>
           )}
         </div>

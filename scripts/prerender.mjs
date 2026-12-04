@@ -53,15 +53,8 @@ for (const p of todayPages) {
   write(p.path, html(p));
   urls.push({ loc: SITE + p.path, freq: 'daily', priority: '0.9' });
 }
-// Εφαρμογή για κινητό (σε αυτή οδηγεί το QR): σελίδα με κανονική απάντηση, όχι μέσω του 404.html. Και το απόρρητο
-// (στατική σελίδα του public/) στο sitemap.
-write('/efarmogi/', html({
-  path: '/efarmogi/',
-  title: 'Εφαρμογή για κινητό',
-  description: 'Ο Ακόλουθος για Android: οι ακολουθίες της ημέρας, και χωρίς σύνδεση. Στο iPhone, στην οθόνη Αφετηρίας.',
-  body: '<h1>Εφαρμογή για κινητό</h1><p>Ο Ακόλουθος και ως εφαρμογή για Android: ανοίγει κατευθείαν στην ακολουθία της ημέρας και λειτουργεί χωρίς σύνδεση. Στο iPhone προστίθεται στην οθόνη Αφετηρίας από τον Safari.</p>',
-}));
-urls.push({ loc: `${SITE}/efarmogi/`, freq: 'monthly', priority: '0.5' }, { loc: `${SITE}/aporrito/`, freq: 'yearly', priority: '0.2' });
+// Το απόρρητο (στατική σελίδα του public/) στο sitemap.
+urls.push({ loc: `${SITE}/aporrito/`, freq: 'yearly', priority: '0.2' });
 let bytes = 0;
 let count = 0;
 for (let i = 0; i < days; i++) {

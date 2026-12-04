@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { dataVersion, subscribeData } from './data/imported';
-import { AppDownload } from './components/app-download';
 import { isNative, setStatusBarDark } from './lib/native';
 import { createPortal } from 'react-dom';
 import { Button as UIButton } from '@/components/ui/button';
@@ -47,7 +46,6 @@ const DIALOGS = {
   fast: { path: '/nisteia/', title: 'Νηστεία' },
   settings: { path: '/rythmiseis/', title: 'Ρυθμίσεις' },
   church: { path: '/naos/', title: 'Ναός' },
-  app: { path: '/efarmogi/', title: 'Εφαρμογή για κινητό' },
 } as const;
 type Dialog = keyof typeof DIALOGS;
 const dialogAt = (path: string): Dialog | null => (Object.keys(DIALOGS) as Dialog[]).find((d) => DIALOGS[d].path === path) ?? null;
@@ -750,7 +748,6 @@ export default function App() {
         {/* Τα παράθυρα μένουν στη σελίδα (open), ώστε να παίζει η κίνηση και στο άνοιγμα και στο κλείσιμο. */}
         <FastCalendar open={dialog === 'fast'} now={liveNow} onClose={closeDialog} />
         {/* (Μέσα στην ίδια την εφαρμογή κινητού δε χρειάζεται.) */}
-        {!isNative && <AppDownload open={dialog === 'app'} onClose={closeDialog} />}
         <Settings
           open={dialog === 'settings'}
             settings={settings}
@@ -779,7 +776,7 @@ export default function App() {
             onClose={closeDialog}
           />
         </div>
-        <Footer onService={openToday} onPdf={() => void downloadPdf()} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} onApp={isNative ? undefined : () => openDialog('app')} />
+        <Footer onService={openToday} onPdf={() => void downloadPdf()} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} storeBadge={!isNative} />
       </div>
     </ScrollArea>
     </TooltipProvider>
