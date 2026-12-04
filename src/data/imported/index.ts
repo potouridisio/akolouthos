@@ -5,6 +5,8 @@
  * έχει φορτωθεί ακόμη επιστρέφει undefined και ζητείται, και μόλις έρθει, όσοι ακούν (η εφαρμογή) ξαναχτίζουν.
  */
 
+import { months as DCS_MONTHS } from 'virtual:dcs/index';
+
 type Loader = () => Promise<{ default: unknown }>;
 
 /**
@@ -37,17 +39,8 @@ function lazyDict<T>(
   });
 }
 
-/** Τα κομμάτια: «menaion-MM», «triodion», «pentecostarion». (Ρητά imports, για να τα βρίσκει το Vite.) */
-const LOADERS: Record<string, Loader> = {
-  'dcs-2026-11': () => import('virtual:dcs/2026-11'),
-  'dcs-2026-12': () => import('virtual:dcs/2026-12'),
-  'dcs-2027-01': () => import('virtual:dcs/2027-01'),
-  'dcs-2027-02': () => import('virtual:dcs/2027-02'),
-  'dcs-2027-03': () => import('virtual:dcs/2027-03'),
-  'dcs-2027-04': () => import('virtual:dcs/2027-04'),
-  'dcs-2027-05': () => import('virtual:dcs/2027-05'),
-  'dcs-2027-06': () => import('virtual:dcs/2027-06'),
-};
+/** Τα κομμάτια: «dcs-YYYY-MM», ένα ανά μήνα του DCS (από το scripts/data-chunks.mjs). */
+const LOADERS: Record<string, Loader> = Object.fromEntries(Object.entries(DCS_MONTHS).map(([m, load]) => [`dcs-${m}`, load]));
 
 const chunks = new Map<string, unknown>();
 const pending = new Map<string, Promise<void>>();

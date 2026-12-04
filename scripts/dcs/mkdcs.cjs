@@ -1,0 +1,501 @@
+// Τα κείμενα του DCS ανά λειτουργική ημέρα → src/data/imported/dcs.json (από το scripts/dcs/update.mjs).
+// { days: { 'YYYY-MM-DD' (λειτουργική ημέρα): { vespers: { lordIHaveCried, aposticha, apolytikia } } } }
+// Κάθε στοιχείο: { kind: 'verse'|'hymn'|'glory'|'bothnow'|'glorybothnow', text?, label?, tone?, melody?, book? }
+const fs = require('fs');
+const path = require('path');
+// Η «ροή» των σελίδων του DCS, στο .cache/dcs (scripts/dcs/update.mjs).
+const dir = path.resolve(__dirname, '../../.cache/dcs');
+const out = path.resolve(__dirname, '../../src/data/imported/dcs.json');
+const BOOK = { 'Του Μηναίου': 'Μηναίον', 'Της Οκτωήχου': 'Οκτώηχος', 'Του Τριωδίου': 'Τριώδιον', 'Του Πεντηκοσταρίου': 'Πεντηκοστάριον', 'Του Ωρολογίου': 'Ωρολόγιον' };
+const parse = (file) =>
+  fs.readFileSync(file, 'utf8').split('\n').map((l) => l.match(/^\[([^\]]*)\] \{([^}]*)\} (.*)$/)).filter(Boolean).map((m) => ({ cls: m[1], keys: m[2], text: m[3].replace(/[«»]/g, '').trim() }));
+const addDay = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+function items(lines) {
+  const res = [];
+  let label = '', tone, melody, book;
+  for (const x of lines) {
+    const t = x.text;
+    if (/^(actor|rubric|bkmrk|inaudible|emc_|bmc_|dialogwithactor|dialog)/.test(x.cls)) continue;
+    if (x.cls === 'designation') { label = t.replace(/\.$/, ''); continue; }
+    if (x.cls === 'source0' || x.cls === 'source') { const b = Object.entries(BOOK).find(([k]) => t.startsWith(k)); if (b) book = b[1]; continue; }
+    if (x.cls === 'mode') {
+      const m = t.match(/^Ήχος (πλ\. [α-δ]΄|[α-δ]΄|βαρύς)\.?\s*(.*?)\.?$/);
+      if (m) { tone = m[1]; melody = m[2] || undefined; } else { tone = t.replace(/^Ήχος\s*/, '').replace(/\.$/, ''); melody = undefined; }
+      continue;
+    }
+    if (x.cls === 'mixed') {
+      if (/^Δόξα· και νυν/.test(t)) { res.push({ kind: 'glorybothnow' }); label = t.replace(/^Δόξα· και νυν\.\s*/, '').replace(/\.$/, '') || 'Δόξα… Και νυν…'; }
+      else if (/^Δόξα/.test(t)) { res.push({ kind: 'glory' }); label = t.replace(/^Δόξα\.\s*/, '').replace(/\.$/, '') || 'Δοξαστικόν'; }
+      else if (/^Και νυν/.test(t)) { res.push({ kind: 'bothnow' }); label = t.replace(/^Και νυν\.\s*/, '').replace(/^Ήχος.*$/, '').replace(/\.$/, '') || 'Θεοτοκίον'; }
+      else label = t.replace(/\.$/, '');
+      continue;
+    }
+    if (x.cls === 'verse') {
+      if (/^(Δόξα Πατρί|Και νυν και αεί)/.test(t)) continue;
+      res.push({ kind: 'verse', text: t.replace(/^Στιχ\.\s*/, '') });
+      continue;
+    }
+    if (x.cls === 'hymn' || x.cls === 'reading' || x.cls === 'prayer' || x.cls === 'heirmos') {
+      res.push({ kind: 'hymn', text: t, label: label || undefined, tone, melody, book });
+    }
+  }
+  return res;
+}
+// Γενική μετατροπή ενός τμήματος της ροής: διάλογοι με ρόλους, ψαλμοί, στίχοι και ύμνοι.
+const ROLE = { ΔΙΑΚΟΝΟΣ: 'D', ΙΕΡΕΥΣ: 'I', ΧΟΡΟΣ: 'X', ΨΑΛΤΗΣ: 'X', ΛΑΟΣ: 'L', ΑΝΑΓΝΩΣΤΗΣ: 'An' };
+function flowItems(lines) {
+  const res = [];
+  let buf = [], role = 'X', secret = false;
+  const flush = () => { res.push(...items(buf)); buf = []; };
+  for (const x of lines) {
+    if (x.cls === 'marker') { flush(); res.push(x.item); continue; }
+    // Τα αιτήματα των συναπτών: διάκονος (όπου το DCS γράφει «ΙΕΡΕΥΣ», ο ιερέας στη θέση του διακόνου).
+    if (x.cls === 'actor') { const a = x.text.replace(/\(.*\)/, '').replace(/[«»]/g, '').trim(); role = ROLE[a] ?? role; secret = /χαμηλοφώνως|μυστικώς/.test(x.text); continue; }
+    if (secret || x.cls === 'inaudible' || x.cls === 'rubric' || /^(bkmrk|bmc|emc)/.test(x.cls)) continue;
+    if (x.cls === 'dialog' || x.cls === 'dialogzero') { flush(); res.push({ kind: 'say', role: x.reader ? 'An' : role === 'I' && /^(Έτι |Αντιλαβού|Της παναγίας|Του Κυρίου δεηθώμεν)/.test(x.text) ? 'D' : role, text: x.text }); continue; }
+    if (x.cls === 'dialogwithactor') { flush(); const m = x.text.match(/^(ΧΟΡΟΣ|ΛΑΟΣ|ΔΙΑΚΟΝΟΣ|ΙΕΡΕΥΣ|ΑΝΑΓΝΩΣΤΗΣ|ΨΑΛΤΗΣ):\s*(.*)$/); res.push({ kind: 'say', role: m ? ROLE[m[1]] : 'X', text: m ? m[2] : x.text }); continue; }
+    if ((x.cls === 'designation' || x.cls === 'mixed') && /^Προκείμενον/.test(x.text)) { flush(); res.push({ kind: 'heading', text: x.text.replace(/\.$/, '') }); continue; }
+    if (x.cls === 'designation' && x.keys.includes('ps')) { flush(); const p = x.text.match(/\((\d+)\)/); res.push({ kind: 'heading', text: p ? `Ψαλμός ${p[1]}` : x.text.replace(/\.$/, '') }); continue; }
+    if (x.cls === 'reading' && (x.keys.includes('ps') || x.keys.includes('liturgical.verses'))) { flush(); res.push({ kind: 'read', text: x.text }); continue; }
+    if (x.cls === 'chant' || ((x.cls === 'hymn') && x.keys.startsWith('liturgical.verses'))) { flush(); res.push({ kind: 'refrain', text: x.text }); continue; }
+    if (x.cls === 'reading' && x.keys.includes('le.go')) { flush(); res.push({ kind: 'say', role: 'I', text: x.text }); continue; }
+    // Αναγνώσματα της Παλαιάς Διαθήκης (και των Προφητειών): ο αναγνώστης.
+    if (x.cls === 'reading' && /(^|,)le\./.test(x.keys)) { flush(); res.push({ kind: 'read', text: x.text }); continue; }
+    // Προκείμενα των αναγνωσμάτων: τίτλος, το προκείμενο και ο στίχος.
+    if (x.cls === 'readingcenter') { flush(); if (!x.keys.includes('ps')) res.push({ kind: 'heading', text: x.text.replace(/\.$/, '') }); continue; }
+    if (x.cls === 'readingzero' && x.keys.includes('verses')) { flush(); res.push({ kind: 'refrain', text: x.text }); continue; }
+    // Ό,τι διαβάζεται (Συναξάριο, «Κύριε, ελέησον (3)», «Δόξα· και νυν»): ο αναγνώστης.
+    if (x.cls === 'reading' && /(^|,)(sy\.|prayers|titles)/.test(x.keys)) { flush(); res.push({ kind: 'read', text: x.text }); continue; }
+    // Η παραπομπή ενός αναγνώσματος («Πραξ. 1:1 – 8»): ως επικεφαλίδα.
+    if (x.cls === 'chapverse' && x.keys.includes('bible')) { flush(); res.push({ kind: 'heading', text: x.text }); continue; }
+    if (x.cls === 'chapverse') continue;
+    if (x.cls === 'readingzero') { buf.push({ ...x, cls: 'reading' }); continue; }
+    buf.push(x);
+  }
+  flush();
+  // Ο οίκος με τους «Χαιρετισμούς» του (readingzero): ένα κείμενο.
+  for (let i = res.length - 1; i > 0; i--) {
+    const p = res[i - 1], c = res[i];
+    if (p.kind === 'hymn' && c.kind === 'hymn' && /Οίκος/.test(p.label ?? '') && p.label === c.label) { p.text += '\n' + c.text; res.splice(i, 1); }
+  }
+  return res;
+}
+// Ολόκληρη ακολουθία από τη ροή, ανά σελιδοδείκτη, με σημάδια για όσα συνθέτει η εφαρμογή: το κάθισμα του Ψαλτηρίου
+// (στη θέση της οδηγίας), την Εκτενή (ελλαδική μορφή), το «Στερεώσαι» και την απόλυση. Ο Αρχιεπίσκοπος: {BISHOP}.
+function fullChunks(lines) {
+  // Το Μνημόσυνο (προαιρετικό, «ει έξεστι και δει») είναι άλλη ακολουθία.
+  let skip = false;
+  lines = lines.filter((x) => {
+    if (x.cls === 'bmc_collapse' && /Μνημόσυνον/.test(x.text)) skip = true;
+    const keep = !skip;
+    if (x.cls === 'emc_collapse' && /Μνημόσυνον/.test(x.text)) skip = false;
+    return keep && !(x.cls === 'designation' && /ΤΟ ΜΝΗΜΟΣΥΝΟΝ/.test(x.text));
+  });
+  const pre = lines.map((x) => {
+    const k = x.cls === 'rubric' && x.text.match(/Αναγινώσκεται .*Κάθισμα[^0-9]*(\d+)/);
+    if (k) return { cls: 'marker', item: { kind: 'kathisma', text: k[1] } };
+    if (x.cls === 'rubric' && /Παραλείπεται η εκτενής/.test(x.text)) return { cls: 'marker', item: { kind: 'ektenia' } };
+    if (/^dialog/.test(x.cls) && x.keys.includes('dismissals')) return { cls: 'marker', item: { kind: 'dismissal', text: x.text } };
+    if (/^dialog/.test(x.cls) && /^Στερεώσαι Κύριος/.test(x.text)) return { cls: 'marker', item: { kind: 'stereosai' } };
+    if (/ΕΥΧΗ ΤΗΣ ΕΙΣΟΔΟΥ/.test(x.text)) return { cls: 'marker', item: { kind: 'entrancePrayer' } };
+    return { ...x, text: x.text.replace(/Αρχιεπισκόπου ημών \(δείνος\)/g, '{BISHOP}') };
+  });
+  const parts = [];
+  let cur = { bk: 'start', lines: [] };
+  for (const x of pre) {
+    const mm = x.cls.match(/^bkmrk(\d+)$/);
+    if (mm) { if (cur.lines.length) parts.push(cur); cur = { bk: mm[1], lines: [] }; continue; }
+    cur.lines.push(x);
+  }
+  if (cur.lines.length) parts.push(cur);
+  return parts
+    .map((p) => {
+      const items = flowItems(p.lines);
+      // Τα Ειρηνικά του DCS (με τα μνημόσυνα της Αμερικής): το σημάδι των δικών μας.
+      const g = items.findIndex((x) => x.kind === 'say' && /^Εν ειρήνη του Κυρίου δεηθώμεν\.$/.test(x.text ?? ''));
+      if (g >= 0) {
+        const e = items.findIndex((x, i) => i > g && x.kind === 'say' && /^Ότι πρέπει σοι πάσα δόξα/.test(x.text ?? ''));
+        if (e > g) items.splice(g, e - g + (items[e + 1]?.text === 'Αμήν.' ? 2 : 1), { kind: 'greatLitany' });
+      }
+      // Η Εκτενής του DCS (με τα μνημόσυνα της Αμερικής): το σημάδι της δικής μας.
+      const a = items.findIndex((x) => x.kind === 'say' && /^Ελέησον ημάς, ο Θεός, κατά το μέγα έλεός σου/.test(x.text ?? ''));
+      if (a >= 0) {
+        const e = items.findIndex((x, i) => i > a && x.kind === 'say' && /^Ότι ελεήμων και φιλάνθρωπος Θεός υπάρχεις/.test(x.text ?? ''));
+        if (e > a) items.splice(a, e - a + (items[e + 1]?.text === 'Αμήν.' ? 2 : 1), { kind: 'ektenia' });
+      }
+      return { bk: p.bk, items };
+    })
+    .filter((p) => p.items.length);
+}
+function seg(lines, startFn, endFn, from = 0) {
+  const s = lines.findIndex((x, i) => i >= from && startFn(x));
+  if (s < 0) return null;
+  let e = lines.findIndex((x, i) => i > s && endFn(x));
+  if (e < 0) e = lines.length;
+  return { s, e, lines: lines.slice(s + 1, e) };
+}
+const days = {};
+for (const f of fs.readdirSync(`${dir}/flow`)) {
+  const m = f.match(/^(\d{4}-\d{2}-\d{2})-ve\.txt$/);
+  if (!m) continue;
+  const iso = addDay(m[1], 1);
+  const L = parse(`${dir}/flow/${f}`);
+  const v = {};
+  const k = seg(L, (x) => x.cls === 'emc_collapse', (x) => /^bkmrk02/.test(x.cls) || /διά την Είσοδον|Είσοδος ου γίνεται/.test(x.text) || /ΕΥΧΗ ΤΗΣ ΕΙΣΟΔΟΥ/.test(x.text));
+  if (k) v.lordIHaveCried = items(k.lines);
+  const a = seg(L, (x) => x.cls === 'designation' && /^Απόστιχα/.test(x.text), (x) => /Ωδήν του Θεοδόχου Συμεών|^Νυν απολύεις|ανάγνωσιν των ευχών/.test(x.text));
+  if (a) v.aposticha = items(a.lines);
+  const nyn = L.findIndex((x) => /^Νυν απολύεις/.test(x.text));
+  if (nyn >= 0) {
+    const ap = seg(L, (x) => /^Αμήν\.?$/.test(x.text.replace(/^ΧΟΡΟΣ:\s*/, '')) && x.cls === 'dialogwithactor', (x) => /^Σοφία\.$/.test(x.text) || /^Κύριε, ελέησον\. \(μ΄\)/.test(x.text), nyn);
+    if (ap) v.apolytikia = items(ap.lines);
+  }
+  // Προκείμενο (και το Ευαγγέλιο του Εσπερινού, όπου υπάρχει): από το «Εσπέρας προκείμενον» ώς τα αναγνώσματα ή την Εκτενή.
+  {
+    const p0 = L.findIndex((x) => x.cls === 'bkmrk03');
+    if (p0 >= 0) {
+      const p1 = L.findIndex((x, i) => i > p0 && (/^bkmrk/.test(x.cls) || (x.cls === 'designation' && /^Τα Αναγνώσματα/.test(x.text)) || (x.cls === 'mixed' && /ΕΚΤΕΝΗΣ|ΚΑΤΑΞΙΩΣΟΝ/.test(x.text))));
+      const its = flowItems(L.slice(p0 + 1, p1 < 0 ? L.length : p1));
+      if (its.some((x) => x.kind === 'refrain')) v.prokeimenon = its;
+    }
+  }
+  // Αναγνώσματα (Παλαιά Διαθήκη): από «Τα Αναγνώσματα» ώς την Εκτενή.
+  const ri = L.findIndex((x) => x.cls === 'designation' && /^Τα Αναγνώσματα/.test(x.text));
+  if (ri >= 0) {
+    const re = L.findIndex((x, i) => i > ri && (/^bkmrk/.test(x.cls) || (x.cls === 'mixed' && /ΕΚΤΕΝΗΣ|ΚΑΤΑΞΙΩΣΟΝ/.test(x.text))));
+    v.readings = flowItems(L.slice(ri + 1, re < 0 ? L.length : re));
+  }
+  {
+    const t0 = L.findIndex((x) => x.cls === 'mixed' && /^ΕΣΠΕΡΙΝΟΣ/.test(x.text));
+    if (t0 >= 0) v.full = fullChunks(L.slice(t0 + 1));
+  }
+  if (Object.keys(v).length) days[iso] = { vespers: v };
+}
+// Προηγιασμένη (σελίδα «pl1» της προηγούμενης ημέρας): στιχηρά του «Κύριε εκέκραξα» και τα αναγνώσματα.
+for (const f of fs.readdirSync(`${dir}/flow`)) {
+  const m = f.match(/^(\d{4}-\d{2}-\d{2})-pl1\.txt$/);
+  if (!m) continue;
+  const L = parse(`${dir}/flow/${f}`);
+  if (!L.length) continue;
+  const iso = addDay(m[1], 1);
+  const day = (days[iso] ??= {});
+  const k = seg(L, (x) => x.cls === 'emc_collapse', (x) => x.cls === 'mixed' && /^Η ΕΙΣΟΔΟΣ/.test(x.text));
+  if (k) (day.vespers ??= {}).lordIHaveCried = items(k.lines);
+  const r0 = L.findIndex((x) => x.cls === 'designation' && /^Τα Αναγνώσματα/.test(x.text));
+  const r1 = L.findIndex((x, i) => i > r0 && x.cls === 'chant' && /Κατευθυνθήτω/.test(x.text));
+  if (r0 >= 0 && r1 > r0) {
+    let e = r1;
+    while (e > r0 && /^(actor|rubric)$/.test(L[e - 1].cls)) e--;
+    day.presanctified = { readings: flowItems(L.slice(r0 + 1, e)) };
+  }
+}
+// Λειτουργία (σελίδα «li» της ίδιας ημέρας)
+for (const f of fs.readdirSync(`${dir}/flow`)) {
+  const m = f.match(/^(\d{4}-\d{2}-\d{2})-li\.txt$/);
+  if (!m) continue;
+  const iso = m[1];
+  const L = parse(`${dir}/flow/${f}`);
+  const lit = {};
+  // Εισοδικόν
+  const ei = L.findIndex((x) => x.cls === 'designation' && /^Εισοδικόν/.test(x.text));
+  if (ei >= 0) {
+    const h = L.slice(ei + 1).find((x) => x.cls === 'hymn');
+    if (h) lit.eisodikon = h.text;
+  }
+  // Αντίφωνα: στίχοι, εφύμνια (refrain), απολυτίκια (hymn με ετικέτα), «Δόξα… Και νυν…»
+  const antStarts = L.map((x, i) => (x.cls === 'designation' && /^Αντίφωνον [ΑΒΓ]΄/.test(x.text) ? i : -1)).filter((i) => i >= 0);
+  if (antStarts.length === 3) {
+    lit.antiphons = antStarts.map((s) => {
+      const res = [];
+      let tone = (L[s].text.match(/Ήχος (πλ\. [α-δ]΄|[α-δ]΄|βαρύς)/) || [])[1], label, melody, book, glory = false;
+      for (let i = s + 1; i < L.length; i++) {
+        const x = L[i], t = x.text;
+        if (x.cls === 'mixed' || (x.cls === 'designation' && /^Αντίφωνον/.test(t)) || x.cls === 'dialog' || x.cls === 'dialogwithactor') break;
+        if (x.cls === 'designation') { label = t.replace(/\.$/, ''); continue; }
+        if (x.cls === 'source0' || x.cls === 'source') { const b = Object.entries(BOOK).find(([k]) => t.startsWith(k)); if (b) book = b[1]; continue; }
+        if (x.cls === 'mode') { const m = t.match(/^Ήχος (πλ\. [α-δ]΄|[α-δ]΄|βαρύς)\.?\s*(.*?)\.?$/); if (m) { tone = m[1]; melody = m[2] || undefined; } continue; }
+        if (x.cls === 'verse') {
+          if (/^Δόξα Πατρί/.test(t)) { glory = true; res.push({ kind: 'glory' }); continue; }
+          if (/^Και νυν και αεί/.test(t)) { if (glory) res[res.length - 1] = { kind: 'glorybothnow' }; else res.push({ kind: 'bothnow' }); glory = false; continue; }
+          res.push({ kind: 'verse', text: t.replace(/^Στιχ\.\s*/, '').replace(/^[α-ωϛ]{1,2}΄\.\s*/, '') });
+          continue;
+        }
+        if (x.cls === 'hymn') {
+          if (label) res.push({ kind: 'hymn', text: t, label, tone, melody, book });
+          else res.push({ kind: 'refrain', text: t });
+        }
+      }
+      return res;
+    });
+  }
+  // Ύμνοι μετά την Μικράν Είσοδον (με τη θέση του απολυτικίου του ναού)
+  const ent = seg(L, (x) => x.cls === 'designation' && /^Ύμνοι μετά την Μικράν Είσοδον/.test(x.text), (x) => x.cls === 'mixed' && /ΤΡΙΣΑΓΙΟΣ|^«?ΟΣΟΙ|ΤΟΝ ΣΤΑΥΡΟΝ|ΤΑ ΑΝΑΓΝΩΣΜΑΤΑ/.test(x.text));
+  if (ent) {
+    const its = [];
+    for (const x of ent.lines) {
+      if (x.cls === 'rubric' && /Απολυτίκιον του Ναού/.test(x.text)) its.push({ x: 'church' });
+      else its.push({ x: 'line', line: x });
+    }
+    // items() ανά κομμάτι, με το σημάδι του ναού στη θέση του
+    const res = [];
+    let buf = [];
+    for (const it of its) {
+      if (it.x === 'church') { res.push(...items(buf)); buf = []; res.push({ kind: 'church' }); }
+      else buf.push(it.line);
+    }
+    res.push(...items(buf));
+    // (η ετικέτα «Ύμνοι μετά την Μικράν Είσοδον» δεν είναι ύμνος)
+    lit.entrance = res;
+  }
+  // Προκείμενον του Αποστόλου
+  const pki = L.findIndex((x) => x.cls === 'mixed' && /^Προκείμενον/.test(x.text));
+  if (pki >= 0) {
+    const tone = (L[pki].text.match(/Ήχος (πλ\. [α-δ]΄|[α-δ]΄|βαρύς)/) || [])[1];
+    const text = L.slice(pki + 1).find((x) => x.cls === 'readingzero')?.text;
+    const verses = [];
+    for (const x of L.slice(pki + 1)) { if (x.cls === 'verse') verses.push(x.text.replace(/^Στιχ\.\s*/, '')); else if (x.cls === 'dialog') break; }
+    if (text) lit.prokeimenon = { tone, text, verses };
+  }
+  // Απόστολος και Ευαγγέλιο: αναγγελία και κείμενο
+  const reads = [];
+  L.forEach((x, i) => {
+    if (x.cls === 'dialog' && x.keys.includes('bible') && /το ανάγνωσμα\.$/.test(x.text)) {
+      const r = L.slice(i + 1).find((y) => y.cls === 'reading');
+      const cv = L.slice(i + 1).find((y) => y.cls === 'chapverse');
+      reads.push({ announce: x.text, ref: cv?.text, text: r?.text });
+    }
+  });
+  const ap = reads.find((r) => !/Ευαγγελίου/.test(r.announce));
+  const go = reads.find((r) => /Ευαγγελίου/.test(r.announce));
+  if (ap) lit.apostle = ap;
+  if (go) lit.gospel = go;
+  // Απόστολος και Ευαγγέλιο ολόκληρα (προκείμενο, αναγνώσματα, αλληλουιάριο, ευαγγέλιο).
+  {
+    const r0 = L.findIndex((x) => x.cls === 'mixed' && /^ΤΑ ΑΝΑΓΝΩΣΜΑΤΑ/.test(x.text));
+    const r1 = L.findIndex((x, i) => i > r0 && x.cls === 'mixed' && x.keys.includes('eu.') && !/ΕΥΧΗ ΤΟΥ ΕΥΑΓΓΕΛΙΟΥ/.test(x.text));
+    if (r0 >= 0 && r1 > r0) lit.readings = flowItems(L.slice(r0 + 1, r1));
+  }
+  // «Ύμνος εις την Θεοτόκον» (το «Άξιόν εστιν» ή ό,τι ψάλλεται αντί αυτού).
+  {
+    const a0 = L.findIndex((x) => x.cls === 'designation' && /^Ύμνος εις την Θεοτόκον/.test(x.text));
+    if (a0 >= 0) {
+      const a1 = L.findIndex((x, i) => i > a0 && /^(actor|dialog|dialogwithactor|mixed)$/.test(x.cls));
+      lit.axion = flowItems(L.slice(a0 + 1, a1 < 0 ? L.length : a1));
+    }
+  }
+  // Κοινωνικόν
+  const ki = L.findIndex((x) => x.cls === 'designation' && /^Κοινωνικόν/.test(x.text));
+  if (ki >= 0) {
+    const h = L.slice(ki + 1).find((x) => x.cls === 'hymn');
+    if (h) lit.communionHymn = h.text;
+  }
+  if (Object.keys(lit).length) (days[iso] ??= {}).liturgy = lit;
+}
+// Όρθρος (σελίδα «ma» της ίδιας ημέρας): ανάμεσα στους σελιδοδείκτες του DCS.
+for (const f of fs.readdirSync(`${dir}/flow`)) {
+  const m = f.match(/^(\d{4}-\d{2}-\d{2})-ma\.txt$/);
+  if (!m) continue;
+  const iso = m[1];
+  const L = parse(`${dir}/flow/${f}`);
+  const bk = (n, from = 0) => L.findIndex((x, i) => i >= from && x.cls === `bkmrk${n}`);
+  const ma = {};
+  // Η μνήμη της ημέρας (εξώφυλλο: μετά το «Μηναίον - …»).
+  {
+    const mi = L.findIndex((x) => /^sb_cover/.test(x.cls) && /^Μηναίον - /.test(x.text));
+    const mem = mi >= 0 && /^sb_cover/.test(L[mi + 1]?.cls ?? '') ? L[mi + 1].text : undefined;
+    if (mem) (days[iso] ??= {}).memory = mem;
+  }
+  // Απολυτίκια μετά το «Θεός Κύριος»: από τον πρώτο τίτλο μετά τους στίχους ώς τη στιχολογία.
+  const b2 = bk('02'), b3 = bk('03');
+  if (b2 >= 0 && b3 > b2) {
+    const s = L.findIndex((x, i) => i > b2 && i < b3 && (x.cls === 'designation' || x.cls === 'source0' || x.cls === 'source'));
+    if (s > 0) {
+      const e = L.findIndex((x, i) => i > s && (x.cls === 'rubric' || x.cls === 'dialog' || /^bkmrk/.test(x.cls)));
+      ma.godIsTheLord = items(L.slice(s, e));
+    }
+  }
+  // Καθίσματα: «Κάθισμα Α΄/Β΄/Γ΄» ώς τον επόμενο, ή ώς ψαλμό, Ευλογητάρια, πολυέλεο ή σελιδοδείκτη.
+  if (b3 >= 0) {
+    const stop = L.findIndex((x, i) => i > b3 && ((x.cls === 'designation' && (x.keys.includes('ps') || x.keys.includes('ho.ho03'))) || (/^bkmrk/.test(x.cls) && x.cls !== 'bkmrk03') || x.cls === 'dialog' || x.cls === 'reading'));
+    const end = stop < 0 ? L.length : stop;
+    const starts = [];
+    for (let i = b3; i < end; i++) if (L[i].cls === 'designation' && /^Κάθισμα [ΑΒΓ]΄/.test(L[i].text)) starts.push(/^source/.test(L[i - 1].cls) ? i - 1 : i);
+    if (starts.length) ma.kathismata = starts.map((s, k) => items(L.slice(s, k + 1 < starts.length ? starts[k + 1] : end)));
+  }
+  // Προκείμενο του Όρθρου (Κυριακή/εορτή): ο ύμνος και ο στίχος μετά τον τίτλο «Προκείμενον».
+  const pki = L.findIndex((x) => x.cls === 'designation' && /^Προκείμενον/.test(x.text));
+  if (pki >= 0) {
+    const h = L.slice(pki + 1, pki + 6).find((x) => x.cls === 'hymn');
+    const vs = L.slice(pki + 1, pki + 6).find((x) => x.cls === 'verse');
+    if (h) ma.prokeimenon = { text: h.text.replace(/\s*\((δις|3|τρις)\)$/, ''), verse: vs?.text.replace(/^Στιχ\.\s*/, '') };
+  }
+  // Κοντάκια και οίκοι (μέχρι το Συναξάριο).
+  const ki = L.findIndex((x) => x.cls === 'designation' && /^Κοντάκιον/.test(x.text));
+  if (ki >= 0) {
+    const s = /^source/.test(L[ki - 1].cls) ? ki - 1 : ki;
+    const e = L.findIndex((x, i) => i > ki && (/^bkmrk/.test(x.cls) || (x.cls === 'designation' && /^(Συναξάριον|Ωδή|Ψαλμός)/.test(x.text)) || x.cls === 'rubric' || x.cls === 'dialog'));
+    ma.kontakia = items(L.slice(s, e < 0 ? L.length : e).filter((x) => x.cls !== 'readingzero'));
+    // Οι «Χαίροις» του οίκου (readingzero) μαζί με τον οίκο.
+    const zeros = L.slice(s, e < 0 ? L.length : e).filter((x) => x.cls === 'readingzero').map((x) => x.text);
+    if (zeros.length) {
+      const oi = ma.kontakia.findIndex((x) => x.kind === 'hymn' && /Οίκος/.test(x.label ?? ''));
+      if (oi >= 0 && ma.kontakia[oi + 1]?.kind === 'hymn') { ma.kontakia[oi].text += '\n' + zeros.join('\n') + '\n' + ma.kontakia[oi + 1].text; ma.kontakia.splice(oi + 1, 1); }
+    }
+  }
+  // Το μεσαίο τμήμα (από το τέλος των καθισμάτων ώς πριν από τα εξαποστειλάρια), σε ενότητες ανά σελιδοδείκτη.
+  {
+    const s3 = bk('03');
+    const b10m = bk('10');
+    if (s3 >= 0 && b10m > s3) {
+      let from = L.findIndex((x, i) => i > s3 && ((x.cls === 'designation' && (x.keys.includes('ps') || x.keys.includes('ho.ho03'))) || (/^bkmrk/.test(x.cls) && x.cls !== 'bkmrk03') || x.cls === 'dialog' || x.cls === 'reading'));
+      if (from >= 0 && from < b10m) {
+        if (L[from - 1]?.cls === 'actor') from--;
+        let to = L.findIndex((x, i) => i > b10m && (x.cls === 'source' || x.cls === 'source0' || (x.cls === 'designation' && /^Εξαποστειλάρ/.test(x.text)) || /^bkmrk/.test(x.cls)));
+        if (to < 0) to = L.length;
+        const parts = [];
+        let cur = { bk: 'pre', lines: [] };
+        for (const x of L.slice(from, to)) {
+          const mm = x.cls.match(/^bkmrk(\d+)$/);
+          if (mm) { if (cur.lines.length) parts.push(cur); cur = { bk: mm[1], lines: [] }; continue; }
+          cur.lines.push(x);
+        }
+        if (cur.lines.length) parts.push(cur);
+        ma.middle = parts.map((p) => ({ bk: p.bk, items: flowItems(p.lines) })).filter((p) => p.items.length);
+      }
+    }
+  }
+  // Εορτή καθημερινής με Ευαγγέλιο: Αναβαθμοί ώς πριν τον Ν΄ ψαλμό, και ο Ν΄ ψαλμός με το «Σώσον ο Θεός».
+  const dow = new Date(iso + 'T12:00:00Z').getUTCDay();
+  const ana = bk('05');
+  const ps50 = L.findIndex((x) => x.cls === 'designation' && x.keys.includes('ps') && /\(50\)/.test(x.text));
+  if (dow !== 0 && ana >= 0 && ps50 > ana) {
+    // (με τη μικρή συναπτή που προηγείται, μετά τα καθίσματα)
+    let from = ana;
+    for (let i = ana - 1; i > ana - 16 && i > 0; i--) if (/Έτι και έτι εν ειρήνη/.test(L[i].text)) { from = L[i - 1].cls === 'actor' ? i - 1 : i; break; }
+    ma.feastGospel = flowItems(L.slice(from, ps50));
+    const e = L.findIndex((x, i) => i > ps50 && (/^bkmrk/.test(x.cls) || (x.cls === 'designation' && /^(Κοντάκιον|Ωδή|Συναξάριον)/.test(x.text)) || (x.cls === 'source0' && /^Του Μηναίου/.test(x.text) && L[i + 1]?.cls === 'designation' && /^Κοντάκιον/.test(L[i + 1].text))));
+    ma.psalm50 = flowItems(L.slice(ps50, e < 0 ? L.length : e));
+  }
+  // Καταβασίες ανά ωδή (μόνο όπου το DCS γράφει «Καταβασία»).
+  const ODE = { 'α΄': 1, 'γ΄': 3, 'δ΄': 4, 'ε΄': 5, 'Ϛ΄': 6, 'ς΄': 6, 'ζ΄': 7, 'η΄': 8, 'θ΄': 9 };
+  L.forEach((x, i) => {
+    const m = x.cls === 'designation' && x.text.match(/^Ωδή ([α-θϚς]΄)\. Καταβασία/);
+    if (!m) return;
+    const h = L.slice(i + 1, i + 4).find((y) => y.cls === 'hymn' || y.cls === 'heirmos');
+    if (h) (ma.katavasia ??= {})[ODE[m[1]]] = h.text;
+  });
+  // Ευαγγέλιο του Όρθρου
+  const gi = L.findIndex((x) => x.cls === 'dialog' && x.keys.includes('bible') && /Ευαγγελίου το ανάγνωσμα\.$/.test(x.text));
+  if (gi >= 0) {
+    const rd = L.slice(gi + 1).find((y) => y.cls === 'reading');
+    if (rd) ma.gospel = { announce: L[gi].text, text: rd.text };
+  }
+  // Εξαποστειλάρια
+  const b10 = bk('10'), b11 = bk('11');
+  if (b10 >= 0) {
+    const s = L.findIndex((x, i) => i > b10 && x.cls === 'designation' && /^Εξαποστειλάρ/.test(x.text));
+    const e = b11 > b10 ? b11 : L.findIndex((x, i) => i > b10 && /^bkmrk/.test(x.cls));
+    if (s > 0 && s < e) ma.exaposteilaria = items(L.slice(s, e));
+  }
+  // Αίνοι: τίτλοι, ψαλμοί (διαβαστοί ή ψαλλόμενοι στίχοι) και στιχηρά.
+  if (b11 >= 0) {
+    let e = L.findIndex((x, i) => i > b11 && (/^bkmrk/.test(x.cls) || x.cls === 'dialog' || (x.cls === 'rubric' && /Δοξολογ/.test(x.text))));
+    if (e < 0) e = L.length;
+    const res = [];
+    let buf = [];
+    const flush = () => { res.push(...items(buf)); buf = []; };
+    for (const x of L.slice(b11 + 1, e)) {
+      if (x.cls === 'designation' && (x.keys.includes('ps') || /^Οι Αίνοι/.test(x.text))) { flush(); const p = x.text.match(/\((\d+)\)/); res.push({ kind: 'heading', text: p ? `Ψαλμός ${p[1]}` : x.text.replace(/\.$/, '') }); }
+      else if (x.cls === 'reading' && x.keys.includes('ps')) { flush(); res.push({ kind: 'read', text: x.text }); }
+      else if (x.cls === 'hymn' && /^Δόξα Πατρί.*Και νυν/.test(x.text)) { flush(); res.push({ kind: 'glorybothnow' }); }
+      else if ((x.cls === 'hymn' || x.cls === 'inaudible') && x.keys === 'liturgical.verses') { flush(); res.push({ kind: 'refrain', text: x.text }); }
+      else if (x.cls === 'verse' && x.keys === 'liturgical.verses') buf.push({ ...x, text: x.text });
+      else buf.push(x);
+    }
+    flush();
+    if (res.some((x) => x.kind === 'hymn' || x.kind === 'read')) ma.lauds = res;
+  }
+  // Απόστιχα (καθημερινή)
+  const ap = seg(L, (x) => x.cls === 'designation' && /^Απόστιχα/.test(x.text), (x) => (x.cls === 'designation' && /^Τρισάγιον/.test(x.text)) || /^Αγαθόν το εξομολογείσθαι/.test(x.text) || x.cls === 'dialog' || /^bkmrk/.test(x.cls));
+  if (ap) ma.aposticha = items(ap.lines);
+  // Απολυτίκια μετά το Τρισάγιο (καθημερινή) ή μετά τη Δοξολογία
+  const tri = L.findIndex((x) => x.cls === 'designation' && /^Τρισάγιον/.test(x.text));
+  if (tri >= 0 && L.findIndex((x) => x.cls === 'designation' && /^Απόστιχα/.test(x.text)) >= 0) {
+    const s = L.findIndex((x, i) => i > tri && (x.cls === 'designation' || x.cls === 'source0') && !/Τρισάγιον|Πάτερ ημών/.test(x.text));
+    const e = L.findIndex((x, i) => i > s && (x.cls === 'dialog' || x.cls === 'dialogwithactor' || /^bkmrk/.test(x.cls)));
+    if (s > 0) ma.apolytikia = items(L.slice(s, e < 0 ? L.length : e));
+  }
+  {
+    const t0 = L.findIndex((x) => x.cls === 'mixed' && /^ΟΡΘΡΟΣ/.test(x.text));
+    if (t0 >= 0) ma.full = fullChunks(L.slice(t0 + 1));
+  }
+  if (Object.keys(ma).length) (days[iso] ??= {}).matins = ma;
+}
+// Εσπερινή Λειτουργία (σελίδα «vl» της ίδιας ημέρας): ολόκληρη.
+for (const f of fs.readdirSync(`${dir}/flow`)) {
+  const m = f.match(/^(\d{4}-\d{2}-\d{2})-vl\.txt$/);
+  if (!m) continue;
+  const L = parse(`${dir}/flow/${f}`);
+  if (!L.length) continue;
+  const t0 = L.findIndex((x) => x.cls === 'mixed' && /ΕΣΠΕΡΙΝΟΣ|ΛΕΙΤΟΥΡΓΙΑ/.test(x.text));
+  ((days[m[1]] ??= {}).liturgy ??= {}).full = fullChunks(L.slice(t0 + 1));
+}
+// Μεγάλες Ώρες (σελίδα «gh» της ίδιας ημέρας): Μ. Παρασκευή, Παραμονές Χριστουγέννων και Θεοφανείων. Ανά Ώρα.
+for (const f of fs.readdirSync(`${dir}/flow`)) {
+  const m = f.match(/^(\d{4}-\d{2}-\d{2})-gh\.txt$/);
+  if (!m) continue;
+  const L = parse(`${dir}/flow/${f}`);
+  const starts = L.map((x, i) => (x.cls === 'designation' && /^(ΩΡΑ |(ΠΡΩΤΗ|ΤΡΙΤΗ|ΕΚΤΗ|ΕΝΑΤΗ) ΩΡΑ)/.test(x.text) ? i : -1)).filter((i) => i >= 0);
+  if (!starts.length) continue;
+  const NAME = { 'Α΄': 'Ώρα Α΄', 'Γ΄': 'Ώρα Γ΄', 'Ϛ΄': 'Ώρα Ϛ΄', 'ΣΤ΄': 'Ώρα Ϛ΄', 'Θ΄': 'Ώρα Θ΄', ΠΡΩΤΗ: 'Ώρα Α΄', ΤΡΙΤΗ: 'Ώρα Γ΄', ΕΚΤΗ: 'Ώρα Ϛ΄', ΕΝΑΤΗ: 'Ώρα Θ΄' };
+  (days[m[1]] ??= {}).royalHours = starts.map((s, k) => {
+    const key = L[s].text.replace(/^ΩΡΑ\s*/, '').replace(/\s*ΩΡΑ$/, '').replace(/\.$/, '');
+    const items = fullChunks(L.slice(s + 1, k + 1 < starts.length ? starts[k + 1] : L.length)).flatMap((p) => p.items);
+    return { title: NAME[key] ?? `Ώρα ${key}`, items };
+  });
+}
+// Όρθρος της Μ. Εβδομάδας που ψάλλεται την προηγούμενη εσπέρα (σελίδα «em»): ολόκληρος.
+for (const f of fs.readdirSync(`${dir}/flow`)) {
+  const m = f.match(/^(\d{4}-\d{2}-\d{2})-em\.txt$/);
+  if (!m) continue;
+  const L = parse(`${dir}/flow/${f}`);
+  const t0 = L.findIndex((x) => x.cls === 'mixed' && /ΟΡΘΡΟΣ|ΑΚΟΛΟΥΘΙΑ/.test(x.text));
+  if (!L.length) continue;
+  const iso = addDay(m[1], 1);
+  ((days[iso] ??= {}).matins ??= {}).full = fullChunks(L.slice(t0 + 1));
+}
+// Απόδειπνο (σελίδα «co» της προηγούμενης ημέρας): Μικρό: τα μεταβλητά ανάμεσα στο Πιστεύω και στο «Κύριε, ελέησον (μ΄)».
+// Μέγα: ο κανόνας μετά τη Δοξολογία (π.χ. ο Μέγας Κανών), ώς το Τρισάγιο.
+for (const f of fs.readdirSync(`${dir}/flow`)) {
+  const m = f.match(/^(\d{4}-\d{2}-\d{2})-co\.txt$/);
+  if (!m) continue;
+  const iso = addDay(m[1], 1);
+  const L = parse(`${dir}/flow/${f}`);
+  if (!L.length) continue;
+  const co = {};
+  if (L.some((x) => /ΑΠΟΔΕΙΠΝΟΝ ΜΙΚΡΟΝ|Μικρόν Απόδειπνον/.test(x.text))) {
+    const c = L.findIndex((x) => /^Πιστεύω εις ένα/.test(x.text));
+    const k = L.findIndex((x, i) => i > c && /^Κύριε, ελέησον\. \(μ΄\)/.test(x.text));
+    if (c >= 0 && k > c) co.middle = flowItems(L.slice(c + 1, k).map((x) => (x.cls === 'reading' && !x.keys.includes('ps') ? { ...x, cls: 'dialog', reader: true } : x)));
+  } else {
+    const dx = L.findIndex((x) => x.cls === 'designation' && /^Δοξολογία/.test(x.text));
+    const o1 = L.findIndex((x, i) => i > dx && x.cls === 'designation' && /^Ωδή α΄/.test(x.text));
+    if (dx >= 0 && o1 > dx) {
+      const tr = L.findIndex((x, i) => i > o1 && x.cls === 'designation' && /^Τρισάγιον/.test(x.text));
+      let e = tr < 0 ? L.length : tr;
+      if (L[e - 1]?.cls === 'actor') e--;
+      co.canon = flowItems(L.slice(o1, e));
+    }
+  }
+  if (Object.keys(co).length) (days[iso] ??= {}).compline = co;
+}
+// Μόνο ό,τι χρησιμοποιεί η εφαρμογή (ο Όρθρος: ολόκληρος· της Λειτουργίας όχι τα επιμέρους αναγνώσματα).
+for (const d of Object.values(days)) {
+  if (d.matins) d.matins = d.matins.full ? { full: d.matins.full } : undefined;
+  if (d.liturgy) { delete d.liturgy.prokeimenon; delete d.liturgy.apostle; delete d.liturgy.gospel; }
+  // Ο Εσπερινός με ολόκληρη τη ροή του DCS δεν χρειάζεται τα επιμέρους (μένουν μόνο για την Προηγιασμένη).
+  if (d.vespers?.full?.some((p) => p.bk === '01')) d.vespers = { full: d.vespers.full };
+}
+fs.writeFileSync(out, JSON.stringify({ source: { title: 'GOA Digital Chant Stand', url: 'https://dcs.goarch.org/' }, days }));
+console.log(Object.keys(days).length, 'ημέρες', (fs.statSync(out).size / 1024).toFixed(0), 'KB');
