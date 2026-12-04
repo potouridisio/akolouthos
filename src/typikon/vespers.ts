@@ -7,7 +7,10 @@ import {
   COME_LET_US_WORSHIP,
   EKPH,
   JOYFUL_LIGHT,
+  LENTEN_VESPERS_CLOSE,
   LENTEN_VESPERS_ENDING,
+  LENTEN_VESPERS_TROPARIA,
+  LENTEN_WEEKDAY_ADDITION,
   LORD_I_HAVE_CRIED_VERSES,
   BLESSED_IS_THE_MAN,
   SONG_OF_SIMEON,
@@ -585,19 +588,24 @@ export function buildVespers(ctx: DayContext): Service {
   );
   sections.push({ id: 'aposticha', title: 'Απόστιχα', blocks: ap });
 
+  // Στη Σαρακοστή, Κυριακή έως Πέμπτη εσπέρας (όχι εορτή ή μεθέορτα): τα τροπάρια της Σαρακοστής και το τέλος με την Ευχή
+  // του Οσίου Εφραίμ· Δευτέρα έως Πέμπτη και ο Ψαλμός 33 (DCS).
+  const lentenEnding = (ctx.period === 'lent' && evening <= 4 && !f.main && !afterfeastOf(ctx)) || ctx.offset === -53 || ctx.offset === -51;
+
   // 9. Νυν απολύεις, Τρισάγιο, απολυτίκια
   sections.push({
     id: 'apolytikia',
     title: 'Νυν απολύεις · Απολυτίκια',
-    blocks: [t(SONG_OF_SIMEON, 'An'), ...trisagionPrayers(), ...apolytikiaBlocks(ctx, 'vespers')],
+    blocks: [t(SONG_OF_SIMEON, 'An'), ...trisagionPrayers(), ...(lentenEnding ? [r('Απολυτίκια. Ήχος πλ. α΄.'), ...LENTEN_VESPERS_TROPARIA] : apolytikiaBlocks(ctx, 'vespers'))],
   });
 
-  // 10. Απόλυση. Στη Σαρακοστή, Κυριακή έως Πέμπτη εσπέρας (όχι εορτή ή μεθέορτα): με την Ευχή του Οσίου Εφραίμ (DCS).
-  const lentenEnding = ctx.period === 'lent' && evening <= 4 && !f.main && !afterfeastOf(ctx);
+  // 10. Απόλυση
   sections.push({
     id: 'dismissal',
     title: 'Απόλυσις',
-    blocks: lentenEnding ? [...LENTEN_VESPERS_ENDING, ...dismissalBlocks(ctx, 'vespers')] : [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'vespers')],
+    blocks: lentenEnding
+      ? [...LENTEN_VESPERS_ENDING, ...(evening >= 1 && ctx.period === 'lent' ? LENTEN_WEEKDAY_ADDITION : []), ...LENTEN_VESPERS_CLOSE, ...dismissalBlocks(ctx, 'vespers')]
+      : [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'vespers')],
   });
 
   return { id: 'vespers', title: great ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
