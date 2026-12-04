@@ -50,7 +50,7 @@ export function patronFeasts(): { feast: Feast; key: string }[] {
     .flatMap(([key, list]) => list.filter((f) => f.genitive).map((feast) => ({ feast, key })));
 }
 
-const GENERIC_PANAGIA = '08-15-koimisi';
+const GENERIC_THEOTOKOS = '08-15-dormition';
 
 /**
  * Αναγνώριση της εορτής ενός ναού από το όνομά του.
@@ -70,6 +70,6 @@ export function matchChurchFeast(name: string): Feast | null {
     }
   }
   if (best) return best.feast;
-  if (/παναγι|θεοτοκ|panagia|theotokos/.test(n)) return feastById(GENERIC_PANAGIA);
+  if (/παναγι|θεοτοκ|panagia|theotokos/.test(n)) return feastById(GENERIC_THEOTOKOS);
   return null;
 }

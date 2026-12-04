@@ -7,13 +7,13 @@ describe('Βάση Οκτωήχου (εισαγωγή)', () => {
   it('8 ήχοι με πλήρη Κυριακή', () => {
     for (let tone = 1; tone <= 8; tone++) {
       const s = octoechosSunday(tone)!;
-      expect(s.vespers.kekragarion).toHaveLength(7);
+      expect(s.vespers.lordIHaveCried).toHaveLength(7);
       expect(s.vespers.aposticha).toHaveLength(4);
       expect(s.vespers.dogmatikon.length).toBeGreaterThan(50);
-      expect(s.orthros.hypakoe.length).toBeGreaterThan(30);
-      expect(s.orthros.ainoi).toHaveLength(8);
-      expect(s.orthros.canon.length).toBeGreaterThanOrEqual(7);
-      expect(s.orthros.kontakion).toBeTruthy();
+      expect(s.matins.hypakoe.length).toBeGreaterThan(30);
+      expect(s.matins.lauds).toHaveLength(8);
+      expect(s.matins.canon.length).toBeGreaterThanOrEqual(7);
+      expect(s.matins.kontakion).toBeTruthy();
     }
   });
 
@@ -21,7 +21,7 @@ describe('Βάση Οκτωήχου (εισαγωγή)', () => {
     for (let tone = 1; tone <= 8; tone++) {
       for (let wd = 1; wd <= 6; wd++) {
         const d = octoechosWeekday(tone, wd)!;
-        expect(d.vespers.kekragarion.length, `ήχος ${tone}, ημέρα ${wd}`).toBeGreaterThanOrEqual(6);
+        expect(d.vespers.lordIHaveCried.length, `ήχος ${tone}, ημέρα ${wd}`).toBeGreaterThanOrEqual(6);
         expect(d.vespers.aposticha.length, `ήχος ${tone}, ημέρα ${wd}`).toBeGreaterThanOrEqual(3);
       }
     }
@@ -38,7 +38,7 @@ describe('Βάση Οκτωήχου (εισαγωγή)', () => {
   });
 
   it('μονοτονικό: χωρίς τόνο στα μονοσύλλαβα', () => {
-    const t = octoechosSunday(1)!.vespers.kekragarion[0]!;
+    const t = octoechosSunday(1)!.vespers.lordIHaveCried[0]!;
     expect(t.startsWith('Τας εσπερινάς')).toBe(true);
     expect(t).toContain(' και ');
     expect(JSON.stringify(IMPORTED_OCTOECHOS.tones)).not.toMatch(/ καί | τού | τής | τόν /);
@@ -46,7 +46,7 @@ describe('Βάση Οκτωήχου (εισαγωγή)', () => {
 });
 
 describe('Κείμενα Οκτωήχου στις ακολουθίες', () => {
-  const allText = (id: 'vespers' | 'orthros', d: Date) =>
+  const allText = (id: 'vespers' | 'matins', d: Date) =>
     JSON.stringify(buildService(id, buildDay(d)));
 
   it('Σάββατο εσπέρας (ήχος α΄): τα 7 αναστάσιμα και το Δογματικό', () => {
@@ -56,23 +56,23 @@ describe('Κείμενα Οκτωήχου στις ακολουθίες', () => 
   });
 
   it('Κυριακή Όρθρος: Εωθινό Ευαγγέλιο Δ΄ ολόκληρο, δοξαστικό και Αίνοι', () => {
-    const txt = allText('orthros', ymd(2026, 11, 29));
+    const txt = allText('matins', ymd(2026, 11, 29));
     expect(txt).toContain('Τη μιά των σαββάτων');
     expect(txt).toContain(importedEothinon(4)!.doxastikon!.slice(0, 30));
-    expect(txt).toContain(octoechosSunday(1)!.orthros.ainoi[0]!.slice(0, 30));
+    expect(txt).toContain(octoechosSunday(1)!.matins.lauds[0]!.slice(0, 30));
   });
 
   it('καθημερινή χωρίς εορτή: στιχηρά και απόστιχα της ημέρας', () => {
     const ctx = buildDay(ymd(2026, 10, 13)); // Τρίτη
     const d = octoechosWeekday(ctx.tone!, 2)!;
     const txt = JSON.stringify(buildService('vespers', ctx));
-    expect(txt).toContain(d.vespers.kekragarion[0]!.text.slice(0, 30));
+    expect(txt).toContain(d.vespers.lordIHaveCried[0]!.text.slice(0, 30));
     expect(txt).toContain(d.vespers.aposticha[0]!.text.slice(0, 30));
   });
 });
 
 describe('Τριώδιο, Πεντηκοστάριο, Μηναίο στις ακολουθίες', () => {
-  const svc = (id: 'vespers' | 'orthros', d: Date) => JSON.stringify(buildService(id, buildDay(d)));
+  const svc = (id: 'vespers' | 'matins', d: Date) => JSON.stringify(buildService(id, buildDay(d)));
 
   it('Τριώδιο: στιχηρά του Τελώνου στον Εσπερινό', () => {
     // Κυριακή του Τελώνου 2027: 21/2
@@ -87,9 +87,9 @@ describe('Τριώδιο, Πεντηκοστάριο, Μηναίο στις ακ
 
   it('Πεντηκοστάριο: Κυριακή του Θωμά με κανόνα της εορτής', () => {
     const p = seasonTexts(7)!;
-    expect(p.orthros!.canon!.length).toBeGreaterThanOrEqual(8);
-    const txt = svc('orthros', addDays(orthodoxPascha(2026), 7));
-    expect(txt).toContain(p.orthros!.canon![0]!.hymns[0]!.text.slice(0, 30));
+    expect(p.matins!.canon!.length).toBeGreaterThanOrEqual(8);
+    const txt = svc('matins', addDays(orthodoxPascha(2026), 7));
+    expect(txt).toContain(p.matins!.canon![0]!.hymns[0]!.text.slice(0, 30));
   });
 
   it('κάλυψη: κάθε ημέρα του Τριωδίου και του Πεντηκοσταρίου έχει κείμενα', () => {

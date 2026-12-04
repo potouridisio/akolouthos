@@ -12,7 +12,7 @@ import type { DayContext } from './context';
 /** Τα κείμενα της περιόδου (Τριώδιο ή Πεντηκοστάριο) για τη λειτουργική ημέρα. */
 export function seasonDay(ctx: DayContext): DayTexts | null {
   // Ο Άγιος Γεώργιος (μετατεθειμένος) τη Δευτέρα της Διακαινησίμου: η εναλλακτική ακολουθία του Πεντηκοσταρίου.
-  if (ctx.offset === 1 && ctx.feasts.saint?.id === '04-23-georgios') return seasonTexts('1-george') ?? seasonTexts(1);
+  if (ctx.offset === 1 && ctx.feasts.saint?.id === '04-23-george') return seasonTexts('1-george') ?? seasonTexts(1);
   return seasonTexts(ctx.offset);
 }
 
@@ -72,7 +72,7 @@ export function apostichaTexts(hs: ImportedHymn[] | undefined, n = 3): string[] 
 }
 
 /** Αίνοι εορτής: τέσσερις στίχοι. Αν το βιβλίο δίνει τρία στιχηρά, το πρώτο ψάλλεται δύο φορές. */
-export function ainoiTexts(hs: ImportedHymn[] | undefined): string[] | undefined {
+export function laudsTexts(hs: ImportedHymn[] | undefined): string[] | undefined {
   if (!hs || hs.length === 0) return undefined;
   // Με τα «(δις)» του βιβλίου, αν φτάνουν ακριβώς τα 4 (π.χ. Μ. Δευτέρα: δύο ιδιόμελα, το καθένα δις).
   const rep = withRepeats(hs)!;

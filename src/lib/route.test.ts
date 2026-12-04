@@ -21,7 +21,7 @@ describe('διευθύνσεις ημέρας/ακολουθίας', () => {
 
   it('η στιγμή κάθε ακολουθίας ανήκει στη λειτουργική ημέρα της διεύθυνσης', () => {
     const d = new Date(2026, 10, 9);
-    for (const s of ['orthros', 'liturgy', 'vespers', 'compline', 'paraklisi'] as const) {
+    for (const s of ['matins', 'liturgy', 'vespers', 'compline', 'paraklesis'] as const) {
       expect(liturgicalDate(s, routeMoment(d, s)).getTime()).toBe(d.getTime());
     }
   });
@@ -33,7 +33,7 @@ describe('Ημέρα τέλεσης', () => {
     const v = routeOn(day, 'vespers');
     expect(routePath(v.date, v.service)).toBe('/2026-12-11/esperinos/');
     expect(servedDay(v).getTime()).toBe(day.getTime());
-    const o = routeOn(day, 'orthros');
+    const o = routeOn(day, 'matins');
     expect(routePath(o.date, o.service)).toBe('/2026-12-10/orthros/');
     expect(servedDay(o).getTime()).toBe(day.getTime());
   });

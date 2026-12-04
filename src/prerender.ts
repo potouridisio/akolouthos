@@ -24,7 +24,7 @@ const para = (s: string) => esc(substitute(s, '(του δείνος)')).replace(
 
 /** Οι ακολουθίες που έχουν σελίδα την ημέρα αυτή (η Παράκληση μόνο τον Δεκαπενταύγουστο). */
 export function servicesOf(date: Date): ServiceId[] {
-  return SERVICE_ORDER.filter((id) => id !== 'paraklisi' || inRangeMMDD(date, '08-01', '08-13'));
+  return SERVICE_ORDER.filter((id) => id !== 'paraklesis' || inRangeMMDD(date, '08-01', '08-13'));
 }
 
 function block(b: Block): string {
@@ -92,8 +92,8 @@ export function servicePage(date: Date, id: ServiceId): Page {
 export function dayPage(date: Date): Page {
   const { ctx, fast, tone, memory } = dayFacts(date);
   const day = formatLong(date);
-  const orthros = buildService('orthros', ctx);
-  const hymns = orthros.sections
+  const matins = buildService('matins', ctx);
+  const hymns = matins.sections
     .flatMap((s) => s.blocks)
     .filter((b) => b.kind === 'var' && /^(Απολυτίκιον|Κοντάκιον)/.test(b.label) && b.text)
     .slice(0, 6);
@@ -120,8 +120,8 @@ export function dayPage(date: Date): Page {
 // ───────────── Σελίδες «σήμερα» (σταθερή διεύθυνση, περιεχόμενο της ημέρας, ξαναχτίζονται καθημερινά) ─────────────
 
 /** Διεύθυνση της σελίδας «σήμερα» μιας ακολουθίας (π.χ. «/esperinos/») ή της νηστείας («/nisteia/»). */
-export function todayPath(what: ServiceId | 'nisteia'): string {
-  return what === 'nisteia' ? '/nisteia/' : `/${SERVICE_SLUGS[what]}/`;
+export function todayPath(what: ServiceId | 'fast'): string {
+  return what === 'fast' ? '/nisteia/' : `/${SERVICE_SLUGS[what]}/`;
 }
 
 /**
@@ -151,7 +151,7 @@ export function todayFastPage(today: Date): Page {
     return `<li><a href="${routePath(d, null)}">${esc(formatLong(d))}</a>: ${esc(fastFor(d).label)}</li>`;
   }).join('');
   return {
-    path: todayPath('nisteia'),
+    path: todayPath('fast'),
     title: `Νηστεία σήμερα · ${day} · ${truncate(fast.label, 60)}`,
     description: truncate(`Νηστεία σήμερα, ${day}: ${fast.label}. Η νηστεία κάθε ημέρας κατά το Τυπικό, και ημερολόγιο νηστείας για τις επόμενες ημέρες.`, 300),
     body:

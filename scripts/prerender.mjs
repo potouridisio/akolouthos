@@ -48,7 +48,7 @@ const urls = [{ loc: `${SITE}/`, freq: 'daily', priority: '1.0' }];
 
 // Σελίδες «σήμερα» (σταθερές διευθύνσεις για αναζητήσεις «εσπερινός σήμερα», «νηστεία σήμερα» κ.λπ.).
 const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-const todayPages = [...['orthros', 'liturgy', 'vespers', 'compline'].map((id) => todayServicePage(todayDate, id)), todayFastPage(todayDate)];
+const todayPages = [...['matins', 'liturgy', 'vespers', 'compline'].map((id) => todayServicePage(todayDate, id)), todayFastPage(todayDate)];
 for (const p of todayPages) {
   write(p.path, html(p));
   urls.push({ loc: SITE + p.path, freq: 'daily', priority: '0.9' });

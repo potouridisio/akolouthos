@@ -73,7 +73,7 @@ export const IconTip = ph(Lightbulb);
 
 // Εικονίδια των ακολουθιών.
 /** Όρθρος: ο ήλιος στον ορίζοντα. */
-export const IconOrthros = ph(SunHorizon);
+export const IconMatins = ph(SunHorizon);
 /** Θεία Λειτουργία: σταυρός. */
 export const IconLiturgy = ph(Cross);
 /** Εσπερινός: το φως που χαμηλώνει. */

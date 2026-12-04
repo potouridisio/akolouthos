@@ -2,12 +2,12 @@ import type { Prokeimenon, SaintCategory } from './types';
 
 /** Κοινά κείμενα που εξαρτώνται από την ημέρα της εβδομάδος ή την κατηγορία Αγίου. */
 
-export const KOINONIKON_SUNDAY =
+export const COMMUNION_HYMN_SUNDAY =
   'Αινείτε τον Κύριον εκ των ουρανών, αινείτε αυτόν εν τοις υψίστοις. Αλληλούϊα.';
 
 /** Κοινωνικό ανά ημέρα (0 = Κυριακή). */
-export const KOINONIKON_WEEKDAY: string[] = [
-  KOINONIKON_SUNDAY,
+export const COMMUNION_HYMN_WEEKDAY: string[] = [
+  COMMUNION_HYMN_SUNDAY,
   'Ο ποιών τους αγγέλους αυτού πνεύματα, και τους λειτουργούς αυτού πυρός φλόγα. Αλληλούϊα.',
   'Εις μνημόσυνον αιώνιον έσται δίκαιος, από ακοής πονηράς ου φοβηθήσεται. Αλληλούϊα.',
   'Ποτήριον σωτηρίου λήψομαι, και το όνομα Κυρίου επικαλέσομαι. Αλληλούϊα.',
@@ -16,8 +16,8 @@ export const KOINONIKON_WEEKDAY: string[] = [
   'Αγαλλιάσθε, δίκαιοι, εν Κυρίω· τοις ευθέσι πρέπει αίνεσις. Αλληλούϊα.',
 ];
 
-const K = KOINONIKON_WEEKDAY;
-export const KOINONIKON_CATEGORY: Partial<Record<SaintCategory, string>> = {
+const K = COMMUNION_HYMN_WEEKDAY;
+export const COMMUNION_HYMN_CATEGORY: Partial<Record<SaintCategory, string>> = {
   angels: K[1],
   forerunner: K[2],
   prophet: K[2],

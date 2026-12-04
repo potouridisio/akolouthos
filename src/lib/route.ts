@@ -4,11 +4,12 @@ import type { ServiceId } from '../data/types';
 import { isCovered } from './coverage';
 
 export const SERVICE_SLUGS: Record<ServiceId, string> = {
-  orthros: 'orthros',
+  // Οι διευθύνσεις μένουν ελληνικές (δημόσιες, ήδη σε συνδέσμους και αναζητήσεις).
+  matins: 'orthros',
   liturgy: 'leitourgia',
   vespers: 'esperinos',
   compline: 'apodeipno',
-  paraklisi: 'paraklisi',
+  paraklesis: 'paraklisi',
 };
 
 /** Εσπερινός και Απόδειπνο τελούνται την παραμονή της λειτουργικής τους ημέρας. */
@@ -59,7 +60,7 @@ export function routePath(date: Date, service: ServiceId | null): string {
 export function routeMoment(date: Date, service: ServiceId): Date {
   const at = (dayShift: number, h: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + dayShift, h, 0);
   switch (service) {
-    case 'orthros':
+    case 'matins':
       return at(0, 6);
     case 'liturgy':
       return at(0, 10);
@@ -67,7 +68,7 @@ export function routeMoment(date: Date, service: ServiceId): Date {
       return at(-1, 18);
     case 'compline':
       return at(-1, 21);
-    case 'paraklisi':
+    case 'paraklesis':
       return at(0, 19);
   }
 }
@@ -76,9 +77,9 @@ export function routeMoment(date: Date, service: ServiceId): Date {
  * Σελίδες «σήμερα»: «/orthros/», «/esperinos/» κ.λπ. → η ακολουθία (για σήμερα, χωρίς καρφωμένη ημερομηνία),
  * «/nisteia/» → το ημερολόγιο νηστείας. Οτιδήποτε άλλο → null.
  */
-export function parseTodayRoute(pathname: string): ServiceId | 'nisteia' | null {
+export function parseTodayRoute(pathname: string): ServiceId | 'fast' | null {
   const m = /^\/([a-z]+)\/?$/.exec(pathname);
   if (!m) return null;
-  if (m[1] === 'nisteia') return 'nisteia';
+  if (m[1] === 'nisteia') return 'fast';
   return BY_SLUG[m[1]!] ?? null;
 }

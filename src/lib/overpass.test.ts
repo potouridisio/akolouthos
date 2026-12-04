@@ -31,7 +31,7 @@ describe('Κοντινότεροι ναοί', () => {
     const res = await fetchNearbyChurches(ORIGIN.lat, ORIGIN.lon);
     expect(calls).toHaveLength(3);
     expect(res.map((c) => c.name)).toEqual(['Άγιος Νικόλαος', 'Αγία Ειρήνη']);
-    expect(res[0]!.feastId).toBe('12-06-nikolaos');
+    expect(res[0]!.feastId).toBe('12-06-nicholas');
     expect(res[0]!.distance).toBeLessThan(res[1]!.distance!);
   });
 
@@ -47,7 +47,7 @@ describe('Κοντινότεροι ναοί', () => {
     );
     const res = await fetchNearbyChurches(ORIGIN.lat, ORIGIN.lon);
     expect(res.map((c) => c.name)).toEqual(['Άγιοι Ανάργυροι']);
-    expect(res[0]!.feastId).toBe('11-01-anargyroi');
+    expect(res[0]!.feastId).toBe('11-01-unmercenaries');
   });
 });
 

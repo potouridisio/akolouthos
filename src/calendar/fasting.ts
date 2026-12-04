@@ -65,14 +65,14 @@ export function fastFor(d: Date): FastInfo {
   if (key === '09-14') return info('oil', 'Ύψωση του Τιμίου Σταυρού');
 
   // Τυροφάγος.
-  if (o > P.apokreo && o < P.katharaDeftera) return info('dairy', 'Εβδομάδα της Τυρινής');
+  if (o > P.apokreo && o < P.cleanMonday) return info('dairy', 'Εβδομάδα της Τυρινής');
 
   // Μεγάλη Τεσσαρακοστή και Μεγάλη Εβδομάδα.
-  if (o >= P.katharaDeftera && o < 0) {
-    const period = o >= P.megaliDeftera ? 'Μεγάλη Εβδομάδα' : 'Μεγάλη Τεσσαρακοστή';
+  if (o >= P.cleanMonday && o < 0) {
+    const period = o >= P.holyMonday ? 'Μεγάλη Εβδομάδα' : 'Μεγάλη Τεσσαρακοστή';
     if (key === '03-25' || o === P.vaion) return info('fish', period);
-    if (o === P.megaliParaskevi || o === P.megaloSavvato) return info('strict', period);
-    if (o === P.megaliPempti) return info('oil', period);
+    if (o === P.holyFriday || o === P.holySaturday) return info('strict', period);
+    if (o === P.holyThursday) return info('oil', period);
     if (weekend) return info('oil', period);
     return info('strict', period);
   }

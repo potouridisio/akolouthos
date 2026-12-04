@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { substitute } from './format';
-import { DEFAULT_SETTINGS, stratosText } from '../hooks/use-settings';
+import { DEFAULT_SETTINGS, armedForcesText } from '../hooks/use-settings';
 
-const PETITION = 'Υπέρ του ευσεβούς ημών έθνους, πάσης αρχής και εξουσίας εν αυτώ{STRATOS}, του Κυρίου δεηθώμεν.';
-const say = (ethnos: (typeof DEFAULT_SETTINGS)['ethnos']) => substitute(PETITION, '', stratosText({ ...DEFAULT_SETTINGS, ethnos }));
+const PETITION = 'Υπέρ του ευσεβούς ημών έθνους, πάσης αρχής και εξουσίας εν αυτώ{ARMED_FORCES}, του Κυρίου δεηθώμεν.';
+const say = (nation: (typeof DEFAULT_SETTINGS)['nation']) => substitute(PETITION, '', armedForcesText({ ...DEFAULT_SETTINGS, nation }));
 
 describe('Δέηση για το έθνος (ρύθμιση)', () => {
   it('σύντομη: όπως στο Ιερατικό (προεπιλογή)', () => {
-    expect(DEFAULT_SETTINGS.ethnos).toBe('short');
+    expect(DEFAULT_SETTINGS.nation).toBe('short');
     expect(say('short')).toBe('Υπέρ του ευσεβούς ημών έθνους, πάσης αρχής και εξουσίας εν αυτώ, του Κυρίου δεηθώμεν.');
   });
 

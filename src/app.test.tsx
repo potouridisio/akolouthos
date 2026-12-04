@@ -61,14 +61,14 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     });
   }
 
-  it('ο {EPISKOPOS} αντικαθίσταται', () => {
+  it('ο {BISHOP} αντικαθίσταται', () => {
     localStorage.setItem(
       'analogion.settings.v1',
-      JSON.stringify({ testDateTime: '2026-11-29T07:00', episkoposTitle: 'Αρχιεπισκόπου', episkoposName: 'Ιερωνύμου' }),
+      JSON.stringify({ testDateTime: '2026-11-29T07:00', bishopTitle: 'Αρχιεπισκόπου', bishopName: 'Ιερωνύμου' }),
     );
     const { container } = render(<App />);
     expect(container.textContent).toContain('Αρχιεπισκόπου ημών Ιερωνύμου');
-    expect(container.textContent).not.toContain('{EPISKOPOS}');
+    expect(container.textContent).not.toContain('{BISHOP}');
   });
 
   it('η κεφαλίδα μένει στη σημερινή ημέρα· ο Εσπερινός σημειώνει τη λειτουργική του ημέρα', () => {
@@ -108,7 +108,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
 
   it('οι παλιές ρυθμίσεις (analogio) μεταφέρονται στο νέο κλειδί', () => {
     // (Σταθερή ώρα, Όρθρος με δεήσεις: αλλιώς το τεστ εξαρτάται από την ώρα που τρέχει, π.χ. Μικρό Απόδειπνο χωρίς Επίσκοπο.)
-    localStorage.setItem('analogio.settings.v1', JSON.stringify({ episkoposName: 'Ιερωνύμου', episkoposTitle: 'Αρχιεπισκόπου', testDateTime: '2026-12-02T07:00' }));
+    localStorage.setItem('analogio.settings.v1', JSON.stringify({ bishopName: 'Ιερωνύμου', bishopTitle: 'Αρχιεπισκόπου', testDateTime: '2026-12-02T07:00' }));
     const { container } = render(<App />);
     expect(container.textContent).toContain('Αρχιεπισκόπου ημών Ιερωνύμου');
     expect(localStorage.getItem('analogio.settings.v1')).toBeNull();

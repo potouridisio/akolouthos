@@ -15,7 +15,7 @@ const DIR = resolve('src/data/imported');
 const MENAION = 'virtual:menaion/';
 const OCTOECHOS = 'virtual:octoechos/';
 const LECTIONARY = 'virtual:lectionary/';
-const KAI_NYN = 'virtual:feast-kai-nyn';
+const BOTH_NOW = 'virtual:feast-kai-nyn';
 
 /** Κρατά μόνο τα κλειδιά που περνούν το φίλτρο. */
 const pick = (obj, keep) => Object.fromEntries(Object.entries(obj).filter(([k]) => keep(k)));
@@ -25,7 +25,7 @@ export function dataChunks() {
   return {
     name: 'analogion-data-chunks',
     resolveId(id) {
-      if (id.startsWith(MENAION) || id.startsWith(OCTOECHOS) || id.startsWith(LECTIONARY) || id === KAI_NYN) return `\0${id}`;
+      if (id.startsWith(MENAION) || id.startsWith(OCTOECHOS) || id.startsWith(LECTIONARY) || id === BOTH_NOW) return `\0${id}`;
       return null;
     },
     load(id) {
@@ -52,7 +52,7 @@ export function dataChunks() {
         const keep = part === 'cycle' ? (k) => !k.startsWith('F:') : (k) => k.startsWith(`F:${part}-`);
         return asModule({ gospel: pick(gospel, keep), apostle: pick(apostle, keep) });
       }
-      if (name === KAI_NYN) {
+      if (name === BOTH_NOW) {
         const out = new Set();
         for (const file of ['menaion.json', 'triodion.json', 'pentecostarion.json'])
           for (const day of Object.values(read(file).days))

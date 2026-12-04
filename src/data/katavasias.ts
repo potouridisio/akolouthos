@@ -15,7 +15,7 @@ export interface Katavasia {
   odes: Partial<Record<OdeNumber, string>>;
 }
 
-export const KATAVASIAI: Record<string, Katavasia> = {
+export const KATAVASIAS: Record<string, Katavasia> = {
   anoixo: {
     id: 'anoixo',
     name: 'Ανοίξω το στόμα μου',

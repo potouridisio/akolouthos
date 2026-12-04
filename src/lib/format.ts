@@ -4,10 +4,10 @@ export function refText(r: Ref): string {
   return [r.book, ...r.path].join(' · ');
 }
 
-/** Αντικατάσταση του {EPISKOPOS} με το όνομα από τις ρυθμίσεις. */
+/** Αντικατάσταση του {BISHOP} με το όνομα από τις ρυθμίσεις. */
 /** Τα μέρη των δεήσεων που ορίζει ο χρήστης: ο επίσκοπος και (στη δέηση για το έθνος) η προσθήκη για τον στρατό. */
-export function substitute(text: string, episkopos: string, stratos = ''): string {
-  return text.split('{EPISKOPOS}').join(episkopos).split('{STRATOS}').join(stratos);
+export function substitute(text: string, bishop: string, armedForces = ''): string {
+  return text.split('{BISHOP}').join(bishop).split('{ARMED_FORCES}').join(armedForces);
 }
 
 /** Οι πρώτες λέξεις ενός κειμένου (για τη Λειτουργία ελέγχου). */

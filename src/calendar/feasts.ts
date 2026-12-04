@@ -54,9 +54,9 @@ function fixedFeastsFor(d: Date): Feast[] {
   const george = ymd(year, 4, 23);
   const georgeMoved = diffDays(george, pascha) >= 0; // 23/4 πριν ή ανήμερα του Πάσχα
   let list = [...(MENAION[mmdd(d)] ?? [])];
-  if (georgeMoved && mmdd(d) === '04-23') list = list.filter((f) => f.id !== '04-23-georgios');
+  if (georgeMoved && mmdd(d) === '04-23') list = list.filter((f) => f.id !== '04-23-george');
   if (georgeMoved && diffDays(addDays(pascha, 1), d) === 0) {
-    const g = (MENAION['04-23'] ?? []).find((f) => f.id === '04-23-georgios');
+    const g = (MENAION['04-23'] ?? []).find((f) => f.id === '04-23-george');
     if (g) list.push(g);
   }
   return list;

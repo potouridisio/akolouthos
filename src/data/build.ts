@@ -22,6 +22,6 @@ export function v(
   return block;
 }
 
-export const DOXA = 'Δόξα Πατρί και Υιώ και αγίω Πνεύματι.';
-export const KAI_NYN = 'Και νυν και αεί και εις τους αιώνας των αιώνων. Αμήν.';
-export const DOXA_KAI_NYN = `${DOXA} ${KAI_NYN}`;
+export const GLORY = 'Δόξα Πατρί και Υιώ και αγίω Πνεύματι.';
+export const BOTH_NOW = 'Και νυν και αεί και εις τους αιώνας των αιώνων. Αμήν.';
+export const GLORY_BOTH_NOW = `${GLORY} ${BOTH_NOW}`;

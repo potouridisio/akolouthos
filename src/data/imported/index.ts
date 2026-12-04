@@ -22,27 +22,27 @@ export interface ImportedOde {
 }
 
 export interface OctoechosSunday {
-  vespers: { kekragarion: string[]; dogmatikon: string; aposticha: string[]; apostichaTheotokion: string };
-  orthros: {
+  vespers: { lordIHaveCried: string[]; dogmatikon: string; aposticha: string[]; apostichaTheotokion: string };
+  matins: {
     kathismata: ImportedHymn[][];
     hypakoe: string;
     anavathmoi: ImportedHymn[];
     canon: ImportedOde[];
     kontakion?: string;
     oikos?: string;
-    ainoi: string[];
+    lauds: string[];
   };
   makarismoi: string[];
 }
 
 export interface OctoechosWeekday {
   vespers: {
-    kekragarion: ImportedHymn[];
-    kekragarionTheotokion?: string;
+    lordIHaveCried: ImportedHymn[];
+    lordIHaveCriedTheotokion?: string;
     aposticha: ImportedHymn[];
     apostichaTheotokion?: string;
   };
-  orthros: {
+  matins: {
     kathismata: ImportedHymn[][];
     canon: ImportedOde[];
     aposticha: ImportedHymn[];
@@ -115,7 +115,7 @@ import feastKaiNyn from 'virtual:feast-kai-nyn';
 export interface DayTexts {
   title: string;
   /** Λειτουργία της εορτής: αντίφωνα, εισοδικό, «Εξαιρέτως», κοινωνικό. */
-  liturgy?: { antiphons?: string; eisodikon?: string; axion?: string; koinonikon?: string };
+  liturgy?: { antiphons?: string; entranceHymn?: string; itIsTrulyRight?: string; communionHymn?: string };
   /** Μνήμη της ημέρας (Μηναίο), π.χ. «Μνήμη του Αγίου Αποστόλου Ακύλα». */
   memory?: string;
   vespers?: {
@@ -137,7 +137,7 @@ export interface DayTexts {
     /** Αναγνώσματα: label = τίτλος και κεφάλαια, text = κείμενο (κενό αν λείπει). */
     readings?: ImportedHymn[];
   };
-  orthros?: {
+  matins?: {
     kathismata?: ImportedHymn[][];
     canon?: ImportedOde[];
     kontakion?: ImportedHymn;
@@ -153,9 +153,9 @@ export interface DayTexts {
     /** Συναξάριο (μετά την ς΄ ωδή): μνήμη, στίχοι, αναφορές των Αγίων της ημέρας. */
     synaxarion?: string;
     exaposteilaria?: ImportedHymn[];
-    ainoi?: ImportedHymn[];
-    ainoiDoxastikon?: ImportedHymn;
-    ainoiTheotokion?: ImportedHymn;
+    lauds?: ImportedHymn[];
+    laudsDoxastikon?: ImportedHymn;
+    laudsTheotokion?: ImportedHymn;
     aposticha?: ImportedHymn[];
     apostichaDoxastikon?: ImportedHymn;
     apostichaTheotokion?: ImportedHymn;
@@ -333,7 +333,7 @@ export function seasonTexts(offset: number | '1-george'): DayTexts | null {
  * «Και νυν» που στο βιβλίο είναι «Της εορτής» (μεθέορτα/προεόρτια) και όχι θεοτοκίο: τα κείμενά τους,
  * ώστε η ετικέτα του μέρους να λέει «Της εορτής». (Υπολογίζονται στο build, από όλα τα βιβλία.)
  */
-export const FEAST_KAI_NYN: ReadonlySet<string> = new Set(feastKaiNyn);
+export const FEAST_BOTH_NOW: ReadonlySet<string> = new Set(feastKaiNyn);
 
 /** Συμπλήρωμα για Αγίους του ελληνικού εορτολογίου (Όρθρος, melodos.com). */
 const IMPORTED_GREEK_MENAION = greekMenaionJson as unknown as DayBook;
@@ -345,15 +345,15 @@ const truncated = (h?: ImportedHymn) => !!h && /[,…]\s*$/.test(h.text);
  * Το συμπλήρωμα γεμίζει μόνο ό,τι λείπει από το Μηναίο (ή είναι κομμένο), χωρίς να αλλάζει τα υπόλοιπα.
  */
 function withSupplement(day: DayTexts | null, extra: Partial<DayTexts> | undefined): DayTexts | null {
-  if (!extra?.orthros) return day;
+  if (!extra?.matins) return day;
   const base = day ?? { title: '' };
-  const orthros: Record<string, unknown> = { ...(base.orthros ?? {}) };
-  for (const [k, v] of Object.entries(extra.orthros)) {
-    const cur = orthros[k];
+  const matins: Record<string, unknown> = { ...(base.matins ?? {}) };
+  for (const [k, v] of Object.entries(extra.matins)) {
+    const cur = matins[k];
     const empty = cur === undefined || (Array.isArray(cur) && !cur.length);
-    if (empty || (k === 'kontakion' && truncated(cur as ImportedHymn))) orthros[k] = v;
+    if (empty || (k === 'kontakion' && truncated(cur as ImportedHymn))) matins[k] = v;
   }
-  return { ...base, orthros: orthros as DayTexts['orthros'] };
+  return { ...base, matins: matins as DayTexts['matins'] };
 }
 
 const MENAION_CACHE = new Map<string, DayTexts | null>();
@@ -394,7 +394,7 @@ export interface VerseBlock {
 }
 
 export interface LectionEntry {
-  service: 'liturgy' | 'orthros' | 'vespers';
+  service: 'liturgy' | 'matins' | 'vespers';
   /** π.χ. «Του Οσίου» (όταν η ημέρα έχει πολλά αναγνώσματα). */
   label?: string;
   /** «Εκ του κατά Ιωάννην» ή «Προς Ρωμαίους Επιστολής Παύλου το Ανάγνωσμα». */
@@ -431,7 +431,7 @@ export const LECTIONARY = {
   /** Προκείμενο και αλληλουιάριο των Κυριακών ανά ήχο («Α΄», «ΠΛ. Δ΄», «ΒΑΡΥΣ»). */
   tones: Record<string, { prokeimenon?: VerseBlock; alleluia?: VerseBlock }>;
   /** Των καθημερινών (1 = Δευτέρα των Ασωμάτων … 6 = Σάββατο νεκρώσιμον). */
-  weekdays: Record<string, { name: string; prokeimenon?: VerseBlock; alleluia?: VerseBlock; koinonikon?: string }>;
+  weekdays: Record<string, { name: string; prokeimenon?: VerseBlock; alleluia?: VerseBlock; communionHymn?: string }>;
   /** Τα δώδεκα Ευαγγέλια των Παθών (Όρθρος της Μ. Παρασκευής), με τη σειρά τους. */
   passion?: { n: number; book: string; ref: string; text: string }[];
 };
@@ -475,7 +475,7 @@ import theotokiaJson from './theotokia.json';
 
 /** tones[ήχος][λειτουργική ημέρα 1…6] = { theosKyrios, endOrthros }. */
 export const THEOTOKIA = theotokiaJson as unknown as {
-  tones: Record<string, Record<string, { theosKyrios?: string; endOrthros?: string }>>;
+  tones: Record<string, Record<string, { godIsTheLord?: string; endMatins?: string }>>;
 };
 
 /** Το κείμενο συγκεκριμένων ψαλμών από το Ψαλτήριο (π.χ. [134, 135] για τον Πολυέλεο). */
@@ -500,6 +500,6 @@ export const OCTOECHOS_APPENDIX = appendixJson as unknown as {
 
 // ───────────── Καταβασίες του Τριωδίου («Υγράν διοδεύσας») ─────────────
 
-import katavasiaiTriodionJson from './katavasiai-triodion.json';
+import katavasiasTriodionJson from './katavasias-triodion.json';
 
-export const KATAVASIAI_TRIODION = katavasiaiTriodionJson as unknown as { odes: Record<string, string> };
+export const KATAVASIAS_TRIODION = katavasiasTriodionJson as unknown as { odes: Record<string, string> };

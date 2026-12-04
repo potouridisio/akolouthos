@@ -24,19 +24,19 @@ export interface TipRule {
 
 // ── Πηγές (ελεγμένες στο πρωτότυπο κείμενο) ──
 /** Οδηγός ενορίας, κατά στιγμή της Λειτουργίας. */
-const ORTHIOI = 'pathanasios.gr, «Πότε είμαστε όρθιοι και πότε καθόμαστε κατά την διάρκεια της Θείας Λειτουργίας»';
+const STANDING = 'pathanasios.gr, «Πότε είμαστε όρθιοι και πότε καθόμαστε κατά την διάρκεια της Θείας Λειτουργίας»';
 /** Πότε κάνουμε το σταυρό μας και πότε όχι. */
-const STAVROS = 'π. Γεώργιος Κουγιουμτζόγλου, «Λατρευτικό Εγχειρίδιο», σ. 168, 171 (dogma.gr, «Πότε κάνουμε το σταυρό μας κατά τις ακολουθίες»)';
+const SIGN_OF_CROSS = 'π. Γεώργιος Κουγιουμτζόγλου, «Λατρευτικό Εγχειρίδιο», σ. 168, 171 (dogma.gr, «Πότε κάνουμε το σταυρό μας κατά τις ακολουθίες»)';
 /** Η γονυκλισία τις Κυριακές και την περίοδο του Πεντηκοσταρίου. */
-const GONY = 'Α΄ Οικουμενική Σύνοδος, κανών κ΄· Εκκλησία της Ελλάδος, εγκύκλιος «Η κατά τας Κυριακάς γονυκλισία»';
+const KNEELING = 'Α΄ Οικουμενική Σύνοδος, κανών κ΄· Εκκλησία της Ελλάδος, εγκύκλιος «Η κατά τας Κυριακάς γονυκλισία»';
 /** Σχολικό εγχειρίδιο λειτουργικής (στάση του σώματος στις ακολουθίες). */
 const LEITOURGIKI = 'Π. Σκαλτσής, Π. Σεραφείμ, Θ. Χριστοδούλου, «Στοιχεία Λειτουργικής και Τελετουργικής», Α΄ Εκκλησιαστικού Λυκείου (ΙΕΠ), σ. 61–62';
 /** Πότε είμαστε όρθιοι στον Εσπερινό και στον Όρθρο. */
-const ORTHIOI_AKOL = 'Εκκλησία Online, «Πότε είμαστε όρθιοι και πότε κάνουμε το σταυρό μας κατά τη διάρκεια των ακολουθιών της Εκκλησίας» (2020)';
+const STANDING_AKOL = 'Εκκλησία Online, «Πότε είμαστε όρθιοι και πότε κάνουμε το σταυρό μας κατά τη διάρκεια των ακολουθιών της Εκκλησίας» (2020)';
 /** Ερωτήσεις-απαντήσεις για τη στάση στον ναό (θυμίαμα, Εξάψαλμος, Τιμιωτέρα, μετάνοιες). */
-const KOUG_SYMVOLI = 'π. Γεώργιος Κουγιουμτζόγλου, «Μικρή Συμβολή στη Χριστιανική Ζωή» (patirxristos.gr)';
+const KOUG_SYMBOLS = 'π. Γεώργιος Κουγιουμτζόγλου, «Μικρή Συμβολή στη Χριστιανική Ζωή» (patirxristos.gr)';
 /** Επίσημη εισήγηση για τον Όρθρο (κεφαλοκλισία). */
-const SYMPOSIO_ORTHROS = 'Πρωτ. Θεμιστοκλής Χριστοδούλου, «Η Ακολουθία του Όρθρου: Ιστορία και Λατρεία», ΙΕ΄ Λειτουργικό Συμπόσιο, Ιερά Σύνοδος της Εκκλησίας της Ελλάδος (2014)';
+const SYMPOSIO_MATINS = 'Πρωτ. Θεμιστοκλής Χριστοδούλου, «Η Ακολουθία του Όρθρου: Ιστορία και Λατρεία», ΙΕ΄ Λειτουργικό Συμπόσιο, Ιερά Σύνοδος της Εκκλησίας της Ελλάδος (2014)';
 /** Ο ασπασμός του Ευαγγελίου στον Όρθρο. */
 const FOUNTOULIS = 'Ιωάννης Φουντούλης, «Όρθρος» (Ορθόδοξη Πορεία)';
 /** Η Είσοδος του Εσπερινού. */
@@ -49,17 +49,17 @@ const PSARIANOS = 'Επίσκ. Διονύσιος Ψαριανός, «Η Θεί�
 const and = (...s: string[]) => s.join('· ');
 
 /** Όλες οι ακολουθίες. */
-const ALL = ['liturgy', 'vespers', 'orthros', 'compline', 'paraklisi'] as const;
+const ALL = ['liturgy', 'vespers', 'matins', 'compline', 'paraklesis'] as const;
 /** Ο σταυρός (Τριαδικές εκφωνήσεις, «Δόξα Πατρί», «Της Παναγίας»): η ίδια σύντομη οδηγία κάθε φορά. */
-const CROSS: Tip = { text: 'Κάνουμε το σταυρό μας.', source: STAVROS };
+const CROSS: Tip = { text: 'Κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS };
 /** Ο σταυρός, με τη φράση όπου γίνεται (χρωματίζεται στο κείμενο). */
 const cross = (mark: RegExp): Tip => ({ ...CROSS, mark });
 
 // Οι φράσεις όπου κάνουμε το σταυρό μας (χρωματίζονται στο κείμενο).
 const M_TRIAD = /του Πατρός και του Υιού και του [Αα]γίου Πνεύματος|τω Πατρί και τω Υιώ και τω [Αα]γίω Πνεύματι/;
-const M_DOXA = /Δόξα Πατρί και Υιώ και [Αα]γίω Πνεύματι/;
+const M_GLORY = /Δόξα Πατρί και Υιώ και [Αα]γίω Πνεύματι/;
 const M_TRISAGION = /Άγιος ο Θεός, Άγιος ισχυρός, Άγιος αθάνατος, ελέησον ημάς/;
-const M_PANAGIA = /Της [Ππ]αναγίας, αχράντου[^.]*?Μαρίας/;
+const M_THEOTOKOS = /Της [Ππ]αναγίας, αχράντου[^.]*?Μαρίας/;
 const M_START = /Ευλογητός ο Θεός ημών/;
 
 /** Για τους υπότιτλους «Δόξα… Και νυν…» μέσα στα μεταβλητά (π.χ. στα καθίσματα): ο σταυρός, όπως σε κάθε «Δόξα Πατρί». */
@@ -86,54 +86,54 @@ export const TIP_RULES: TipRule[] = [
   {
     service: 'liturgy',
     starts: 'Ευλογημένη η Βασιλεία',
-    tip: { text: 'Όρθιοι. Στο «του Πατρός και του Υιού και του Αγίου Πνεύματος» κάνουμε το σταυρό μας.', source: and(ORTHIOI, STAVROS), mark: M_TRIAD },
+    tip: { text: 'Όρθιοι. Στο «του Πατρός και του Υιού και του Αγίου Πνεύματος» κάνουμε το σταυρό μας.', source: and(STANDING, SIGN_OF_CROSS), mark: M_TRIAD },
   },
   {
     service: 'liturgy',
-    section: 'eirinika',
+    section: 'peace-litany',
     starts: 'Εν ειρήνη του Κυρίου δεηθώμεν',
-    tip: { text: 'Από εδώ μπορούμε να καθίσουμε, αν χρειάζεται, αλλά κατά προτίμηση στεκόμαστε.', source: ORTHIOI },
+    tip: { text: 'Από εδώ μπορούμε να καθίσουμε, αν χρειάζεται, αλλά κατά προτίμηση στεκόμαστε.', source: STANDING },
   },
   {
     service: 'liturgy',
-    section: 'eisodos',
+    section: 'entrance',
     starts: 'Μικρά Είσοδος',
-    tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας καθώς περνά το Ευαγγέλιο. Στα απολυτίκια μπορούμε να καθίσουμε.', source: and(ORTHIOI, STAVROS) },
+    tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας καθώς περνά το Ευαγγέλιο. Στα απολυτίκια μπορούμε να καθίσουμε.', source: and(STANDING, SIGN_OF_CROSS) },
   },
   {
     service: 'liturgy',
-    section: 'trisagio',
+    section: 'trisagion',
     starts: 'Άγιος ο Θεός, Άγιος ισχυρός',
-    tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας.', source: and(ORTHIOI, STAVROS), mark: M_TRISAGION },
+    tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας.', source: and(STANDING, SIGN_OF_CROSS), mark: M_TRISAGION },
   },
   {
     service: 'liturgy',
-    section: 'apostolos',
+    section: 'epistle',
     starts: 'Πρόσχωμεν',
-    tip: { text: 'Στον Απόστολο μπορούμε να καθίσουμε.', source: ORTHIOI },
+    tip: { text: 'Στον Απόστολο μπορούμε να καθίσουμε.', source: STANDING },
   },
   {
     service: 'liturgy',
     starts: 'Σοφία. Ορθοί. Ακούσωμεν του αγίου Ευαγγελίου',
-    tip: { text: 'Όρθιοι για το Ευαγγέλιο.', source: ORTHIOI },
+    tip: { text: 'Όρθιοι για το Ευαγγέλιο.', source: STANDING },
   },
   {
     service: 'liturgy',
     starts: 'Οι τα Χερουβείμ',
     tip: {
       text: 'Όρθιοι ώς το τέλος της Μεγάλης Εισόδου. Κάνουμε το σταυρό μας καθώς περνούν τα Τίμια Δώρα. Δε γονατίζουμε: τα Δώρα δεν έχουν ακόμη καθαγιαστεί.',
-      source: and(ORTHIOI, STAVROS, PSARIANOS),
+      source: and(STANDING, SIGN_OF_CROSS, PSARIANOS),
     },
   },
   {
     service: 'liturgy',
     starts: 'Πιστεύω εις ένα Θεόν',
-    tip: { text: 'Όρθιοι για το Σύμβολο της Πίστεως.', source: ORTHIOI },
+    tip: { text: 'Όρθιοι για το Σύμβολο της Πίστεως.', source: STANDING },
   },
   {
     service: 'liturgy',
     starts: 'Στώμεν καλώς',
-    tip: { text: 'Όρθιοι σε όλη την Αγία Αναφορά.', source: ORTHIOI },
+    tip: { text: 'Όρθιοι σε όλη την Αγία Αναφορά.', source: STANDING },
   },
   {
     service: 'liturgy',
@@ -142,19 +142,19 @@ export const TIP_RULES: TipRule[] = [
       noKneeling(ctx)
         ? {
             text: `Στον καθαγιασμό σκύβουμε βαθιά το σώμα. ${ctx.isSunday ? 'Κυριακή' : 'Περίοδος του Πεντηκοσταρίου'}: δε γονατίζουμε, κατά τους ιερούς κανόνες.`,
-            source: GONY,
+            source: KNEELING,
           }
-        : { text: 'Στον καθαγιασμό σκύβουμε βαθιά το σώμα. Η γονυκλισία συνηθίζεται, αλλά δεν προβλέπεται στη Θεία Λειτουργία.', source: and(LEITOURGIKI, GONY) },
+        : { text: 'Στον καθαγιασμό σκύβουμε βαθιά το σώμα. Η γονυκλισία συνηθίζεται, αλλά δεν προβλέπεται στη Θεία Λειτουργία.', source: and(LEITOURGIKI, KNEELING) },
   },
   {
     service: 'liturgy',
     starts: 'Εξαιρέτως της Παναγίας',
-    tip: { text: 'Στο «Άξιόν εστιν» δεν καθόμαστε.', source: ORTHIOI },
+    tip: { text: 'Στο «Άξιόν εστιν» δεν καθόμαστε.', source: STANDING },
   },
   {
     service: 'liturgy',
     starts: 'Και καταξίωσον ημάς, Δέσποτα',
-    tip: { text: 'Όρθιοι για το «Πάτερ ημών», ώς το «Τα Άγια τοις αγίοις».', source: ORTHIOI },
+    tip: { text: 'Όρθιοι για το «Πάτερ ημών», ώς το «Τα Άγια τοις αγίοις».', source: STANDING },
   },
   {
     service: 'liturgy',
@@ -164,136 +164,136 @@ export const TIP_RULES: TipRule[] = [
   {
     service: 'liturgy',
     starts: 'Μετά φόβου Θεού',
-    tip: { text: 'Όρθιοι ώς την απόλυση. Όσοι κοινωνούν κάνουν το σταυρό τους πριν και μετά τη Θεία Κοινωνία.', source: and(ORTHIOI, STAVROS) },
+    tip: { text: 'Όρθιοι ώς την απόλυση. Όσοι κοινωνούν κάνουν το σταυρό τους πριν και μετά τη Θεία Κοινωνία.', source: and(STANDING, SIGN_OF_CROSS) },
   },
   {
     service: 'liturgy',
     starts: 'Απόλυσις',
     byLabel: true,
-    tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας. Όταν παίρνουμε το αντίδωρο και φιλάμε το χέρι του ιερέα, δεν κάνουμε σταυρό.', source: STAVROS },
+    tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας. Όταν παίρνουμε το αντίδωρο και φιλάμε το χέρι του ιερέα, δεν κάνουμε σταυρό.', source: SIGN_OF_CROSS },
   },
 
   // ── Εσπερινός: στάση ──
   {
     service: 'vespers',
     starts: 'Ευλογητός ο Θεός ημών',
-    tip: { text: 'Όρθιοι ώς το τέλος του Προοιμιακού. Στην αρχή κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, STAVROS), mark: M_START },
+    tip: { text: 'Όρθιοι ώς το τέλος του Προοιμιακού. Στην αρχή κάνουμε το σταυρό μας.', source: and(STANDING_AKOL, SIGN_OF_CROSS), mark: M_START },
   },
   {
     service: 'vespers',
     starts: 'Κύριε, εκέκραξα προς σε',
     tip: {
       text: 'Όρθιοι ώς το τέλος του θυμιάματος. Όταν μας θυμιάζει ο ιερέας, σκύβουμε το κεφάλι αντί για σταυρό.',
-      source: and(ORTHIOI_AKOL, KOUG_SYMVOLI, STAVROS),
+      source: and(STANDING_AKOL, KOUG_SYMBOLS, SIGN_OF_CROSS),
     },
   },
   {
     service: 'vespers',
-    section: 'eisodos',
+    section: 'entrance',
     starts: 'Φως ιλαρόν',
-    tip: { text: 'Όρθιοι στην Είσοδο, στο «Φως ιλαρόν», στο Προκείμενο και στο «Καταξίωσον, Κύριε».', source: and(ORTHIOI_AKOL, LOUKAKIS) },
+    tip: { text: 'Όρθιοι στην Είσοδο, στο «Φως ιλαρόν», στο Προκείμενο και στο «Καταξίωσον, Κύριε».', source: and(STANDING_AKOL, LOUKAKIS) },
   },
   {
     service: 'vespers',
     starts: 'Τας κεφαλάς ημών τω Κυρίω κλίνωμεν',
-    tip: { text: 'Όρθιοι, με σκυμμένο το κεφάλι.', source: and(ORTHIOI_AKOL, LOUKAKIS) },
+    tip: { text: 'Όρθιοι, με σκυμμένο το κεφάλι.', source: and(STANDING_AKOL, LOUKAKIS) },
   },
   {
     service: 'vespers',
     starts: 'Νυν απολύεις τον δούλόν σου',
-    tip: { text: 'Όρθιοι ώς το τέλος του Εσπερινού. Κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, STAVROS), mark: /Νυν απολύεις/ },
+    tip: { text: 'Όρθιοι ώς το τέλος του Εσπερινού. Κάνουμε το σταυρό μας.', source: and(STANDING_AKOL, SIGN_OF_CROSS), mark: /Νυν απολύεις/ },
   },
 
   // ── Όρθρος: στάση ──
   {
-    service: 'orthros',
+    service: 'matins',
     starts: 'Ευλογητός ο Θεός ημών',
-    tip: { text: 'Όρθιοι ώς το τέλος του Εξάψαλμου. Στην αρχή κάνουμε το σταυρό μας.', source: and(ORTHIOI_AKOL, KOUG_SYMVOLI, STAVROS), mark: M_START },
+    tip: { text: 'Όρθιοι ώς το τέλος του Εξάψαλμου. Στην αρχή κάνουμε το σταυρό μας.', source: and(STANDING_AKOL, KOUG_SYMBOLS, SIGN_OF_CROSS), mark: M_START },
   },
   {
-    service: 'orthros',
+    service: 'matins',
     starts: 'Θεός Κύριος, και επέφανεν ημίν',
-    tip: { text: 'Όρθιοι ώς το τέλος των απολυτικίων.', source: ORTHIOI_AKOL },
+    tip: { text: 'Όρθιοι ώς το τέλος των απολυτικίων.', source: STANDING_AKOL },
   },
   {
-    service: 'orthros',
-    section: 'stichologia',
+    service: 'matins',
+    section: 'psalter-reading',
     starts: 'Στιχολογία',
     byLabel: true,
     tip: { text: 'Στη στιχολογία και στα καθίσματα μπορούμε να καθίσουμε. Από αυτό πήραν το όνομά τους τα καθίσματα.', source: KATHISMATA },
   },
   {
-    service: 'orthros',
+    service: 'matins',
     starts: 'Σοφία· ορθοί· ακούσωμεν του αγίου Ευαγγελίου',
-    tip: { text: 'Μετά την ανάγνωση προσκυνούμε το Ευαγγέλιο.', source: and(FOUNTOULIS, KOUG_SYMVOLI) },
+    tip: { text: 'Μετά την ανάγνωση προσκυνούμε το Ευαγγέλιο.', source: and(FOUNTOULIS, KOUG_SYMBOLS) },
   },
   {
-    service: 'orthros',
+    service: 'matins',
     starts: 'Την τιμιωτέραν των Χερουβείμ',
     every: true,
-    tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας, καλύτερα στο «την όντως Θεοτόκον».', source: and(ORTHIOI_AKOL, KOUG_SYMVOLI, STAVROS), mark: /την όντως Θεοτόκον/ },
+    tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας, καλύτερα στο «την όντως Θεοτόκον».', source: and(STANDING_AKOL, KOUG_SYMBOLS, SIGN_OF_CROSS), mark: /την όντως Θεοτόκον/ },
   },
   {
-    service: 'orthros',
-    section: 'doxologia',
+    service: 'matins',
+    section: 'doxology',
     starts: 'Δόξα σοι τω δείξαντι το φως',
-    tip: { text: 'Όρθιοι από τη Δοξολογία ώς το τέλος του Όρθρου.', source: ORTHIOI_AKOL },
+    tip: { text: 'Όρθιοι από τη Δοξολογία ώς το τέλος του Όρθρου.', source: STANDING_AKOL },
   },
   {
-    service: 'orthros',
+    service: 'matins',
     starts: 'Τας κεφαλάς ημών τω Κυρίω κλίνωμεν',
-    tip: { text: 'Σκύβουμε το κεφάλι, σε σιωπή.', source: SYMPOSIO_ORTHROS },
+    tip: { text: 'Σκύβουμε το κεφάλι, σε σιωπή.', source: SYMPOSIO_MATINS },
   },
 
   // ── Παράκληση ──
   {
-    service: 'paraklisi',
+    service: 'paraklesis',
     starts: 'Πάντων προστατεύεις, Αγαθή',
-    tip: { text: 'Κάνουμε μεγάλη μετάνοια με το σταυρό μας.', source: KOUG_SYMVOLI },
+    tip: { text: 'Κάνουμε μεγάλη μετάνοια με το σταυρό μας.', source: KOUG_SYMBOLS },
   },
 
   // ── Εσπερινός, Όρθρος, Απόδειπνο, Παράκληση (σταυρός: Κουγιουμτζόγλου) ──
-  ...(['compline', 'paraklisi'] as const).map(
-    (service): TipRule => ({ service, starts: 'Ευλογητός ο Θεός ημών', tip: { text: 'Στην αρχή της ακολουθίας κάνουμε το σταυρό μας.', source: STAVROS, mark: M_START } }),
+  ...(['compline', 'paraklesis'] as const).map(
+    (service): TipRule => ({ service, starts: 'Ευλογητός ο Θεός ημών', tip: { text: 'Στην αρχή της ακολουθίας κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS, mark: M_START } }),
   ),
   // Επαναλαμβανόμενα: η ίδια σύντομη οδηγία σε κάθε εμφάνιση (όχι στον Εξάψαλμο, όπου δεν κάνουμε σταυρό).
-  ...ALL.map((service): TipRule => ({ service, re: /^Δόξα Πατρί και Υιώ/, every: true, skip: ['exapsalmos'], tip: cross(M_DOXA) })),
+  ...ALL.map((service): TipRule => ({ service, re: /^Δόξα Πατρί και Υιώ/, every: true, skip: ['six-psalms'], tip: cross(M_GLORY) })),
   // (Στην Παράκληση το «Δόξα…» είναι συντομογραφία, όχι το «Δόξα σοι, Κύριε».)
-  { service: 'paraklisi', re: /^Δόξα…/, every: true, tip: cross(/Δόξα…/) },
+  { service: 'paraklesis', re: /^Δόξα…/, every: true, tip: cross(/Δόξα…/) },
   // Τριαδικές εκφωνήσεις («…του Πατρός και του Υιού και του Αγίου Πνεύματος», «…τω Πατρί και τω Υιώ και τω Αγίω Πνεύματι»).
   ...ALL.map(
     (service): TipRule => ({
       service,
       re: /του Πατρός και του Υιού και του [Αα]γίου Πνεύματος|τω Πατρί και τω Υιώ και τω [Αα]γίω Πνεύματι/,
       every: true,
-      skip: ['exapsalmos'],
+      skip: ['six-psalms'],
       tip: cross(M_TRIAD),
     }),
   ),
-  ...ALL.map((service): TipRule => ({ service, starts: 'Της παναγίας, αχράντου', every: true, tip: cross(M_PANAGIA) })),
+  ...ALL.map((service): TipRule => ({ service, starts: 'Της παναγίας, αχράντου', every: true, tip: cross(M_THEOTOKOS) })),
   ...ALL.map((service): TipRule => ({ service, starts: 'Άγιος ο Θεός, Άγιος ισχυρός', every: true, tip: cross(M_TRISAGION) })),
   ...(['vespers', 'compline'] as const).map(
     (service): TipRule => ({
       service,
       starts: 'Δεύτε προσκυνήσωμεν',
       every: true,
-      tip: { text: 'Κάνουμε το σταυρό μας και μια μικρή μετάνοια.', source: STAVROS, mark: /Δεύτε προσκυνήσωμεν/ },
+      tip: { text: 'Κάνουμε το σταυρό μας και μια μικρή μετάνοια.', source: SIGN_OF_CROSS, mark: /Δεύτε προσκυνήσωμεν/ },
     }),
   ),
   {
-    service: 'orthros',
-    section: 'exapsalmos',
+    service: 'matins',
+    section: 'six-psalms',
     starts: 'Δόξα εν υψίστοις Θεώ',
     tip: {
       text: 'Στον Εξάψαλμο δεν κάνουμε το σταυρό μας (ούτε στο «Δόξα… Και νυν… Αλληλούϊα» στη μέση), μόνο στην αρχή και στο τέλος του. Τον παρακολουθούμε σε σιωπή.',
-      source: STAVROS,
+      source: SIGN_OF_CROSS,
     },
   },
-  ...(['vespers', 'orthros'] as const).map(
-    (service): TipRule => ({ service, starts: 'Απόλυση', byLabel: true, tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: STAVROS } }),
+  ...(['vespers', 'matins'] as const).map(
+    (service): TipRule => ({ service, starts: 'Απόλυση', byLabel: true, tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS } }),
   ),
-  { service: 'compline', starts: 'Απόλυση', byLabel: true, tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: STAVROS } },
-  { service: 'paraklisi', section: 'p13', starts: 'Δι᾽ ευχών των Αγίων Πατέρων', tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: STAVROS } },
+  { service: 'compline', starts: 'Απόλυση', byLabel: true, tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS } },
+  { service: 'paraklesis', section: 'p13', starts: 'Δι᾽ ευχών των Αγίων Πατέρων', tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS } },
 ];
 
 /** Κανονικοποίηση για σύγκριση: χωρίς τόνους, πεζά, χωρίς στίξη και διπλά κενά. */

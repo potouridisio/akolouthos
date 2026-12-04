@@ -1,13 +1,13 @@
 import type { Service, ServiceId } from '../data/types';
 import { addDays, startOfDay } from '../calendar';
 import { buildDay, type BuildOptions, type DayContext } from './context';
-import { buildVespers, kekragarionPlan } from './vespers';
-import { buildOrthros } from './orthros';
+import { buildVespers, lordIHaveCriedPlan } from './vespers';
+import { buildMatins } from './matins';
 import { buildLiturgy } from './liturgy';
 import { buildCompline } from './compline';
 import { buildParaklesis, type ParaklesisKind } from './paraklesis';
 import { inRangeMMDD } from '../calendar';
-import { FEAST_KAI_NYN } from '../data/imported';
+import { FEAST_BOTH_NOW } from '../data/imported';
 import { applyTips } from './tips';
 import { applyRoles } from './roles';
 
@@ -15,25 +15,25 @@ export * from './context';
 export * from './hymns';
 export * from './stichera';
 export * from './church';
-export { kekragarionPlan };
+export { lordIHaveCriedPlan };
 
-export const SERVICE_ORDER: ServiceId[] = ['orthros', 'liturgy', 'vespers', 'compline', 'paraklisi'];
+export const SERVICE_ORDER: ServiceId[] = ['matins', 'liturgy', 'vespers', 'compline', 'paraklesis'];
 
 export const SERVICE_NAMES: Record<ServiceId, string> = {
-  orthros: 'Όρθρος',
+  matins: 'Όρθρος',
   liturgy: 'Λειτουργία',
   vespers: 'Εσπερινός',
   compline: 'Απόδειπνο',
-  paraklisi: 'Παράκληση',
+  paraklesis: 'Παράκληση',
 };
 
 /** Κωδικός για τη «Λειτουργία ελέγχου». */
 export const SERVICE_CODES: Record<ServiceId, string> = {
-  orthros: 'ΟΡΘ',
+  matins: 'ΟΡΘ',
   liturgy: 'ΛΕΙ',
   vespers: 'ΕΣΠ',
   compline: 'ΑΠΟ',
-  paraklisi: 'ΠΑΡ',
+  paraklesis: 'ΠΑΡ',
 };
 
 /**
@@ -43,11 +43,11 @@ export const SERVICE_CODES: Record<ServiceId, string> = {
  */
 export function serviceForTime(now: Date): ServiceId {
   const m = now.getHours() * 60 + now.getMinutes();
-  const orthrosEnd = now.getDay() === 0 ? 9 * 60 : 8 * 60 + 30;
-  if (m >= 4 * 60 && m < orthrosEnd) return 'orthros';
-  if (m >= orthrosEnd && m < 13 * 60) return 'liturgy';
+  const matinsEnd = now.getDay() === 0 ? 9 * 60 : 8 * 60 + 30;
+  if (m >= 4 * 60 && m < matinsEnd) return 'matins';
+  if (m >= matinsEnd && m < 13 * 60) return 'liturgy';
   // Δεκαπενταύγουστος: η Παράκληση το απόγευμα (18:30–21:00).
-  if (inRangeMMDD(now, '08-01', '08-14') && m >= 18 * 60 + 30 && m < 21 * 60) return 'paraklisi';
+  if (inRangeMMDD(now, '08-01', '08-14') && m >= 18 * 60 + 30 && m < 21 * 60) return 'paraklesis';
   if (m >= 13 * 60 && m < 20 * 60) return 'vespers';
   return 'compline';
 }
@@ -76,7 +76,7 @@ export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOption
 function relabelFeastKaiNyn(s: Service): Service {
   for (const sec of s.sections)
     for (const b of sec.blocks)
-      if (b.kind === 'var' && b.text && b.label.startsWith('Θεοτοκίον') && FEAST_KAI_NYN.has(b.text)) b.label = 'Της εορτής';
+      if (b.kind === 'var' && b.text && b.label.startsWith('Θεοτοκίον') && FEAST_BOTH_NOW.has(b.text)) b.label = 'Της εορτής';
   return s;
 }
 
@@ -84,13 +84,13 @@ function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): 
   switch (id) {
     case 'vespers':
       return buildVespers(ctx);
-    case 'orthros':
-      return buildOrthros(ctx);
+    case 'matins':
+      return buildMatins(ctx);
     case 'liturgy':
       return buildLiturgy(ctx);
     case 'compline':
       return buildCompline(ctx);
-    case 'paraklisi':
+    case 'paraklesis':
       return buildParaklesis(ctx, opts.paraklesis);
   }
 }

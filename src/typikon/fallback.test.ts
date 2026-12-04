@@ -10,7 +10,7 @@ const { ymd } = await import('../calendar');
 const { CHURCHES } = await import('../data/churches');
 const { apolytikiaPicks, buildDay, kontakionPick } = await import('./index');
 
-const nikolaos = CHURCHES.find((c) => c.id === 'agios-nikolaos-peiraia')!;
+const nikolaos = CHURCHES.find((c) => c.id === 'saint-nicholas-piraeus')!;
 
 describe('Εφεδρείες όταν λείπει ο Άγιος από τη βάση', () => {
   it('«Θεοτόκε Παρθένε» στον Εσπερινό', () => {

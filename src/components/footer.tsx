@@ -71,7 +71,7 @@ export function Footer({ onService, onFast, onChurch, onSettings, onPdf, onApp }
         <nav aria-label="Σήμερα">
           <h2 className={`mb-4 ${SECTION_TITLE}`}>Σήμερα</h2>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            <FooterLink href="/orthros/" onClick={() => onService('orthros')}>Όρθρος</FooterLink>
+            <FooterLink href="/orthros/" onClick={() => onService('matins')}>Όρθρος</FooterLink>
             <FooterLink href="/leitourgia/" onClick={() => onService('liturgy')}>Θεία Λειτουργία</FooterLink>
             <FooterLink href="/esperinos/" onClick={() => onService('vespers')}>Εσπερινός</FooterLink>
             <FooterLink href="/apodeipno/" onClick={() => onService('compline')}>Απόδειπνο</FooterLink>

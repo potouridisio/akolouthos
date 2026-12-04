@@ -32,7 +32,7 @@ export interface LocalMonastery {
 
 const LOCAL_MONASTERIES: LocalMonastery[] = [
   {
-    id: 'agia-anastasia-vasilika',
+    id: 'saint-anastasia-vasilika',
     name: 'Μονή Αγίας Αναστασίας Φαρμακολυτρίας',
     place: 'Βασιλικά',
     // (Θέση: OpenStreetMap, node 300829481.)
@@ -40,7 +40,7 @@ const LOCAL_MONASTERIES: LocalMonastery[] = [
     lon: 23.20332,
     saints: [
       {
-        id: 'anastasia-farmakolytria',
+        id: 'anastasia-deliverer-from-potions',
         order: 'martyr',
         year: 304,
         name: 'Αγία Αναστασία η Φαρμακολύτρια',
@@ -50,17 +50,17 @@ const LOCAL_MONASTERIES: LocalMonastery[] = [
     sources: ['https://www.allovergreece.com/Best-Sight/5/186/el'],
   },
   {
-    id: 'souroti-ioannis-theologos',
+    id: 'souroti-john-theologian',
     name: 'Μονή Αγίου Ιωάννου Θεολόγου',
     place: 'Σουρωτή',
     // (Θέση: OpenStreetMap / Nominatim, amenity=monastery.)
     lat: 40.47456,
     lon: 23.07141,
     saints: [
-      { id: 'arsenios-kappadokis', order: 'venerable', year: 1924, name: 'Άγιος Αρσένιος ο Καππαδόκης (λείψανα)', genitive: 'του οσίου πατρός ημών Αρσενίου του Καππαδόκου' },
-      { id: 'paisios-agioreitis', order: 'venerable', year: 1994, name: 'Άγιος Παΐσιος ο Αγιορείτης (τάφος)', genitive: 'του οσίου πατρός ημών Παϊσίου του Αγιορείτου' },
+      { id: 'arsenius-of-cappadocia', order: 'venerable', year: 1924, name: 'Άγιος Αρσένιος ο Καππαδόκης (λείψανα)', genitive: 'του οσίου πατρός ημών Αρσενίου του Καππαδόκου' },
+      { id: 'paisius-the-athonite', order: 'venerable', year: 1994, name: 'Άγιος Παΐσιος ο Αγιορείτης (τάφος)', genitive: 'του οσίου πατρός ημών Παϊσίου του Αγιορείτου' },
       {
-        id: 'ioannis-theologos',
+        id: 'john-theologian',
         order: 'apostle',
         year: 100,
         name: 'Άγιος Ιωάννης ο Θεολόγος (αφιέρωση)',

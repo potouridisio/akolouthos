@@ -25,7 +25,7 @@ import {
   type Period,
   type Tone,
 } from '../calendar';
-import type { Katavasia } from '../data/katavasiai';
+import type { Katavasia } from '../data/katavasias';
 import { feastById, feastHome, matchChurchFeast } from './church';
 
 export interface DayContext {
@@ -71,7 +71,7 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
   const top = Math.max(rankValue(main), rankValue(feasts.saint), rankValue(feasts.movable));
   // (Και όταν το Μηναίο της ημέρας έχει Αίνους με δοξαστικό, δηλαδή Μεγάλη Δοξολογία: «εορτάσιμη», με Είσοδο, όπως στις
   // ακολουθίες του melodos.com, π.χ. 27 Ιαν. του Χρυσοστόμου.)
-  const menaionDoxology = periodOf(d) === 'ordinary' && !!menaionTexts(mmdd(d))?.orthros?.ainoiDoxastikon;
+  const menaionDoxology = periodOf(d) === 'ordinary' && !!menaionTexts(mmdd(d))?.matins?.laudsDoxastikon;
   const festal = top >= RANK_ORDER.doxology || !!feasts.afterfeast?.apodosis || main?.doxology === true || menaionDoxology;
 
   const commemorations: string[] = [];

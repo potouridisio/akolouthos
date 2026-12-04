@@ -74,7 +74,7 @@ export interface Section {
   blocks: Block[];
 }
 
-export type ServiceId = 'orthros' | 'liturgy' | 'vespers' | 'compline' | 'paraklisi';
+export type ServiceId = 'matins' | 'liturgy' | 'vespers' | 'compline' | 'paraklesis';
 
 export interface Service {
   id: ServiceId;
@@ -124,7 +124,7 @@ export interface Readings {
   /** Αναγνώσματα Εσπερινού (π.χ. «Ησ. 11:1-10»). */
   vespers?: string[];
   /** Ευαγγέλιο Όρθρου. */
-  orthrosGospel?: string;
+  matinsGospel?: string;
   /** Απόστολος Λειτουργίας. */
   apostle?: string;
   /** Ευαγγέλιο Λειτουργίας. */
@@ -159,7 +159,7 @@ export interface Feast {
   /** Προκείμενο Αποστόλου (Λειτουργία). */
   prokeimenon?: Prokeimenon;
   /** Ειδικό κοινωνικό. */
-  koinonikon?: string;
+  communionHymn?: string;
   /** Αντί του «Άξιόν εστιν» (εορτή και μεθέορτα). */
   megalynarion?: string;
   /** Ειδική αρχή απόλυσης (Δεσποτικές): «Ο εν σπηλαίω γεννηθείς…». */

@@ -6,8 +6,8 @@ export type Period = 'ordinary' | 'triodion' | 'lent' | 'holyweek' | 'bright' | 
 /** Περίοδος του λειτουργικού έτους για τη λειτουργική ημέρα. */
 export function periodOf(d: Date): Period {
   const o = paschaOffset(d);
-  if (o >= P.telonou && o < P.katharaDeftera) return 'triodion';
-  if (o >= P.katharaDeftera && o < P.vaion) return 'lent';
+  if (o >= P.telonou && o < P.cleanMonday) return 'triodion';
+  if (o >= P.cleanMonday && o < P.vaion) return 'lent';
   if (o >= P.vaion && o < 0) return 'holyweek';
   if (o >= 0 && o <= 6) return 'bright';
   if (o > 6 && o <= P.agionPanton) return 'pentecostarion';

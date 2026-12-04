@@ -59,15 +59,15 @@ describe('Οδηγίες για τους πιστούς', () => {
   });
 
   it('επαναλαμβανόμενα: σε κάθε «Δόξα Πατρί», εκτός από τον Εξάψαλμο', () => {
-    const s = buildService('orthros', buildDay(new Date(2026, 11, 6)));
+    const s = buildService('matins', buildDay(new Date(2026, 11, 6)));
     const doxa = (id?: string) =>
       s.sections
-        .filter((sec) => (id ? sec.id === id : sec.id !== 'exapsalmos'))
+        .filter((sec) => (id ? sec.id === id : sec.id !== 'six-psalms'))
         .flatMap((sec) => sec.blocks)
         .filter((b) => b.kind === 'text' && b.text.startsWith('Δόξα Πατρί και Υιώ'));
     expect(doxa().length).toBeGreaterThan(3);
     expect(doxa().every((b) => b.tip?.text === 'Κάνουμε το σταυρό μας.')).toBe(true);
-    expect(doxa('exapsalmos').some((b) => b.tip)).toBe(false);
+    expect(doxa('six-psalms').some((b) => b.tip)).toBe(false);
   });
 
   it('γονυκλισία: όχι Κυριακή και Πεντηκοστάριον', () => {

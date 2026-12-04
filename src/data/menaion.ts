@@ -13,15 +13,15 @@ const THEOTOKOS_PROKEIMENON = {
   text: 'Μεγαλύνει η ψυχή μου τον Κύριον, και ηγαλλίασε το πνεύμα μου επί τω Θεώ τω Σωτήρί μου.',
   verse: 'Ότι επέβλεψεν επί την ταπείνωσιν της δούλης αυτού· ιδού γαρ, από του νυν μακαριούσί με πάσαι αι γενεαί.',
 };
-const THEOTOKOS_KOINONIKON = 'Ποτήριον σωτηρίου λήψομαι, και το όνομα Κυρίου επικαλέσομαι. Αλληλούϊα.';
+const THEOTOKOS_COMMUNION_HYMN = 'Ποτήριον σωτηρίου λήψομαι, και το όνομα Κυρίου επικαλέσομαι. Αλληλούϊα.';
 
 const APOL_CROSS =
   'Σώσον, Κύριε, τον λαόν σου, και ευλόγησον την κληρονομίαν σου, νίκας τοις βασιλεύσι κατά βαρβάρων δωρούμενος, και το σον φυλάττων, διά του Σταυρού σου πολίτευμα.';
 const APOL_JOHN_THEOLOGIAN =
   'Απόστολε Χριστώ τω Θεώ ηγαπημένε, επιτάχυνον, ρύσαι λαόν αναπολόγητον· δέχεταί σε προσπίπτοντα, ο επιπεσόντα τω στήθει καταδεξάμενος· ον ικέτευε, Θεολόγε, και επίμονον νέφος εθνών διασκεδάσαι, αιτούμενος ημίν ειρήνην και το μέγα έλεος.';
-const APOL_PRODROMOS =
+const APOL_FORERUNNER =
   'Μνήμη δικαίου μετ᾽ εγκωμίων· σοι δε αρκέσει η μαρτυρία του Κυρίου, Πρόδρομε· ανεδείχθης γαρ όντως και Προφητών σεβασμιώτερος, ότι και εν ρείθροις βαπτίσαι κατηξιώθης τον κηρυττόμενον. Όθεν της αληθείας υπεραθλήσας, χαίρων ευηγγελίσω και τοις εν Άδη, Θεόν φανερωθέντα εν σαρκί, τον αίροντα την αμαρτίαν του κόσμου, και παρέχοντα ημίν το μέγα έλεος.';
-const APOL_ANARGYROI =
+const APOL_UNMERCENARIES =
   'Άγιοι Ανάργυροι και θαυματουργοί, επισκέψασθε τας ασθενείας ημών· δωρεάν ελάβετε, δωρεάν δότε ημίν.';
 const APOL_HIERARCH_NICHOLAS =
   'Κανόνα πίστεως και εικόνα πραότητος, εγκρατείας διδάσκαλον ανέδειξέ σε τη ποίμνη σου η των πραγμάτων αλήθεια· διά τούτο εκτήσω τη ταπεινώσει τα υψηλά, τη πτωχεία τα πλούσια. Πάτερ Ιεράρχα Νικόλαε, πρέσβευε Χριστώ τω Θεώ σωθήναι τας ψυχάς ημών.';
@@ -32,7 +32,7 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΣΕΠΤΕΜΒΡΙΟΣ ─────────────
   '09-01': [
     {
-      id: '09-01-indiktos',
+      id: '09-01-indiction',
       name: 'Αρχή της Ινδίκτου · Συμεών του Στυλίτου',
       genitive: 'του οσίου και θεοφόρου πατρός ημών Συμεών του Στυλίτου',
       rank: 'doxology',
@@ -47,7 +47,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '09-08': [
     {
-      id: '09-08-genesion-theotokou',
+      id: '09-08-nativity-of-theotokos',
       name: 'Το Γενέσιον της Υπεραγίας Θεοτόκου',
       genitive: '',
       rank: 'theometoric',
@@ -63,18 +63,18 @@ export const MENAION: Record<string, Feast[]> = {
       },
       readings: {
         vespers: THEOTOKOS_VESPERS,
-        orthrosGospel: 'Λουκ. 1:39-49, 56',
+        matinsGospel: 'Λουκ. 1:39-49, 56',
         apostle: 'Φιλιπ. 2:5-11',
         gospel: 'Λουκ. 10:38-42, 11:27-28',
       },
       prokeimenon: THEOTOKOS_PROKEIMENON,
-      koinonikon: THEOTOKOS_KOINONIKON,
+      communionHymn: THEOTOKOS_COMMUNION_HYMN,
       apodosis: '09-12',
     },
   ],
   '09-09': [
     {
-      id: '09-09-ioakeim-anna',
+      id: '09-09-joachim-anna',
       name: 'Των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης',
       genitive: 'των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης',
       rank: 'simple',
@@ -89,7 +89,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '09-14': [
     {
-      id: '09-14-ypsosis',
+      id: '09-14-elevation-of-cross',
       name: 'Η Παγκόσμιος Ύψωσις του Τιμίου και Ζωοποιού Σταυρού',
       genitive: '',
       rank: 'despotic',
@@ -102,7 +102,7 @@ export const MENAION: Record<string, Feast[]> = {
       },
       readings: {
         vespers: ['Εξ. 15:22-16:1', 'Παροιμ. 3:11-18', 'Ησ. 60:11-16'],
-        orthrosGospel: 'Ιω. 12:28-36',
+        matinsGospel: 'Ιω. 12:28-36',
         apostle: 'Α΄ Κορ. 1:18-24',
         gospel: 'Ιω. 19:6-11, 13-20, 25-28, 30-35',
       },
@@ -111,7 +111,7 @@ export const MENAION: Record<string, Feast[]> = {
         text: 'Υψούτε Κύριον τον Θεόν ημών, και προσκυνείτε τω υποποδίω των ποδών αυτού, ότι άγιός εστι.',
         verse: 'Ο Κύριος εβασίλευσεν, οργιζέσθωσαν λαοί.',
       },
-      koinonikon: 'Εσημειώθη εφ᾽ ημάς το φως του προσώπου σου, Κύριε. Αλληλούϊα.',
+      communionHymn: 'Εσημειώθη εφ᾽ ημάς το φως του προσώπου σου, Κύριε. Αλληλούϊα.',
       trisagion: 'cross',
       apodosis: '09-21',
       note: 'Ημέρα αυστηράς νηστείας.',
@@ -119,7 +119,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '09-26': [
     {
-      id: '09-26-ioannis-theologos',
+      id: '09-26-john-theologian',
       name: 'Η Μετάστασις του αγίου Αποστόλου και Ευαγγελιστού Ιωάννου του Θεολόγου',
       genitive: 'του αγίου ενδόξου Αποστόλου και Ευαγγελιστού Ιωάννου του Θεολόγου',
       rank: 'doxology',
@@ -134,7 +134,7 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΟΚΤΩΒΡΙΟΣ ─────────────
   '10-03': [
     {
-      id: '10-03-dionysios',
+      id: '10-03-dionysius',
       name: 'Διονυσίου του Αρεοπαγίτου',
       genitive: 'του αγίου ιερομάρτυρος Διονυσίου του Αρεοπαγίτου',
       rank: 'doxology',
@@ -161,7 +161,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '10-18': [
     {
-      id: '10-18-loukas',
+      id: '10-18-luke',
       name: 'Του αγίου Αποστόλου και Ευαγγελιστού Λουκά',
       genitive: 'του αγίου Αποστόλου και Ευαγγελιστού Λουκά',
       rank: 'doxology',
@@ -177,7 +177,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '10-20': [
     {
-      id: '10-20-gerasimos',
+      id: '10-20-gerasimus',
       name: 'Γερασίμου του νέου, του εν Κεφαλληνία',
       genitive: 'του οσίου και θεοφόρου πατρός ημών Γερασίμου του νέου ασκητού',
       rank: 'simple',
@@ -189,7 +189,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '10-26': [
     {
-      id: '10-26-dimitrios',
+      id: '10-26-demetrius',
       name: 'Του αγίου ενδόξου Μεγαλομάρτυρος Δημητρίου του Μυροβλύτου',
       genitive: 'του αγίου ενδόξου Μεγαλομάρτυρος Δημητρίου του Μυροβλύτου',
       rank: 'vigil',
@@ -205,7 +205,7 @@ export const MENAION: Record<string, Feast[]> = {
       },
       readings: {
         vespers: ['Σοφ. Σολ. 3:1-9', 'Σοφ. Σολ. 5:15-6:3', 'Σοφ. Σολ. 4:7-15'],
-        orthrosGospel: 'Λουκ. 21:12-19',
+        matinsGospel: 'Λουκ. 21:12-19',
         apostle: 'Β΄ Τιμ. 2:1-10',
         gospel: 'Ιω. 15:17-16:2',
       },
@@ -215,19 +215,19 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΝΟΕΜΒΡΙΟΣ ─────────────
   '11-01': [
     {
-      id: '11-01-anargyroi',
+      id: '11-01-unmercenaries',
       name: 'Των αγίων Αναργύρων Κοσμά και Δαμιανού',
       genitive: 'των αγίων και θαυματουργών Αναργύρων Κοσμά και Δαμιανού',
       rank: 'doxology',
       category: 'unmercenary',
       keywords: [['αναργυρ'], ['κοσμα', 'δαμιαν']],
-      apolytikion: { tone: 8, text: APOL_ANARGYROI },
+      apolytikion: { tone: 8, text: APOL_UNMERCENARIES },
       kontakion: {},
     },
   ],
   '11-08': [
     {
-      id: '11-08-taxiarches',
+      id: '11-08-archangels',
       name: 'Η Σύναξις των Αρχιστρατήγων Μιχαήλ και Γαβριήλ και πασών των ασωμάτων Δυνάμεων',
       genitive: 'των αγίων ενδόξων Αρχιστρατήγων Μιχαήλ και Γαβριήλ',
       rank: 'vigil',
@@ -248,7 +248,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '11-09': [
     {
-      id: '11-09-nektarios',
+      id: '11-09-nectarius',
       name: 'Νεκταρίου Μητροπολίτου Πενταπόλεως του θαυματουργού',
       genitive: 'του εν αγίοις πατρός ημών Νεκταρίου, Μητροπολίτου Πενταπόλεως, του θαυματουργού',
       rank: 'vigil',
@@ -264,7 +264,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '11-11': [
     {
-      id: '11-11-minas',
+      id: '11-11-menas',
       name: 'Του αγίου Μεγαλομάρτυρος Μηνά',
       genitive: 'του αγίου ενδόξου Μεγαλομάρτυρος Μηνά',
       rank: 'doxology',
@@ -276,7 +276,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '11-12': [
     {
-      id: '11-12-ioannis-eleimon',
+      id: '11-12-john-merciful',
       name: 'Ιωάννου του Ελεήμονος, Πατριάρχου Αλεξανδρείας',
       genitive: 'του εν αγίοις πατρός ημών Ιωάννου του Ελεήμονος, Πατριάρχου Αλεξανδρείας',
       rank: 'simple',
@@ -288,7 +288,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '11-13': [
     {
-      id: '11-13-chrysostomos',
+      id: '11-13-chrysostom',
       name: 'Ιωάννου του Χρυσοστόμου, Αρχιεπισκόπου Κωνσταντινουπόλεως',
       genitive: 'του εν αγίοις πατρός ημών Ιωάννου, Αρχιεπισκόπου Κωνσταντινουπόλεως, του Χρυσοστόμου',
       rank: 'doxology',
@@ -307,7 +307,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '11-14': [
     {
-      id: '11-14-filippos',
+      id: '11-14-philip',
       name: 'Του αγίου Αποστόλου Φιλίππου · Γρηγορίου του Παλαμά',
       genitive: 'του αγίου ενδόξου Αποστόλου Φιλίππου',
       rank: 'doxology',
@@ -335,7 +335,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '11-16': [
     {
-      id: '11-16-matthaios',
+      id: '11-16-matthew',
       name: 'Του αγίου Αποστόλου και Ευαγγελιστού Ματθαίου',
       genitive: 'του αγίου Αποστόλου και Ευαγγελιστού Ματθαίου',
       rank: 'doxology',
@@ -350,7 +350,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '11-21': [
     {
-      id: '11-21-eisodia',
+      id: '11-21-entrance-of-theotokos',
       name: 'Τα Εισόδια της Υπεραγίας Θεοτόκου',
       genitive: '',
       rank: 'theometoric',
@@ -366,18 +366,18 @@ export const MENAION: Record<string, Feast[]> = {
       },
       readings: {
         vespers: THEOTOKOS_VESPERS,
-        orthrosGospel: 'Λουκ. 1:39-49, 56',
+        matinsGospel: 'Λουκ. 1:39-49, 56',
         apostle: 'Εβρ. 9:1-7',
         gospel: 'Λουκ. 10:38-42, 11:27-28',
       },
       prokeimenon: THEOTOKOS_PROKEIMENON,
-      koinonikon: THEOTOKOS_KOINONIKON,
+      communionHymn: THEOTOKOS_COMMUNION_HYMN,
       apodosis: '11-25',
     },
   ],
   '11-25': [
     {
-      id: '11-25-aikaterini',
+      id: '11-25-catherine',
       name: 'Της αγίας Μεγαλομάρτυρος Αικατερίνης της πανσόφου',
       genitive: 'της αγίας ενδόξου Μεγαλομάρτυρος Αικατερίνης της πανσόφου',
       rank: 'doxology',
@@ -392,7 +392,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '11-30': [
     {
-      id: '11-30-andreas',
+      id: '11-30-andrew',
       name: 'Του αγίου Αποστόλου Ανδρέου του Πρωτοκλήτου',
       genitive: 'του αγίου ενδόξου και πανευφήμου Αποστόλου Ανδρέου του Πρωτοκλήτου',
       rank: 'vigil',
@@ -408,7 +408,7 @@ export const MENAION: Record<string, Feast[]> = {
       },
       readings: {
         vespers: ['Α΄ Πέτρ. 1:3-9', 'Α΄ Πέτρ. 1:13-19', 'Α΄ Πέτρ. 2:11-24'],
-        orthrosGospel: 'Ιω. 21:15-25',
+        matinsGospel: 'Ιω. 21:15-25',
         apostle: 'Α΄ Κορ. 4:9-16',
         gospel: 'Ιω. 1:35-51',
       },
@@ -418,7 +418,7 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΔΕΚΕΜΒΡΙΟΣ ─────────────
   '12-04': [
     {
-      id: '12-04-varvara',
+      id: '12-04-barbara',
       name: 'Της αγίας Μεγαλομάρτυρος Βαρβάρας · Ιωάννου του Δαμασκηνού',
       genitive: 'της αγίας ενδόξου Μεγαλομάρτυρος Βαρβάρας, και του οσίου πατρός ημών Ιωάννου του Δαμασκηνού',
       rank: 'doxology',
@@ -442,7 +442,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '12-05': [
     {
-      id: '12-05-savvas',
+      id: '12-05-sabbas',
       name: 'Σάββα του ηγιασμένου',
       genitive: 'του οσίου και θεοφόρου πατρός ημών Σάββα του ηγιασμένου',
       rank: 'doxology',
@@ -454,7 +454,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '12-06': [
     {
-      id: '12-06-nikolaos',
+      id: '12-06-nicholas',
       name: 'Νικολάου Αρχιεπισκόπου Μύρων της Λυκίας του θαυματουργού',
       genitive: 'του εν αγίοις πατρός ημών Νικολάου, Αρχιεπισκόπου Μύρων της Λυκίας, του θαυματουργού',
       rank: 'vigil',
@@ -467,7 +467,7 @@ export const MENAION: Record<string, Feast[]> = {
       },
       readings: {
         vespers: ['Παροιμ. 10:7, 3:13-16, 8:6, 34-35, 4-9', 'Σοφ. Σολ. 4:7-15', 'Σοφ. Σολ. 6:10-12'],
-        orthrosGospel: 'Ιω. 10:9-16',
+        matinsGospel: 'Ιω. 10:9-16',
         apostle: 'Εβρ. 13:17-21',
         gospel: 'Λουκ. 6:17-23',
       },
@@ -475,7 +475,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '12-09': [
     {
-      id: '12-09-syllipsi-annas',
+      id: '12-09-conception-by-anna',
       name: 'Η Σύλληψις της αγίας Άννης',
       genitive: 'της αγίας Άννης, μητρός της Υπεραγίας Θεοτόκου',
       rank: 'simple',
@@ -504,7 +504,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '12-15': [
     {
-      id: '12-15-eleftherios',
+      id: '12-15-eleutherius',
       name: 'Του αγίου ιερομάρτυρος Ελευθερίου',
       genitive: 'του αγίου ιερομάρτυρος Ελευθερίου',
       rank: 'doxology',
@@ -516,7 +516,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '12-17': [
     {
-      id: '12-17-dionysios-zakynthou',
+      id: '12-17-dionysius-zakynthos',
       name: 'Διονυσίου Αρχιεπισκόπου Αιγίνης, του εν Ζακύνθω',
       genitive: 'του εν αγίοις πατρός ημών Διονυσίου, Αρχιεπισκόπου Αιγίνης, του θαυματουργού',
       rank: 'simple',
@@ -528,7 +528,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '12-20': [
     {
-      id: '12-20-ignatios',
+      id: '12-20-ignatius',
       name: 'Προεόρτια των Χριστουγέννων · Ιγνατίου του Θεοφόρου',
       genitive: 'του αγίου ιερομάρτυρος Ιγνατίου του Θεοφόρου',
       rank: 'simple',
@@ -552,7 +552,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '12-25': [
     {
-      id: '12-25-christougenna',
+      id: '12-25-nativity',
       name: 'Η κατά σάρκα Γέννησις του Κυρίου και Θεού και Σωτήρος ημών Ιησού Χριστού',
       genitive: '',
       rank: 'despotic',
@@ -571,7 +571,7 @@ export const MENAION: Record<string, Feast[]> = {
           'Γεν. 1:1-13', 'Αριθ. 24:2-3, 5-9, 17-18', 'Μιχ. 4:6-7, 5:2-4', 'Ησ. 11:1-10',
           'Βαρ. 3:36-4:4', 'Δαν. 2:31-36, 44-45', 'Ησ. 9:6-7', 'Ησ. 7:10-16, 8:1-4, 9-10',
         ],
-        orthrosGospel: 'Ματθ. 1:18-25',
+        matinsGospel: 'Ματθ. 1:18-25',
         apostle: 'Γαλ. 4:4-7',
         gospel: 'Ματθ. 2:1-12',
       },
@@ -580,7 +580,7 @@ export const MENAION: Record<string, Feast[]> = {
         text: 'Πάσα η γη προσκυνησάτωσάν σοι, και ψαλάτωσάν σοι· ψαλάτωσαν δη τω ονόματί σου, Ύψιστε.',
         verse: 'Αλαλάξατε τω Θεώ πάσα η γη, ψάλατε δη τω ονόματι αυτού, δότε δόξαν αινέσει αυτού.',
       },
-      koinonikon: 'Λύτρωσιν απέστειλε Κύριος τω λαώ αυτού. Αλληλούϊα.',
+      communionHymn: 'Λύτρωσιν απέστειλε Κύριος τω λαώ αυτού. Αλληλούϊα.',
       megalynarion:
         'Μεγάλυνον, ψυχή μου, την τιμιωτέραν και ενδοξοτέραν των άνω στρατευμάτων. Μυστήριον ξένον ορώ και παράδοξον· ουρανόν το σπήλαιον· θρόνον Χερουβικόν την Παρθένον· την φάτνην χωρίον, εν ω ανεκλίθη ο αχώρητος, Χριστός ο Θεός· ον ανυμνούντες μεγαλύνομεν.',
       dismissalStart:
@@ -591,7 +591,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '12-26': [
     {
-      id: '12-26-synaxis-theotokou',
+      id: '12-26-synaxis-of-theotokos',
       name: 'Η Σύναξις της Υπεραγίας Θεοτόκου',
       genitive: '',
       rank: 'doxology',
@@ -602,7 +602,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '12-27': [
     {
-      id: '12-27-stefanos',
+      id: '12-27-stephen',
       name: 'Του αγίου Πρωτομάρτυρος και Αρχιδιακόνου Στεφάνου',
       genitive: 'του αγίου Αποστόλου, Πρωτομάρτυρος και Αρχιδιακόνου Στεφάνου',
       rank: 'doxology',
@@ -619,7 +619,7 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΙΑΝΟΥΑΡΙΟΣ ─────────────
   '01-01': [
     {
-      id: '01-01-peritomi-vasileios',
+      id: '01-01-circumcision-basil',
       name: 'Η κατά σάρκα Περιτομή του Κυρίου · Βασιλείου του Μεγάλου',
       genitive: 'του εν αγίοις πατρός ημών Βασιλείου του Μεγάλου, Αρχιεπισκόπου Καισαρείας Καππαδοκίας',
       rank: 'great',
@@ -641,7 +641,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '01-05': [
     {
-      id: '01-05-paramoni-foton',
+      id: '01-05-eve-of-theophany',
       name: 'Παραμονή των Θεοφανείων',
       genitive: '',
       rank: 'simple',
@@ -653,7 +653,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '01-06': [
     {
-      id: '01-06-theofaneia',
+      id: '01-06-theophany',
       name: 'Τα Άγια Θεοφάνεια',
       genitive: '',
       rank: 'despotic',
@@ -669,7 +669,7 @@ export const MENAION: Record<string, Feast[]> = {
       },
       readings: {
         vespers: ['Γεν. 1:1-13', 'Εξ. 14:15-18, 21-23, 27-29', 'Εξ. 15:22-16:1', 'Ησ. 1:16-20', 'Ησ. 49:8-15', 'Ησ. 35:1-10'],
-        orthrosGospel: 'Μάρκ. 1:9-11',
+        matinsGospel: 'Μάρκ. 1:9-11',
         apostle: 'Τιτ. 2:11-14, 3:4-7',
         gospel: 'Ματθ. 3:13-17',
       },
@@ -678,7 +678,7 @@ export const MENAION: Record<string, Feast[]> = {
         text: 'Ευλογημένος ο ερχόμενος εν ονόματι Κυρίου· Θεός Κύριος, και επέφανεν ημίν.',
         verse: 'Εξομολογείσθε τω Κυρίω, ότι αγαθός, ότι εις τον αιώνα το έλεος αυτού.',
       },
-      koinonikon: 'Επεφάνη η χάρις του Θεού η σωτήριος πάσιν ανθρώποις. Αλληλούϊα.',
+      communionHymn: 'Επεφάνη η χάρις του Θεού η σωτήριος πάσιν ανθρώποις. Αλληλούϊα.',
       megalynarion:
         'Μεγάλυνον, ψυχή μου, την τιμιωτέραν των άνω στρατευμάτων. Άπασα γλώσσα απορεί ευφημείν προς αξίαν· ιλιγγιά δε νους και υπερκόσμιος υμνείν σε, Θεοτόκε· όμως, αγαθή υπάρχουσα, την πίστιν δέχου· και γαρ τον πόθον οίδας τον ένθεον ημών· συ γαρ Χριστιανών ει προστάτις, σε μεγαλύνομεν.',
       dismissalStart:
@@ -689,20 +689,20 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '01-07': [
     {
-      id: '01-07-prodromos',
+      id: '01-07-forerunner',
       name: 'Η Σύναξις του Τιμίου Προφήτου, Προδρόμου και Βαπτιστού Ιωάννου',
       genitive: 'του τιμίου ενδόξου Προφήτου, Προδρόμου και Βαπτιστού Ιωάννου',
       rank: 'doxology',
       category: 'forerunner',
       keywords: [['βαπτιστ']],
-      apolytikion: { tone: 2, text: APOL_PRODROMOS },
+      apolytikion: { tone: 2, text: APOL_FORERUNNER },
       kontakion: {},
       readings: { apostle: 'Πράξ. 19:1-8', gospel: 'Ιω. 1:29-34' },
     },
   ],
   '01-17': [
     {
-      id: '01-17-antonios',
+      id: '01-17-anthony',
       name: 'Αντωνίου του Μεγάλου',
       genitive: 'του οσίου και θεοφόρου πατρός ημών Αντωνίου του Μεγάλου',
       rank: 'doxology',
@@ -717,7 +717,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '01-18': [
     {
-      id: '01-18-athanasios-kyrillos',
+      id: '01-18-athanasius-cyril',
       name: 'Αθανασίου και Κυρίλλου, Πατριαρχών Αλεξανδρείας',
       genitive: 'των εν αγίοις πατέρων ημών Αθανασίου και Κυρίλλου, Πατριαρχών Αλεξανδρείας',
       rank: 'doxology',
@@ -729,7 +729,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '01-25': [
     {
-      id: '01-25-grigorios-theologos',
+      id: '01-25-gregory-theologian',
       name: 'Γρηγορίου του Θεολόγου, Αρχιεπισκόπου Κωνσταντινουπόλεως',
       genitive: 'του εν αγίοις πατρός ημών Γρηγορίου του Θεολόγου, Αρχιεπισκόπου Κωνσταντινουπόλεως',
       rank: 'doxology',
@@ -744,7 +744,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '01-30': [
     {
-      id: '01-30-treis-ierarches',
+      id: '01-30-three-hierarchs',
       name: 'Των Τριών Ιεραρχών, Βασιλείου του Μεγάλου, Γρηγορίου του Θεολόγου και Ιωάννου του Χρυσοστόμου',
       genitive:
         'των εν αγίοις πατέρων ημών, Μεγάλων Ιεραρχών και Οικουμενικών Διδασκάλων, Βασιλείου του Μεγάλου, Γρηγορίου του Θεολόγου και Ιωάννου του Χρυσοστόμου',
@@ -766,7 +766,7 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΦΕΒΡΟΥΑΡΙΟΣ ─────────────
   '02-02': [
     {
-      id: '02-02-ypapanti',
+      id: '02-02-meeting-of-the-lord',
       name: 'Η Υπαπαντή του Κυρίου και Θεού και Σωτήρος ημών Ιησού Χριστού',
       genitive: '',
       rank: 'despotic',
@@ -781,12 +781,12 @@ export const MENAION: Record<string, Feast[]> = {
         text: 'Ο μήτραν παρθενικήν αγιάσας τω τόκω σου, και χείρας του Συμεών ευλογήσας, ως έπρεπε, προφθάσας και νυν έσωσας ημάς, Χριστέ ο Θεός. Αλλ᾽ ειρήνευσον εν πολέμοις το πολίτευμα, και κραταίωσον βασιλείς ους ηγάπησας, ο μόνος φιλάνθρωπος.',
       },
       readings: {
-        orthrosGospel: 'Λουκ. 2:25-32',
+        matinsGospel: 'Λουκ. 2:25-32',
         apostle: 'Εβρ. 7:7-17',
         gospel: 'Λουκ. 2:22-40',
       },
       prokeimenon: THEOTOKOS_PROKEIMENON,
-      koinonikon: THEOTOKOS_KOINONIKON,
+      communionHymn: THEOTOKOS_COMMUNION_HYMN,
       dismissalStart:
         'Ο εν αγκάλαις του δικαίου Συμεών βασταχθήναι καταδεξάμενος διά την ημών σωτηρίαν, Χριστός ο αληθινός Θεός ημών',
       apodosis: '02-09',
@@ -794,7 +794,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '02-10': [
     {
-      id: '02-10-charalampos',
+      id: '02-10-charalambos',
       name: 'Του αγίου ιερομάρτυρος Χαραλάμπους',
       genitive: 'του αγίου ιερομάρτυρος Χαραλάμπους του θαυματουργού',
       rank: 'doxology',
@@ -808,7 +808,7 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΜΑΡΤΙΟΣ ─────────────
   '03-09': [
     {
-      id: '03-09-tessarakonta',
+      id: '03-09-forty-martyrs',
       name: 'Των αγίων Τεσσαράκοντα Μαρτύρων των εν Σεβαστεία',
       genitive: 'των αγίων Τεσσαράκοντα Μαρτύρων των εν τη λίμνη της Σεβαστείας μαρτυρησάντων',
       rank: 'simple',
@@ -820,7 +820,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '03-25': [
     {
-      id: '03-25-evangelismos',
+      id: '03-25-annunciation',
       name: 'Ο Ευαγγελισμός της Υπεραγίας Θεοτόκου',
       genitive: '',
       rank: 'theometoric',
@@ -836,7 +836,7 @@ export const MENAION: Record<string, Feast[]> = {
       },
       readings: {
         vespers: THEOTOKOS_VESPERS,
-        orthrosGospel: 'Λουκ. 1:39-49, 56',
+        matinsGospel: 'Λουκ. 1:39-49, 56',
         apostle: 'Εβρ. 2:11-18',
         gospel: 'Λουκ. 1:24-38',
       },
@@ -845,7 +845,7 @@ export const MENAION: Record<string, Feast[]> = {
         text: 'Ευαγγελίζεσθε ημέραν εξ ημέρας το σωτήριον του Θεού ημών.',
         verse: 'Άσατε τω Κυρίω άσμα καινόν, άσατε τω Κυρίω πάσα η γη.',
       },
-      koinonikon: 'Εξελέξατο Κύριος την Σιών, ηρετίσατο αυτήν εις κατοικίαν εαυτώ. Αλληλούϊα.',
+      communionHymn: 'Εξελέξατο Κύριος την Σιών, ηρετίσατο αυτήν εις κατοικίαν εαυτώ. Αλληλούϊα.',
       megalynarion:
         'Ευαγγελίζου, γη, χαράν μεγάλην· αινείτε, ουρανοί, Θεού την δόξαν. Ως εμψύχω Θεού κιβωτώ, ψαυέτω μηδαμώς χειρ αμυήτων· χείλη δε πιστών τη Θεοτόκω ασιγήτως, φωνήν του Αγγέλου αναμέλποντα, εν αγαλλιάσει βοάτω· Χαίρε, Κεχαριτωμένη, ο Κύριος μετά σου.',
       apodosis: '03-26',
@@ -855,7 +855,7 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΑΠΡΙΛΙΟΣ ─────────────
   '04-23': [
     {
-      id: '04-23-georgios',
+      id: '04-23-george',
       name: 'Του αγίου ενδόξου Μεγαλομάρτυρος Γεωργίου του Τροπαιοφόρου',
       genitive: 'του αγίου ενδόξου Μεγαλομάρτυρος Γεωργίου του Τροπαιοφόρου',
       rank: 'vigil',
@@ -875,7 +875,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '04-25': [
     {
-      id: '04-25-markos',
+      id: '04-25-mark',
       name: 'Του αγίου Αποστόλου και Ευαγγελιστού Μάρκου',
       genitive: 'του αγίου Αποστόλου και Ευαγγελιστού Μάρκου',
       rank: 'doxology',
@@ -892,7 +892,7 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΜΑΪΟΣ ─────────────
   '05-05': [
     {
-      id: '05-05-eirini',
+      id: '05-05-irene',
       name: 'Της αγίας Μεγαλομάρτυρος Ειρήνης',
       genitive: 'της αγίας ενδόξου Μεγαλομάρτυρος Ειρήνης',
       rank: 'doxology',
@@ -904,7 +904,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '05-08': [
     {
-      id: '05-08-ioannis-theologos',
+      id: '05-08-john-theologian',
       name: 'Του αγίου Αποστόλου και Ευαγγελιστού Ιωάννου του Θεολόγου',
       genitive: 'του αγίου ενδόξου Αποστόλου και Ευαγγελιστού Ιωάννου του Θεολόγου',
       rank: 'doxology',
@@ -915,7 +915,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '05-21': [
     {
-      id: '05-21-konstantinos-eleni',
+      id: '05-21-constantine-helen',
       name: 'Των αγίων ενδόξων θεοστέπτων Βασιλέων και Ισαποστόλων Κωνσταντίνου και Ελένης',
       genitive: 'των αγίων ενδόξων θεοστέπτων και ισαποστόλων Βασιλέων Κωνσταντίνου και Ελένης',
       rank: 'vigil',
@@ -936,7 +936,7 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΙΟΥΝΙΟΣ ─────────────
   '06-24': [
     {
-      id: '06-24-genesion-prodromou',
+      id: '06-24-nativity-of-forerunner',
       name: 'Το Γενέσιον του Τιμίου Προδρόμου και Βαπτιστού Ιωάννου',
       genitive: 'του τιμίου ενδόξου Προφήτου, Προδρόμου και Βαπτιστού Ιωάννου',
       rank: 'great',
@@ -960,7 +960,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '06-29': [
     {
-      id: '06-29-petros-pavlos',
+      id: '06-29-peter-paul',
       name: 'Των αγίων ενδόξων και πανευφήμων Αποστόλων και πρωτοκορυφαίων Πέτρου και Παύλου',
       genitive: 'των αγίων ενδόξων και πανευφήμων Αποστόλων και πρωτοκορυφαίων Πέτρου και Παύλου',
       rank: 'great',
@@ -990,18 +990,18 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΙΟΥΛΙΟΣ ─────────────
   '07-01': [
     {
-      id: '07-01-anargyroi',
+      id: '07-01-unmercenaries',
       name: 'Των αγίων Αναργύρων Κοσμά και Δαμιανού των εν Ρώμη',
       genitive: 'των αγίων και θαυματουργών Αναργύρων Κοσμά και Δαμιανού',
       rank: 'doxology',
       category: 'unmercenary',
-      apolytikion: { tone: 8, text: APOL_ANARGYROI },
+      apolytikion: { tone: 8, text: APOL_UNMERCENARIES },
       kontakion: {},
     },
   ],
   '07-07': [
     {
-      id: '07-07-kyriaki',
+      id: '07-07-kyriake',
       name: 'Της αγίας Μεγαλομάρτυρος Κυριακής',
       genitive: 'της αγίας Μεγαλομάρτυρος Κυριακής',
       rank: 'simple',
@@ -1025,7 +1025,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '07-20': [
     {
-      id: '07-20-ilias',
+      id: '07-20-elijah',
       name: 'Του αγίου ενδόξου Προφήτου Ηλιού του Θεσβίτου',
       genitive: 'του αγίου ενδόξου Προφήτου Ηλιού του Θεσβίτου',
       rank: 'vigil',
@@ -1076,7 +1076,7 @@ export const MENAION: Record<string, Feast[]> = {
   // ───────────── ΑΥΓΟΥΣΤΟΣ ─────────────
   '08-01': [
     {
-      id: '08-01-proodos-stavrou',
+      id: '08-01-procession-of-cross',
       name: 'Πρόοδος του Τιμίου Σταυρού · Αρχή της νηστείας της Θεοτόκου',
       genitive: 'των αγίων επτά Μακκαβαίων παίδων',
       rank: 'simple',
@@ -1088,7 +1088,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '08-06': [
     {
-      id: '08-06-metamorfosi',
+      id: '08-06-transfiguration',
       name: 'Η Μεταμόρφωσις του Κυρίου και Θεού και Σωτήρος ημών Ιησού Χριστού',
       genitive: '',
       rank: 'despotic',
@@ -1104,7 +1104,7 @@ export const MENAION: Record<string, Feast[]> = {
       },
       readings: {
         vespers: ['Εξ. 24:12-18', 'Εξ. 33:11-23, 34:4-6, 8', 'Γ΄ Βασ. 19:3-9, 11-13, 15-16'],
-        orthrosGospel: 'Λουκ. 9:28-36',
+        matinsGospel: 'Λουκ. 9:28-36',
         apostle: 'Β΄ Πέτρ. 1:10-19',
         gospel: 'Ματθ. 17:1-9',
       },
@@ -1113,7 +1113,7 @@ export const MENAION: Record<string, Feast[]> = {
         text: 'Ως εμεγαλύνθη τα έργα σου, Κύριε· πάντα εν σοφία εποίησας.',
         verse: 'Ευλόγει, η ψυχή μου, τον Κύριον. Κύριε ο Θεός μου εμεγαλύνθης σφόδρα.',
       },
-      koinonikon:
+      communionHymn:
         'Κύριε, εν τω φωτί του προσώπου σου πορευσόμεθα, και εν τω ονόματί σου αγαλλιασόμεθα εις τον αιώνα. Αλληλούϊα.',
       dismissalStart:
         'Ο εν τω όρει τω Θαβώρ μεταμορφωθείς εν δόξη ενώπιον των αγίων αυτού Μαθητών και Αποστόλων, Χριστός ο αληθινός Θεός ημών',
@@ -1122,7 +1122,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '08-15': [
     {
-      id: '08-15-koimisi',
+      id: '08-15-dormition',
       name: 'Η Κοίμησις της Υπεραγίας Θεοτόκου',
       genitive: '',
       rank: 'theometoric',
@@ -1138,12 +1138,12 @@ export const MENAION: Record<string, Feast[]> = {
       },
       readings: {
         vespers: THEOTOKOS_VESPERS,
-        orthrosGospel: 'Λουκ. 1:39-49, 56',
+        matinsGospel: 'Λουκ. 1:39-49, 56',
         apostle: 'Φιλιπ. 2:5-11',
         gospel: 'Λουκ. 10:38-42, 11:27-28',
       },
       prokeimenon: THEOTOKOS_PROKEIMENON,
-      koinonikon: THEOTOKOS_KOINONIKON,
+      communionHymn: THEOTOKOS_COMMUNION_HYMN,
       megalynarion:
         'Αι γενεαί πάσαι μακαρίζομέν σε, την μόνην Θεοτόκον. Νενίκηνται της φύσεως οι όροι εν σοι, Παρθένε άχραντε· παρθενεύει γαρ τόκος, και ζωήν προμνηστεύεται θάνατος· η μετά τόκον παρθένος, και μετά θάνατον ζώσα, σώζοις αεί, Θεοτόκε, την κληρονομίαν σου.',
       apodosis: '08-23',
@@ -1151,7 +1151,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '08-24': [
     {
-      id: '08-24-kosmas-aitolos',
+      id: '08-24-cosmas-aitolos',
       name: 'Κοσμά του Αιτωλού, Ισαποστόλου',
       genitive: 'του αγίου ιερομάρτυρος και ισαποστόλου Κοσμά του Αιτωλού',
       rank: 'simple',
@@ -1163,7 +1163,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '08-25': [
     {
-      id: '08-25-titos',
+      id: '08-25-titus',
       name: 'Του αγίου Αποστόλου Τίτου',
       genitive: 'του αγίου Αποστόλου Τίτου',
       rank: 'doxology',
@@ -1175,7 +1175,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '08-27': [
     {
-      id: '08-27-fanourios',
+      id: '08-27-phanourios',
       name: 'Του αγίου Μεγαλομάρτυρος Φανουρίου',
       genitive: 'του αγίου ενδόξου Μεγαλομάρτυρος Φανουρίου',
       rank: 'simple',
@@ -1187,13 +1187,13 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '08-29': [
     {
-      id: '08-29-apotomi',
+      id: '08-29-beheading-of-forerunner',
       name: 'Η Αποτομή της Τιμίας Κεφαλής του Προδρόμου και Βαπτιστού Ιωάννου',
       genitive: 'του τιμίου ενδόξου Προφήτου, Προδρόμου και Βαπτιστού Ιωάννου',
       rank: 'vigil',
       category: 'forerunner',
       keywords: [['αποτομ'], ['αποκεφαλισ'], ['αποκεφαλιστ']],
-      apolytikion: { tone: 2, text: APOL_PRODROMOS },
+      apolytikion: { tone: 2, text: APOL_FORERUNNER },
       kontakion: {},
       readings: { apostle: 'Πράξ. 13:25-32', gospel: 'Μάρκ. 6:14-30' },
       prokeimenon: {
@@ -1206,7 +1206,7 @@ export const MENAION: Record<string, Feast[]> = {
   ],
   '08-31': [
     {
-      id: '08-31-zoni',
+      id: '08-31-sash-of-theotokos',
       name: 'Η Κατάθεσις της Τιμίας Ζώνης της Υπεραγίας Θεοτόκου',
       genitive: '',
       rank: 'doxology',

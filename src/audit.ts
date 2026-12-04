@@ -16,7 +16,7 @@ interface AuditIssue {
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 function stichCount(s: Service): number {
-  const sec = s.sections.find((x) => x.id === 'kekragarion');
+  const sec = s.sections.find((x) => x.id === 'lord-i-have-cried');
   return sec ? sec.blocks.filter((b) => b.kind === 'var' && b.label.startsWith('Στιχηρόν')).length : 0;
 }
 
@@ -30,7 +30,7 @@ export function auditYear(start = ymd(2026, 9, 1), days = 365): AuditIssue[] {
     const ctx = buildDay(date);
     const men = menaionTexts(mmdd(date));
     for (const id of SERVICE_ORDER) {
-      if (id === 'paraklisi') continue;
+      if (id === 'paraklesis') continue;
       const s = buildService(id, ctx);
       for (const sec of s.sections) {
         for (const b of sec.blocks) {

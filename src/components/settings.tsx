@@ -11,8 +11,8 @@ import { ChurchSelect, PatronSelect, SaintsSelect } from './church-picker';
 import { monasteriesNear } from '../data/local-saints';
 import { formatLong, startOfDay } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
-import type { EpiskoposTitle, Ethnos, Settings as S, Theme } from '../hooks/use-settings';
-import { episkoposText, stratosText } from '../hooks/use-settings';
+import type { BishopTitle, Nation, Settings as S, Theme } from '../hooks/use-settings';
+import { bishopText, armedForcesText } from '../hooks/use-settings';
 
 /** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
 const TAB =
@@ -175,10 +175,10 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
           <FieldLabel label="Επίσκοπος">
             {(id) => (
               <>
-            <Choice<EpiskoposTitle>
+            <Choice<BishopTitle>
               id={id}
-              value={settings.episkoposTitle}
-              onChange={(episkoposTitle) => update({ episkoposTitle })}
+              value={settings.bishopTitle}
+              onChange={(bishopTitle) => update({ bishopTitle })}
               options={(['Αρχιεπισκόπου', 'Μητροπολίτου', 'Επισκόπου'] as const).map((t) => ({ value: t, label: t }))}
             />
               </>
@@ -192,21 +192,21 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
               type="text"
               className="bg-card"
               placeholder="π.χ. Ιερωνύμου"
-              value={settings.episkoposName}
-              onChange={(e) => update({ episkoposName: e.target.value })}
+              value={settings.bishopName}
+              onChange={(e) => update({ bishopName: e.target.value })}
             />
               </>
             )}
           </FieldLabel>
         </div>
-        <Hint>Θα ακούγεται: «Υπέρ του {episkoposText(settings)}…»</Hint>
+        <Hint>Θα ακούγεται: «Υπέρ του {bishopText(settings)}…»</Hint>
         <FieldLabel label="Έθνος" className="mt-2">
             {(id) => (
               <>
-          <Choice<Ethnos>
+          <Choice<Nation>
               id={id}
-            value={settings.ethnos}
-            onChange={(ethnos) => update({ ethnos })}
+            value={settings.nation}
+            onChange={(nation) => update({ nation })}
             options={[
               { value: 'short', label: 'Σύντομη (όπως στο Ιερατικό)' },
               { value: 'army', label: 'Με τον στρατό' },
@@ -216,7 +216,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
               </>
             )}
           </FieldLabel>
-        <Hint>Θα ακούγεται: «…πάσης αρχής και εξουσίας εν αυτώ{stratosText(settings)}, του Κυρίου δεηθώμεν.»</Hint>
+        <Hint>Θα ακούγεται: «…πάσης αρχής και εξουσίας εν αυτώ{armedForcesText(settings)}, του Κυρίου δεηθώμεν.»</Hint>
       </Card>
 
       {/* Τι περιλαμβάνει η ακολουθία: τελευταίο, μετά τα «τοπικά» (ναός, μνημονεύσεις, δεήσεις). */}

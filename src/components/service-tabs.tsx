@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type JSX } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
-import { Chip, FOCUS, HEADING, IconCompline, IconLiturgy, IconOrthros, IconParaklesis, IconVespers, MOTION, SELECTED } from './kit';
+import { Chip, FOCUS, HEADING, IconCompline, IconLiturgy, IconMatins, IconParaklesis, IconVespers, MOTION, SELECTED } from './kit';
 import { ScrollArea } from './ui/scroll-area';
 
 interface Props {
@@ -13,11 +13,11 @@ interface Props {
 
 /** Εικονίδια των ακολουθιών (Phosphor). */
 const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
-  orthros: IconOrthros,
+  matins: IconMatins,
   liturgy: IconLiturgy,
   vespers: IconVespers,
   compline: IconCompline,
-  paraklisi: IconParaklesis,
+  paraklesis: IconParaklesis,
 };
 
 /** Ένα πλακίδιο ακολουθίας: εικονίδιο, όνομα, και «Τώρα» για αυτή που τελείται. */

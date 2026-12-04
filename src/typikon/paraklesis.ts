@@ -40,7 +40,7 @@ export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = parakles
     notes.push('Δεκαπενταύγουστος: εναλλάξ ο Μικρός και ο Μέγας Παρακλητικός Κανών. Τις Κυριακές και στις 6 Αυγούστου ο Μέγας.');
   }
   return {
-    id: 'paraklisi',
+    id: 'paraklesis',
     title: src.title,
     fixedBook: 'Ωρολόγιον',
     // Χωρίς υπότιτλο που επαναλαμβάνει τον τίτλο της ενότητας (π.χ. «Ψαλμός 142»).

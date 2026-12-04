@@ -112,11 +112,11 @@ describe('Περίοδοι και κινητές εορτές', () => {
     expect(periodOf(addDays(p, 57))).toBe('ordinary');
   });
   it('κινητές εορτές', () => {
-    expect(dayFeasts(addDays(p, -7)).main?.id).toBe('m-vaion');
+    expect(dayFeasts(addDays(p, -7)).main?.id).toBe('m-palm-sunday');
     expect(dayFeasts(p).main?.id).toBe('m-pascha');
-    expect(dayFeasts(addDays(p, 39)).main?.id).toBe('m-analipsi');
-    expect(dayFeasts(addDays(p, 49)).main?.id).toBe('m-pentikosti');
-    expect(dayFeasts(addDays(p, 56)).main?.id).toBe('m-agion-panton');
+    expect(dayFeasts(addDays(p, 39)).main?.id).toBe('m-ascension');
+    expect(dayFeasts(addDays(p, 49)).main?.id).toBe('m-pentecost');
+    expect(dayFeasts(addDays(p, 56)).main?.id).toBe('m-all-saints');
     expect(toISODate(addDays(p, 39))).toBe('2026-05-21');
   });
   it('ονομασία Κυριακής για τα αναγνώσματα', () => {
@@ -129,9 +129,9 @@ describe('Περίοδοι και κινητές εορτές', () => {
 describe('Μεθέορτα και αποδόσεις', () => {
   it('Χριστούγεννα: μεθέορτα έως 31/12', () => {
     expect(afterfeastFor(ymd(2026, 12, 25))).toBeNull();
-    expect(afterfeastFor(ymd(2026, 12, 27))?.feast.id).toBe('12-25-christougenna');
+    expect(afterfeastFor(ymd(2026, 12, 27))?.feast.id).toBe('12-25-nativity');
     const apod = afterfeastFor(ymd(2026, 12, 31));
-    expect(apod?.feast.id).toBe('12-25-christougenna');
+    expect(apod?.feast.id).toBe('12-25-nativity');
     expect(apod?.apodosis).toBe(true);
     expect(afterfeastFor(ymd(2027, 1, 1))).toBeNull();
   });
@@ -139,15 +139,15 @@ describe('Μεθέορτα και αποδόσεις', () => {
     expect(afterfeastFor(ymd(2027, 1, 14))?.apodosis).toBe(true);
   });
   it('Κοίμηση: απόδοση 23/8', () => {
-    expect(afterfeastFor(ymd(2026, 8, 20))?.feast.id).toBe('08-15-koimisi');
+    expect(afterfeastFor(ymd(2026, 8, 20))?.feast.id).toBe('08-15-dormition');
     expect(afterfeastFor(ymd(2026, 8, 24))).toBeNull();
   });
   it('Πάσχα: απόδοση Πάσχα+38, μετά Ανάληψη', () => {
     const p = orthodoxPascha(2026);
     expect(afterfeastFor(addDays(p, 10))?.feast.id).toBe('m-pascha');
-    expect(afterfeastFor(addDays(p, 26))?.feast.id).toBe('m-mesopentikosti');
+    expect(afterfeastFor(addDays(p, 26))?.feast.id).toBe('m-mid-pentecost');
     expect(afterfeastFor(addDays(p, 38))?.apodosis).toBe(true);
-    expect(afterfeastFor(addDays(p, 40))?.feast.id).toBe('m-analipsi');
+    expect(afterfeastFor(addDays(p, 40))?.feast.id).toBe('m-ascension');
   });
   it('προεόρτιο κοντάκιο Χριστουγέννων 26/11–24/12', () => {
     expect(dayFeasts(ymd(2026, 11, 25)).nativityForefeast).toBe(false);
@@ -157,10 +157,10 @@ describe('Μεθέορτα και αποδόσεις', () => {
   });
   it('Άγιος Γεώργιος μετατίθεται στη Δευτέρα της Διακαινησίμου όταν πέφτει πριν από το Πάσχα', () => {
     // 2027: Πάσχα 2/5, άρα 23/4 πριν από το Πάσχα
-    expect(dayFeasts(ymd(2027, 4, 23)).fixed.some((f) => f.id === '04-23-georgios')).toBe(false);
-    expect(dayFeasts(ymd(2027, 5, 3)).fixed.some((f) => f.id === '04-23-georgios')).toBe(true);
+    expect(dayFeasts(ymd(2027, 4, 23)).fixed.some((f) => f.id === '04-23-george')).toBe(false);
+    expect(dayFeasts(ymd(2027, 5, 3)).fixed.some((f) => f.id === '04-23-george')).toBe(true);
     // 2026: Πάσχα 12/4, άρα 23/4 κανονικά
-    expect(dayFeasts(ymd(2026, 4, 23)).fixed.some((f) => f.id === '04-23-georgios')).toBe(true);
+    expect(dayFeasts(ymd(2026, 4, 23)).fixed.some((f) => f.id === '04-23-george')).toBe(true);
   });
 });
 

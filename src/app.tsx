@@ -10,7 +10,7 @@ import { formatLong, servedOnText, startOfDay } from './calendar';
 import { isCovered } from './lib/coverage';
 import { r } from './data/build';
 import { parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
-import { useSettings, episkoposText, stratosText } from './hooks/use-settings';
+import { useSettings, bishopText, armedForcesText } from './hooks/use-settings';
 import { useNow } from './hooks/use-now';
 import { useNearestChurch } from './hooks/use-nearest-church';
 import { isOrthodoxChurch } from './lib/overpass';
@@ -76,7 +76,7 @@ export default function App() {
       setRoute(parseRoute(path));
       // Σελίδα «σήμερα» μιας ακολουθίας («/orthros/»): αυτή η ακολουθία.
       const t = parseTodayRoute(path);
-      setManual(t && t !== 'nisteia' ? { id: t, forAuto: serviceForTime(liveNowRef.current) } : null);
+      setManual(t && t !== 'fast' ? { id: t, forAuto: serviceForTime(liveNowRef.current) } : null);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -109,13 +109,13 @@ export default function App() {
     setRoute(next);
   }, []);
 
-  const routeService: ServiceId | null = route ? (route.service ?? 'orthros') : null;
+  const routeService: ServiceId | null = route ? (route.service ?? 'matins') : null;
   const now = route && routeService ? routeMoment(route.date, routeService) : liveNow;
   const autoId = serviceForTime(now);
   // Σελίδα «σήμερα» (π.χ. «/esperinos/» από αναζήτηση): αυτή η ακολουθία, για σήμερα (χωρίς καρφωμένη ημερομηνία).
   const [manual, setManual] = useState<{ id: ServiceId; forAuto: ServiceId } | null>(() => {
     const t = parseTodayRoute(window.location.pathname);
-    return t && t !== 'nisteia' ? { id: t, forAuto: serviceForTime(liveNow) } : null;
+    return t && t !== 'fast' ? { id: t, forAuto: serviceForTime(liveNow) } : null;
   });
   const serviceId = routeService ?? (manual && manual.forAuto === autoId ? manual.id : autoId);
   // Άλλη ημέρα από τη σημερινή (η διεύθυνση της σημερινής ημέρας μετρά ως «σήμερα»: ισχύουν το «Τώρα» κ.λπ.).
@@ -135,7 +135,7 @@ export default function App() {
       setManual({ id, forAuto: autoId });
       // Σε σελίδα «σήμερα» (π.χ. «/orthros/»): η διεύθυνση ακολουθεί την επιλεγμένη ακολουθία.
       const t = parseTodayRoute(window.location.pathname);
-      if (t && t !== 'nisteia' && t !== id) window.history.pushState(null, '', `/${SERVICE_SLUGS[id]}/${window.location.search}`);
+      if (t && t !== 'fast' && t !== id) window.history.pushState(null, '', `/${SERVICE_SLUGS[id]}/${window.location.search}`);
     }
   };
 
@@ -174,13 +174,13 @@ export default function App() {
         notes: [],
         sections: [
           {
-            id: 'xoris-pigi',
+            id: 'no-source',
             title: 'Χωρίς πηγή για αυτή την ημέρα',
             blocks: [r('Οι ακολουθίες δίνονται μόνο για τις ημέρες 1 Νοεμβρίου 2026 – 30 Ιουνίου 2027, για τις οποίες έχουμε πηγή (GOA Digital Chant Stand).')],
           },
         ],
       };
-    return settings.royalPsalms ? built : { ...built, sections: built.sections.filter((s) => s.id !== 'vasilikoi') };
+    return settings.royalPsalms ? built : { ...built, sections: built.sections.filter((s) => s.id !== 'royal-psalms') };
   }, [built, ctx.date, settings.royalPsalms]);
   // Η κεφαλίδα δείχνει πάντα την ημέρα τέλεσης (σήμερα ή την επιλεγμένη), όχι τη λειτουργική ημέρα της ακολουθίας:
   // ο Εσπερινός ανήκει στην επόμενη ημέρα, αλλά η κεφαλίδα μένει στη σημερινή (η μπάρα ανάγνωσης δείχνει της ακολουθίας).
@@ -190,15 +190,15 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [heroDate.getTime(), settings.church, dataVer],
   );
-  const episkopos = episkoposText(settings);
-  const stratos = stratosText(settings);
+  const bishop = bishopText(settings);
+  const armedForces = armedForcesText(settings);
   // PDF της επιλεγμένης ακολουθίας, φτιαγμένο από την εφαρμογή (το pdfmake φορτώνεται μόνο τότε).
   const [pdfBusy, setPdfBusy] = useState(false);
   const downloadPdf = async () => {
     setPdfBusy(true);
     try {
       const { downloadServicePdf } = await import('./lib/pdf');
-      await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, episkopos, stratos });
+      await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, bishop, armedForces });
     } catch {
       showToast('Δεν ήταν δυνατή η δημιουργία του PDF');
     } finally {
@@ -462,7 +462,7 @@ export default function App() {
     const isHere = here === blockCode;
     const tip = b.tip ? <TipLine tip={b.tip} /> : null;
     if (b.kind === 'var') {
-      const text = b.text ? substitute(b.text, episkopos, stratos) : undefined;
+      const text = b.text ? substitute(b.text, bishop, armedForces) : undefined;
       return (
         <li key={bi}>
         {tip}
@@ -481,7 +481,7 @@ export default function App() {
         </li>
       );
     }
-    const text = substitute(b.text, episkopos, stratos);
+    const text = substitute(b.text, bishop, armedForces);
     return (
       <li key={bi} data-book={service.fixedBook}>
         {tip}

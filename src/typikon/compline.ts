@@ -1,25 +1,25 @@
 import type { Section, Service } from '../data/types';
-import { DOXA_KAI_NYN, r, t, v } from '../data/build';
+import { GLORY_BOTH_NOW, r, t, v } from '../data/build';
 import {
-  ASPILE,
-  AXION_ESTIN,
-  DEFTE_PROSKYNISOMEN,
-  I_ELPIS_MOU,
-  KAI_DOS_IMIN,
-  O_EN_PANTI_KAIRO,
-  O_THEOS_OIKTEIRISAI,
+  SPOTLESS,
+  IT_IS_TRULY_RIGHT,
+  COME_LET_US_WORSHIP,
+  MY_HOPE,
+  AND_GRANT_US,
+  AT_ALL_TIMES,
+  MAY_GOD_BE_GRACIOUS,
   PASCHA_HOURS,
   PSALM_142,
   PSALM_50,
   PSALM_69,
-  SYMBOLO,
-  TIMIOTERA_READ,
-  TIN_PASAN_ELPIDA,
-  YPERENDOXE,
+  CREED_TEXT,
+  MORE_HONORABLE_READ,
+  ALL_MY_HOPE,
+  MOST_GLORIOUS,
   readDoxology,
   trisagionPrayers,
 } from '../data/horologion';
-import { CHRISTOS_ANESTI } from '../data/movable';
+import { CHRIST_IS_RISEN } from '../data/movable';
 import { menaionRef, seasonRef, type DayContext } from './context';
 import { dismissalBlocks, kontakionBlock, kontakionPick } from './hymns';
 import { joinHymns } from '../data/imported';
@@ -28,7 +28,7 @@ import { greekNumeral } from '../calendar';
 
 export function buildCompline(ctx: DayContext): Service {
   const notes: string[] = [];
-  const men = menaionDay(ctx)?.orthros;
+  const men = menaionDay(ctx)?.matins;
   // Ο κανόνας του Μηναίου ανά ωδή (οι ωδές με επικεφαλίδα).
   const saintCanon = men?.canon?.length
     ? men.canon.map((o) => `[[Ωδή ${greekNumeral(o.ode)}]]\n${joinHymns(o.hymns)}`).join('\n')
@@ -40,12 +40,12 @@ export function buildCompline(ctx: DayContext): Service {
     notes.push('Διακαινήσιμος: αντί του Αποδείπνου ψάλλονται οι Ώρες του Πάσχα.');
     const sections: Section[] = [
       {
-        id: 'ores-pascha',
+        id: 'paschal-hours',
         title: 'Ώραι του Πάσχα',
         blocks: [
           t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
           t('Αμήν.', 'X'),
-          t(`${CHRISTOS_ANESTI} (τρις)`, 'X'),
+          t(`${CHRIST_IS_RISEN} (τρις)`, 'X'),
           ...PASCHA_HOURS.map((s) => t(s, 'X')),
           t('Εν ονόματι Κυρίου ευλόγησον, πάτερ.', 'An'),
           t('Δι᾽ ευχών των αγίων πατέρων ημών, Κύριε Ιησού Χριστέ ο Θεός ημών, ελέησον και σώσον ημάς.', 'I'),
@@ -58,15 +58,15 @@ export function buildCompline(ctx: DayContext): Service {
 
   const sections: Section[] = [
     {
-      id: 'arxi',
+      id: 'start',
       title: 'Αρχή',
       blocks: [
         t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
         t('Αμήν.', 'An'),
         ...trisagionPrayers(),
         t('Κύριε, ελέησον. (ιβ΄)', 'An'),
-        t(DOXA_KAI_NYN, 'An'),
-        ...DEFTE_PROSKYNISOMEN.map((s) => t(s, 'An')),
+        t(GLORY_BOTH_NOW, 'An'),
+        ...COME_LET_US_WORSHIP.map((s) => t(s, 'An')),
       ],
     },
     {
@@ -82,12 +82,12 @@ export function buildCompline(ctx: DayContext): Service {
       ],
     },
     {
-      id: 'doxologia',
+      id: 'doxology',
       title: 'Δοξολογία · Σύμβολο της Πίστεως',
-      blocks: [r('Δοξολογία (αναγνωστική)'), ...readDoxology('νυκτί').map((s) => t(s, 'An')), t(SYMBOLO, 'An')],
+      blocks: [r('Δοξολογία (αναγνωστική)'), ...readDoxology('νυκτί').map((s) => t(s, 'An')), t(CREED_TEXT, 'An')],
     },
     {
-      id: 'kanon',
+      id: 'canon',
       title: 'Κανών',
       blocks: [
         // Κανών του Αγίου της επομένης (το Απόδειπνο ανήκει ήδη σε αυτήν), από το Μηναίο.
@@ -99,32 +99,32 @@ export function buildCompline(ctx: DayContext): Service {
     {
       id: 'kontakio',
       title: 'Άξιόν εστιν · Τρισάγιον · Κοντάκιον',
-      blocks: [t(AXION_ESTIN, 'An'), ...trisagionPrayers(), kontakionBlock(ctx), ...(extraKontakion ? [v('Κοντάκιον του Μηναίου', menaionRef(ctx, 'Κοντάκιον'), extraKontakion)] : [])],
+      blocks: [t(IT_IS_TRULY_RIGHT, 'An'), ...trisagionPrayers(), kontakionBlock(ctx), ...(extraKontakion ? [v('Κοντάκιον του Μηναίου', menaionRef(ctx, 'Κοντάκιον'), extraKontakion)] : [])],
     },
     {
-      id: 'o-en-panti',
+      id: 'at-all-times',
       title: 'Ο εν παντί καιρώ',
-      blocks: [t('Κύριε, ελέησον. (μ΄)', 'An'), t(O_EN_PANTI_KAIRO, 'An')],
+      blocks: [t('Κύριε, ελέησον. (μ΄)', 'An'), t(AT_ALL_TIMES, 'An')],
     },
     {
       id: 'telos',
       title: 'Ευχαί · Απόλυσις',
       blocks: [
         t('Κύριε, ελέησον. (τρις)', 'An'),
-        t(DOXA_KAI_NYN, 'An'),
-        t(TIMIOTERA_READ, 'An'),
+        t(GLORY_BOTH_NOW, 'An'),
+        t(MORE_HONORABLE_READ, 'An'),
         t('Εν ονόματι Κυρίου ευλόγησον, πάτερ.', 'An'),
-        t(O_THEOS_OIKTEIRISAI, 'I'),
+        t(MAY_GOD_BE_GRACIOUS, 'I'),
         t('Αμήν.', 'An'),
         r('Ευχή εις την Υπεραγίαν Θεοτόκον'),
-        t(ASPILE, 'An'),
+        t(SPOTLESS, 'An'),
         r('Ευχή εις τον Κύριον Ιησούν Χριστόν'),
-        t(KAI_DOS_IMIN, 'An'),
-        t(YPERENDOXE, 'An'),
-        t(I_ELPIS_MOU, 'An'),
-        t(TIN_PASAN_ELPIDA, 'An'),
+        t(AND_GRANT_US, 'An'),
+        t(MOST_GLORIOUS, 'An'),
+        t(MY_HOPE, 'An'),
+        t(ALL_MY_HOPE, 'An'),
         t('Δόξα σοι, ο Θεός, η ελπίς ημών, δόξα σοι.', 'I'),
-        t(`${DOXA_KAI_NYN} Κύριε, ελέησον. (τρις) Πάτερ άγιε, ευλόγησον.`, 'An'),
+        t(`${GLORY_BOTH_NOW} Κύριε, ελέησον. (τρις) Πάτερ άγιε, ευλόγησον.`, 'An'),
         ...dismissalBlocks(ctx, 'compline'),
       ],
     },
