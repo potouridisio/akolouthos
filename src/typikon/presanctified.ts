@@ -3,7 +3,7 @@
 // (αναγνωστικά), τα αναγνώσματα με το «Φως Χριστού φαίνει πάσι», «Κατευθυνθήτω» και η Λειτουργία.
 import type { Block, Section, Service } from '../data/types';
 import { r, t, v } from '../data/build';
-import { DEFTE_PROSKYNISOMEN, FOS_ILARON, PSALM_103 } from '../data/horologion';
+import { DEFTE_PROSKYNISOMEN, FOS_ILARON, PSALM_103, VESPERS_ENTRANCE } from '../data/horologion';
 import {
   PRES_AFTER_DISMISSAL,
   PRES_BEFORE_DISMISSAL,
@@ -53,7 +53,7 @@ export function buildPresanctified(
   sections.push({
     id: 'eisodos',
     title: 'Η Είσοδος',
-    blocks: [r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ορθοί.', 'D'), t(FOS_ILARON, 'An')],
+    blocks: [r('Είσοδος μετά θυμιατού.'), ...VESPERS_ENTRANCE, t('Σοφία. Ορθοί.', 'D'), t(FOS_ILARON, 'An')],
   });
 
   // Αναγνώσματα: προκείμενο πριν από κάθε ανάγνωσμα· πριν από το τελευταίο το «Φως Χριστού φαίνει πάσι».

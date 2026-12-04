@@ -14,6 +14,7 @@ import {
   PASCHA_VERSES,
   PSALM_103,
   PSALM_140_141,
+  VESPERS_ENTRANCE,
   VESPERS_FINAL_EKPH,
   VESPERS_KATHISMA,
   VESPERS_PROKEIMENA,
@@ -306,6 +307,13 @@ export function buildVespers(ctx: DayContext): Service {
     // ήδη ως «Δόξα… Και νυν…»
   } else if (ctx.despotic && f.main) {
     kekr.push(v('Και νυν · της εορτής', feastRef(f.main, ctx, 'Εσπερινός', KEKRAGARION_TITLE, 'Και νυν'), dayTexts?.vespers?.sticheraTheotokion?.text));
+  } else if (evening === 5 && ctx.tone && ctx.period === 'ordinary' && !ctx.despotic && !afterfeastOf(ctx)) {
+    // Παρασκευή εσπέρας: «Και νυν» το α΄ θεοτοκίο (δογματικό) του ήχου της εβδομάδας (όπως στο DCS).
+    kekr.push(
+      v('Θεοτοκίον (Δογματικόν)', ref('Οκτώηχος', toneName(ctx.tone), 'Το α΄ Θεοτοκίον του ήχου'), OCTOECHOS[ctx.tone]?.dogmatikon ?? octoechosSunday(ctx.tone)?.vespers.dogmatikon, {
+        tone: toneName(ctx.tone),
+      }),
+    );
   } else if (weekdayOctoechos(ctx)?.vespers.kekragarionTheotokion && !ctx.festal) {
     kekr.push(v('Θεοτοκίον', seasonRef(ctx, eve(ctx), KEKRAGARION_TITLE, 'Θεοτοκίον'), weekdayOctoechos(ctx)!.vespers.kekragarionTheotokion));
   } else {
@@ -322,7 +330,7 @@ export function buildVespers(ctx: DayContext): Service {
   // 5. Είσοδος, Φως ιλαρόν, Προκείμενο
   const pk = VESPERS_PROKEIMENA[evening]!;
   const entr: Block[] = [];
-  if (great) entr.push(r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ορθοί.', 'D'));
+  if (great) entr.push(r('Είσοδος μετά θυμιατού.'), ...VESPERS_ENTRANCE, t('Σοφία. Ορθοί.', 'D'));
   entr.push(t(FOS_ILARON, 'X'));
   entr.push(t('Εσπέρας προκείμενον.', 'D'));
   // Διακαινήσιμος: μέγα προκείμενο της ημέρας από το Πεντηκοστάριο (και Ευαγγέλιο την Κυριακή του Πάσχα εσπέρας).
