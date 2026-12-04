@@ -8,7 +8,7 @@ const at = (y: number, m: number, d: number) => {
   return { apostle: l.apostle && lectionRef(l.apostle), gospel: l.gospel && lectionRef(l.gospel), source: l.source, text: l.gospel?.text ?? '' };
 };
 
-describe('Αναγνώσματα Λειτουργίας (Απόστολος, Ευαγγέλιο)', () => {
+describe('Αναγνώσματα Λειτουργίας (Απόστολος, Ευαγγέλιον)', () => {
   it('Πάσχα: Πράξ. 1:1–8, Ιω. α΄ 1–17, με κείμενο', () => {
     const r = at(2027, 5, 2);
     expect(r.apostle).toContain('1:1–8');
@@ -50,7 +50,7 @@ describe('Προκείμενα και αλληλουιάρια από τον Α�
   const liturgyText = (d: Date) =>
     buildService('liturgy', buildDay(d))
       .sections.flatMap((s) => s.blocks)
-      .filter((b) => b.kind === 'var' && /Προκείμενο|Αλληλουιάριο/.test(b.label))
+      .filter((b) => b.kind === 'var' && /Προκείμενον|Αλληλουιάριον/.test(b.label))
       .map((b) => (b.kind === 'var' ? b.text ?? '' : ''))
       .join('\n');
   it('Κυριακή βαρέος ήχου χωρίς εορτή: «Κύριος ισχύν τω λαώ αυτού δώσει» (όχι το της Τρίτης)', () => {

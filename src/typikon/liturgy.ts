@@ -150,8 +150,8 @@ export function buildLiturgy(ctx: DayContext): Service {
   const ap: Block[] = [...BEFORE_APOSTLE];
   ap.push(
     bookPk
-      ? v('Προκείμενο', verseRef(bookPk, 'Προκείμενο'), verseText(bookPk), { tone: `Ήχος ${bookPk.tone.toLowerCase()}` })
-      : v('Προκείμενο', pkRef, pk ? prokeimenonText(pk) : undefined, pk?.tone ? { tone: toneName(asTone(pk.tone)) } : {}),
+      ? v('Προκείμενον', verseRef(bookPk, 'Προκείμενον'), verseText(bookPk), { tone: `Ήχος ${bookPk.tone.toLowerCase()}` })
+      : v('Προκείμενον', pkRef, pk ? prokeimenonText(pk) : undefined, pk?.tone ? { tone: toneName(asTone(pk.tone)) } : {}),
   );
   ap.push(t('Σοφία.', 'D'));
   if (lect.apostle) {
@@ -159,15 +159,15 @@ export function buildLiturgy(ctx: DayContext): Service {
     ap.push(v(`Απόστολος · ${lectionRef(lect.apostle)}`, ref('Απόστολος', sourceName, lectionRef(lect.apostle)), lect.apostle.text || undefined));
     if (lect.altApostle) ap.push(r(`${lect.source === 'day' ? 'Ή του Αγίου' : 'Ή της ημέρας'}: ${lectionRef(lect.altApostle)}.`));
   } else {
-    ap.push(v('Απόστολος', ref('Απόστολος', reads.source, reads.apostle ?? 'κατά το Αποστολοευαγγέλιο')));
+    ap.push(v('Απόστολος', ref('Απόστολος', reads.source, reads.apostle ?? 'κατά το Αποστολοευαγγέλιον')));
   }
   const alleluia = (toneFirst ? (toneVerses?.alleluia ?? lect.apostle?.alleluia) : (lect.apostle?.alleluia ?? toneVerses?.alleluia)) ?? (!ctx.isSunday ? weekdayVerses(ctx.weekday)?.alleluia : undefined);
   ap.push(
     alleluia
-      ? v('Αλληλουιάριο', verseRef(alleluia, 'Αλληλουιάριο'), verseText(alleluia), { tone: `Ήχος ${alleluia.tone.toLowerCase()}` })
+      ? v('Αλληλουιάριον', verseRef(alleluia, 'Αλληλουιάριον'), verseText(alleluia), { tone: `Ήχος ${alleluia.tone.toLowerCase()}` })
       : v(
-          'Αλληλουιάριο',
-          ctx.isSunday && ctx.tone ? ref('Οκτώηχος', toneName(ctx.tone), 'Αλληλουιάριο') : ref('Αποστολοευαγγέλιο', reads.source, 'Αλληλουιάριο'),
+          'Αλληλουιάριον',
+          ctx.isSunday && ctx.tone ? ref('Οκτώηχος', toneName(ctx.tone), 'Αλληλουιάριον') : ref('Αποστολοευαγγέλιον', reads.source, 'Αλληλουιάριον'),
         ),
   );
   // Καθημερινές της Τεσσαρακοστής (Δευτέρα–Παρασκευή): δεν τελείται Θεία Λειτουργία (εκτός από εορτή).
@@ -184,8 +184,8 @@ export function buildLiturgy(ctx: DayContext): Service {
           cheesefareWedFri
             ? 'Τετάρτη και Παρασκευή της Τυρινής δεν τελείται Θεία Λειτουργία. Στις Ώρες αναγινώσκονται τα αναγνώσματα της Προφητείας.'
             : holyWeekPresanctified
-              ? 'Τελείται η Λειτουργία των Προηγιασμένων. Μετά τα αναγνώσματα του Εσπερινού αναγινώσκεται το Ευαγγέλιο της ημέρας, χωρίς Απόστολο.'
-              : 'Τις καθημερινές της Τεσσαρακοστής δεν τελείται Θεία Λειτουργία. Τετάρτη και Παρασκευή η Λειτουργία των Προηγιασμένων (χωρίς Απόστολο και Ευαγγέλιο, εκτός από εορτή).',
+              ? 'Τελείται η Λειτουργία των Προηγιασμένων. Μετά τα αναγνώσματα του Εσπερινού αναγινώσκεται το Ευαγγέλιον της ημέρας, χωρίς Απόστολο.'
+              : 'Τις καθημερινές της Τεσσαρακοστής δεν τελείται Θεία Λειτουργία. Τετάρτη και Παρασκευή η Λειτουργία των Προηγιασμένων (χωρίς Απόστολο και Ευαγγέλιον, εκτός από εορτή).',
         ),
       ],
     });
@@ -194,10 +194,10 @@ export function buildLiturgy(ctx: DayContext): Service {
   // 8. Ευαγγέλιο
   const gb: Block[] = [...BEFORE_GOSPEL];
   if (lect.gospel) {
-    gb.push(v(`Ευαγγέλιο · ${lectionRef(lect.gospel)}`, ref('Ευαγγέλιο', sourceName, lectionRef(lect.gospel)), lect.gospel.text || undefined));
+    gb.push(v(`Ευαγγέλιον · ${lectionRef(lect.gospel)}`, ref('Ευαγγέλιον', sourceName, lectionRef(lect.gospel)), lect.gospel.text || undefined));
     if (lect.altGospel) gb.push(r(`${lect.source === 'day' ? 'Ή του Αγίου' : 'Ή της ημέρας'}: ${lectionRef(lect.altGospel)}.`));
   } else {
-    gb.push(v('Ευαγγέλιο', ref('Ευαγγέλιο', reads.source, reads.gospel ?? 'κατά το Αποστολοευαγγέλιο')));
+    gb.push(v('Ευαγγέλιον', ref('Ευαγγέλιον', reads.source, reads.gospel ?? 'κατά το Αποστολοευαγγέλιον')));
   }
   gb.push(t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'));
   if (!lentWeekday || holyWeekPresanctified) sections.push({ id: 'evangelio', title: 'Ευαγγέλιον', blocks: gb });

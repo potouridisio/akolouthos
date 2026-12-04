@@ -70,7 +70,7 @@ describe('Οδηγίες για τους πιστούς', () => {
     expect(doxa('exapsalmos').some((b) => b.tip)).toBe(false);
   });
 
-  it('γονυκλισία: όχι Κυριακή και Πεντηκοστάριο', () => {
+  it('γονυκλισία: όχι Κυριακή και Πεντηκοστάριον', () => {
     const kneel = (d: Date) =>
       buildService('liturgy', buildDay(d))
         .sections.flatMap((s) => s.blocks)

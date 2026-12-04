@@ -68,7 +68,7 @@ describe('Ήχος της εβδομάδος', () => {
     const p = orthodoxPascha(2026);
     for (let i = -7; i <= 6; i++) expect(toneOfWeek(addDays(p, i))).toBeNull();
   });
-  it('ο κύκλος συνεχίζει στο Τριώδιο από το προηγούμενο έτος', () => {
+  it('ο κύκλος συνεχίζει στο Τριώδιον από το προηγούμενο έτος', () => {
     // Κυριακή του Τελώνου 2027: 2027-02-21
     const t = toneOfWeek(ymd(2027, 2, 21));
     expect(t).not.toBeNull();
@@ -78,11 +78,11 @@ describe('Ήχος της εβδομάδος', () => {
   });
 });
 
-describe('Εωθινό', () => {
-  it('Κυριακή 29/11/2026 = Εωθινό Δ΄', () => {
+describe('Εωθινόν', () => {
+  it('Κυριακή 29/11/2026 = Εωθινόν Δ΄', () => {
     expect(eothinonOf(ymd(2026, 11, 29))).toBe(4);
   });
-  it('Αγίων Πάντων = Εωθινό Α΄', () => {
+  it('Αγίων Πάντων = Εωθινόν Α΄', () => {
     for (let y = 2020; y <= 2035; y++) {
       expect(eothinonOf(addDays(orthodoxPascha(y), 56))).toBe(1);
     }
@@ -91,7 +91,7 @@ describe('Εωθινό', () => {
     const allSaints = addDays(orthodoxPascha(2026), 56);
     for (let w = 0; w < 33; w++) expect(eothinonOf(addDays(allSaints, w * 7))).toBe((w % 11) + 1);
   });
-  it('μόνο Κυριακές και όχι στο Πεντηκοστάριο', () => {
+  it('μόνο Κυριακές και όχι στο Πεντηκοστάριον', () => {
     expect(eothinonOf(ymd(2026, 11, 30))).toBeNull();
     expect(eothinonOf(addDays(orthodoxPascha(2026), 7))).toBeNull();
   });
@@ -99,13 +99,13 @@ describe('Εωθινό', () => {
 
 describe('Περίοδοι και κινητές εορτές', () => {
   const p = orthodoxPascha(2026);
-  it('Τριώδιο από Πάσχα−70', () => {
+  it('Τριώδιον από Πάσχα−70', () => {
     expect(periodOf(addDays(p, -71))).toBe('ordinary');
     expect(periodOf(addDays(p, -70))).toBe('triodion');
     expect(periodOf(addDays(p, -48))).toBe('lent');
     expect(periodOf(addDays(p, -3))).toBe('holyweek');
   });
-  it('Πεντηκοστάριο έως Πάσχα+56', () => {
+  it('Πεντηκοστάριον έως Πάσχα+56', () => {
     expect(periodOf(p)).toBe('bright');
     expect(periodOf(addDays(p, 7))).toBe('pentecostarion');
     expect(periodOf(addDays(p, 56))).toBe('pentecostarion');

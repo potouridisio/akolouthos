@@ -17,7 +17,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 
 function stichCount(s: Service): number {
   const sec = s.sections.find((x) => x.id === 'kekragarion');
-  return sec ? sec.blocks.filter((b) => b.kind === 'var' && b.label.startsWith('Στιχηρό')).length : 0;
+  return sec ? sec.blocks.filter((b) => b.kind === 'var' && b.label.startsWith('Στιχηρόν')).length : 0;
 }
 
 /** Ετικέτα χωρίς αριθμούς, για ομαδοποίηση («Στιχηρό 4/8 · του Αγίου» → «Στιχηρό · του Αγίου»). */
@@ -45,7 +45,7 @@ export function auditYear(start = ymd(2026, 9, 1), days = 365): AuditIssue[] {
         out.push({ date: iso(date), service: id, kind: 'στίχοι', detail: `βιβλίο ${fromBook}, εμείς ${stichCount(s)}` });
       }
       if (men?.vespers?.lity?.length && ctx.period === 'ordinary' && !s.sections.some((x) => x.id === 'lity')) {
-        out.push({ date: iso(date), service: id, kind: 'Λιτή', detail: 'το Μηναίο έχει Λιτή' });
+        out.push({ date: iso(date), service: id, kind: 'Λιτή', detail: 'το Μηναίον έχει Λιτή' });
       }
     }
   }

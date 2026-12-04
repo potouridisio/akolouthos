@@ -10,29 +10,29 @@ const roleOf = (id: ServiceId, label: string, role?: VariableBlock['role']) => {
 
 describe('Ρόλοι στα μεταβλητά', () => {
   it('τροπάρια: ο Χορός', () => {
-    for (const l of ['Στιχηρό 1/3', 'Απολυτίκιο του Αγίου', 'Κοντάκιο', 'Θεοτοκίο', 'Καταβασία α΄ ωδής', 'Εξαποστειλάριο', 'Κοινωνικό της Κυριακής'])
+    for (const l of ['Στιχηρόν 1/3', 'Απολυτίκιον του Αγίου', 'Κοντάκιον', 'Θεοτοκίον', 'Καταβασία α΄ ωδής', 'Εξαποστειλάριον', 'Κοινωνικόν της Κυριακής'])
       expect(roleOf('vespers', l)).toBe('X');
   });
 
   it('αναγνώσματα, Απόστολος, ψαλμοί: ο Αναγνώστης', () => {
-    for (const l of ['Προφητείας Ησαΐου το Ανάγνωσμα', 'Απόστολος', 'Κάθισμα Ψαλτηρίου', 'Στιχολογία']) expect(roleOf('liturgy', l)).toBe('An');
+    for (const l of ['Προφητείας Ησαΐου το Ανάγνωσμα', 'Απόστολος', 'Κάθισμα του Ψαλτηρίου', 'Στιχολογία']) expect(roleOf('liturgy', l)).toBe('An');
   });
 
-  it('Ευαγγέλιο: του Όρθρου ο ιερέας, της Λειτουργίας ο διάκονος (και με την περικοπή στην ετικέτα)', () => {
-    expect(roleOf('orthros', 'Εωθινό Ευαγγέλιο Α΄')).toBe('I');
-    expect(roleOf('liturgy', 'Ευαγγέλιο · Λουκάν ιδ΄ 16 – 24')).toBe('D');
-    expect(roleOf('vespers', 'Ευαγγέλιο · Ιω. κ΄ 19 – 25')).toBe('D');
+  it('Ευαγγέλιον: του Όρθρου ο ιερέας, της Λειτουργίας ο διάκονος (και με την περικοπή στην ετικέτα)', () => {
+    expect(roleOf('orthros', 'Εωθινόν Ευαγγέλιον Α΄')).toBe('I');
+    expect(roleOf('liturgy', 'Ευαγγέλιον · Λουκάν ιδ΄ 16 – 24')).toBe('D');
+    expect(roleOf('vespers', 'Ευαγγέλιον · Ιω. κ΄ 19 – 25')).toBe('D');
     expect(roleOf('liturgy', 'Απόστολος · Κολ. γ΄ 4 – 11')).toBe('An');
-    expect(roleOf('liturgy', 'Προκείμενο')).toBe('An');
-    expect(roleOf('liturgy', 'Αλληλουιάριο · Ήχος πλ. δ΄')).toBe('An');
+    expect(roleOf('liturgy', 'Προκείμενον')).toBe('An');
+    expect(roleOf('liturgy', 'Αλληλουιάριον · Ήχος πλ. δ΄')).toBe('An');
     expect(roleOf('orthros', 'Στιχολογία · Καθίσματα')).toBe('An');
-    expect(roleOf('orthros', 'Συναξάριο της περιόδου')).toBe('An');
+    expect(roleOf('orthros', 'Συναξάριον της περιόδου')).toBe('An');
   });
 
   it('προκείμενα Εσπερινού και Όρθρου, «Θεός Κύριος», αντίφωνα: ο Χορός· Κατηχητικός λόγος: ο ιερέας', () => {
-    expect(roleOf('vespers', 'Προκείμενο Τρίτη εσπέρας')).toBe('X');
-    expect(roleOf('vespers', 'Μέγα προκείμενο')).toBe('X');
-    expect(roleOf('orthros', 'Προκείμενο Όρθρου της εορτής')).toBe('X');
+    expect(roleOf('vespers', 'Προκείμενον Τρίτη εσπέρας')).toBe('X');
+    expect(roleOf('vespers', 'Μέγα προκείμενον')).toBe('X');
+    expect(roleOf('orthros', 'Προκείμενον Όρθρου της εορτής')).toBe('X');
     expect(roleOf('orthros', 'Θεός Κύριος')).toBe('X');
     expect(roleOf('liturgy', 'Α΄, Β΄ και Γ΄ αντίφωνο της εορτής')).toBe('X');
     expect(roleOf('orthros', 'Κατηχητικός λόγος του Ιωάννου του Χρυσοστόμου')).toBe('I');
@@ -45,6 +45,6 @@ describe('Ρόλοι στα μεταβλητά', () => {
   it('κανόνας (ωδές) και Υπακοή: ο ψάλτης στο αναλόγιο (Χ), είτε ψάλλονται είτε διαβάζονται', () => {
     for (const l of ['Υπακοή', 'Ωδή α΄', 'Ωδή θ΄ · Κανόνες']) expect(roleOf('orthros', l)).toBe('X');
     expect(roleOf('compline', 'Κανών της ημέρας')).toBe('X');
-    expect(roleOf('vespers', 'Απόλυση', 'I')).toBe('I');
+    expect(roleOf('vespers', 'Απόλυσις', 'I')).toBe('I');
   });
 });

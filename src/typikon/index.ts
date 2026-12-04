@@ -76,7 +76,7 @@ export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOption
 function relabelFeastKaiNyn(s: Service): Service {
   for (const sec of s.sections)
     for (const b of sec.blocks)
-      if (b.kind === 'var' && b.text && b.label.startsWith('Θεοτοκίο') && FEAST_KAI_NYN.has(b.text)) b.label = 'Της εορτής';
+      if (b.kind === 'var' && b.text && b.label.startsWith('Θεοτοκίον') && FEAST_KAI_NYN.has(b.text)) b.label = 'Της εορτής';
   return s;
 }
 

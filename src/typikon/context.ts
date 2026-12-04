@@ -86,7 +86,7 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
     commemorations.push(af.apodosis ? `Απόδοση της εορτής: ${shortName(af.feast)}` : `Μεθέορτα: ${shortName(af.feast)}`);
   }
   for (const f of feasts.fixed) push(f);
-  if (commemorations.length === 0) commemorations.push(menaionTexts(mmdd(d))?.memory ?? 'Μνήμη των Αγίων της ημέρας (βλ. Μηναίο)');
+  if (commemorations.length === 0) commemorations.push(menaionTexts(mmdd(d))?.memory ?? 'Μνήμη των Αγίων της ημέρας (βλ. Μηναίον)');
 
   return {
     date: d,
@@ -149,10 +149,10 @@ export function feastRef(f: Feast, ctx: DayContext, ...path: string[]): Ref {
   if (home?.kind === 'fixed') {
     const [m, d] = home.key.split('-').map(Number);
     const month = MONTHS_GEN[(m ?? 1) - 1] ?? '';
-    return ref(`Μηναίο ${month}`, `${d} ${month}`, ...path);
+    return ref(`Μηναίον ${month}`, `${d} ${month}`, ...path);
   }
   if (home?.kind === 'movable') {
-    const book = home.offset < 0 ? 'Τριώδιο' : 'Πεντηκοστάριο';
+    const book = home.offset < 0 ? 'Τριώδιον' : 'Πεντηκοστάριον';
     return ref(book, shortName(f), ...path);
   }
   return menaionRef(ctx, ...path);

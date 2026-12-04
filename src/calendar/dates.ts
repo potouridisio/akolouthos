@@ -79,7 +79,7 @@ export function formatLong(d: Date): string {
 
 /** «Μηναίο Νοεμβρίου» */
 export function menaionBook(d: Date): string {
-  return `Μηναίο ${monthGen(d)}`;
+  return `Μηναίον ${monthGen(d)}`;
 }
 
 const UNITS = ['', 'α', 'β', 'γ', 'δ', 'ε', 'ς', 'ζ', 'η', 'θ'];

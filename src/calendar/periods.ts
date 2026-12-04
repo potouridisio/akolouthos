@@ -20,10 +20,10 @@ export function seasonalBook(p: Period): string {
     case 'triodion':
     case 'lent':
     case 'holyweek':
-      return 'Τριώδιο';
+      return 'Τριώδιον';
     case 'bright':
     case 'pentecostarion':
-      return 'Πεντηκοστάριο';
+      return 'Πεντηκοστάριον';
     default:
       return 'Οκτώηχος';
   }
@@ -70,10 +70,10 @@ export function lectionLabel(d: Date): string {
   if (o >= P.telonou && o <= P.pentikosti + 6) {
     const sundayOffset = o - wd;
     const name = MOVABLE_SUNDAY_NAMES[sundayOffset];
-    if (wd === 0) return name ? `Κυριακή ${name}` : 'Κυριακή (κατά το Τριώδιο/Πεντηκοστάριο)';
+    if (wd === 0) return name ? `Κυριακή ${name}` : 'Κυριακή (κατά το Τριώδιον/Πεντηκοστάριον)';
     if (sundayOffset === 0) return `${dayName} της Διακαινησίμου`;
     if (sundayOffset === P.vaion) return `Μεγάλη ${dayName}`;
-    return name ? `${dayName} μετά την Κυριακή ${name}` : `${dayName} (κατά το Τριώδιο/Πεντηκοστάριο)`;
+    return name ? `${dayName} μετά την Κυριακή ${name}` : `${dayName} (κατά το Τριώδιον/Πεντηκοστάριον)`;
   }
 
   // Ματθαίος: από τη Δευτέρα μετά την Πεντηκοστή έως τον «Ανακοπή» (Λουκά).
@@ -92,7 +92,7 @@ export function lectionLabel(d: Date): string {
     const since = diffDays(lukeStart, d);
     const week = wd === 0 ? Math.floor((since + 1) / 7) : Math.floor(since / 7) + 1;
     if (d.getMonth() === 11 && d.getDate() > 10 && wd === 0) {
-      return 'Κυριακή (κατά το Αποστολοευαγγέλιο, περίοδος Χριστουγέννων)';
+      return 'Κυριακή (κατά το Αποστολοευαγγέλιον, περίοδος Χριστουγέννων)';
     }
     return wd === 0
       ? `Κυριακή ${greekNumeral(week, true)} Λουκά`
@@ -102,6 +102,6 @@ export function lectionLabel(d: Date): string {
   // Ιανουάριος – αρχή Τριωδίου.
   if (o === P.telonou - 7) return 'Κυριακή ΙΕ΄ Λουκά (του Ζακχαίου)';
   return wd === 0
-    ? 'Κυριακή μετά τα Φώτα (κατά το Αποστολοευαγγέλιο)'
-    : `${dayName} (κατά το Αποστολοευαγγέλιο)`;
+    ? 'Κυριακή μετά τα Φώτα (κατά το Αποστολοευαγγέλιον)'
+    : `${dayName} (κατά το Αποστολοευαγγέλιον)`;
 }

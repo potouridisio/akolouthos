@@ -58,7 +58,7 @@ const EOTHINA_LETTERS = ['Α΄', 'Β΄', 'Γ΄', 'Δ΄', 'Ε΄', 'ΣΤ΄', 'Ζ΄
 
 /** «Εωθινό Δ΄» */
 export function eothinonName(n: number): string {
-  return `Εωθινό ${EOTHINA_LETTERS[n - 1] ?? String(n)}`;
+  return `Εωθινόν ${EOTHINA_LETTERS[n - 1] ?? String(n)}`;
 }
 
 export function eothinonLetter(n: number): string {

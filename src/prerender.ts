@@ -71,7 +71,7 @@ export function servicePage(date: Date, id: ServiceId): Page {
   const day = formatLong(date);
   const evening = id === 'vespers' || id === 'compline';
   const when = evening ? ` (τελείται το εσπέρας της ${formatLong(addDays(date, -1))})` : '';
-  const apol = service.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && /^Απολυτίκιο/.test(b.label) && b.text);
+  const apol = service.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && /^Απολυτίκιον/.test(b.label) && b.text);
   const title = `${name} · ${day}${memory ? ` · ${truncate(memory, 70)}` : ''}`;
   const description = truncate(
     `${name} ${day}${when}: τα κείμενα της ακολουθίας, όπως ψάλλονται στον ναό, με οδηγίες για τους πιστούς, και σε PDF.${memory ? ` ${memory}.` : ''}${
@@ -95,7 +95,7 @@ export function dayPage(date: Date): Page {
   const orthros = buildService('orthros', ctx);
   const hymns = orthros.sections
     .flatMap((s) => s.blocks)
-    .filter((b) => b.kind === 'var' && /^(Απολυτίκιο|Κοντάκιο)/.test(b.label) && b.text)
+    .filter((b) => b.kind === 'var' && /^(Απολυτίκιον|Κοντάκιον)/.test(b.label) && b.text)
     .slice(0, 6);
   const title = `${day}${memory ? ` · ${truncate(memory, 80)}` : ''} · Εορτολόγιο, ακολουθίες, νηστεία`;
   const description = truncate(

@@ -37,7 +37,7 @@ export function expandStichera(groups: StichiraGroup[]): VariableBlock[] {
     for (let i = 0; i < g.count; i++) {
       const n = i + 1;
       out.push(
-        v(`Στιχηρό ${n}/${g.count} · ${g.label}`, { book: g.ref.book, path: [...g.ref.path, `${n}ο`] }, g.texts?.[i]),
+        v(`Στιχηρόν ${n}/${g.count} · ${g.label}`, { book: g.ref.book, path: [...g.ref.path, `${n}ο`] }, g.texts?.[i]),
       );
     }
   }

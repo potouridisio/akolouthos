@@ -53,7 +53,7 @@ export function buildCompline(ctx: DayContext): Service {
         ],
       },
     ];
-    return { id: 'compline', title: 'Ώραι του Πάσχα', fixedBook: 'Πεντηκοστάριο', sections, notes };
+    return { id: 'compline', title: 'Ώραι του Πάσχα', fixedBook: 'Πεντηκοστάριον', sections, notes };
   }
 
   const sections: Section[] = [
@@ -100,7 +100,7 @@ export function buildCompline(ctx: DayContext): Service {
     {
       id: 'kontakio',
       title: 'Άξιόν εστιν · Τρισάγιον · Κοντάκιον',
-      blocks: [t(AXION_ESTIN, 'An'), ...trisagionPrayers(), kontakionBlock(ctx), ...(extraKontakion ? [v('Κοντάκιο του Μηναίου', menaionRef(ctx, 'Κοντάκιο'), extraKontakion)] : [])],
+      blocks: [t(AXION_ESTIN, 'An'), ...trisagionPrayers(), kontakionBlock(ctx), ...(extraKontakion ? [v('Κοντάκιον του Μηναίου', menaionRef(ctx, 'Κοντάκιον'), extraKontakion)] : [])],
     },
     {
       id: 'o-en-panti',
@@ -130,5 +130,5 @@ export function buildCompline(ctx: DayContext): Service {
       ],
     },
   ];
-  return { id: 'compline', title: 'Μικρό Απόδειπνο', fixedBook: 'Ωρολόγιο', sections, notes };
+  return { id: 'compline', title: 'Μικρό Απόδειπνο', fixedBook: 'Ωρολόγιον', sections, notes };
 }

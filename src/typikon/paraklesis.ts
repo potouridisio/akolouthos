@@ -42,7 +42,7 @@ export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = parakles
   return {
     id: 'paraklisi',
     title: src.title,
-    fixedBook: 'Ωρολόγιο',
+    fixedBook: 'Ωρολόγιον',
     // Χωρίς υπότιτλο που επαναλαμβάνει τον τίτλο της ενότητας (π.χ. «Ψαλμός 142»).
     // Το Ευαγγέλιο (το κείμενο αμέσως μετά το «Δόξα σοι, Κύριε, δόξα σοι») το διαβάζει ο ιερέας, όπως και του Όρθρου
     // (Wikipedia, «Matins Gospel»). Στο βιβλίο δεν σημειώνεται ρόλος.

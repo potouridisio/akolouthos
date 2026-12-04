@@ -19,7 +19,7 @@ const nikolaos = CHURCHES.find((c) => c.id === 'agios-nikolaos-peiraia')!;
 
 function stichCount(service: Service, sectionId: string): number {
   const s = service.sections.find((x) => x.id === sectionId);
-  return (s?.blocks ?? []).filter((b) => b.kind === 'var' && b.label.startsWith('Στιχηρό')).length;
+  return (s?.blocks ?? []).filter((b) => b.kind === 'var' && b.label.startsWith('Στιχηρόν')).length;
 }
 
 describe('Σειρά απολυτικίων', () => {
@@ -32,14 +32,14 @@ describe('Σειρά απολυτικίων', () => {
     const svc = buildService('vespers', ctx);
     const blocks = svc.sections.find((s) => s.id === 'apolytikia')!.blocks;
     const last = blocks[blocks.length - 1];
-    expect(last?.kind === 'var' && last.label.startsWith('Θεοτοκίο')).toBe(true);
+    expect(last?.kind === 'var' && last.label.startsWith('Θεοτοκίον')).toBe(true);
   });
 
   it('Κυριακή με Άγιο χωρίς δοξαστικό: μόνο το αναστάσιμο και το θεοτοκίο του (βιβλίο melodos.com, 29 Νοε. 2026)', () => {
     const ctx = buildDay(ymd(2026, 11, 29));
     expect(apolytikiaPicks(ctx, 'orthros').map((p) => p.source)).toEqual(['resurrection']);
     const blocks = buildService('orthros', ctx).sections.find((s) => s.id === 'theos-kyrios')!.blocks;
-    const th = blocks.find((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίο'));
+    const th = blocks.find((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίον'));
     expect(th && th.kind === 'var' && th.text).toContain('Του Γαβριήλ');
   });
 
@@ -49,14 +49,14 @@ describe('Σειρά απολυτικίων', () => {
     const i = blocks.findIndex((b) => b.kind === 'var' && /Αρχιστράτηγοι/.test(b.text ?? ''));
     expect(i).toBeGreaterThan(0);
     expect(blocks[i - 1]?.kind === 'text' ? blocks[i - 1]?.text : '').toMatch(/^Δόξα/);
-    const th = blocks.find((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίο'));
+    const th = blocks.find((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίον'));
     expect(th && th.kind === 'var' && th.text).toContain('Το απ᾽ αιώνος');
   });
 
   it('Μεθέορτα: το της εορτής στο «Και νυν», χωρίς θεοτοκίο (22 Νοε. Κυριακή, 25 Νοε. απόδοση)', () => {
     for (const d of [ymd(2026, 11, 22), ymd(2026, 11, 25)]) {
       const blocks = buildService('vespers', buildDay(d)).sections.find((s) => s.id === 'apolytikia')!.blocks;
-      expect(blocks.some((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίο'))).toBe(false);
+      expect(blocks.some((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίον'))).toBe(false);
       const last = blocks[blocks.length - 1];
       expect(last?.kind === 'var' && last.text).toContain('Σήμερον της ευδοκίας');
     }
@@ -83,7 +83,7 @@ describe('Σειρά απολυτικίων', () => {
     // (14 Ιουλ. 2026, Τρίτη· ο Ακύλας χωρίς δοξαστικό. Όπως melodos.com, 1 Δεκ. 2026: Προδρόμου, Δόξα, Ναούμ.)
     const picks = apolytikiaPicks(buildDay(ymd(2026, 7, 14)), 'vespers');
     expect(picks.map((p) => p.source)).toEqual(['daily', 'saint']);
-    expect(picks[0]?.label).toBe('Απολυτίκιο του Προδρόμου');
+    expect(picks[0]?.label).toBe('Απολυτίκιον του Προδρόμου');
     expect(picks[1]?.hymn.text).toContain('Ακύλα');
     expect(picks[1]?.hymn.tone).toBe(3);
   });
@@ -93,7 +93,7 @@ describe('Σειρά απολυτικίων', () => {
     const picks = apolytikiaPicks(ctx, 'vespers');
     expect(picks.map((p) => p.hymn.text?.slice(0, 12))).toEqual(['Βαρβάραν την', 'Ορθοδοξίας ο']);
     const blocks = buildService('vespers', ctx).sections.find((s) => s.id === 'apolytikia')!.blocks;
-    const th = blocks.find((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίο'));
+    const th = blocks.find((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίον'));
     expect(th && th.kind === 'var' && th.text).toContain('Ο δι᾽ ημάς γεννηθείς');
   });
 });
@@ -108,11 +108,11 @@ describe('Αριθμός στιχηρών στον Ψαλμό 140', () => {
   it('Εορτή: 8', () => {
     expect(stichCount(buildService('vespers', buildDay(ymd(2026, 9, 8))), 'kekragarion')).toBe(8);
   });
-  it('ο αριθμός στίχων από το Μηναίο: Αγίου Ανδρέα ς΄, τα 3 προσόμοια δευτερούντες', () => {
+  it('ο αριθμός στίχων από το Μηναίον: Αγίου Ανδρέα ς΄, τα 3 προσόμοια δευτερούντες', () => {
     const s = buildService('vespers', buildDay(ymd(2026, 11, 30)));
     expect(stichCount(s, 'kekragarion')).toBe(6);
     const sec = s.sections.find((x) => x.id === 'kekragarion')!;
-    const txt = sec.blocks.filter((b) => b.kind === 'var' && b.label.startsWith('Στιχηρό')).map((b) => (b.kind === 'var' ? b.text?.slice(0, 20) : ''));
+    const txt = sec.blocks.filter((b) => b.kind === 'var' && b.label.startsWith('Στιχηρόν')).map((b) => (b.kind === 'var' ? b.text?.slice(0, 20) : ''));
     expect(txt.every(Boolean)).toBe(true);
     expect(txt[0]).toBe(txt[1]);
     expect(txt[2]).toBe(txt[3]);
@@ -148,7 +148,7 @@ describe('Αριθμός στιχηρών στον Ψαλμό 140', () => {
   });
 });
 
-describe('Κοντάκιο κατά προτεραιότητα', () => {
+describe('Κοντάκιον κατά προτεραιότητα', () => {
   it('μεγάλη εορτή', () => {
     expect(kontakionPick(buildDay(ymd(2026, 12, 25))).source).toBe('feast');
   });
@@ -163,17 +163,17 @@ describe('Κοντάκιο κατά προτεραιότητα', () => {
   it('του Αγίου', () => {
     expect(kontakionPick(buildDay(ymd(2026, 10, 26))).source).toBe('saint');
   });
-  it('ο Άγιος της ημέρας (από το Μηναίο) προηγείται του Ναού', () => {
+  it('ο Άγιος της ημέρας (από το Μηναίον) προηγείται του Ναού', () => {
     expect(kontakionPick(buildDay(ymd(2026, 7, 14), { church: nikolaos })).source).toBe('saint');
   });
-  it('του Αγίου από το Μηναίο, όταν δεν υπάρχει δική μας εγγραφή', () => {
+  it('του Αγίου από το Μηναίον, όταν δεν υπάρχει δική μας εγγραφή', () => {
     const k = kontakionPick(buildDay(ymd(2026, 10, 13)));
     expect(k.source).toBe('saint');
     expect(k.hymn.text?.length).toBeGreaterThan(20);
   });
 });
 
-describe('Απόλυση', () => {
+describe('Απόλυσις', () => {
   it('Κυριακή: «Ο αναστάς εκ νεκρών», Ναός, Χρυσόστομος στη Λειτουργία', () => {
     const txt = dismissalText(buildDay(ymd(2026, 11, 29), { church: nikolaos }), 'liturgy');
     expect(txt.startsWith('Ο αναστάς εκ νεκρών')).toBe(true);
@@ -198,7 +198,7 @@ describe('Απόλυση', () => {
     const church = { id: 'two', name: 'Ι.Ν. Αγίου Γεωργίου', feastId: '04-23-georgios', feastId2: '02-10-charalampos' };
     const ctx = buildDay(ymd(2026, 12, 3), { church });
     const labels = apolytikiaPicks(ctx, 'vespers').map((p) => p.label);
-    expect(labels.indexOf('Απολυτίκιο του Ναού (β΄ Αγίου)')).toBeGreaterThan(labels.indexOf('Απολυτίκιο του Ναού'));
+    expect(labels.indexOf('Απολυτίκιον του Ναού (β΄ Αγίου)')).toBeGreaterThan(labels.indexOf('Απολυτίκιον του Ναού'));
     const txt = dismissalText(ctx, 'vespers');
     expect(txt.indexOf('Χαραλάμπους')).toBeGreaterThan(txt.indexOf('Γεωργίου'));
   });
@@ -303,7 +303,7 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
   });
 });
 
-describe('Μνήμη της ημέρας από το Μηναίο', () => {
+describe('Μνήμη της ημέρας από το Μηναίον', () => {
   it('όταν δεν υπάρχει δική μας εγγραφή, η κεφαλίδα δείχνει τη μνήμη του Μηναίου', () => {
     expect(buildDay(ymd(2026, 7, 14)).commemorations).toEqual(['Μνήμη του Αγίου Αποστόλου Ακύλα, ενός των εβδομήκοντα']);
   });

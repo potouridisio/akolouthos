@@ -168,7 +168,7 @@ export const TIP_RULES: TipRule[] = [
   },
   {
     service: 'liturgy',
-    starts: 'Απόλυση',
+    starts: 'Απόλυσις',
     byLabel: true,
     tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας. Όταν παίρνουμε το αντίδωρο και φιλάμε το χέρι του ιερέα, δεν κάνουμε σταυρό.', source: STAVROS },
   },
