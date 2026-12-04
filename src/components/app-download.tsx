@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { DeviceMobile, DownloadSimple, Export, GooglePlayLogo } from "@phosphor-icons/react";
 import { Modal } from "./modal";
 import { Button, Card, Hint } from "./kit";
-import { canInstall, isInstalled, isIOS, promptInstall, subscribeInstall, wasInstalled } from "../lib/install";
+import { canInstall, isInstalled, isIOS, promptInstall, subscribeInstall } from "../lib/install";
 
 /**
  * Το Google Play: η διεύθυνση (από το appId του capacitor.config.json) και αν η εφαρμογή έχει δημοσιευτεί. Μέχρι τότε το
@@ -11,8 +11,8 @@ import { canInstall, isInstalled, isIOS, promptInstall, subscribeInstall, wasIns
 const PLAY = { url: "https://play.google.com/store/apps/details?id=gr.akolouthos.app", live: false };
 
 /**
- * Κουμπιά του υποσέλιδου: «Εγκατάσταση», που ανοίγει το παράθυρο «Εφαρμογή για κινητό» (onMore), και, όταν η εφαρμογή
- * έχει δημοσιευτεί, «Google Play» κατευθείαν στο κατάστημα. Στο iPhone «Στην οθόνη Αφετηρίας», που ανοίγει τα βήματα.
+ * Σήμα του Google Play (υποσέλιδο): οδηγεί στο κατάστημα όταν η εφαρμογή έχει δημοσιευτεί, αλλιώς ανοίγει το παράθυρο
+ * «Εφαρμογή για κινητό» (onMore). Στο iPhone «Στην οθόνη Αφετηρίας», που ανοίγει τα βήματα.
  */
 export function StoreBadges({ onMore }: { onMore: () => void }) {
   // (Στο iPhone το Google Play δεν αφορά: τα βήματα για την οθόνη Αφετηρίας.)
@@ -23,21 +23,19 @@ export function StoreBadges({ onMore }: { onMore: () => void }) {
         Στην οθόνη Αφετηρίας
       </Button>
     );
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Button onClick={onMore} className="gap-2">
-        <DownloadSimple className="size-4" />
-        Εγκατάσταση
-      </Button>
-      {PLAY.live && (
-        <Button asChild className="gap-2">
-          <a href={PLAY.url} target="_blank" rel="noopener noreferrer">
-            <GooglePlayLogo className="size-4" />
-            Google Play
-          </a>
-        </Button>
-      )}
-    </div>
+  const icon = <GooglePlayLogo className="size-4" />;
+  return PLAY.live ? (
+    <Button asChild className="gap-2">
+      <a href={PLAY.url} target="_blank" rel="noopener noreferrer">
+        {icon}
+        Google Play
+      </a>
+    </Button>
+  ) : (
+    <Button onClick={onMore} className="gap-2">
+      {icon}
+      Google Play
+    </Button>
   );
 }
 
@@ -89,14 +87,11 @@ function Steps({ children }: { children: React.ReactNode[] }) {
 export function AppDownload({ open = true, onClose }: { open?: boolean; onClose: () => void }) {
   const installable = useSyncExternalStore(subscribeInstall, canInstall, () => false);
   const installed = isInstalled();
-  // Πάντα ορατό (υπολογιστής και Android). Ανενεργό όταν ο browser δεν προσφέρει εγκατάσταση, με τον λόγο.
-  const install = (
-    <Button onClick={() => void promptInstall()} disabled={!installable} className="h-14 justify-start gap-3 px-4">
+  const install = installable && (
+    <Button onClick={() => void promptInstall()} className="h-14 justify-start gap-3 px-4">
       <DownloadSimple className="size-6 flex-none" />
       <span className="flex flex-col items-start leading-tight">
-        <span className="text-xs font-normal text-ink-soft">
-          {installable ? "Από τον browser, τώρα" : wasInstalled() ? "Ήδη εγκατεστημένο" : "Δεν υποστηρίζεται από τον browser"}
-        </span>
+        <span className="text-xs font-normal text-ink-soft">Από τον browser, τώρα</span>
         <span className="font-semibold">Εγκατάσταση</span>
       </span>
     </Button>
