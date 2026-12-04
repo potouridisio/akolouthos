@@ -20,6 +20,22 @@ import {
   trisagionPrayers,
 } from '../data/horologion';
 import { CHRIST_IS_RISEN } from '../data/movable';
+import {
+  GC_AFTER1,
+  GC_CREED,
+  GC_DYNAMEON,
+  GC_END,
+  GC_EPHREM,
+  GC_LAST_MON_WED,
+  GC_LAST_TUE_THU,
+  GC_LITANY,
+  GC_METHIMON,
+  GC_SECOND,
+  GC_START,
+  GC_THIRD,
+  GC_TROPARIA_MON_WED,
+  GC_TROPARIA_TUE_THU,
+} from '../data/great-compline';
 import { menaionRef, seasonRef, type DayContext } from './context';
 import { dismissalBlocks, kontakionBlock, kontakionPick } from './hymns';
 import { joinHymns } from '../data/imported';
@@ -54,6 +70,23 @@ export function buildCompline(ctx: DayContext): Service {
       },
     ];
     return { id: 'compline', title: 'Ώραι του Πάσχα', fixedBook: 'Πεντηκοστάριον', sections, notes };
+  }
+
+  // Μέγα Απόδειπνο: Δευτέρα έως Πέμπτη εσπέρας της Σαρακοστής (όχι παραμονή εορτής), όπως στο DCS.
+  const evening = (ctx.weekday + 6) % 7;
+  if (ctx.period === 'lent' && evening >= 1 && evening <= 4 && !ctx.feasts.main) {
+    const monWed = evening === 1 || evening === 3;
+    const sections: Section[] = [
+      { id: 'start', title: 'Αρχή · Ψαλμοί 4, 6, 12, 24, 30, 90', blocks: GC_START },
+      { id: 'with-us-is-god', title: 'Μεθ᾽ ημών ο Θεός', blocks: GC_METHIMON },
+      { id: 'creed', title: 'Το Πιστεύω · Τρισάγιον', blocks: [...GC_CREED, ...(monWed ? GC_TROPARIA_MON_WED : GC_TROPARIA_TUE_THU), ...GC_AFTER1] },
+      { id: 'second', title: 'Ψαλμοί 50, 101 · Προσευχή Μανασσή', blocks: GC_SECOND },
+      { id: 'third', title: 'Ψαλμοί 69, 142 · Δοξολογία', blocks: GC_THIRD },
+      { id: 'lord-of-powers', title: 'Κύριε των Δυνάμεων', blocks: GC_DYNAMEON },
+      { id: 'ephrem', title: 'Ευχή του Αγίου Εφραίμ · Ευχαί', blocks: GC_EPHREM },
+      { id: 'dismissal', title: 'Απόλυσις', blocks: [...GC_LITANY, ...(monWed ? GC_LAST_MON_WED : GC_LAST_TUE_THU), ...GC_END] },
+    ];
+    return { id: 'compline', title: 'Μέγα Απόδειπνο', fixedBook: 'Ωρολόγιον', sections, notes };
   }
 
   const sections: Section[] = [
