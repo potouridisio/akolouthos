@@ -7,8 +7,10 @@ import type { Block, ServiceId } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES, servicesOn } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
 import { isCovered } from './lib/coverage';
+import { readPosition, restorable, snippet, writePosition } from './lib/reading-position';
+import { useKeepAwake } from './hooks/use-keep-awake';
 import { r } from './data/build';
-import { parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
+import { isoDate, parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
 import { useSettings, bishopText, armedForcesText } from './hooks/use-settings';
 import { useNow } from './hooks/use-now';
 import { useNearestChurch } from './hooks/use-nearest-church';
@@ -254,15 +256,71 @@ export default function App() {
   const readingStart = useRef<HTMLDivElement>(null);
   /** Η μεγάλη μπάρα ανάγνωσης (στη θέση της, πριν από το κείμενο). */
   const bar = useRef<HTMLDivElement>(null);
-  const firstService = useRef(true);
+  /** Η ακολουθία και ημέρα που φαίνεται (όχι στο πρώτο άνοιγμα, ούτε όταν το effect ξανατρέχει χωρίς αλλαγή). */
+  const shownService = useRef<string | null>(null);
   useEffect(() => {
     const start = readingStart.current?.offsetTop ?? 0;
-    if (firstService.current) firstService.current = false;
-    else if ((scroller.current?.scrollTop ?? 0) > start) scrollPageTo(start);
+    const shown = `${service.id}|${ctx.date.getTime()}`;
+    if (shownService.current !== null && shownService.current !== shown && (scroller.current?.scrollTop ?? 0) > start) scrollPageTo(start);
+    shownService.current = shown;
     setHere(null);
     jumpLock.current = null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [service.id, ctx.date.getTime()]);
+
+  // Η οθόνη δε σβήνει όσο διαβάζεται η ακολουθία.
+  useKeepAwake();
+
+  // Θέση ανάγνωσης: αν η εφαρμογή έκλεισε στη μέση της ακολουθίας, ξανανοίγει εκεί (ίδια ακολουθία και ημέρα, λίγες ώρες).
+  const readingKey = `${service.id}|${isoDate(ctx.date)}`;
+  const readingKeyRef = useRef(readingKey);
+  readingKeyRef.current = readingKey;
+  /** Η θέση που περιμένει να ξαναβρεθεί (μόνο στο άνοιγμα της εφαρμογής). */
+  const restoreTo = useRef(readPosition());
+  useEffect(() => {
+    // (Αν το κείμενο αργεί να φορτωθεί ή κυλήσει κανείς μόνος του, δεν επιστρέφει.)
+    const t = window.setTimeout(() => (restoreTo.current = null), 15_000);
+    return () => window.clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    const p = restorable(restoreTo.current, readingKey, Date.now());
+    if (!p) {
+      restoreTo.current = null;
+      return;
+    }
+    // Το ίδιο κομμάτι (ο κωδικός είναι θέση: με τα κείμενα της ημέρας να φορτώνονται ακόμη, μπορεί να είναι άλλο).
+    const el = document.querySelector<HTMLElement>(`main [data-code="${p.code}"]`);
+    if (!el || !snippet(el.textContent ?? '').startsWith(p.text)) return;
+    restoreTo.current = null;
+    const top = el.getBoundingClientRect().top + (scroller.current?.scrollTop ?? 0) - window.innerHeight * READING_LINE + p.offset;
+    scrollPageTo(Math.max(0, top));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [service, readingKey]);
+  const saveTimer = useRef(0);
+  const rememberPosition = useCallback(() => {
+    window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(() => {
+      if (restoreTo.current) return;
+      const sc = scroller.current;
+      if (!sc) return;
+      // Στην κεφαλίδα (πριν από το κείμενο): καμία θέση.
+      if (sc.scrollTop <= (readingStart.current?.offsetTop ?? 0)) return writePosition(null);
+      const line = window.innerHeight * READING_LINE;
+      let at: HTMLElement | null = null;
+      for (const n of document.querySelectorAll<HTMLElement>('main [data-code]')) {
+        if (n.getBoundingClientRect().top <= line) at = n;
+        else break;
+      }
+      if (!at?.dataset.code) return;
+      writePosition({
+        key: readingKeyRef.current,
+        code: at.dataset.code,
+        text: snippet(at.textContent ?? ''),
+        offset: line - at.getBoundingClientRect().top,
+        at: Date.now(),
+      });
+    }, 500);
+  }, []);
 
   // Πλωτά κουμπιά (κάτω): εμφανίζονται μαζί με τη μικρή (sticky) μπάρα και κρύβονται όταν φαίνεται το υποσέλιδο (που έχει
   // τις ίδιες ενέργειες), με μετάβαση.
@@ -349,6 +407,7 @@ export default function App() {
   useEffect(() => {
     const release = () => {
       jumpLock.current = null;
+      restoreTo.current = null;
     };
     const opts = { passive: true, capture: true } as const;
     const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
@@ -377,6 +436,7 @@ export default function App() {
         const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
         const footerVisible = !!footer && !!sc && footer.getBoundingClientRect().top < sc.getBoundingClientRect().bottom;
         setFloatOn(on && !footerVisible);
+        rememberPosition();
       });
     };
     measure();
@@ -387,7 +447,7 @@ export default function App() {
       el?.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [measure]);
+  }, [measure, rememberPosition]);
 
   function scrollToEl(el: HTMLElement | null, smooth = true) {
     if (!el) return;
