@@ -231,6 +231,9 @@ function flowItems(lines) {
     }
     // Τα αιτήματα των συναπτών: διάκονος (όπου το DCS γράφει «ΙΕΡΕΥΣ», ο ιερέας στη θέση του διακόνου).
     if (x.cls === 'actor') { secret = /χαμηλοφώνως|μυστικώς/.test(x.text); continue; }
+    // Οι στίχοι των ψαλμών που το DCS σημειώνει «inaudible» (π.χ. ο 140 και ο 141 ως το «Ρύσαί με» στο «Κύριε εκέκραξα»,
+    // οι Αίνοι): λέγονται στις ενορίες, όπως στα βιβλία. Στίχοι, όπως οι άλλοι. (Όχι οι μυστικές ευχές.)
+    if (!secret && x.cls === 'inaudible' && /(^|,)\s*liturgical\.verses/.test(x.keys)) { flush(); res.push({ kind: 'verse', text: x.text.replace(/^Στιχ\.\s*/, ''), ...verses(x) }); continue; }
     if (secret || x.cls === 'inaudible' || x.cls === 'rubric' || /^(bkmrk|bmc|emc)/.test(x.cls)) continue;
     if (x.cls === 'dialog' || x.cls === 'dialogzero') { flush(); res.push({ kind: 'say', role: x.reader ? 'An' : x.actor ?? unnamedRole(x), text: x.text }); continue; }
     if (x.cls === 'dialogwithactor') { flush(); const m = x.text.match(/^(ΧΟΡΟΣ|ΛΑΟΣ|ΔΙΑΚΟΝΟΣ|ΙΕΡΕΥΣ|ΑΝΑΓΝΩΣΤΗΣ|ΨΑΛΤΗΣ):\s*(.*)$/); res.push({ kind: 'say', role: m ? ROLE[m[1]] : undefined, text: m ? m[2] : x.text }); continue; }
