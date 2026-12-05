@@ -587,7 +587,7 @@ export default function App() {
             </TapTip>
           </div>
           <SectionChips
-            sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
+            sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
             activeId={nav.section}
             onJump={jumpToSection}
           />
@@ -656,7 +656,7 @@ export default function App() {
                 </TapTip>
               </div>
               <SectionChips
-                sections={visible.map(({ s }) => ({ id: s.id, title: s.title, hasVariable: s.blocks.some((b) => b.kind === 'var') }))}
+                sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
                 activeId={nav.section}
                 onJump={jumpToSection}
               />

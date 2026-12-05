@@ -67,12 +67,12 @@ const edgeFade = (left: boolean, right: boolean) =>
   `linear-gradient(to right, ${left ? 'transparent, black 32px' : 'black, black'}, ${right ? 'black calc(100% - 32px), transparent' : 'black'})`;
 
 interface ChipsProps {
-  sections: { id: string; title: string; hasVariable: boolean }[];
+  sections: { id: string; title: string }[];
   activeId: string | null;
   onJump: (id: string) => void;
 }
 
-/** Λίστα ενοτήτων. Χρυσές όσες έχουν μεταβλητά, τονισμένη η τρέχουσα. */
+/** Λίστα ενοτήτων (πλοήγηση): όλες ίδιες, τονισμένη μόνο η τρέχουσα. */
 export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
   const bar = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ left: false, right: true });
@@ -147,7 +147,7 @@ export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
         onDragStart={(e) => e.preventDefault()}
       >
         {sections.map((s) => (
-          <Chip key={s.id} gold={s.hasVariable} active={s.id === activeId} onClick={() => onJump(s.id)}>
+          <Chip key={s.id} active={s.id === activeId} onClick={() => onJump(s.id)}>
             {s.title}
           </Chip>
         ))}

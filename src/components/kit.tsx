@@ -145,7 +145,7 @@ export function IconButton({ className, tooltip, ...props }: ComponentProps<'but
 // ───────────── Ετικέτες ─────────────
 
 /** Επιλέξιμο chip (ενότητες). `active` = η ενότητα όπου βρίσκεται τώρα η ανάγνωση. */
-export function Chip({ gold, active, children, onClick }: { gold?: boolean; active?: boolean; children: ReactNode; onClick: () => void }) {
+export function Chip({ active, children, onClick }: { active?: boolean; children: ReactNode; onClick: () => void }) {
   return (
     <UIButton
       type="button"
@@ -154,11 +154,13 @@ export function Chip({ gold, active, children, onClick }: { gold?: boolean; acti
       onClick={onClick}
       aria-current={active ? 'location' : undefined}
       data-active={active ? 'true' : undefined}
-      // Hover χωρίς γέμισμα (μόνο το περίγραμμα, όπως στα πλακίδια): αλλιώς μοιάζει με το ενεργό chip.
+      // Όλα ίδια· ξεχωρίζει μόνο το ενεργό (και στο σκοτεινό θέμα), από το περίγραμμα. Hover: μόνο πιο έντονο κείμενο,
+      // ώστε να μη μοιάζει με το ενεργό.
       className={cn(
         'flex-none border text-xs font-medium',
-        active ? 'border-brand bg-gold-bg text-brand hover:bg-gold-bg hover:text-brand' : 'bg-card hover:border-brand hover:bg-card',
-        !active && (gold ? 'border-gold-line text-gold hover:text-gold' : 'text-muted-foreground hover:text-muted-foreground'),
+        active
+          ? 'border-brand bg-gold-bg text-brand hover:bg-gold-bg hover:text-brand dark:border-brand dark:bg-gold-bg dark:hover:bg-gold-bg'
+          : 'bg-card text-muted-foreground hover:bg-card hover:text-ink dark:bg-card dark:hover:bg-card',
       )}
     >
       {children}
