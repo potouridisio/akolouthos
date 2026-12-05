@@ -42,7 +42,8 @@ function ScrollArea({
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
-      {!hideScrollbar && <ScrollBar orientation={orientation} />}
+      {/* (Κρυφή, όχι απούσα: χωρίς μπάρα το Radix κλειδώνει την κύλιση, overflow hidden, και η αφή δεν κυλά.) */}
+      <ScrollBar orientation={orientation} className={hideScrollbar ? "hidden" : undefined} />
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
   )
