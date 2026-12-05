@@ -154,7 +154,12 @@ export function Chip({ gold, active, children, onClick }: { gold?: boolean; acti
       onClick={onClick}
       aria-current={active ? 'location' : undefined}
       data-active={active ? 'true' : undefined}
-      className={cn('flex-none border text-xs font-medium', active ? 'border-brand bg-gold-bg text-brand hover:bg-gold-bg hover:text-brand' : 'bg-card', !active && (gold ? 'border-gold-line text-gold' : 'text-muted-foreground'))}
+      // Hover χωρίς γέμισμα (μόνο το περίγραμμα, όπως στα πλακίδια): αλλιώς μοιάζει με το ενεργό chip.
+      className={cn(
+        'flex-none border text-xs font-medium',
+        active ? 'border-brand bg-gold-bg text-brand hover:bg-gold-bg hover:text-brand' : 'bg-card hover:border-brand hover:bg-card',
+        !active && (gold ? 'border-gold-line text-gold hover:text-gold' : 'text-muted-foreground hover:text-muted-foreground'),
+      )}
     >
       {children}
     </UIButton>
