@@ -1,4 +1,5 @@
 import type { Block, Section, Service } from '../data/types';
+import type { DcsItem } from '../data/imported';
 import { GLORY_BOTH_NOW, r, t, v } from '../data/build';
 import {
   SPOTLESS,
@@ -64,6 +65,7 @@ export function buildCompline(ctx: DayContext): Service {
       { id: 'start', title: 'Αρχή · Ψαλμοί 50, 69, 142 · Δοξολογία · Πιστεύω', blocks: SC_START },
       { id: 'canon', title: 'Τα της ημέρας', blocks: dcsBlocks(dcs.middle, 'Απόδειπνο', 'Τροπάριον') },
       { id: 'end', title: 'Κύριε, ελέησον (μ΄) · Ευχαί', blocks: withEphrem(SC_END, dcs.ephrem) },
+      ...gospel(dcs.gospel),
       {
         id: 'dismissal',
         title: 'Απόλυσις',
@@ -80,7 +82,8 @@ export function buildCompline(ctx: DayContext): Service {
 
   // Μέγα Απόδειπνο: Δευτέρα έως Πέμπτη εσπέρας της Σαρακοστής (όχι παραμονή εορτής), όπως στο DCS.
   const evening = (ctx.weekday + 6) % 7;
-  if (ctx.period === 'lent' && evening >= 1 && evening <= 4 && !ctx.feasts.main) {
+  // (Και όπου το DCS έχει Μέγα Απόδειπνο, π.χ. Μ. Δευτέρα και Μ. Τρίτη εσπέρας.)
+  if (dcs?.great || (ctx.period === 'lent' && evening >= 1 && evening <= 4 && !ctx.feasts.main)) {
     const monWed = evening === 1 || evening === 3;
     const sections: Section[] = [
       { id: 'start', title: 'Αρχή · Ψαλμοί 4, 6, 12, 24, 30, 90', blocks: GC_START },
@@ -92,6 +95,7 @@ export function buildCompline(ctx: DayContext): Service {
       ...(dcs?.canon?.length ? [{ id: 'canon', title: 'Κανών', blocks: dcsBlocks(dcs.canon, 'Απόδειπνο', 'Τροπάριον') }] : []),
       { id: 'lord-of-powers', title: 'Κύριε των Δυνάμεων', blocks: GC_DYNAMEON },
       { id: 'ephrem', title: 'Ευχή του Αγίου Εφραίμ · Ευχαί', blocks: GC_EPHREM },
+      ...gospel(dcs?.gospel),
       { id: 'dismissal', title: 'Απόλυσις', blocks: [...GC_LITANY, ...(monWed ? GC_LAST_MON_WED : GC_LAST_TUE_THU), ...GC_END] },
     ];
     return { id: 'compline', title: 'Μέγα Απόδειπνο', fixedBook: 'Ωρολόγιον', sections, notes };
@@ -169,4 +173,9 @@ function withEphrem(end: Block[], ephrem?: boolean): Block[] {
   const i = end.findIndex(twelve);
   if (!ephrem || i < 0) return end;
   return [...end.slice(0, i), ...GC_EPHREM.slice(0, GC_EPHREM.findIndex(twelve)), ...end.slice(i)];
+}
+
+/** Καθαρά Εβδομάδα: το Ευαγγέλιο πριν από την απόλυση, όπως στο DCS. */
+function gospel(items?: DcsItem[]): Section[] {
+  return items?.length ? [{ id: 'gospel', title: 'Το Ευαγγέλιον', blocks: dcsBlocks(items, 'Απόδειπνο', 'Ευαγγέλιον') }] : [];
 }

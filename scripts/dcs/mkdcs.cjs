@@ -507,14 +507,25 @@ for (const f of fs.readdirSync(`${dir}/flow`)) {
       co.ephrem = true;
     }
   } else {
+    if (L.some((x) => /ΑΠΟΔΕΙΠΝΟΝ ΜΕΓΑ/.test(x.text))) co.great = true;
     const dx = L.findIndex((x) => x.cls === 'designation' && /^Δοξολογία/.test(x.text));
-    const o1 = L.findIndex((x, i) => i > dx && x.cls === 'designation' && /^Ωδή α΄/.test(x.text));
+    // (Ο κανόνας, ή τα τριώδια της Μ. Εβδομάδας που αρχίζουν από άλλη ωδή.)
+    const o1 = L.findIndex((x, i) => i > dx && x.cls === 'designation' && /^Ωδή [α-θ]΄/.test(x.text));
     if (dx >= 0 && o1 > dx) {
       const tr = L.findIndex((x, i) => i > o1 && x.cls === 'designation' && /^Τρισάγιον/.test(x.text));
       let e = tr < 0 ? L.length : tr;
       if (L[e - 1]?.cls === 'actor') e--;
       co.canon = flowItems(L.slice(o1, e));
     }
+  }
+  // Καθαρά Εβδομάδα: Ευαγγέλιο πριν από την απόλυση (ώς το «Ειρήνη πάσι» μετά το «Δόξα σοι, Κύριε» του τέλους).
+  const ev = L.findIndex((x) => x.cls === 'designation' && /^Το Ευαγγέλιον/.test(x.text));
+  if (ev >= 0) {
+    const rd = L.findIndex((x, i) => i > ev && x.keys.includes('le.go') && x.cls === 'reading');
+    const end = L.findIndex((x, i) => i > rd && /^Ειρήνη πάσι/.test(x.text));
+    let e = end < 0 ? L.length : end;
+    if (L[e - 1]?.cls === 'actor') e--;
+    if (rd > ev) co.gospel = flowItems(L.slice(ev + 1, e));
   }
   if (Object.keys(co).length) (days[iso] ??= {}).compline = co;
 }

@@ -268,6 +268,13 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
     expect(cat(ymd(2027, 4, 1))).not.toContain('προς το φώτισμα');
     expect(cat(ymd(2027, 4, 8))).toContain('Οι προς το φώτισμα, τας κεφαλάς υμών');
   });
+  it('Απόδειπνο: Μέγα και τη Μ. Δευτέρα εσπέρας (με τα τριώδια), Ευαγγέλιο την Καθαρά Εβδομάδα, όπως στο DCS', () => {
+    const holy = buildService('compline', buildDay(ymd(2027, 4, 27)));
+    expect(holy.title).toBe('Μέγα Απόδειπνο');
+    expect(holy.sections.some((s) => s.id === 'canon')).toBe(true);
+    const clean = buildService('compline', buildDay(ymd(2027, 3, 16)));
+    expect(JSON.stringify(clean.sections.find((s) => s.id === 'gospel') ?? null)).toContain('Εκ του κατά Λουκάν');
+  });
   it('Μικρό Απόδειπνο Κυριακής εσπέρας της Σαρακοστής: η Ευχή του Αγίου Εφραίμ, όπως στο DCS', () => {
     const end = (d: Date) => JSON.stringify(buildService('compline', buildDay(d)).sections.find((s) => s.id === 'end') ?? null);
     expect(end(ymd(2027, 3, 22))).toContain('Κύριε και Δέσποτα της ζωής μου');
