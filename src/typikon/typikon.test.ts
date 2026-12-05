@@ -346,6 +346,12 @@ describe('ρόλοι από τις πηγές', () => {
     // Το απολυτίκιο του Αγίου Νικολάου: του Μηναίου.
     const nik = sunday.find((b) => b.kind === 'var' && /^Κανόνα πίστεως/.test(b.text ?? ''));
     expect(nik).toMatchObject({ ref: { book: 'Μηναίον' } });
+    // Τα αναστάσιμα στιχηρά του Σαββάτου εσπέρας: της Οκτωήχου (κλειδί του DCS), όχι Πεντηκοστάριον.
+    const vesp = buildService('vespers', buildDay(ymd(2026, 12, 6)));
+    for (const b of vesp.sections.find((x) => x.id === 'lord-i-have-cried')!.blocks)
+      if (b.kind === 'var' && /^Στιχηρόν [ΑΒΓΔ]΄/.test(b.label)) expect(b.ref.book, b.label).toBe('Οκτώηχος');
+    // Σάββατο εσπέρας: χωρίς «Μακάριος ανήρ» (όπως στο DCS).
+    expect(vesp.sections.some((x) => x.id === 'kathisma')).toBe(false);
   });
   it('το Ευαγγέλιο: κάρτα με την παραπομπή, ο ρόλος που γράφει το DCS (Όρθρος: ιερέας, Λειτουργία: διάκονος)', () => {
     const gospel = (id: 'matins' | 'liturgy') =>

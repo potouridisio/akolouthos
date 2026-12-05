@@ -11,7 +11,6 @@ import {
   LENTEN_VESPERS_TROPARIA,
   LENTEN_WEEKDAY_ADDITION,
   LORD_I_HAVE_CRIED_VERSES,
-  BLESSED_IS_THE_MAN,
   SONG_OF_SIMEON,
   PSALM_103,
   PSALM_140_141,
@@ -75,19 +74,15 @@ export function buildVespers(ctx: DayContext): Service {
   // 3. Κάθισμα Ψαλτηρίου
   const kathisma = VESPERS_KATHISMA[evening] ?? null;
   const kathBlocks: Block[] = [];
+  // Σάββατο εσπέρας: χωρίς το «Μακάριος ανήρ» και τη μικρή συναπτή, όπως στο DCS (από τα Ειρηνικά στο «Κύριε εκέκραξα»).
   if (evening === 6) {
-    // (Του Ψαλτηρίου, όπως το κάθισμα των άλλων ημερών: κάρτα. Ψάλλεται.)
-    kathBlocks.push(
-      r('Στιχολογείται η α΄ στάσις του α΄ καθίσματος «Μακάριος ανήρ».'),
-      v('Κάθισμα του Ψαλτηρίου', ref('Ψαλτήριον', 'Κάθισμα α΄', 'α΄ στάσις'), BLESSED_IS_THE_MAN.join('\n'), { role: 'X' }),
-    );
-    kathBlocks.push(...smallLitany(EKPH.dominion));
+    // (καμία ενότητα)
   } else if (kathisma) {
     kathBlocks.push(v('Κάθισμα του Ψαλτηρίου', ref('Ψαλτήριον', kathisma), kathismaText(kathisma)), ...smallLitany(EKPH.dominion));
   } else {
     kathBlocks.push(r('Κυριακή εσπέρας: δε στιχολογείται κάθισμα Ψαλτηρίου.'));
   }
-  if (!paschalStart) sections.push({ id: 'kathisma', title: 'Κάθισμα του Ψαλτηρίου', blocks: kathBlocks });
+  if (!paschalStart && kathBlocks.length) sections.push({ id: 'kathisma', title: 'Κάθισμα του Ψαλτηρίου', blocks: kathBlocks });
 
   // Οι ημέρες του DCS: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο DCS, σε ενότητες ανά σελιδοδείκτη.
   const full = dcs?.full;
