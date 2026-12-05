@@ -17,10 +17,9 @@ import { bishopText, armedForcesText } from '../hooks/use-settings';
 /** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
 const TAB =
   'h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand';
-/** Περιεχόμενο καρτέλας: στο ίδιο κελί με την άλλη, αόρατο όταν δεν είναι ενεργό (σταθερό ύψος).
-    Χωρίς transitions στην ανενεργή: το transition-all των κουμπιών θα καθυστερούσε το κρύψιμο (visibility). */
-const PANEL =
-  'col-start-1 row-start-1 flex flex-col gap-4 outline-none data-[state=inactive]:invisible data-[state=inactive]:[&_*]:transition-none';
+/** Περιεχόμενο καρτέλας: με το δικό του ύψος (η σύντομη «Ανάγνωση» δεν κρατά το ύψος του «Περιεχομένου» ούτε κυλά).
+    Μένει στη σελίδα (forceMount) και κρύβεται όταν δεν είναι ενεργό. */
+const PANEL = 'flex flex-col gap-4 outline-none data-[state=inactive]:hidden';
 
 /** Μεγέθη γραμμάτων (%): όσα επιτρέπει η εφαρμογή (85–150). */
 const FONT_SIZES = [85, 90, 95, 100, 105, 110, 120, 130, 140, 150];
@@ -44,10 +43,10 @@ interface Props {
 export function Settings({ open = true, settings, update, day, pinned, today, onPickDate, onToday, onClose }: Props) {
   const nearMonasteries = monasteriesNear(settings.church);
   const [pickDate, setPickDate] = useState(false);
+  // Πλατύτερο από τα άλλα παράθυρα: Ημερομηνία και Ναός χωρούν δίπλα δίπλα και δε χρειάζεται κύλιση.
   return (
-    <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
-      {/* Δύο καρτέλες: «Περιεχόμενο» (ημέρα, ναός, επίσκοπος) και «Ανάγνωση» (εμφάνιση).
-          Και οι δύο μένουν στη σελίδα (η ανενεργή αόρατη, στο ίδιο κελί): το παράθυρο δεν αλλάζει ύψος. */}
+    <Modal open={open} title="Ρυθμίσεις" onClose={onClose}>
+      {/* Δύο καρτέλες: «Περιεχόμενο» (ημέρα, ναός, επίσκοπος) και «Ανάγνωση» (εμφάνιση), η καθεμιά με το ύψος της. */}
       <Tabs.Root defaultValue="general">
       <Tabs.List aria-label="Ρυθμίσεις" className="mb-4 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1">
         <Tabs.Trigger value="general" className={`${TAB} ${FOCUS}`}>
@@ -57,10 +56,12 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
           Ανάγνωση
         </Tabs.Trigger>
       </Tabs.List>
-      {/* Οι δύο καρτέλες στο ίδιο κελί (σταθερό ύψος όταν αλλάζει καρτέλα). Η στήλη μικραίνει ως το πλάτος του παραθύρου
-          (minmax(0,1fr)): αλλιώς παίρνει το πλάτος του πλατύτερου περιεχομένου και βγαίνει από την οθόνη. */}
+      {/* Η στήλη μικραίνει ως το πλάτος του παραθύρου (minmax(0,1fr)): αλλιώς παίρνει το πλάτος του πλατύτερου
+          περιεχομένου και βγαίνει από την οθόνη. */}
       <div className="grid grid-cols-[minmax(0,1fr)]">
       <Tabs.Content value="general" forceMount className={PANEL}>
+      {/* Ημερομηνία και Ναός δίπλα δίπλα στον υπολογιστή (στο κινητό ο ένας κάτω από τον άλλο). */}
+      <div className="grid grid-cols-1 gap-4 *:min-w-0 sm:grid-cols-2">
       <Card title="Ημερομηνία" className="">
         {(fieldId) => (
         <>
@@ -168,6 +169,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         </>
         )}
       </Card>
+      </div>
 
       {/* Ό,τι αλλάζει στις δεήσεις: ο επίσκοπος και η δέηση για το έθνος (με 16px ανάμεσα στα δύο). */}
       <Card title="Δεήσεις" className="">
