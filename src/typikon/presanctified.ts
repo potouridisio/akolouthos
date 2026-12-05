@@ -9,6 +9,7 @@ import {
   PRES_AFTER_DISMISSAL,
   PRES_BEFORE_DISMISSAL,
   PRES_CATECHUMENS,
+  PRES_ILLUMINATION,
   PRES_COMMUNION,
   PRES_FERVENT_LITANY,
   PRES_ENTRANCE,
@@ -57,7 +58,14 @@ export function buildPresanctified(ctx: DayContext, built: Section[], notes: str
   sections.push({ id: 'readings', title: 'Τα Αναγνώσματα · Το «Κατευθυνθήτω»', blocks: rb });
 
   sections.push({ id: 'fervent-litany', title: 'Η Εκτενής Δέησις', blocks: PRES_FERVENT_LITANY });
-  sections.push({ id: 'catechumens', title: 'Δέησις υπέρ των Κατηχουμένων', blocks: PRES_CATECHUMENS });
+  // Από την Τετάρτη της Μεσονηστίμου (η Προηγιασμένη της ανήκει στην Πέμπτη, 24 ημέρες πριν από το Πάσχα): και οι
+  // δεήσεις υπέρ των φωτιζομένων.
+  const illumination = ctx.offset >= -24;
+  sections.push({
+    id: 'catechumens',
+    title: illumination ? 'Δεήσεις υπέρ των Κατηχουμένων και των Φωτιζομένων' : 'Δέησις υπέρ των Κατηχουμένων',
+    blocks: illumination ? [...PRES_CATECHUMENS.slice(0, -1), ...PRES_ILLUMINATION] : PRES_CATECHUMENS,
+  });
   sections.push({ id: 'faithful', title: 'Δεήσεις των Πιστών', blocks: PRES_FAITHFUL });
   sections.push({ id: 'great-entrance', title: 'Η Είσοδος των Προηγιασμένων Δώρων', blocks: PRES_ENTRANCE });
   sections.push({ id: 'completion-litany', title: 'Τα Πληρωτικά · Κυριακή Προσευχή', blocks: [...PRES_COMPLETION_LITANY, ...PRES_LORDS_PRAYER] });

@@ -263,6 +263,11 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
     expect(JSON.stringify(ana)).toMatch(/Ο [ΑΆ]γγελος εβόα/);
     expect(buildService('compline', buildDay(addDays(orthodoxPascha(2027), 2))).title).toBe('Απόδειπνο του Πάσχα');
   });
+  it('Προηγιασμένη: οι δεήσεις των φωτιζομένων από την Τετάρτη της Μεσονηστίμου', () => {
+    const cat = (d: Date) => JSON.stringify(buildService('vespers', buildDay(d)).sections.find((s) => s.id === 'catechumens') ?? null);
+    expect(cat(ymd(2027, 4, 1))).not.toContain('προς το φώτισμα');
+    expect(cat(ymd(2027, 4, 8))).toContain('Οι προς το φώτισμα, τας κεφαλάς υμών');
+  });
   it('Μικρό Απόδειπνο Κυριακής εσπέρας της Σαρακοστής: η Ευχή του Αγίου Εφραίμ, όπως στο DCS', () => {
     const end = (d: Date) => JSON.stringify(buildService('compline', buildDay(d)).sections.find((s) => s.id === 'end') ?? null);
     expect(end(ymd(2027, 3, 22))).toContain('Κύριε και Δέσποτα της ζωής μου');
