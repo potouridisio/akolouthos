@@ -8,8 +8,34 @@ const dir = path.resolve(__dirname, '../../.cache/dcs');
 const out = path.resolve(__dirname, '../../src/data/imported/dcs.json');
 const BOOK = { 'Του Μηναίου': 'Μηναίον', 'Της Οκτωήχου': 'Οκτώηχος', 'Του Τριωδίου': 'Τριώδιον', 'Του Πεντηκοσταρίου': 'Πεντηκοστάριον', 'Του Ωρολογίου': 'Ωρολόγιον' };
 const parse = (file) =>
-  fs.readFileSync(file, 'utf8').split('\n').map((l) => l.match(/^\[([^\]]*)\] \{([^}]*)\} (.*)$/)).filter(Boolean).map((m) => ({ cls: m[1], keys: m[2], text: m[3].replace(/[«»]/g, '').trim() }));
+  withActors(fs.readFileSync(file, 'utf8').split('\n').map((l) => l.match(/^\[([^\]]*)\] \{([^}]*)\} (.*)$/)).filter(Boolean).map((m) => ({ cls: m[1], keys: m[2], text: m[3].replace(/[«»]/g, '').trim() })));
 const addDay = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+/** Ο ρόλος από το όνομα του DCS («ΙΕΡΕΥΣ (εκφώνως)», «ΠΡΟΕΣΤΩΣ ή ΑΝΑΓΝΩΣΤΗΣ», …). Χωρίς γνωστό όνομα: κανένας. */
+function actorRole(text) {
+  const a = text.replace(/\(.*\)/, '').replace(/[«»]/g, '').trim();
+  if (/^(ΑΡΧΙΕΡΕΥΣ|ΙΕΡΕΥΣ)/.test(a)) return 'I';
+  if (/^ΔΙΑΚΟΝΟΣ/.test(a)) return 'D';
+  if (/^(ΧΟΡΟΣ|ΨΑΛΤΗΣ(?!\/))/.test(a)) return 'X';
+  if (/ΑΝΑΓΝΩΣΤΗΣ/.test(a)) return 'An';
+  if (/ΛΑΟΣ/.test(a)) return 'L';
+  return undefined;
+}
+/**
+ * Οι ρόλοι μόνο από το DCS: μια γραμμή παίρνει ρόλο μόνο αν το DCS γράφει από πάνω της ποιος τη λέει («ΧΟΡΟΣ», «ΙΕΡΕΥΣ»…).
+ * Ο ρόλος συνεχίζει στις επόμενες παραγράφους του ίδιου λόγου (dialog, στίχοι ύμνου) και σταματά σε οτιδήποτε άλλο
+ * (τίτλο, ύμνο, ανάγνωσμα). Τίποτε δεν συμπεραίνεται.
+ */
+function withActors(lines) {
+  let cur;
+  for (const x of lines) {
+    if (x.cls === 'actor' || x.cls === 'actorinaudible') { cur = actorRole(x.text); continue; }
+    if (/^(rubric|inaudible|bkmrk|bmc_|emc_|chapverse)/.test(x.cls)) continue;
+    if (cur) x.actor = cur;
+    if (!/^(dialog$|dialogzero|hymnline)/.test(x.cls)) cur = undefined;
+  }
+  return lines;
+}
 
 function items(lines) {
   const res = [];
@@ -37,7 +63,12 @@ function items(lines) {
       continue;
     }
     if (x.cls === 'hymn' || x.cls === 'reading' || x.cls === 'prayer' || x.cls === 'heirmos') {
-      res.push({ kind: 'hymn', text: t, label: label || undefined, tone, melody, book });
+      const role = x.actor;
+      // Κείμενο του Ωρολογίου σε παραγράφους (π.χ. η Μεγάλη Δοξολογία): ένα κείμενο, όχι ένα ανά παράγραφο.
+      const ho = /^ho\./.test(x.keys) ? x.keys.split(',')[0] : undefined;
+      const prev = res[res.length - 1];
+      if (ho && prev?.kind === 'hymn' && prev.ho === ho && prev.label === (label || undefined) && prev.role === role) { prev.text += '\n' + t; continue; }
+      res.push({ kind: 'hymn', text: t, label: label || undefined, tone, melody, book: ho ? 'Ωρολόγιον' : book, ...(role ? { role } : {}), ...(ho ? { ho } : {}) });
     }
   }
   return res;
@@ -60,7 +91,7 @@ function hymnLines(lines) {
 }
 function flowItems(lines) {
   const res = [];
-  let buf = [], role = 'X', secret = false;
+  let buf = [], secret = false;
   const flush = () => { res.push(...items(buf)); buf = []; };
   for (const x of hymnLines(lines)) {
     if (x.cls === 'marker') { flush(); res.push(x.item); continue; }
@@ -68,19 +99,19 @@ function flowItems(lines) {
     // μετά το «Χριστός ανέστη» του ιερέα, «Έπαρσις των χειρών μου»): ό,τι λέει αυτός που έχει σειρά.
     if (x.cls === 'hymnline') {
       if (x.lines > 1) buf.push({ ...x, cls: 'hymn' });
-      else { flush(); res.push(x.keys.includes('liturgical.verses') ? { kind: 'refrain', text: x.text } : { kind: 'say', role, text: x.text }); }
+      else { flush(); res.push(x.keys.includes('liturgical.verses') ? { kind: 'refrain', text: x.text, ...(x.actor ? { role: x.actor } : {}) } : { kind: 'say', role: x.actor, text: x.text }); }
       continue;
     }
     // Τα αιτήματα των συναπτών: διάκονος (όπου το DCS γράφει «ΙΕΡΕΥΣ», ο ιερέας στη θέση του διακόνου).
-    if (x.cls === 'actor') { const a = x.text.replace(/\(.*\)/, '').replace(/[«»]/g, '').trim(); role = ROLE[a] ?? role; secret = /χαμηλοφώνως|μυστικώς/.test(x.text); continue; }
+    if (x.cls === 'actor') { secret = /χαμηλοφώνως|μυστικώς/.test(x.text); continue; }
     if (secret || x.cls === 'inaudible' || x.cls === 'rubric' || /^(bkmrk|bmc|emc)/.test(x.cls)) continue;
-    if (x.cls === 'dialog' || x.cls === 'dialogzero') { flush(); res.push({ kind: 'say', role: x.reader ? 'An' : role === 'I' && /^(Έτι |Αντιλαβού|Της παναγίας|Του Κυρίου δεηθώμεν)/.test(x.text) ? 'D' : role, text: x.text }); continue; }
-    if (x.cls === 'dialogwithactor') { flush(); const m = x.text.match(/^(ΧΟΡΟΣ|ΛΑΟΣ|ΔΙΑΚΟΝΟΣ|ΙΕΡΕΥΣ|ΑΝΑΓΝΩΣΤΗΣ|ΨΑΛΤΗΣ):\s*(.*)$/); res.push({ kind: 'say', role: m ? ROLE[m[1]] : 'X', text: m ? m[2] : x.text }); continue; }
+    if (x.cls === 'dialog' || x.cls === 'dialogzero') { flush(); res.push({ kind: 'say', role: x.reader ? 'An' : x.actor, text: x.text }); continue; }
+    if (x.cls === 'dialogwithactor') { flush(); const m = x.text.match(/^(ΧΟΡΟΣ|ΛΑΟΣ|ΔΙΑΚΟΝΟΣ|ΙΕΡΕΥΣ|ΑΝΑΓΝΩΣΤΗΣ|ΨΑΛΤΗΣ):\s*(.*)$/); res.push({ kind: 'say', role: m ? ROLE[m[1]] : undefined, text: m ? m[2] : x.text }); continue; }
     if ((x.cls === 'designation' || x.cls === 'mixed') && /^Προκείμενον/.test(x.text)) { flush(); res.push({ kind: 'heading', text: x.text.replace(/\.$/, '') }); continue; }
     if (x.cls === 'designation' && x.keys.includes('ps')) { flush(); const p = x.text.match(/\((\d+)\)/); res.push({ kind: 'heading', text: p ? `Ψαλμός ${p[1]}` : x.text.replace(/\.$/, '') }); continue; }
     if (x.cls === 'reading' && (x.keys.includes('ps') || x.keys.includes('liturgical.verses'))) { flush(); res.push({ kind: 'read', text: x.text }); continue; }
     if (x.cls === 'chant' || ((x.cls === 'hymn') && x.keys.startsWith('liturgical.verses'))) { flush(); res.push({ kind: 'refrain', text: x.text }); continue; }
-    if (x.cls === 'reading' && x.keys.includes('le.go')) { flush(); res.push({ kind: 'say', role: 'I', text: x.text }); continue; }
+    if (x.cls === 'reading' && x.keys.includes('le.go')) { flush(); res.push({ kind: 'say', role: x.actor, text: x.text }); continue; }
     // Αναγνώσματα της Παλαιάς Διαθήκης (και των Προφητειών): ο αναγνώστης.
     if (x.cls === 'reading' && /(^|,)le\./.test(x.keys)) { flush(); res.push({ kind: 'read', text: x.text }); continue; }
     // Προκείμενα των αναγνωσμάτων: τίτλος, το προκείμενο και ο στίχος.
@@ -117,8 +148,8 @@ function fullChunks(lines) {
     const k = x.cls === 'rubric' && x.text.match(/Αναγινώσκεται .*Κάθισμα[^0-9]*(\d+)/);
     if (k) return { cls: 'marker', item: { kind: 'kathisma', text: k[1] } };
     if (x.cls === 'rubric' && /Παραλείπεται η εκτενής/.test(x.text)) return { cls: 'marker', item: { kind: 'ektenia' } };
-    if (/^dialog/.test(x.cls) && x.keys.includes('dismissals')) return { cls: 'marker', item: { kind: 'dismissal', text: x.text } };
-    if (/^dialog/.test(x.cls) && /^Στερεώσαι Κύριος/.test(x.text)) return { cls: 'marker', item: { kind: 'stereosai' } };
+    if (/^dialog/.test(x.cls) && x.keys.includes('dismissals')) return { cls: 'marker', item: { kind: 'dismissal', text: x.text, ...(x.actor ? { role: x.actor } : {}) } };
+    if (/^dialog/.test(x.cls) && /^Στερεώσαι Κύριος/.test(x.text)) return { cls: 'marker', item: { kind: 'stereosai', ...(x.actor ? { role: x.actor } : {}) } };
     if (/ΕΥΧΗ ΤΗΣ ΕΙΣΟΔΟΥ/.test(x.text)) return { cls: 'marker', item: { kind: 'entrancePrayer' } };
     return { ...x, text: x.text.replace(/Αρχιεπισκόπου ημών \(δείνος\)/g, '{BISHOP}') };
   });
@@ -543,5 +574,5 @@ for (const d of Object.values(days)) {
   // Ο Εσπερινός με ολόκληρη τη ροή του DCS δεν χρειάζεται τα επιμέρους (μένουν μόνο για την Προηγιασμένη).
   if (d.vespers?.full?.some((p) => p.bk === '01')) d.vespers = { full: d.vespers.full };
 }
-fs.writeFileSync(out, JSON.stringify({ source: { title: 'GOA Digital Chant Stand', url: 'https://dcs.goarch.org/' }, days }));
+fs.writeFileSync(out, JSON.stringify({ source: { title: 'GOA Digital Chant Stand', url: 'https://dcs.goarch.org/' }, days }, (k, v) => (k === 'ho' ? undefined : v)));
 console.log(Object.keys(days).length, 'ημέρες', (fs.statSync(out).size / 1024).toFixed(0), 'KB');

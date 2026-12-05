@@ -21,6 +21,9 @@ export interface DcsRenderContext {
   service: 'vespers' | 'matins' | 'liturgy' | 'compline';
 }
 
+/** Ο ρόλος όπως τον δίνει το DCS (κανένας αν δεν τον δίνει: δε συμπεραίνεται). */
+const role = (x: DcsItem): Role | undefined => x.role as Role | undefined;
+
 export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string, church: Block[] = [], render?: DcsRenderContext): Block[] {
   const out: Block[] = [];
   let after: 'glory' | 'bothnow' | null = null;
@@ -36,26 +39,27 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
     else if (x.kind === 'entrancePrayer') out.push(...VESPERS_ENTRANCE.filter((b) => !(b.kind === 'text' && /^Ευλογημένη η είσοδος/.test(b.text))));
     else if (x.kind === 'stereosai') {
       const s = endingBeforeDismissal().find((b) => b.kind === 'text' && /Στερεώσαι/.test(b.text));
-      if (s?.kind === 'text') out.push(t(s.text.replace(/^Αμήν\. /, ''), 'X'));
+      if (s?.kind === 'text') out.push(t(s.text.replace(/^Αμήν\. /, ''), role(x)));
     } else if (x.kind === 'dismissal') {
       // (Χωρίς σύνθεση από την εφαρμογή: η απόλυση όπως στο DCS.)
-      if (render) out.push(v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(render.ctx, render.service), { role: 'I' }));
-      else if (x.text) out.push(t(x.text, 'I'));
+      if (render) out.push(v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(render.ctx, render.service), x.role ? { role: role(x) } : {}));
+      else if (x.text) out.push(t(x.text, role(x)));
     }
     else if (x.kind === 'verse') out.push(t(x.text ?? '', 'St'));
-    else if (x.kind === 'refrain') out.push(t(x.text ?? '', 'X'));
+    else if (x.kind === 'refrain') out.push(t(x.text ?? '', role(x)));
     else if (x.kind === 'heading') out.push(r(x.text ?? ''));
     else if (x.kind === 'read') out.push(t(x.text ?? '', 'An'));
-    else if (x.kind === 'say') out.push(t(x.text ?? '', (x.role ?? 'X') as Role));
-    else if (x.kind === 'glory') (out.push(t(GLORY, 'X')), (after = 'glory'));
-    else if (x.kind === 'bothnow') (out.push(t(BOTH_NOW, 'X')), (after = 'bothnow'));
-    else if (x.kind === 'glorybothnow') (out.push(t(GLORY_BOTH_NOW, 'X')), (after = 'bothnow'));
+    else if (x.kind === 'say') out.push(t(x.text ?? '', role(x)));
+    else if (x.kind === 'glory') (out.push(t(GLORY)), (after = 'glory'));
+    else if (x.kind === 'bothnow') (out.push(t(BOTH_NOW)), (after = 'bothnow'));
+    else if (x.kind === 'glorybothnow') (out.push(t(GLORY_BOTH_NOW)), (after = 'bothnow'));
     else {
       const label = (x.label ?? (after === 'glory' ? 'Δοξαστικόν' : after === 'bothnow' ? 'Θεοτοκίον' : fallbackLabel)).replace(/\. /, ' · '); // (μόνο ο πρώτος διαχωρισμός: όχι οι συντομογραφίες, π.χ. «Αγ. Βαρβάρας»)
       out.push(
         v(label, ref(x.book ?? 'Μηναίον', place), x.text, {
           ...(x.tone ? { tone: `Ήχος ${x.tone}` } : {}),
           ...(x.melody ? { note: x.melody } : {}),
+          ...(x.role ? { role: role(x) } : {}),
         }),
       );
     }

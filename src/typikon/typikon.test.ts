@@ -322,3 +322,19 @@ describe('Μεγάλες Ώρες (όπως στο DCS)', () => {
     expect(servicesOn(ymd(2026, 12, 23))).not.toContain('hours');
   });
 });
+
+describe('ρόλοι μόνο από το DCS', () => {
+  it('η Μεγάλη Δοξολογία: ένα κείμενο του Ωρολογίου, χωρίς ρόλο (το DCS δε γράφει ποιος τη λέει)', () => {
+    const blocks = buildService('matins', buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks);
+    const doxology = blocks.filter((b) => b.kind === 'var' && b.label === 'Η Μεγάλη Δοξολογία');
+    expect(doxology).toHaveLength(1);
+    expect(doxology[0]).toMatchObject({ ref: { book: 'Ωρολόγιον' } });
+    expect(doxology[0]?.role).toBeUndefined();
+  });
+  it('το Ευαγγέλιο: ο ρόλος που γράφει το DCS (Όρθρος: ιερέας, Λειτουργία: διάκονος)', () => {
+    const gospel = (id: 'matins' | 'liturgy') =>
+      buildService(id, buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks).find((b) => b.kind === 'text' && /^Τω καιρώ εκείνω/.test(b.text));
+    expect(gospel('matins')?.role).toBe('I');
+    expect(gospel('liturgy')?.role).toBe('D');
+  });
+});
