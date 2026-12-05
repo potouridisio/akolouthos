@@ -4,7 +4,7 @@
 // «Manrope» καταχωρίζονται από όποιον το καλεί.
 import type { Block, Role, Service } from '../data/types';
 import { substitute } from './format';
-import { DOXA_MARK, DOXA_TIP, isDoxaHeading, sameSpeaker, splitDoxaHeading } from '../typikon/tips';
+import { DOXA_MARK, DOXA_TIP, isDoxaHeading, lineTip, sameSpeaker, splitDoxaHeading } from '../typikon/tips';
 
 export interface ServicePdfInput {
   service: Service;
@@ -291,7 +291,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     // Η στροφή: το σήμα του ρόλου αριστερά και το κείμενο μετά από αυτό (όπως τα σταθερά κείμενα). Ίδιος ομιλητής με την
     // προηγούμενη στροφή: χωρίς σήμα. Η πρώτη στροφή έχει πάντα σήμα, και ένας υπότιτλος (π.χ. «Δόξα…») ξεκινά από την αρχή.
     let prev: Role | undefined;
-    const stanza = (t: string, role: Role | undefined) => {
+    const stanza = (t: string, role: Role | undefined, markRe: RegExp = DOXA_MARK) => {
       const mark = !!role && role !== prev;
       prev = role;
       const x = PAGE.m + pad + 28;
@@ -301,7 +301,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
         after: 5,
         draw: (top: number) => {
           if (mark) roleMark(role!, PAGE.m + pad, top);
-          drawMarked(t, x, top, w, 'Inter', BODY, C.ink, DOXA_MARK, 'Inter-Bold');
+          drawMarked(t, x, top, w, 'Inter', BODY, C.ink, markRe, 'Inter-Bold');
         },
       };
     };
@@ -337,7 +337,15 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
           });
           if (labelled[2]) items.push(stanza(labelled[2], b.role));
         } else if (l.startsWith('Στίχ. ')) items.push(stanza(l.slice(6), 'St'));
-        else items.push(stanza(l, b.role));
+        else {
+          // Οδηγία μέσα στην κάρτα (π.χ. ο σταυρός στο «Δόξα Πατρί…» της Δοξολογίας), όπως στην εφαρμογή.
+          const tip = i > 0 ? lineTip(l) : null;
+          if (tip) {
+            const tl = tipLayout(tip.text, PAGE.m + pad, iw);
+            items.push({ h: tl.h + 18, draw: (top) => tl.draw(top + 12) });
+          }
+          items.push(stanza(l, b.role, tip?.mark));
+        }
       });
     } else {
       items.push(

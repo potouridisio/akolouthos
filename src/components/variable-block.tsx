@@ -8,7 +8,7 @@ import { TipLine } from "./tip-line";
 import { RoleBadge } from "./text-block";
 import { Marked } from "./marked";
 import { Card } from "@/components/ui/card";
-import { DOXA_MARK, DOXA_TIP, isDoxaHeading, splitDoxaHeading } from "../typikon/tips";
+import { DOXA_MARK, DOXA_TIP, isDoxaHeading, lineTip, splitDoxaHeading } from "../typikon/tips";
 
 interface Props {
   block: VB;
@@ -136,7 +136,16 @@ export function VariableBlock({
                 ) : l.startsWith("Στίχ. ") ? (
                   stanza(<WithAbbreviations text={l.slice(6)} />)
                 ) : (
-                  stanza(<Marked text={l} mark={DOXA_MARK} />)
+                  (() => {
+                    // Οδηγία μέσα στην κάρτα (π.χ. ο σταυρός στο «Δόξα Πατρί…» της Δοξολογίας), πριν από την παράγραφο.
+                    const tip = i > 0 ? lineTip(l) : null;
+                    return (
+                      <>
+                        {tip && <TipLine tip={tip} className="mb-2 mt-4" />}
+                        {stanza(<Marked text={l} mark={tip?.mark ?? DOXA_MARK} />)}
+                      </>
+                    );
+                  })()
                 )}
               </li>
             );

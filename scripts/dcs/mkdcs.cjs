@@ -39,9 +39,10 @@ function withActors(lines) {
 
 function items(lines) {
   const res = [];
-  let label = '', tone, melody, book;
+  let label = '', tone, melody, book, apart = false;
   for (const x of lines) {
     const t = x.text;
+    if (x.cls === 'rubric') apart = true; // (Μετά από οδηγία, π.χ. «Μετά το τέλος της Δοξολογίας…»: νέο κείμενο.)
     if (/^(actor|rubric|bkmrk|inaudible|emc_|bmc_|dialogwithactor|dialog)/.test(x.cls)) continue;
     if (x.cls === 'designation') { label = t.replace(/\.$/, ''); continue; }
     if (x.cls === 'source0' || x.cls === 'source') { const b = Object.entries(BOOK).find(([k]) => t.startsWith(k)); if (b) book = b[1]; continue; }
@@ -67,7 +68,8 @@ function items(lines) {
       // Κείμενο του Ωρολογίου σε παραγράφους (π.χ. η Μεγάλη Δοξολογία): ένα κείμενο, όχι ένα ανά παράγραφο.
       const ho = /^ho\./.test(x.keys) ? x.keys.split(',')[0] : undefined;
       const prev = res[res.length - 1];
-      if (ho && prev?.kind === 'hymn' && prev.ho === ho && prev.label === (label || undefined) && prev.role === role) { prev.text += '\n' + t; continue; }
+      if (ho && !apart && prev?.kind === 'hymn' && prev.ho === ho && prev.label === (label || undefined) && prev.tone === tone && prev.role === role) { prev.text += '\n' + t; continue; }
+      apart = false;
       res.push({ kind: 'hymn', text: t, label: label || undefined, tone, melody, book: ho ? 'Ωρολόγιον' : book, ...(role ? { role } : {}), ...(ho ? { ho } : {}) });
     }
   }

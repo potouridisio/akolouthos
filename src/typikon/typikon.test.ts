@@ -326,14 +326,17 @@ describe('Μεγάλες Ώρες (όπως στο DCS)', () => {
 describe('ρόλοι μόνο από το DCS', () => {
   it('η Μεγάλη Δοξολογία: ένα κείμενο του Ωρολογίου, χωρίς ρόλο (το DCS δε γράφει ποιος τη λέει)', () => {
     const blocks = buildService('matins', buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks);
-    const doxology = blocks.filter((b) => b.kind === 'var' && b.label === 'Η Μεγάλη Δοξολογία');
+    const doxology = blocks.filter((b) => b.kind === 'var' && /^Δόξα σοι τω δείξαντι/.test(b.text ?? ''));
     expect(doxology).toHaveLength(1);
+    // Ολόκληρη σε μία κάρτα (ως το Τρισάγιο), και το τροπάριο μετά από αυτήν χωριστά.
+    expect(doxology[0]).toMatchObject({ text: expect.stringContaining('Δόξα Πατρί και Υιώ') });
+    expect(doxology[0]).toMatchObject({ text: expect.not.stringContaining('Σήμερον σωτηρία') });
     expect(doxology[0]).toMatchObject({ ref: { book: 'Ωρολόγιον' } });
-    expect(doxology[0]?.role).toBeUndefined();
+    expect((doxology[0] as { role?: string } | undefined)?.role).toBeUndefined();
   });
   it('το Ευαγγέλιο: ο ρόλος που γράφει το DCS (Όρθρος: ιερέας, Λειτουργία: διάκονος)', () => {
     const gospel = (id: 'matins' | 'liturgy') =>
-      buildService(id, buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks).find((b) => b.kind === 'text' && /^Τω καιρώ εκείνω/.test(b.text));
+      (buildService(id, buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks).find((b) => b.kind === 'text' && /^Τω καιρώ εκείνω/.test(b.text)) as { role?: string } | undefined);
     expect(gospel('matins')?.role).toBe('I');
     expect(gospel('liturgy')?.role).toBe('D');
   });
