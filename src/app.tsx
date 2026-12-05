@@ -332,7 +332,8 @@ export default function App() {
   const [compact, setCompact] = useState(false);
   const compactNow = useRef(false);
   // Το βιβλίο στη μπάρα: μόνο το όνομά του («Οκτώηχος», «Ωρολόγιο»). Η πλήρης παραπομπή είναι στο πλαίσιο του μεταβλητού.
-  const barBook = (nav.book || service.fixedBook).split(' · ')[0] ?? service.fixedBook;
+  // («-»: κείμενο χωρίς βιβλίο στις πηγές: η μπάρα δε δείχνει βιβλίο.)
+  const barBook = nav.book === '-' ? '' : ((nav.book || service.fixedBook).split(' · ')[0] ?? service.fixedBook);
 
   const visible = useMemo(
     () =>
@@ -640,12 +641,12 @@ export default function App() {
               </UIButton>
             </div>
             {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
-            <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
+            {barBook && <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
               <span className={`${BOOK_CHIP} max-sm:px-1.5`}>
                 <IconBook className="size-3.5 flex-none" />
                 <span className="hidden min-w-0 truncate sm:inline">{barBook}</span>
               </span>
-            </TapTip>
+            </TapTip>}
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
@@ -709,12 +710,12 @@ export default function App() {
                   </UIButton>
                 </div>
                 {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
-                <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
+                {barBook && <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
                   <span className={`${BOOK_CHIP} max-sm:px-1.5`}>
                     <IconBook className="size-3.5 flex-none" />
                     <span className="hidden min-w-0 truncate sm:inline">{barBook}</span>
                   </span>
-                </TapTip>
+                </TapTip>}
               </div>
               <SectionChips
                 sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}

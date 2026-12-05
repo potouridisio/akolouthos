@@ -220,7 +220,8 @@ function problems(service: Service): string[] {
         if (!b.text.trim()) out.push(`${where}: κενό κείμενο`);
       } else {
         if (!b.label.trim()) out.push(`${where}: κενή ετικέτα`);
-        if (!b.ref.book.trim() || b.ref.path.length === 0 || b.ref.path.some((p) => !p.trim())) {
+        // (Το βιβλίο κενό μόνο όταν δεν το γράφουν οι πηγές: τότε η κάρτα δε δείχνει βιβλίο. Η θέση πάντα.)
+        if (b.ref.path.length === 0 || b.ref.path.some((p) => !p.trim())) {
           out.push(`${where}: κενή παραπομπή`);
         }
         if (b.text !== undefined && !b.text.trim()) out.push(`${where}: κενό μεταβλητό`);
@@ -325,15 +326,26 @@ describe('Μεγάλες Ώρες (όπως στο DCS)', () => {
 });
 
 describe('ρόλοι από τις πηγές', () => {
-  it('η Μεγάλη Δοξολογία: ένα κείμενο του Ωρολογίου, ψάλλεται (χορός)', () => {
+  it('η Μεγάλη Δοξολογία: σταθερό κείμενο του Ωρολογίου (όχι κάρτα), ψάλλεται (χορός) σε όλες τις παραγράφους', () => {
     const blocks = buildService('matins', buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks);
-    const doxology = blocks.filter((b) => b.kind === 'var' && /^Δόξα σοι τω δείξαντι/.test(b.text ?? ''));
-    expect(doxology).toHaveLength(1);
-    // Ολόκληρη σε μία κάρτα (ως το Τρισάγιο), και το τροπάριο μετά από αυτήν χωριστά.
-    expect(doxology[0]).toMatchObject({ text: expect.stringContaining('Δόξα Πατρί και Υιώ') });
-    expect(doxology[0]).toMatchObject({ text: expect.not.stringContaining('Σήμερον σωτηρία') });
-    expect(doxology[0]).toMatchObject({ ref: { book: 'Ωρολόγιον' } });
-    expect((doxology[0] as { role?: string } | undefined)?.role).toBe('X');
+    expect(blocks.some((b) => b.kind === 'var' && /Δόξα σοι τω δείξαντι/.test(b.text ?? ''))).toBe(false);
+    const i = blocks.findIndex((b) => b.kind === 'text' && /^Δόξα σοι τω δείξαντι/.test(b.text));
+    expect(i).toBeGreaterThan(0);
+    const next = blocks.slice(i, i + 6);
+    expect(next.every((b) => b.kind === 'text' && b.role === 'X')).toBe(true);
+  });
+  it('σταθερά κείμενα όχι κάρτες· οι κάρτες με βιβλίο από τις πηγές (όχι το βιβλίο προηγούμενου κειμένου)', () => {
+    const day = buildDay(ymd(2026, 12, 9));
+    const all = (['vespers', 'matins', 'liturgy'] as const).flatMap((id) => buildService(id, day).sections.flatMap((s) => s.blocks));
+    for (const re of [/^Φως ιλαρόν/, /^Καταξίωσον, Κύριε/, /^Νυν απολύεις/, /^Την τιμιωτέραν/, /^Άξιόν εστιν/])
+      expect(all.some((b) => b.kind === 'var' && re.test(b.text ?? '')), String(re)).toBe(false);
+    // Τα αναβαθμοί της Κυριακής: της Οκτωήχου (όχι «Μηναίον» από την πηγή του προηγούμενου ύμνου).
+    const sunday = buildService('matins', buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks);
+    const ant = sunday.find((b) => b.kind === 'var' && /^Αντίφωνον Α΄/.test(b.label));
+    expect(ant).toMatchObject({ ref: { book: 'Οκτώηχος' } });
+    // Το απολυτίκιο του Αγίου Νικολάου: του Μηναίου.
+    const nik = sunday.find((b) => b.kind === 'var' && /^Κανόνα πίστεως/.test(b.text ?? ''));
+    expect(nik).toMatchObject({ ref: { book: 'Μηναίον' } });
   });
   it('το Ευαγγέλιο: κάρτα με την παραπομπή, ο ρόλος που γράφει το DCS (Όρθρος: ιερέας, Λειτουργία: διάκονος)', () => {
     const gospel = (id: 'matins' | 'liturgy') =>

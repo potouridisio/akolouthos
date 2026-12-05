@@ -1,7 +1,7 @@
 import type { Ref } from '../data/types';
 
 export function refText(r: Ref): string {
-  return [r.book, ...r.path].join(' · ');
+  return [r.book, ...r.path].filter(Boolean).join(' · ');
 }
 
 /** Αντικατάσταση του {BISHOP} με το όνομα από τις ρυθμίσεις. */

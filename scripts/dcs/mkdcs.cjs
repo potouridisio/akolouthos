@@ -7,8 +7,12 @@ const path = require('path');
 const dir = path.resolve(__dirname, '../../.cache/dcs');
 const out = path.resolve(__dirname, '../../src/data/imported/dcs.json');
 const BOOK = { 'Του Μηναίου': 'Μηναίον', 'Της Οκτωήχου': 'Οκτώηχος', 'Του Τριωδίου': 'Τριώδιον', 'Του Πεντηκοσταρίου': 'Πεντηκοστάριον', 'Του Ωρολογίου': 'Ωρολόγιον' };
-const parse = (file) =>
-  withActors(fs.readFileSync(file, 'utf8').split('\n').map((l) => l.match(/^\[([^\]]*)\] \{([^}]*)\} (.*)$/)).filter(Boolean).map((m) => ({ cls: m[1], keys: m[2], text: m[3].replace(/[«»]/g, '').trim() })));
+// Η ημέρα του αρχείου που διαβάζεται (για το βιβλίο του κινητού κύκλου: Τριώδιον ή Πεντηκοστάριον).
+let curIso, curSvc;
+const parse = (file) => (
+  (curIso = path.basename(file).slice(0, 10)),
+  (curSvc = path.basename(file).slice(11, 13)),
+  withActors(fs.readFileSync(file, 'utf8').split('\n').map((l) => l.match(/^\[([^\]]*)\] \{([^}]*)\} (.*)$/)).filter(Boolean).map((m) => ({ cls: m[1], keys: m[2], text: m[3].replace(/[«»]/g, '').trim() }))));
 const addDay = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 /** Ο ρόλος από το όνομα του DCS («ΙΕΡΕΥΣ (εκφώνως)», «ΠΡΟΕΣΤΩΣ ή ΑΝΑΓΝΩΣΤΗΣ», …). Χωρίς γνωστό όνομα: κανένας. */
@@ -41,6 +45,90 @@ function withActors(lines) {
   return lines;
 }
 
+/** Το Πάσχα (Ιουλιανό, σε Γρηγοριανή ημερομηνία) ενός έτους. */
+function pascha(y) {
+  const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+  const m = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1;
+  return new Date(Date.UTC(y, m - 1, day + 13));
+}
+/** Του κινητού κύκλου: πριν από το Πάσχα Τριώδιον, από το Πάσχα Πεντηκοστάριον. */
+function movableBook(iso) {
+  const d = new Date(iso + 'T00:00:00Z');
+  const p = pascha(d.getUTCFullYear());
+  return d < p && (p - d) / 864e5 > 70 ? undefined : d < p ? 'Τριώδιον' : 'Πεντηκοστάριον';
+}
+/** Το βιβλίο ενός κειμένου από το κλειδί του στο DCS (me.… Μηναίον, oc.… Οκτώηχος, ho.… Ωρολόγιον, …). */
+function keyBook(keys) {
+  for (const k of keys.split(',')) {
+    const p = k.trim().split('.')[0];
+    if (p === 'me' || p === 'menaion') return 'Μηναίον';
+    if (p === 'oc' || p === 'eo' || p === 'da') return 'Οκτώηχος'; // (da: της ημέρας της εβδομάδος, όπως γράφει το DCS «Της Οκτωήχου».)
+    if (p === 'tr') return 'Τριώδιον';
+    if (p === 'pe') return 'Πεντηκοστάριον';
+    if (p === 'movable') return movableBook(curIso);
+    // he: η συλλογή του DCS με ειρμούς (he.h) και αυτόμελα (he.a, κ.ά.). Τα αυτόμελα ψάλλονται από το βιβλίο της ημέρας:
+    // το βιβλίο τους μόνο από την πηγή που γράφει το DCS.
+    // (he.ga: τα κοινά απολυτίκια, ως απολυτίκιο των Αγίων της ημέρας: το Μηναίον, όπως στα «Βιβλία - Πηγαί» του DCS.)
+    if (p === 'he') { const q = k.trim().split('.')[1]; if (q === 'h') return 'Ειρμολόγιον'; if (q === 'ga') return 'Μηναίον'; continue; }
+    if (p === 'ho') return 'Ωρολόγιον';
+  }
+  return undefined;
+}
+/**
+ * Μεταβλητό (κάρτα): κείμενο από βιβλίο που αλλάζει κατά ημέρα (Μηναίον, Οκτώηχος, Τριώδιον, Πεντηκοστάριον,
+ * Ειρμολόγιον, τα απολυτίκια του Μηναίου στο Ωρολόγιον) και όχι το ίδιο τις περισσότερες ημέρες.
+ * Τα υπόλοιπα (Φως ιλαρόν, Καταξίωσον, Νυν απολύεις, Δοξολογία, Τιμιωτέρα, Άξιόν εστιν, Ψαλμοί) είναι σταθερά.
+ */
+const VARIABLE_KEY = /(^|,)\s*((me|menaion|oc|eo|tr|pe|movable|he|da)\.|ho\.ho(15|23|24)\b)/;
+const variable = (x) => VARIABLE_KEY.test(x.keys) && !COMMON.has(commonKey(x));
+/** Τα κείμενα που είναι ίδια στις περισσότερες ημέρες μιας ακολουθίας (από όλα τα αρχεία του DCS). */
+const commonKey = (x) => `${curSvc}|${x.text.slice(0, 60)}`;
+const COMMON = new Set();
+{
+  const seen = new Map(), files = {};
+  for (const f of fs.readdirSync(path.join(dir, 'flow'))) {
+    const svc = f.slice(11, 13);
+    files[svc] = (files[svc] ?? 0) + 1;
+    const texts = new Set();
+    for (const l of fs.readFileSync(path.join(dir, 'flow', f), 'utf8').split('\n')) {
+      const m = l.match(/^\[(hymn|reading|prayer|heirmos)\] \{[^}]*\} (.*)$/);
+      if (m) texts.add(`${svc}|${m[2].replace(/[«»]/g, '').trim().slice(0, 60)}`);
+    }
+    for (const t of texts) seen.set(t, (seen.get(t) ?? 0) + 1);
+  }
+  for (const [t, n] of seen) if (n >= files[t.slice(0, 2)] / 2) COMMON.add(t);
+}
+/** Το βιβλίο που γράφει το DCS για ένα κείμενο εκεί όπου του δίνει πηγή (για τις φορές που δεν τη γράφει). */
+const SOURCED = new Map();
+{
+  const votes = new Map();
+  for (const f of fs.readdirSync(path.join(dir, 'flow'))) {
+    let src, justSrc = false;
+    for (const l of fs.readFileSync(path.join(dir, 'flow', f), 'utf8').split('\n')) {
+      const m = l.match(/^\[([^\]]*)\] \{[^}]*\} (.*)$/);
+      if (!m) continue;
+      const after = justSrc;
+      justSrc = m[1] === 'source0' || m[1] === 'source';
+      if ((m[1] === 'designation' || (m[1] === 'mixed' && /^(Δόξα|Και νυν)/.test(m[2]))) && !after) { src = undefined; continue; }
+      if (m[1] === 'source0' || m[1] === 'source') { const b = Object.entries(BOOK).find(([k]) => m[2].startsWith(k)); if (b) src = b[1]; continue; }
+      if (src && /^(hymn|reading|prayer|heirmos)$/.test(m[1])) {
+        const k = m[2].replace(/[«»]/g, '').trim().slice(0, 60);
+        const v = votes.get(k) ?? {};
+        v[src] = (v[src] ?? 0) + 1;
+        votes.set(k, v);
+      }
+    }
+  }
+  for (const [k, v] of votes) SOURCED.set(k, Object.entries(v).sort((a, b) => b[1] - a[1])[0][0]);
+}
+/** Το βιβλίο ενός κειμένου: η πηγή που γράφει το DCS εδώ, αλλιώς όπου τη γράφει για το ίδιο κείμενο, αλλιώς από το κλειδί. */
+// Ή από τον τίτλο του DCS, όταν ονομάζει είδος της Οκτωήχου («Απολυτίκιον Αναστάσιμον», «Εωθινόν», «Μαρτυρικόν»…),
+// και «Το αυτό» ή το θεοτοκίο που κλείνει την ομάδα: το βιβλίο του προηγούμενου ύμνου (τυπώνονται μαζί).
+const OCTOECHOS_LABEL = /Αναστάσιμ|Εωθιν|Μαρτυρικ|Κατανυκτικ|Σταυρώσιμ/;
+const bookOf = (x, here, label, prev) =>
+  here ?? SOURCED.get(x.text.slice(0, 60)) ?? keyBook(x.keys) ??
+  (OCTOECHOS_LABEL.test(label ?? '') ? 'Οκτώηχος' : /^(Το αυτό|Θεοτοκίον)/.test(label ?? '') ? prev?.book : undefined);
+
 /** Λόγος (dialog) χωρίς όνομα από πάνω στο DCS. */
 function unnamedRole(x) {
   if (/(^|,)(eu|hi)\./.test(x.keys) || /^Δι᾽ ευχών/.test(x.text)) return 'I';
@@ -61,12 +149,16 @@ function verses(x) {
 
 function items(lines) {
   const res = [];
-  let label = '', tone, melody, book, apart = false;
+  let label = '', tone, melody, book, apart = false, justSource = false;
   for (const x of lines) {
     const t = x.text;
+    const afterSource = justSource;
+    justSource = x.cls === 'source0' || x.cls === 'source';
     if (x.cls === 'rubric') apart = true; // (Μετά από οδηγία, π.χ. «Μετά το τέλος της Δοξολογίας…»: νέο κείμενο.)
     if (/^(actor|rubric|bkmrk|inaudible|emc_|bmc_|dialogwithactor|dialog)/.test(x.cls)) continue;
-    if (x.cls === 'designation') { label = t.replace(/\.$/, ''); continue; }
+    // (Η πηγή που γράφει το DCS ισχύει για την ομάδα της: από τον τίτλο της (πριν ή μετά από αυτόν) ώς τον επόμενο τίτλο ή
+    // το «Δόξα»/«Και νυν». Οι υπότιτλοι μιας σειράς, «Στιχηρόν Α΄, Β΄…», δεν την αλλάζουν.)
+    if (x.cls === 'designation') { label = t.replace(/\.$/, ''); if (!afterSource) book = undefined; continue; }
     if (x.cls === 'source0' || x.cls === 'source') { const b = Object.entries(BOOK).find(([k]) => t.startsWith(k)); if (b) book = b[1]; continue; }
     if (x.cls === 'mode') {
       const m = t.match(/^Ήχος (πλ\. [α-δ]΄|[α-δ]΄|βαρύς)\.?\s*(.*?)\.?$/);
@@ -74,6 +166,7 @@ function items(lines) {
       continue;
     }
     if (x.cls === 'mixed') {
+      if (/^(Δόξα|Και νυν)/.test(t) && !afterSource) book = undefined;
       if (/^Δόξα· και νυν/.test(t)) { res.push({ kind: 'glorybothnow' }); label = t.replace(/^Δόξα· και νυν\.\s*/, '').replace(/\.$/, '') || 'Δόξα… Και νυν…'; }
       else if (/^Δόξα/.test(t)) { res.push({ kind: 'glory' }); label = t.replace(/^Δόξα\.\s*/, '').replace(/\.$/, '') || 'Δοξαστικόν'; }
       else if (/^Και νυν/.test(t)) { res.push({ kind: 'bothnow' }); label = t.replace(/^Και νυν\.\s*/, '').replace(/^Ήχος.*$/, '').replace(/\.$/, '') || 'Θεοτοκίον'; }
@@ -87,12 +180,22 @@ function items(lines) {
     }
     if (x.cls === 'hymn' || x.cls === 'reading' || x.cls === 'prayer' || x.cls === 'heirmos') {
       const role = x.actor ?? (x.cls === 'reading' && !tone ? 'An' : 'X');
+      // Σταθερό κείμενο (όχι από βιβλίο που αλλάζει): γραμμή με τον ρόλο της, όχι κάρτα.
+      // (Οι παράγραφοι ενός κειμένου του Ωρολογίου, π.χ. της Μεγάλης Δοξολογίας: ο ρόλος της πρώτης.)
+      if (!variable(x)) {
+        const ho = /^ho\./.test(x.keys) ? `${x.keys.split(',')[0]}|${label}|${tone}` : undefined;
+        const prev = res[res.length - 1];
+        const same = ho && !apart && !x.actor && prev?.kind === 'say' && prev.ho === ho;
+        apart = false;
+        res.push({ kind: 'say', role: same ? prev.role : role, text: t, ...(ho ? { ho } : {}) });
+        continue;
+      }
       // Κείμενο του Ωρολογίου σε παραγράφους (π.χ. η Μεγάλη Δοξολογία): ένα κείμενο, όχι ένα ανά παράγραφο.
       const ho = /^ho\./.test(x.keys) ? x.keys.split(',')[0] : undefined;
       const prev = res[res.length - 1];
       if (ho && !apart && prev?.kind === 'hymn' && prev.ho === ho && prev.label === (label || undefined) && prev.tone === tone && prev.actor === x.actor) { prev.text += '\n' + t; continue; }
       apart = false;
-      res.push({ kind: 'hymn', text: t, label: label || undefined, tone, melody, book: ho ? 'Ωρολόγιον' : book, role, ...(ho ? { ho } : {}), ...(x.actor ? { actor: x.actor } : {}) });
+      res.push({ kind: 'hymn', text: t, label: label || undefined, tone, melody, book: bookOf(x, book, label, res.findLast((y) => y.kind === 'hymn')), role, ...(ho ? { ho } : {}), ...(x.actor ? { actor: x.actor } : {}) });
     }
   }
   return res;
@@ -288,7 +391,7 @@ for (const f of fs.readdirSync(`${dir}/flow`)) {
       for (let i = s + 1; i < L.length; i++) {
         const x = L[i], t = x.text;
         if (x.cls === 'mixed' || (x.cls === 'designation' && /^Αντίφωνον/.test(t)) || x.cls === 'dialog' || x.cls === 'dialogwithactor') break;
-        if (x.cls === 'designation') { label = t.replace(/\.$/, ''); continue; }
+        if (x.cls === 'designation') { label = t.replace(/\.$/, ''); book = undefined; continue; }
         if (x.cls === 'source0' || x.cls === 'source') { const b = Object.entries(BOOK).find(([k]) => t.startsWith(k)); if (b) book = b[1]; continue; }
         if (x.cls === 'mode') { const m = t.match(/^Ήχος (πλ\. [α-δ]΄|[α-δ]΄|βαρύς)\.?\s*(.*?)\.?$/); if (m) { tone = m[1]; melody = m[2] || undefined; } continue; }
         if (x.cls === 'verse') {
@@ -298,7 +401,8 @@ for (const f of fs.readdirSync(`${dir}/flow`)) {
           continue;
         }
         if (x.cls === 'hymn') {
-          if (label) res.push({ kind: 'hymn', text: t, label, tone, melody, book });
+          if (label && variable(x)) res.push({ kind: 'hymn', text: t, label, tone, melody, book: bookOf(x, book, label, res.findLast((y) => y.kind === 'hymn')) });
+          else if (label) res.push({ kind: 'say', role: 'X', text: t });
           else res.push({ kind: 'refrain', text: t });
         }
       }

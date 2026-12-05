@@ -49,7 +49,8 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
         expect(container.querySelectorAll('[data-part="section"]').length).toBeGreaterThan(0);
         expect(container.querySelectorAll('[data-part="piece"]').length).toBeGreaterThan(5);
         for (const v of container.querySelectorAll('[data-part="var"]')) {
-          expect(v.querySelector('[data-part="var-ref"]')?.textContent?.trim().length).toBeGreaterThan(3);
+          // (Χωρίς βιβλίο μόνο όταν δεν το γράφουν οι πηγές: data-book «-».)
+          if ((v as HTMLElement).dataset.book !== '-') expect(v.querySelector('[data-part="var-ref"]')?.textContent?.trim().length).toBeGreaterThan(3);
           const hasText = v.querySelectorAll('[data-part="var-text"]').length > 0;
           const hasMissing = !!v.querySelector('[data-part="var-missing"]');
           expect(hasText || hasMissing).toBe(true);

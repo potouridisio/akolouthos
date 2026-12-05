@@ -76,7 +76,11 @@ export function buildVespers(ctx: DayContext): Service {
   const kathisma = VESPERS_KATHISMA[evening] ?? null;
   const kathBlocks: Block[] = [];
   if (evening === 6) {
-    kathBlocks.push(r('Στιχολογείται η α΄ στάσις του α΄ καθίσματος «Μακάριος ανήρ».'), ...BLESSED_IS_THE_MAN.map((s) => t(s, 'X')));
+    // (Του Ψαλτηρίου, όπως το κάθισμα των άλλων ημερών: κάρτα. Ψάλλεται.)
+    kathBlocks.push(
+      r('Στιχολογείται η α΄ στάσις του α΄ καθίσματος «Μακάριος ανήρ».'),
+      v('Κάθισμα του Ψαλτηρίου', ref('Ψαλτήριον', 'Κάθισμα α΄', 'α΄ στάσις'), BLESSED_IS_THE_MAN.join('\n'), { role: 'X' }),
+    );
     kathBlocks.push(...smallLitany(EKPH.dominion));
   } else if (kathisma) {
     kathBlocks.push(v('Κάθισμα του Ψαλτηρίου', ref('Ψαλτήριον', kathisma), kathismaText(kathisma)), ...smallLitany(EKPH.dominion));

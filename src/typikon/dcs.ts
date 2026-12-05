@@ -134,7 +134,8 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
     else {
       const label = (x.label ?? (after === 'glory' ? 'Δοξαστικόν' : after === 'bothnow' ? 'Θεοτοκίον' : fallbackLabel)).replace(/\. /, ' · '); // (μόνο ο πρώτος διαχωρισμός: όχι οι συντομογραφίες, π.χ. «Αγ. Βαρβάρας»)
       out.push(
-        v(label, ref(x.book ?? 'Μηναίον', place), x.text, {
+        // (Χωρίς βιβλίο όταν δεν το γράφει το DCS: όχι εικασία.)
+        v(label, ref(x.book ?? '', place), x.text, {
           ...(x.tone ? { tone: `Ήχος ${x.tone}` } : {}),
           ...(x.melody ? { note: x.melody } : {}),
           // Ύμνος: ο ρόλος του DCS, αλλιώς ψάλλεται (χορός).

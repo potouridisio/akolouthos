@@ -273,7 +273,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
           used += 8 + doc.widthOfString(b.tone);
         }
         const room = iw - used - 16;
-        let book = [b.ref.book, ...b.ref.path].join(' · ');
+        let book = b.ref.book ? [b.ref.book, ...b.ref.path].join(' · ') : '';
         doc.font('Inter').fontSize(8);
         if (doc.widthOfString(book) > room) {
           while (book.length > 1 && doc.widthOfString(`${book}…`) > room) book = book.slice(0, -1);

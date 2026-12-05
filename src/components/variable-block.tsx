@@ -51,7 +51,8 @@ export function VariableBlock({
     <Card
       id={id}
       data-part="var"
-      data-book={refText(block.ref)}
+      // (Χωρίς βιβλίο στις πηγές: «-», η μπάρα δε δείχνει βιβλίο.)
+      data-book={block.ref.book ? refText(block.ref) : '-'}
       className="my-2 gap-0 rounded-2xl px-4 py-4 shadow-none"
     >
       {/* Μία σειρά: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά. Αν δε χωρά, κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
@@ -68,12 +69,14 @@ export function VariableBlock({
             </span>
           )}
         </div>
-        <TapTip title="Βιβλίο" text={refText(block.ref)} onlyIfTruncated className="ml-auto min-w-0">
-          <span data-part="var-ref" className={BOOK_CHIP}>
-            <IconBook className="size-3.5 flex-none" />
-            <span className="min-w-0 truncate">{refText(block.ref)}</span>
-          </span>
-        </TapTip>
+        {block.ref.book && (
+          <TapTip title="Βιβλίο" text={refText(block.ref)} onlyIfTruncated className="ml-auto min-w-0">
+            <span data-part="var-ref" className={BOOK_CHIP}>
+              <IconBook className="size-3.5 flex-none" />
+              <span className="min-w-0 truncate">{refText(block.ref)}</span>
+            </span>
+          </TapTip>
+        )}
       </div>
       {lines.length > 0 ? (
         <ol className="-mb-2 mt-0 list-none p-0">
