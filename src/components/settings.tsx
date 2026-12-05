@@ -43,9 +43,8 @@ interface Props {
 export function Settings({ open = true, settings, update, day, pinned, today, onPickDate, onToday, onClose }: Props) {
   const nearMonasteries = monasteriesNear(settings.church);
   const [pickDate, setPickDate] = useState(false);
-  // Πλατύτερο από τα άλλα παράθυρα: Ημερομηνία και Ναός χωρούν δίπλα δίπλα και δε χρειάζεται κύλιση.
   return (
-    <Modal open={open} title="Ρυθμίσεις" onClose={onClose}>
+    <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
       {/* Δύο καρτέλες: «Περιεχόμενο» (ημέρα, ναός, επίσκοπος) και «Ανάγνωση» (εμφάνιση), η καθεμιά με το ύψος της. */}
       <Tabs.Root defaultValue="general">
       <Tabs.List aria-label="Ρυθμίσεις" className="mb-4 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1">
@@ -60,8 +59,6 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
           περιεχομένου και βγαίνει από την οθόνη. */}
       <div className="grid grid-cols-[minmax(0,1fr)]">
       <Tabs.Content value="general" forceMount className={PANEL}>
-      {/* Ημερομηνία και Ναός δίπλα δίπλα στον υπολογιστή (στο κινητό ο ένας κάτω από τον άλλο). */}
-      <div className="grid grid-cols-1 gap-4 *:min-w-0 sm:grid-cols-2">
       <Card title="Ημερομηνία" className="">
         {(fieldId) => (
         <>
@@ -169,7 +166,6 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         </>
         )}
       </Card>
-      </div>
 
       {/* Ό,τι αλλάζει στις δεήσεις: ο επίσκοπος και η δέηση για το έθνος (με 16px ανάμεσα στα δύο). */}
       <Card title="Δεήσεις" className="">
