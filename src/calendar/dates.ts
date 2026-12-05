@@ -73,6 +73,11 @@ export function servedOnText(serviceId: string, date: Date): string | undefined 
   return `Τελείται ${when} ${eve.getDay() === 6 ? 'του' : 'της'} ${WEEKDAYS_GEN[eve.getDay()]} ${dayMonth(eve)}`;
 }
 
+/** «του Σαββάτου 5 Δεκεμβρίου 2026», «της Παρασκευής 4 Δεκεμβρίου 2026» (γενική, με το άρθρο). */
+export function formatLongGen(d: Date): string {
+  return `${d.getDay() === 6 ? 'του' : 'της'} ${WEEKDAYS_GEN[d.getDay()]} ${dayMonth(d)} ${d.getFullYear()}`;
+}
+
 export function formatLong(d: Date): string {
   return `${weekdayName(d)} ${dayMonth(d)} ${d.getFullYear()}`;
 }

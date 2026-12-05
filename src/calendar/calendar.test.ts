@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { paraklesisKind } from '../typikon/paraklesis';
 import {
   addDays,
+  formatLongGen,
   afterfeastFor,
   dayFeasts,
   eothinonOf,
@@ -208,5 +209,12 @@ describe('Νηστείες', () => {
     expect(fastFor(ymd(2026, 10, 7)).label).toContain('Τετάρτη');
     expect(fastFor(ymd(2026, 10, 9)).label).toContain('Παρασκευή');
     expect(fastFor(ymd(2026, 10, 8)).level).toBe('none');
+  });
+});
+
+describe('ημερομηνία σε γενική', () => {
+  it('«του Σαββάτου», «της Παρασκευής», με έτος', () => {
+    expect(formatLongGen(new Date(2026, 11, 5))).toBe('του Σαββάτου 5 Δεκεμβρίου 2026');
+    expect(formatLongGen(new Date(2026, 11, 4))).toBe('της Παρασκευής 4 Δεκεμβρίου 2026');
   });
 });

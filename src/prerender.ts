@@ -3,7 +3,7 @@
 // Χρήση: vite build --ssr src/prerender.ts → scripts/prerender.mjs
 import type { Block, ServiceId } from './data/types';
 import { ROLE_LABELS } from './data/types';
-import { addDays, eothinonName, fastFor, formatLong, inRangeMMDD, toneName } from './calendar';
+import { addDays, eothinonName, fastFor, formatLong, formatLongGen, inRangeMMDD, toneName } from './calendar';
 import { buildDay, buildService, SERVICE_NAMES, servicesOn } from './typikon';
 import { isoDate, routePath, SERVICE_SLUGS } from './lib/route';
 import { substitute } from './lib/format';
@@ -70,7 +70,7 @@ export function servicePage(date: Date, id: ServiceId): Page {
   const name = SERVICE_NAMES[id];
   const day = formatLong(date);
   const evening = id === 'vespers' || id === 'compline';
-  const when = evening ? ` (τελείται το εσπέρας της ${formatLong(addDays(date, -1))})` : '';
+  const when = evening ? ` (τελείται το εσπέρας ${formatLongGen(addDays(date, -1))})` : '';
   const apol = service.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && /^Απολυτίκιον/.test(b.label) && b.text);
   const title = `${name} · ${day}${memory ? ` · ${truncate(memory, 70)}` : ''}`;
   const description = truncate(
