@@ -1,7 +1,7 @@
 // Εσπερινός: τα σταθερά του Ωρολογίου και τα μεταβλητά της ημέρας όπως στο GOA Digital Chant Stand (dcs.goarch.org).
 // Όπου το DCS δεν δίνει κάτι, δεν το συμπληρώνουμε από άλλη πηγή (μένουν οι σταθεροί στίχοι και οι οδηγίες).
 import type { Block, Section, Service } from '../data/types';
-import { r, t, v } from '../data/build';
+import { r, secret, t, v } from '../data/build';
 import {
   COME_LET_US_WORSHIP,
   EKPH,
@@ -12,6 +12,7 @@ import {
   LENTEN_WEEKDAY_ADDITION,
   LORD_I_HAVE_CRIED_VERSES,
   SONG_OF_SIMEON,
+  LAMP_PRAYERS,
   PSALM_103,
   PSALM_140_141,
   VESPERS_ENTRANCE,
@@ -63,6 +64,8 @@ export function buildVespers(ctx: DayContext): Service {
         t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
         t('Αμήν.', 'X'),
         ...(risen.length === 3 ? risen.map((s, i) => t(s, i === 0 ? 'I' : 'X')) : COME_LET_US_WORSHIP.map((s) => t(s, 'An'))),
+        // Οι ευχές του λυχνικού, μυστικώς, όπως στα ελληνικά λειτουργικά κείμενα (glt.goarch.org): πριν από τον ψαλμό.
+        ...LAMP_PRAYERS.map((s) => secret(s, 'I')),
         r('Ψαλμός 103 (Προοιμιακός)'),
         ...PSALM_103.map((s) => t(s, 'An')),
       ],

@@ -3,8 +3,8 @@
 // (αναγνωστικά), τα αναγνώσματα με το «Φως Χριστού φαίνει πάσι», «Κατευθυνθήτω» και η Λειτουργία.
 import { dcsBlocks, dcsDay } from './dcs';
 import type { Block, Section, Service } from '../data/types';
-import { r, t, v } from '../data/build';
-import { COME_LET_US_WORSHIP, JOYFUL_LIGHT, PSALM_103, VESPERS_ENTRANCE } from '../data/horologion';
+import { r, secret, t, v } from '../data/build';
+import { COME_LET_US_WORSHIP, JOYFUL_LIGHT, LAMP_PRAYERS, PSALM_103, VESPERS_ENTRANCE } from '../data/horologion';
 import {
   PRES_AFTER_DISMISSAL,
   PRES_BEFORE_DISMISSAL,
@@ -37,7 +37,12 @@ export function buildPresanctified(ctx: DayContext, built: Section[], notes: str
   sections.push({
     id: 'start',
     title: 'Έναρξις · Ο Προοιμιακός Ψαλμός',
-    blocks: [...PRES_START, ...COME_LET_US_WORSHIP.map((s) => t(s, 'An')), r('Ψαλμός 103 (Προοιμιακός)'), ...PSALM_103.map((s) => t(s, 'An'))],
+    blocks: [
+      ...PRES_START,
+      ...COME_LET_US_WORSHIP.map((s) => t(s, 'An')),
+      // Οι ευχές του λυχνικού, μυστικώς (όπως στον Εσπερινό).
+      ...LAMP_PRAYERS.map((s) => secret(s, 'I')),
+      r('Ψαλμός 103 (Προοιμιακός)'), ...PSALM_103.map((s) => t(s, 'An'))],
   });
   const peaceLitany = keep('peace-litany');
   if (peaceLitany) sections.push(peaceLitany);

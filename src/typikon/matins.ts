@@ -3,11 +3,13 @@
 // του Όρθρου (Διακαινήσιμος, Μεγάλη Εβδομάδα), ολόκληρη η ακολουθία από το DCS.
 import type { DcsItem } from '../data/imported';
 import type { Block, Section, Service } from '../data/types';
-import { GLORY_BOTH_NOW, r, t, v } from '../data/build';
+import { GLORY_BOTH_NOW, r, secret, t, v } from '../data/build';
 import {
   ALLELUIA_GLORY,
   GLORY_TO_THE_HOLY,
   GOD_IS_THE_LORD,
+  HEAVENLY_KING,
+  MORNING_PRAYERS,
   MATINS_TROPARIA,
   PSALM_102,
   PSALM_142_SIX_PSALMS,
@@ -29,6 +31,8 @@ import { dcsBlocks, dcsDay } from './dcs';
 
 function sixPsalms(): Block[] {
   return [
+    // Οι εωθινές ευχές, μυστικώς, όπως στα ελληνικά λειτουργικά κείμενα (glt.goarch.org): πριν από τον Εξάψαλμο.
+    ...MORNING_PRAYERS.map((s) => secret(s, 'I')),
     ...SIX_PSALMS_START.map((s) => t(s, 'An')),
     r('Ψαλμός 3'),
     ...PSALM_3.map((s) => t(s, 'An')),
@@ -49,13 +53,23 @@ function sixPsalms(): Block[] {
   ];
 }
 
-/** Η αρχή του Όρθρου (Ωρολόγιον): ώς τα Ειρηνικά. */
-function ordinaryStart(): Section[] {
+/**
+ * Η αρχή του Όρθρου (Ωρολόγιον): ώς τα Ειρηνικά. Μετά το «Αμήν»: «Δόξα σοι ο Θεός ημών…» και «Βασιλεύ ουράνιε», όπως στο
+ * DCS (όπου δίνει την αρχή του Όρθρου) και στα ελληνικά λειτουργικά κείμενα (glt.goarch.org)· όχι από το Πάσχα ώς την
+ * Πεντηκοστή.
+ */
+function ordinaryStart(ctx: DayContext): Section[] {
+  const paschal = ctx.offset >= 0 && ctx.offset <= 49;
   return [
     {
       id: 'start',
       title: 'Αρχή του Όρθρου',
-      blocks: [t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'), t('Αμήν.', 'An'), ...trisagionPrayers()],
+      blocks: [
+        t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
+        t('Αμήν.', 'An'),
+        ...(paschal ? [] : [t('Δόξα σοι ο Θεός ημών, δόξα σοι.', 'An'), t(HEAVENLY_KING, 'An')]),
+        ...trisagionPrayers(),
+      ],
     },
     // Βασιλικοί ψαλμοί (19, 20): όπως τους τυπώνει το Ωρολόγιο στην αρχή του Όρθρου.
     {
@@ -76,7 +90,7 @@ export function buildMatins(ctx: DayContext): Service {
   const full = dcsDay(ctx)?.matins?.full;
   const notes: string[] = [];
   const withOrdinary = !full || full.some((p) => p.bk === '02');
-  const sections: Section[] = withOrdinary ? ordinaryStart() : [];
+  const sections: Section[] = withOrdinary ? ordinaryStart(ctx) : [];
 
   if (!full) {
     // (Χωρίς σελίδα του DCS: μόνο τα σταθερά.)

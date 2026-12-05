@@ -27,6 +27,11 @@ export function v(
   return block;
 }
 
+/**
+ * Πριν από την απόλυση: «Δόξα σοι, Χριστέ ο Θεός, η ελπίς ημών, δόξα σοι», όπως στα ελληνικά κείμενα (Ιερατικόν,
+ * glt.goarch.org, myriobiblos.gr) αντί του «Δόξα σοι ο Θεός ημών, δόξα σοι» του DCS.
+ */
+export const GLORY_TO_CHRIST = 'Δόξα σοι, Χριστέ ο Θεός, η ελπίς ημών, δόξα σοι.';
 export const GLORY = 'Δόξα Πατρί και Υιώ και αγίω Πνεύματι.';
 export const BOTH_NOW = 'Και νυν και αεί και εις τους αιώνας των αιώνων. Αμήν.';
 export const GLORY_BOTH_NOW = `${GLORY} ${BOTH_NOW}`;

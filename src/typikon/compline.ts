@@ -1,6 +1,6 @@
 import type { Block, Section, Service } from '../data/types';
 import type { DcsItem } from '../data/imported';
-import { GLORY_BOTH_NOW, r, t, v } from '../data/build';
+import { GLORY_BOTH_NOW, GLORY_TO_CHRIST, r, t, v } from '../data/build';
 import {
   SPOTLESS,
   IT_IS_TRULY_RIGHT,
@@ -158,7 +158,7 @@ export function buildCompline(ctx: DayContext): Service {
         t(MOST_GLORIOUS, 'An'),
         t(MY_HOPE, 'An'),
         t(ALL_MY_HOPE, 'An'),
-        t('Δόξα σοι, ο Θεός, η ελπίς ημών, δόξα σοι.', 'I'),
+        t(GLORY_TO_CHRIST, 'I'),
         t(`${GLORY_BOTH_NOW} Κύριε, ελέησον. (τρις) Πάτερ άγιε, ευλόγησον.`, 'An'),
         ...dismissalBlocks(ctx, 'compline'),
       ],

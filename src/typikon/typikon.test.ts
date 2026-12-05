@@ -406,11 +406,30 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
     for (const b of [...lit, ...vesp]) if (b.kind === 'text' && b.secret) expect(b.role, b.text.slice(0, 40)).toBeTruthy();
   });
 
-  it('τέλος του Εσπερινού (Ωρολόγιον): «Υπεραγία Θεοτόκε», «Την τιμιωτέραν», ο αναγνώστης μετά το «Δόξα σοι ο Θεός ημών»', () => {
+  it('τέλος του Εσπερινού (Ωρολόγιον): «Υπεραγία Θεοτόκε», «Την τιμιωτέραν», ο αναγνώστης μετά το «Δόξα σοι, Χριστέ ο Θεός»', () => {
     const end = buildService('vespers', buildDay(ymd(2026, 12, 6))).sections.at(-1)!.blocks.map((b) => (b.kind === 'var' ? b.label : b.text));
     const i = end.findIndex((t) => /^Υπεραγία Θεοτόκε/.test(t));
     expect(end[i - 1]).toBe('Αμήν.');
     expect(end[i + 1]).toMatch(/^Την τιμιωτέραν/);
+    expect(end[i + 2]).toBe('Δόξα σοι, Χριστέ ο Θεός, η ελπίς ημών, δόξα σοι.');
     expect(end[i + 3]).toMatch(/^Δόξα Πατρί.*Κύριε, ευλόγησον\.$/);
+  });
+
+  it('ελληνικά κείμενα: ευχές λυχνικού και εωθινές μυστικώς, Εκτενής, «Βασιλεύ ουράνιε», χωρίς μνημόσυνα της Αμερικής', () => {
+    const day = buildDay(ymd(2026, 12, 6));
+    const all = (id: 'vespers' | 'matins' | 'liturgy') => buildService(id, day).sections.flatMap((s) => s.blocks);
+    const ves = all('vespers');
+    const ps103 = ves.findIndex((b) => b.kind === 'rubric' && /Ψαλμός 103/.test(b.text));
+    expect(ves.slice(ps103 - 7, ps103).every((b) => b.kind === 'text' && b.secret && b.role === 'I')).toBe(true);
+    const mat = all('matins');
+    expect(mat.filter((b) => b.kind === 'text' && b.secret && /^(Ευχαριστούμεν σοι, Κύριε, ο Θεός ημών, τω εξαναστήσαντι|Αινούμεν, υμνούμεν)/.test(b.text))).toHaveLength(2);
+    expect(mat.some((b) => b.kind === 'text' && /^Βασιλεύ ουράνιε/.test(b.text))).toBe(true);
+    const lit = all('liturgy').map((b) => (b.kind === 'text' ? b.text : ''));
+    expect(lit).toContain('Έτι δεόμεθα υπέρ των αδελφών ημών των ιερέων, ιερομονάχων, ιεροδιακόνων και μοναχών και πάσης της εν Χριστώ ημών αδελφότητος.');
+    expect(lit.some((t) => /ευσεβούς ημών έθνους/.test(t) && /^Έτι/.test(t))).toBe(false);
+    expect(lit.some((t) => /Κωνσταντινουπόλεως|Αρχιεπισκοπής|Προέδρου/.test(t))).toBe(false);
+    // Πασχαλινή περίοδος: χωρίς «Βασιλεύ ουράνιε».
+    const pasch = buildService('matins', buildDay(ymd(2027, 5, 16))).sections.flatMap((s) => s.blocks);
+    expect(pasch.some((b) => b.kind === 'text' && /^Βασιλεύ ουράνιε/.test(b.text))).toBe(false);
   });
 });
