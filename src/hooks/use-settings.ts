@@ -1,5 +1,6 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
 import type { Church } from '../data/types';
+import type { Place } from '../lib/format';
 
 export type BishopTitle = 'Αρχιεπισκόπου' | 'Μητροπολίτου' | 'Επισκόπου';
 export type Theme = 'auto' | 'light' | 'dark';
@@ -13,6 +14,10 @@ export interface Settings {
   bishopTitle: BishopTitle;
   bishopName: string;
   nation: Nation;
+  /** Ο τόπος στις δεήσεις («Υπέρ της πόλεως ταύτης»…): πόλη, κώμη, νήσος ή μονή, όπως στο Ιερατικόν. */
+  place: Place;
+  /** Οι μυστικές ευχές (ό,τι λέγεται χαμηλοφώνως): φαίνονται αρχικά, με την ένδειξη «Μυστικώς». */
+  secretPrayers: boolean;
   /** Οι Βασιλικοί ψαλμοί (19, 20) στην αρχή του Όρθρου: συχνά παραλείπονται στις ενορίες, γι' αυτό κρυφοί αρχικά. */
   royalPsalms: boolean;
   /** Λειτουργία ελέγχου (διορθώσεις κειμένων): μόνο από τη διεύθυνση «?check=1». */
@@ -31,6 +36,8 @@ export const DEFAULT_SETTINGS: Settings = {
   bishopTitle: 'Μητροπολίτου',
   bishopName: '',
   nation: 'short',
+  place: 'city',
+  secretPrayers: true,
   royalPsalms: false,
   checkMode: false,
   theme: 'auto',

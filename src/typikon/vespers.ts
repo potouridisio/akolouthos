@@ -19,7 +19,7 @@ import {
   VESPERS_KATHISMA,
   VESPERS_PROKEIMENA,
   ferventLitany,
-  endingBeforeDismissal,
+  vespersEnding,
   greatLitany,
   vouchsafe,
   completionLitany,
@@ -30,7 +30,7 @@ import { asTone, toneName } from '../calendar';
 import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
-import { dcsBlocks, dcsDay, withChurch } from './dcs';
+import { dcsBlocks, dcsDay } from './dcs';
 import { kathismaText, type DcsItem } from '../data/imported';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
@@ -90,9 +90,7 @@ export function buildVespers(ctx: DayContext): Service {
     const used = new Set<string>();
     full.forEach((p, i) => {
       if (p.bk === 'start' || p.bk === '00') return;
-      let blocks = dcsBlocks(p.items, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
-      // Το απολυτίκιο του ναού μαζί με τα απολυτίκια της ημέρας.
-      if (p.items.some((x) => x.kind === 'hymn' && /Απολυτίκιον/.test(x.label ?? ''))) blocks = withChurch(blocks, ctx, 'vespers');
+      const blocks = dcsBlocks(p.items, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
       used.add(id);
@@ -150,9 +148,9 @@ export function buildVespers(ctx: DayContext): Service {
   const apol = lentenEnding
     ? [r('Απολυτίκια. Ήχος πλ. α΄.'), ...LENTEN_VESPERS_TROPARIA]
     : dcs?.apolytikia?.length
-      ? withChurch(dcsBlocks(dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον'), ctx, 'vespers')
+      ? dcsBlocks(dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον')
       : apolytikiaBlocks(ctx, 'vespers');
-  sections.push({ id: 'apolytikia', title: 'Νυν απολύεις · Απολυτίκια', blocks: [t(SONG_OF_SIMEON, 'An'), ...trisagionPrayers(), ...apol] });
+  sections.push({ id: 'apolytikia', title: 'Νυν απολύεις · Απολυτίκια', blocks: [t(SONG_OF_SIMEON, 'I'), ...trisagionPrayers(), ...apol] });
 
   // 10. Απόλυση
   sections.push({
@@ -160,7 +158,7 @@ export function buildVespers(ctx: DayContext): Service {
     title: 'Απόλυσις',
     blocks: lentenEnding
       ? [...LENTEN_VESPERS_ENDING, ...(evening >= 1 && ctx.period === 'lent' ? LENTEN_WEEKDAY_ADDITION : []), ...LENTEN_VESPERS_CLOSE, ...dismissalBlocks(ctx, 'vespers')]
-      : [...endingBeforeDismissal(), ...dismissalBlocks(ctx, 'vespers')],
+      : [...vespersEnding(), ...dismissalBlocks(ctx, 'vespers')],
   });
 
   return { id: 'vespers', title: great ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };

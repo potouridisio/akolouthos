@@ -6,8 +6,25 @@ export function refText(r: Ref): string {
 
 /** Αντικατάσταση του {BISHOP} με το όνομα από τις ρυθμίσεις. */
 /** Τα μέρη των δεήσεων που ορίζει ο χρήστης: ο επίσκοπος και (στη δέηση για το έθνος) η προσθήκη για τον στρατό. */
-export function substitute(text: string, bishop: string, armedForces = ''): string {
-  return text.split('{BISHOP}').join(bishop).split('{ARMED_FORCES}').join(armedForces);
+/** Ο τόπος της δέησης («Υπέρ της πόλεως ταύτης», «εν τη πόλει ταύτη»), όπως στο Ιερατικόν: πόλις, κώμη, νήσος ή μονή. */
+export type Place = 'city' | 'village' | 'island' | 'monastery';
+export const PLACE: Record<Place, { label: string; gen: string; dat: string; acc: string }> = {
+  city: { label: 'Πόλη', gen: 'της πόλεως ταύτης', dat: 'τη πόλει ταύτη', acc: 'την πόλιν ταύτην' },
+  village: { label: 'Κώμη (χωριό)', gen: 'της κώμης ταύτης', dat: 'τη κώμη ταύτη', acc: 'την κώμην ταύτην' },
+  island: { label: 'Νήσος', gen: 'της νήσου ταύτης', dat: 'τη νήσω ταύτη', acc: 'την νήσον ταύτην' },
+  monastery: { label: 'Μονή', gen: 'της αγίας μονής ταύτης', dat: 'τη αγία μονή ταύτη', acc: 'την αγίαν μονήν ταύτην' },
+};
+
+export function substitute(text: string, bishop: string, armedForces = '', place: Place = 'city'): string {
+  const p = PLACE[place];
+  return text
+    .split('{BISHOP}').join(bishop)
+    .split('{ARMED_FORCES}').join(armedForces)
+    .split('{PLACE_GEN}').join(p.gen)
+    .split('{PLACE_DAT}').join(p.dat)
+    .split('{PLACE_ACC}').join(p.acc)
+    // Οι κτίτορες: «της αγίας Εκκλησίας (ή της αγίας μονής) ταύτης».
+    .split('{FOUNDED}').join(place === 'monastery' ? 'της αγίας μονής ταύτης' : 'της αγίας Εκκλησίας ταύτης');
 }
 
 /** Οι πρώτες λέξεις ενός κειμένου (για τη Λειτουργία ελέγχου). */

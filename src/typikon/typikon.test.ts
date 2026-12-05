@@ -3,6 +3,8 @@ import type { Service, ServiceId } from '../data/types';
 import { addDays, orthodoxPascha, ymd } from '../calendar';
 import { CHURCHES } from '../data/churches';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
+import { SECRET_TEXTS } from '../data/imported';
+import { dcsDay } from './dcs';
 import {
   SERVICE_ORDER,
   apolytikiaPicks,
@@ -27,15 +29,16 @@ function stichCount(service: Service, sectionId: string): number {
 }
 
 describe('Σειρά απολυτικίων', () => {
-  it('Κυριακή: αναστάσιμο πρώτο, του Ναού τελευταίο, μετά θεοτοκίο', () => {
+  it('Κυριακή: αναστάσιμο πρώτο, του Ναού τελευταίο στη Λειτουργία· στον Εσπερινό χωρίς του Ναού (όπως στο DCS)', () => {
     const ctx = buildDay(ymd(2026, 11, 29), { church: nikolaos });
-    const svc = buildService('vespers', ctx);
-    const blocks = svc.sections.find((s) => s.id === 'apolytikia')!.blocks.filter((b) => b.kind === 'var');
-    expect(blocks[0]?.kind === 'var' && blocks[0].text).toContain('Του λίθου σφραγισθέντος');
-    // Του Ναού πριν από το «Δόξα… Και νυν…» και το θεοτοκίο.
-    const i = blocks.findIndex((b) => b.kind === 'var' && /του Ναού/.test(b.label));
-    expect(i).toBeGreaterThan(0);
-    expect(blocks[i + 1]?.kind === 'var' && blocks[i + 1]!.label.startsWith('Θεοτοκίον')).toBe(true);
+    const labels = apolytikiaPicks(ctx, 'liturgy').map((p) => p.label);
+    expect(apolytikiaPicks(ctx, 'liturgy')[0]?.hymn.text).toContain('Του λίθου σφραγισθέντος');
+    expect(labels.at(-1)).toBe('Απολυτίκιον του Ναού');
+    // Το DCS γράφει «Ψάλλεται το Απολυτίκιον του Ναού» μόνο στη Λειτουργία, ποτέ στον Εσπερινό και τον Όρθρο.
+    for (const id of ['vespers', 'matins'] as const) {
+      expect(apolytikiaPicks(ctx, id).some((p) => p.source === 'church')).toBe(false);
+      expect(buildService(id, ctx).sections.flatMap((s) => s.blocks).some((b) => b.kind === 'var' && /του Ναού/.test(b.label))).toBe(false);
+    }
   });
 
   it('Κυριακή με Άγιο χωρίς δοξαστικό: μόνο το αναστάσιμο και το θεοτοκίο του (βιβλίο melodos.com, 29 Νοε. 2026)', () => {
@@ -158,7 +161,7 @@ describe('Απόλυσις', () => {
   it('Ναός με δύο Αγίους: απολυτίκια και απόλυση και για τον δεύτερο, μετά τον πρώτο', () => {
     const church = { id: 'two', name: 'Ι.Ν. Αγίου Γεωργίου', feastId: '04-23-george', feastId2: '02-10-charalambos' };
     const ctx = buildDay(ymd(2026, 12, 3), { church });
-    const labels = apolytikiaPicks(ctx, 'vespers').map((p) => p.label);
+    const labels = apolytikiaPicks(ctx, 'liturgy').map((p) => p.label);
     expect(labels.indexOf('Απολυτίκιον του Ναού (β΄ Αγίου)')).toBeGreaterThan(labels.indexOf('Απολυτίκιον του Ναού'));
     const txt = dismissalText(ctx, 'vespers');
     expect(txt.indexOf('Χαραλάμπους')).toBeGreaterThan(txt.indexOf('Γεωργίου'));
@@ -367,5 +370,47 @@ describe('ρόλοι από τις πηγές', () => {
     for (const id of ['matins', 'liturgy', 'vespers'] as const)
       for (const b of buildService(id, buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks))
         if ((b.kind === 'text' || (b.kind === 'var' && b.text)) && !b.role) throw new Error(`${id}: χωρίς ρόλο: ${b.kind === 'var' ? b.label : b.text.slice(0, 50)}`);
+  });
+});
+
+describe('μυστικές ευχές (όπως στο DCS)', () => {
+  it('Λειτουργία: κάθε μυστική ευχή του DCS στη θέση της, μία φορά, σε όλες τις ημέρες', () => {
+    const errors: string[] = [];
+    for (let day = COVERAGE_FROM; day <= COVERAGE_TO; day = addDays(day, 1)) {
+      const ctx = buildDay(day);
+      const runs = dcsDay(ctx)?.liturgy?.secret;
+      if (!runs) continue;
+      const svc = buildService('liturgy', ctx);
+      const got = new Map<string, number>();
+      for (const b of svc.sections.flatMap((s) => s.blocks)) if (b.kind === 'text' && b.secret) got.set(b.text, (got.get(b.text) ?? 0) + 1);
+      for (const r of runs)
+        for (const x of r.items) {
+          const text = SECRET_TEXTS[x.p]!;
+          // (Η ευχή του Αγιασμού των Θεοφανείων: η εφαρμογή δεν έχει τον Αγιασμό.)
+          if (!got.has(text) && !/^Κύριε Ιησού Χριστέ, ο μονογενής Υιός/.test(text)) errors.push(`${day.toDateString()}: λείπει «${text.slice(0, 40)}»`);
+        }
+      for (const [text, n] of got) if (n > runs.flatMap((r) => r.items).filter((x) => SECRET_TEXTS[x.p] === text).length) errors.push(`${day.toDateString()}: διπλό «${text.slice(0, 40)}»`);
+    }
+    expect(errors.slice(0, 20)).toEqual([]);
+  }, 30_000);
+
+  it('6 Δεκ.: η Ευχή του Α΄ Αντιφώνου πριν από το «Ότι πρέπει σοι», η κεκλιμένη κεφαλή στον Εσπερινό, όλες με ρόλο', () => {
+    const lit = buildService('liturgy', buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks);
+    const i = lit.findIndex((b) => b.kind === 'text' && b.secret && /^Κύριε ο Θεός ημών, ου το κράτος/.test(b.text));
+    expect(lit[i + 1]).toMatchObject({ kind: 'text', text: expect.stringMatching(/^Ότι πρέπει σοι/) });
+    const vesp = buildService('vespers', buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks);
+    expect(vesp.find((b) => b.kind === 'text' && /^Κύριε ο Θεός ημών, ο κλίνας ουρανούς/.test(b.text))).toMatchObject({ role: 'I', secret: true });
+    // Η Είσοδος: «Του Κυρίου δεηθώμεν», η Ευχή της Εισόδου, «Ευλόγησον, δέσποτα», «Ευλογημένη η είσοδος» μυστικώς (μία φορά).
+    expect(vesp.filter((b) => b.kind === 'text' && b.secret && /^Του Κυρίου δεηθώμεν/.test(b.text))).toHaveLength(1);
+    expect(vesp.find((b) => b.kind === 'text' && /^Ευλογημένη η είσοδος/.test(b.text))).toMatchObject({ role: 'I', secret: true });
+    for (const b of [...lit, ...vesp]) if (b.kind === 'text' && b.secret) expect(b.role, b.text.slice(0, 40)).toBeTruthy();
+  });
+
+  it('τέλος του Εσπερινού (Ωρολόγιον): «Υπεραγία Θεοτόκε», «Την τιμιωτέραν», ο αναγνώστης μετά το «Δόξα σοι ο Θεός ημών»', () => {
+    const end = buildService('vespers', buildDay(ymd(2026, 12, 6))).sections.at(-1)!.blocks.map((b) => (b.kind === 'var' ? b.label : b.text));
+    const i = end.findIndex((t) => /^Υπεραγία Θεοτόκε/.test(t));
+    expect(end[i - 1]).toBe('Αμήν.');
+    expect(end[i + 1]).toMatch(/^Την τιμιωτέραν/);
+    expect(end[i + 3]).toMatch(/^Δόξα Πατρί.*Κύριε, ευλόγησον\.$/);
   });
 });

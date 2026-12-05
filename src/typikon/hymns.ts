@@ -151,12 +151,14 @@ export function apolytikiaPicks(ctx: DayContext, service: 'vespers' | 'matins' |
       });
     }
   }
-  const cf = ctx.churchFeast;
+  // Το απολυτίκιο του Ναού μόνο στη Λειτουργία, όπου το γράφει το DCS («Ψάλλεται το Απολυτίκιον του Ναού»). Στον
+  // Εσπερινό και τον Όρθρο το DCS δεν το έχει ποτέ.
+  const cf = service === 'liturgy' ? ctx.churchFeast : undefined;
   if (cf && cf !== f.main && cf !== f.saint && cf !== f.afterfeast?.feast && cf !== f.movable) {
     picks.push({ label: 'Απολυτίκιον του Ναού', hymn: apolOf(cf, ctx), ref: feastRef(cf, ctx, 'Απολυτίκιον'), source: 'church' });
   }
   // Ναός με δύο Αγίους: και του δεύτερου, μετά του πρώτου (όχι αν είναι ήδη Άγιος ή εορτή της ημέρας).
-  const cf2 = ctx.churchFeast2;
+  const cf2 = service === 'liturgy' ? ctx.churchFeast2 : undefined;
   if (cf2 && cf2 !== cf && cf2 !== f.main && cf2 !== f.saint && cf2 !== f.afterfeast?.feast && cf2 !== f.movable) {
     picks.push({ label: 'Απολυτίκιον του Ναού (β΄ Αγίου)', hymn: apolOf(cf2, ctx), ref: feastRef(cf2, ctx, 'Απολυτίκιον'), source: 'church' });
   }
@@ -228,7 +230,7 @@ export function apolytikiaBlocks(ctx: DayContext, service: 'vespers' | 'matins' 
   const alone = picks.length === 1 && (picks[0]?.source === 'feast' || picks[0]?.source === 'pascha');
   const hymns = picks.map(hymnBlock);
   // Χωρίς επιλεγμένο ναό: η θέση του απολυτικίου του Ναού, με επιλογή ναού (εκεί λέγεται τελευταίο).
-  if (!ctx.church && !alone) hymns.push(v('Απολυτίκιον του Ναού', ref('Μηναίον', 'Εορτή του Ναού', 'Απολυτίκιον'), undefined, { needsChurch: true }));
+  if (service === 'liturgy' && !ctx.church && !alone) hymns.push(v('Απολυτίκιον του Ναού', ref('Μηναίον', 'Εορτή του Ναού', 'Απολυτίκιον'), undefined, { needsChurch: true }));
   if (alone) {
     out.push(...hymns, t('(τρις)', 'X'));
     return out;

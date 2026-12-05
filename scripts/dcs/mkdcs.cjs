@@ -12,7 +12,13 @@ let curIso, curSvc;
 const parse = (file) => (
   (curIso = path.basename(file).slice(0, 10)),
   (curSvc = path.basename(file).slice(11, 13)),
-  withActors(fs.readFileSync(file, 'utf8').split('\n').map((l) => l.match(/^\[([^\]]*)\] \{([^}]*)\} (.*)$/)).filter(Boolean).map((m) => ({ cls: m[1], keys: m[2], text: m[3].replace(/[«»]/g, '').trim() }))));
+  withActors(fs.readFileSync(file, 'utf8').split('\n').map((l) => l.match(/^\[([^\]]*)\] \{([^}]*)\} (.*)$/)).filter(Boolean).map((m) => ({ cls: m[1], keys: m[2], text: place(m[3].replace(/[«»]/g, '').trim()) }))));
+/** Ο τόπος της δέησης από τις ρυθμίσεις (πόλις, κώμη, νήσος ή μονή), όπως ο επίσκοπος: {PLACE_GEN}, {PLACE_DAT}, {PLACE_ACC}. */
+const place = (t) => t
+  .replace(/της πόλεως \(ή της αγίας μονής\) ταύτης/g, '{PLACE_GEN}')
+  .replace(/την πόλιν \(ή την αγίαν μονήν\) ταύτην/g, '{PLACE_ACC}')
+  .replace(/εν τη πόλει ταύτη/g, 'εν {PLACE_DAT}')
+  .replace(/και την πόλιν ταύτην/g, 'και {PLACE_ACC}');
 const addDay = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 /** Ο ρόλος από το όνομα του DCS («ΙΕΡΕΥΣ (εκφώνως)», «ΠΡΟΕΣΤΩΣ ή ΑΝΑΓΝΩΣΤΗΣ», …). Χωρίς γνωστό όνομα: κανένας. */
@@ -31,16 +37,22 @@ function actorRole(text) {
  * (τίτλο, ύμνο, ανάγνωσμα). Τίποτε δεν συμπεραίνεται.
  */
 function withActors(lines) {
-  let cur, last, source;
+  let cur, last, source, fresh = false;
   for (const x of lines) {
     // Το βιβλίο που έγραψε τελευταίο το DCS («Του Μηναίου», «Της Οκτωήχου»), σε όλη τη σελίδα.
     if (x.cls === 'source0' || x.cls === 'source') { const b = Object.entries(BOOK).find(([k]) => x.text.startsWith(k)); if (b) source = b[1]; }
     if (source) x.source = source;
-    if (x.cls === 'actor' || x.cls === 'actorinaudible') { cur = actorRole(x.text); if (cur) last = cur; continue; }
-    if (/^(rubric|inaudible|bkmrk|bmc_|emc_|chapverse)/.test(x.cls)) continue;
+    if (x.cls === 'actor' || x.cls === 'actorinaudible') { cur = actorRole(x.text); if (cur) last = cur; fresh = true; continue; }
+    if (/^(rubric|bkmrk|bmc_|emc_|chapverse)/.test(x.cls)) continue;
+    // (Το όνομα στις μυστικές γραμμές: «inaudible» με κλειδί actors, π.χ. «ΙΕΡΕΥΣ».)
+    if (x.cls === 'inaudible' && /(^|,)\s*actors/.test(x.keys)) { cur = actorRole(x.text); if (cur) last = cur; fresh = true; continue; }
     if (cur) x.actor = cur;
     if (last) x.lastActor = last;
-    if (!/^(dialog$|dialogzero|hymnline)/.test(x.cls)) cur = undefined;
+    // Τίτλος αμέσως μετά το όνομα («ΙΕΡΕΥΣ» · «Ωδήν του Θεοδόχου Συμεών» · «Νυν απολύεις…»): το όνομα ισχύει για το
+    // κείμενο κάτω από τον τίτλο.
+    if (fresh && /^(designation|mixed|mode|source0|source|titles)$/.test(x.cls)) continue;
+    fresh = false;
+    if (!/^(dialog$|dialogzero|hymnline|inaudible)/.test(x.cls)) cur = undefined;
   }
   return lines;
 }
@@ -218,10 +230,11 @@ function hymnLines(lines) {
 }
 function flowItems(lines) {
   const res = [];
-  let buf = [], secret = false;
+  let buf = [], secret = false, saidQuiet = false, entrance = false;
   const flush = () => { res.push(...items(buf)); buf = []; };
   for (const x of hymnLines(lines)) {
-    if (x.cls === 'marker') { flush(); res.push(x.item); continue; }
+    // (Η Είσοδος του Εσπερινού: ο διάλογος και η ευχή από την εφαρμογή, όχι και του DCS.)
+    if (x.cls === 'marker') { flush(); entrance = x.item.kind === 'entrancePrayer'; if (entrance && res.at(-1)?.secret) res.pop(); res.push(x.item); continue; }
     // Ύμνος σε στίχους (π.χ. «Τη υπερμάχω»): ένας ύμνος. Μόνο ο τελευταίος στίχος («…ζωήν χαρισάμενος» του χορού
     // μετά το «Χριστός ανέστη» του ιερέα, «Έπαρσις των χειρών μου»): ό,τι λέει αυτός που έχει σειρά.
     if (x.cls === 'hymnline') {
@@ -230,10 +243,25 @@ function flowItems(lines) {
       continue;
     }
     // Τα αιτήματα των συναπτών: διάκονος (όπου το DCS γράφει «ΙΕΡΕΥΣ», ο ιερέας στη θέση του διακόνου).
-    if (x.cls === 'actor') { secret = /χαμηλοφώνως|μυστικώς/.test(x.text); continue; }
+    if (x.cls === 'actor') { secret = /χαμηλοφώνως|μυστικώς/.test(x.text); saidQuiet = false; continue; }
+    // («Χαμηλοφώνως» ώς τον επόμενο τίτλο ή σελιδοδείκτη, αφού ειπωθεί κάτι: π.χ. η ευχή «Έλλαμψον», όχι και το
+    // Ευαγγέλιο από κάτω, που το DCS δεν γράφει ποιος το λέει.)
+    if (secret && saidQuiet && /^(designation|bkmrk)/.test(x.cls)) secret = false;
     // Οι στίχοι των ψαλμών που το DCS σημειώνει «inaudible» (π.χ. ο 140 και ο 141 ως το «Ρύσαί με» στο «Κύριε εκέκραξα»,
     // οι Αίνοι): λέγονται στις ενορίες, όπως στα βιβλία. Στίχοι, όπως οι άλλοι. (Όχι οι μυστικές ευχές.)
     if (!secret && x.cls === 'inaudible' && /(^|,)\s*liturgical\.verses/.test(x.keys)) { flush(); res.push({ kind: 'verse', text: x.text.replace(/^Στιχ\.\s*/, ''), ...verses(x) }); continue; }
+    // Οι μυστικές ευχές (και ό,τι λέγεται χαμηλοφώνως): με την ένδειξη «μυστικώς», ο ρόλος από το DCS.
+    const quiet = x.cls === 'inaudible' || (secret && /^(dialog|dialogzero|prayer|reading|hymn)$/.test(x.cls));
+    if (quiet && /(^|,)\s*actors/.test(x.keys)) continue;
+    if (quiet) {
+      // (Οδηγίες γραμμένες ως «inaudible», π.χ. «Ή, εν συλλειτούργω, το εξής·»: όχι.)
+      if (entrance || !x.text.trim() || /^Ή,\s/.test(x.text)) continue;
+      saidQuiet = true;
+      flush();
+      res.push({ kind: 'say', role: x.actor ?? (/(^|,)\s*(eu|hi)\./.test(x.keys) ? 'I' : x.lastActor), text: x.text.replace(/^«(.*)»$/, '$1'), secret: true });
+      continue;
+    }
+    if (x.cls !== 'rubric' && !/^(bkmrk|bmc|emc|actor)/.test(x.cls)) entrance = false;
     if (secret || x.cls === 'inaudible' || x.cls === 'rubric' || /^(bkmrk|bmc|emc)/.test(x.cls)) continue;
     if (x.cls === 'dialog' || x.cls === 'dialogzero') { flush(); res.push({ kind: 'say', role: x.reader ? 'An' : x.actor ?? unnamedRole(x), text: x.text }); continue; }
     if (x.cls === 'dialogwithactor') { flush(); const m = x.text.match(/^(ΧΟΡΟΣ|ΛΑΟΣ|ΔΙΑΚΟΝΟΣ|ΙΕΡΕΥΣ|ΑΝΑΓΝΩΣΤΗΣ|ΨΑΛΤΗΣ):\s*(.*)$/); res.push({ kind: 'say', role: m ? ROLE[m[1]] : undefined, text: m ? m[2] : x.text }); continue; }
@@ -261,6 +289,12 @@ function flowItems(lines) {
     const p = res[i - 1], c = res[i];
     if (p.kind === 'hymn' && c.kind === 'hymn' && /Οίκος/.test(p.label ?? '') && p.label === c.label) { p.text += '\n' + c.text; res.splice(i, 1); }
   }
+  // «Φως ιλαρόν»: ο χορός, όπως στα ελληνικά βιβλία («Καὶ ὁ χορὸς ψάλλει τό· Φῶς ἱλαρόν», melodos.com). Το DCS γράφει
+  // «ΚΛΗΡΟΣ ΚΑΙ ΛΑΟΣ».
+  for (const x of res) if (x.kind === 'say' && /^Φως ιλαρόν/.test(x.text ?? '')) x.role = 'X';
+  // «Ευλογημένη η είσοδος» του Εσπερινού: μυστικώς, όπως η ίδια φράση στη Λειτουργία, όπου το DCS γράφει «ΙΕΡΕΥΣ
+  // (χαμηλοφώνως)» (στον Εσπερινό μόνο «ΙΕΡΕΥΣ»). Τα ελληνικά βιβλία (melodos.com) δεν το τυπώνουν: δεν ακούγεται.
+  for (const x of res) if (x.kind === 'say' && /^Ευλογημένη η είσοδος/.test(x.text ?? '')) x.secret = true;
   return res;
 }
 // Ολόκληρη ακολουθία από τη ροή, ανά σελιδοδείκτη, με σημάδια για όσα συνθέτει η εφαρμογή: το κάθισμα του Ψαλτηρίου
@@ -373,6 +407,8 @@ for (const f of fs.readdirSync(`${dir}/flow`)) {
   }
 }
 // Λειτουργία (σελίδα «li» της ίδιας ημέρας)
+/** Τα κείμενα των μυστικών ευχών της Λειτουργίας, μία φορά (src/data/imported/dcs-secret.json). */
+const SECRET_TEXTS = [];
 for (const f of fs.readdirSync(`${dir}/flow`)) {
   const m = f.match(/^(\d{4}-\d{2}-\d{2})-li\.txt$/);
   if (!m) continue;
@@ -471,6 +507,36 @@ for (const f of fs.readdirSync(`${dir}/flow`)) {
   {
     const inst = L.filter((x) => /^dialog/.test(x.cls) && /^Έδωκε τοις αγίοις αυτού μαθηταίς/.test(x.text)).map((x) => x.text);
     if (inst.length === 2) lit.institution = inst;
+  }
+  // Οι μυστικές ευχές (και ό,τι λέγεται χαμηλοφώνως), όπως στο DCS: κάθε σειρά με το κείμενο που λέγεται ακουστά αμέσως
+  // μετά (before) και πριν (after) από αυτήν, για να μπει στη θέση της στη Λειτουργία της εφαρμογής.
+  {
+    const spoken = (x) => /^(dialog|dialogzero|dialogwithactor|hymn|hymnline|chant|prayer|reading)$/.test(x.cls);
+    // (Μόνο η αρχή: αρκεί για να βρεθεί η θέση.)
+    const said = (x) => x.text.replace(/^(ΧΟΡΟΣ|ΛΑΟΣ|ΔΙΑΚΟΝΟΣ|ΙΕΡΕΥΣ|ΑΝΑΓΝΩΣΤΗΣ|ΨΑΛΤΗΣ):\s*/, '').slice(0, 60);
+    const runs = [];
+    // (after: οι τρεις τελευταίες γραμμές που ειπώθηκαν ακουστά, η πιο πρόσφατη πρώτη.)
+    let secret = false, saidQuiet = false, run, after = [];
+    for (const x of L) {
+      if (x.cls === 'actor') { secret = /χαμηλοφώνως|μυστικώς/.test(x.text); saidQuiet = false; }
+      if (secret && saidQuiet && /^(designation|bkmrk)/.test(x.cls)) secret = false;
+      if (x.cls === 'actor' || x.cls === 'actorinaudible') continue;
+      const quiet = (x.cls === 'inaudible' && !/(^|,)\s*(actors|liturgical\.verses)/.test(x.keys)) || (secret && /^(dialog|dialogzero|prayer|reading|hymn)$/.test(x.cls));
+      if (quiet) {
+        if (!x.text.trim() || /^Ή,\s/.test(x.text)) continue;
+        saidQuiet = true;
+        if (!run) runs.push((run = { after: [...after], items: [] }));
+        // (Τα κείμενα μία φορά, στο dcs-secret.json: η ημέρα έχει μόνο τη θέση τους.)
+        let p = SECRET_TEXTS.indexOf(x.text);
+        if (p < 0) p = SECRET_TEXTS.push(x.text) - 1;
+        run.items.push({ role: x.actor ?? (/(^|,)\s*(eu|hi)\./.test(x.keys) ? 'I' : x.lastActor), p });
+        continue;
+      }
+      if (!spoken(x)) continue;
+      if (run) { run.before = said(x); run = undefined; }
+      after = [said(x), ...after].slice(0, 3);
+    }
+    if (runs.length) lit.secret = runs;
   }
   // Κοινωνικόν
   const ki = L.findIndex((x) => x.cls === 'designation' && /^Κοινωνικόν/.test(x.text));
@@ -705,5 +771,6 @@ for (const d of Object.values(days)) {
   // Ο Εσπερινός με ολόκληρη τη ροή του DCS δεν χρειάζεται τα επιμέρους (μένουν μόνο για την Προηγιασμένη).
   if (d.vespers?.full?.some((p) => p.bk === '01')) d.vespers = { full: d.vespers.full };
 }
+fs.writeFileSync(path.resolve(__dirname, '../../src/data/imported/dcs-secret.json'), JSON.stringify(SECRET_TEXTS));
 fs.writeFileSync(out, JSON.stringify({ source: { title: 'GOA Digital Chant Stand', url: 'https://dcs.goarch.org/' }, days }, (k, v) => (k === 'ho' || k === 'actor' ? undefined : v)));
 console.log(Object.keys(days).length, 'ημέρες', (fs.statSync(out).size / 1024).toFixed(0), 'KB');

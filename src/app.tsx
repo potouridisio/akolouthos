@@ -29,7 +29,7 @@ import { BOOK_CHIP, Button, COARSE, HEADING, IconBook, IconPdf, IconSettings, Ic
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
 import { buildIndex, locate, type Match } from './lib/locate';
-import { sameSpeaker } from './typikon/tips';
+import { sameSpeaker, secretStart } from './typikon/tips';
 import { speechSupported, useListen } from './hooks/use-listen';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
@@ -186,8 +186,13 @@ export default function App() {
           },
         ],
       };
-    return settings.royalPsalms ? built : { ...built, sections: built.sections.filter((s) => s.id !== 'royal-psalms') };
-  }, [built, ctx.date, settings.royalPsalms]);
+    const sections = settings.royalPsalms ? built.sections : built.sections.filter((s) => s.id !== 'royal-psalms');
+    // Χωρίς τις μυστικές ευχές, αν το επέλεξε κάποιος στις ρυθμίσεις.
+    return {
+      ...built,
+      sections: settings.secretPrayers ? sections : sections.map((s) => ({ ...s, blocks: s.blocks.filter((b) => !(b.kind === 'text' && b.secret)) })),
+    };
+  }, [built, ctx.date, settings.royalPsalms, settings.secretPrayers]);
   // Η κεφαλίδα δείχνει πάντα την ημέρα τέλεσης (σήμερα ή την επιλεγμένη), όχι τη λειτουργική ημέρα της ακολουθίας:
   // ο Εσπερινός ανήκει στην επόμενη ημέρα, αλλά η κεφαλίδα μένει στη σημερινή (η μπάρα ανάγνωσης δείχνει της ακολουθίας).
   const heroDate = route ? servedDay(route) : startOfDay(liveNow);
@@ -204,7 +209,7 @@ export default function App() {
     setPdfBusy(true);
     try {
       const { downloadServicePdf } = await import('./lib/pdf');
-      const saved = await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, bishop, armedForces });
+      const saved = await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, bishop, armedForces, place: settings.place });
       if (saved === 'downloads') showToast('Το PDF αποθηκεύτηκε στις Λήψεις');
     } catch {
       showToast('Δεν ήταν δυνατή η δημιουργία του PDF');
@@ -528,7 +533,7 @@ export default function App() {
     const isHere = here === blockCode;
     const tip = b.tip ? <TipLine tip={b.tip} /> : null;
     if (b.kind === 'var') {
-      const text = b.text ? substitute(b.text, bishop, armedForces) : undefined;
+      const text = b.text ? substitute(b.text, bishop, armedForces, settings.place) : undefined;
       return (
         <li key={bi}>
         {tip}
@@ -547,7 +552,7 @@ export default function App() {
         </li>
       );
     }
-    const text = substitute(b.text, bishop, armedForces);
+    const text = substitute(b.text, bishop, armedForces, settings.place);
     return (
       <li key={bi} data-book={service.fixedBook}>
         {tip}
@@ -560,6 +565,7 @@ export default function App() {
           onTap={() => onTapBlock(blockCode, text)}
           continued={sameSpeaker(service.sections[si]?.blocks[bi - 1], b)}
           first={bi === 0}
+          secretStart={secretStart(service.sections[si]?.blocks[bi - 1], b)}
         />
       </li>
     );

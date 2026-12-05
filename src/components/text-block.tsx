@@ -16,6 +16,8 @@ interface Props {
   continued?: boolean;
   /** Το πρώτο κομμάτι της ενότητας (αμέσως κάτω από τον τίτλο της). */
   first?: boolean;
+  /** Κείμενο που λέγεται μυστικώς, στην αρχή της σειράς ή με άλλον ομιλητή: με την ένδειξη «Μυστικώς». */
+  secretStart?: boolean;
 }
 
 /** Ποιος λέει τι: κυκλικό σήμα με χρώμα ανά ρόλο (σαν συνομιλία). */
@@ -77,8 +79,12 @@ export function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean
 
 const HERE = 'bg-here';
 
+/** Η ένδειξη των κειμένων που λέγονται μυστικώς (ο όρος του Ιερατικού· το DCS γράφει «χαμηλοφώνως»). */
+export const SECRET = 'Μυστικώς';
+const SECRET_LABEL = 'text-xs font-medium italic text-rubric';
+
 /** Σταθερό κείμενο (με σήμα ρόλου, σαν γραμμή διαλόγου) ή τυπική διάταξη. */
-export function TextBlock({ block, code, here, checkMode, text, onTap, continued = false, first = false }: Props) {
+export function TextBlock({ block, code, here, checkMode, text, onTap, continued = false, first = false, secretStart = false }: Props) {
   if (block.kind === 'rubric') {
     // Σύντομη επικεφαλίδα χωρίς τελεία («Ψαλμός 39», «Ωδή α΄»): υπότιτλος, όχι οδηγία.
     const heading = text.length <= 40 && !/[.·;!…]$/.test(text.trim());
@@ -135,8 +141,10 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
       {/* Σε συνέχεια του ίδιου ομιλητή το σήμα εννοείται. Φαίνεται όταν η γραμμή είναι τονισμένη («είμαι εδώ»). */}
       {block.role && sp ? <RoleBadge role={block.role} faded={continued && !here} /> : <span className="w-6 flex-none" aria-hidden="true" />}
       {/* text-wrap: pretty: χωρίς μοναχικές λέξεις στην τελευταία γραμμή. */}
-      <p className="m-0 min-w-0 flex-1 text-pretty">
+      {/* Μυστικώς (χαμηλοφώνως, όπως στο DCS): η ένδειξη στην αρχή της σειράς, το κείμενο απαλότερο. */}
+      <p className={`m-0 min-w-0 flex-1 text-pretty ${block.secret ? 'text-ink-soft' : ''}`} data-secret={block.secret || undefined}>
         {checkMode && <CodeTag code={code} />}
+        {block.secret && secretStart && <span className={`mb-1 block ${SECRET_LABEL}`}>{SECRET}</span>}
         <Marked text={text} mark={block.tip?.mark} />
       </p>
     </div>

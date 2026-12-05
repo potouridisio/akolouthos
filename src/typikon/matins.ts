@@ -25,7 +25,7 @@ import {
 } from '../data/horologion';
 import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
-import { churchApolytikion, dcsBlocks, dcsDay, withChurch } from './dcs';
+import { dcsBlocks, dcsDay } from './dcs';
 
 function sixPsalms(): Block[] {
   return [
@@ -97,9 +97,7 @@ export function buildMatins(ctx: DayContext): Service {
   full.forEach((p, i) => {
     // (Με τη δική μας αρχή: από το «Θεός Κύριος».)
     if (withOrdinary && (p.bk === 'start' || p.bk === '00' || p.bk === '01')) return;
-    let blocks = dcsBlocks(p.items, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
-    // Το απολυτίκιο του ναού μαζί με τα απολυτίκια της ημέρας.
-    if (p.bk === '02' && churchApolytikion(ctx, 'matins').length) blocks = withChurch(blocks, ctx, 'matins');
+    const blocks = dcsBlocks(p.items, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
     const known = SECTION_ID[p.bk];
     const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
     used.add(id);

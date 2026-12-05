@@ -10,6 +10,7 @@ import { Button, Card, Check, Choice, FieldLabel, FOCUS, Hint, IconCalendar, Ico
 import { ChurchSelect, PatronSelect, SaintsSelect } from './church-picker';
 import { monasteriesNear } from '../data/local-saints';
 import { formatLong, startOfDay } from '../calendar';
+import { PLACE, type Place } from '../lib/format';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import type { BishopTitle, Nation, Settings as S, Theme } from '../hooks/use-settings';
 import { bishopText, armedForcesText } from '../hooks/use-settings';
@@ -215,6 +216,19 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
             )}
           </FieldLabel>
         <Hint>Θα ακούγεται: «…πάσης αρχής και εξουσίας εν αυτώ{armedForcesText(settings)}, του Κυρίου δεηθώμεν.»</Hint>
+        <FieldLabel label="Τόπος" className="mt-2">
+            {(id) => (
+              <>
+          <Choice<Place>
+              id={id}
+            value={settings.place}
+            onChange={(place) => update({ place })}
+            options={(Object.keys(PLACE) as Place[]).map((p) => ({ value: p, label: PLACE[p].label }))}
+          />
+              </>
+            )}
+          </FieldLabel>
+        <Hint>Θα ακούγεται: «Υπέρ {PLACE[settings.place].gen}…», «…και {PLACE[settings.place].dat}, εις αιώνας αιώνων.»</Hint>
       </Card>
 
       {/* Τι περιλαμβάνει η ακολουθία: τελευταίο, μετά τα «τοπικά» (ναός, μνημονεύσεις, δεήσεις). */}
@@ -224,6 +238,15 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
           hint="Στην αρχή του Όρθρου. Συχνά παραλείπονται στις ενορίες."
           checked={settings.royalPsalms}
           onChange={(royalPsalms) => update({ royalPsalms })}
+        />
+      </Card>
+
+      <Card title="Μυστικές ευχές" className="">
+        <Check
+          label="Εμφάνιση των μυστικών ευχών"
+          hint="Ό,τι λέει ο ιερέας ή ο διάκονος μυστικώς (χαμηλοφώνως), με την ένδειξη «Μυστικώς»."
+          checked={settings.secretPrayers}
+          onChange={(secretPrayers) => update({ secretPrayers })}
         />
       </Card>
       </Tabs.Content>

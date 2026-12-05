@@ -320,7 +320,11 @@ export const norm = (s: string) =>
  * εννοείται και δεν επαναλαμβάνεται.
  */
 export const sameSpeaker = (prev: Block | undefined, b: Block) =>
-  b.kind === 'text' && !!b.role && !b.tip && prev?.kind === 'text' && prev.role === b.role;
+  b.kind === 'text' && !!b.role && !b.tip && prev?.kind === 'text' && prev.role === b.role && !prev.secret === !b.secret;
+
+/** Κείμενο που λέγεται μυστικώς, στην αρχή της σειράς ή με άλλον ομιλητή: εκεί μπαίνει η ένδειξη «Μυστικώς». */
+export const secretStart = (prev: Block | undefined, b: Block) =>
+  b.kind === 'text' && !!b.secret && !(prev?.kind === 'text' && prev.secret && prev.role === b.role);
 
 /** Η κανονικοποιημένη αρχή κάθε κανόνα, μία φορά. */
 const startsCache = new WeakMap<TipRule, string>();
@@ -343,6 +347,8 @@ export function applyTips(service: Service, ctx: DayContext, rules: TipRule[] = 
   const sections = service.sections.map((sec) => ({
     ...sec,
     blocks: sec.blocks.map((b) => {
+      // (Οι μυστικές ευχές δεν παίρνουν οδηγίες για τους πιστούς.)
+      if (b.kind === 'text' && b.secret) return b;
       const raw = textOf(b);
       // Κανονικοποίηση μόνο όταν χρειαστεί (μια ακολουθία έχει εκατοντάδες κείμενα): πρώτα τα δύο πρώτα γράμματα.
       let head: string | undefined;
