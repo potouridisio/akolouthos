@@ -26,6 +26,6 @@ export async function downloadServicePdf(opts: ServicePdfInput) {
   renderServicePdf(doc, opts);
   doc.end();
   await done;
-  // (Στον browser λήψη, στην εφαρμογή κινητού αποθήκευση και μενού κοινοποίησης.)
-  await saveFile(new Blob(chunks as BlobPart[], { type: 'application/pdf' }), pdfFileName(opts));
+  // (Στον browser λήψη, στην εφαρμογή κινητού στις «Λήψεις» ή, σε παλιό Android, μενού κοινοποίησης.)
+  return saveFile(new Blob(chunks as BlobPart[], { type: 'application/pdf' }), pdfFileName(opts));
 }

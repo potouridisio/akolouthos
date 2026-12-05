@@ -204,7 +204,8 @@ export default function App() {
     setPdfBusy(true);
     try {
       const { downloadServicePdf } = await import('./lib/pdf');
-      await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, bishop, armedForces });
+      const saved = await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, bishop, armedForces });
+      if (saved === 'downloads') showToast('Το PDF αποθηκεύτηκε στις Λήψεις');
     } catch {
       showToast('Δεν ήταν δυνατή η δημιουργία του PDF');
     } finally {

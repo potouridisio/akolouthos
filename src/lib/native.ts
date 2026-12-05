@@ -67,7 +67,8 @@ export const canLocate = () => isNative || (window.isSecureContext && 'geolocati
  * Αποθήκευση ενός αρχείου (PDF): στον browser λήψη, στην εφαρμογή αποθήκευση στη συσκευή και το μενού κοινοποίησης
  * (αποθήκευση στα Αρχεία, αποστολή, εκτύπωση).
  */
-export async function saveFile(blob: Blob, name: string): Promise<void> {
+/** Αποθήκευση αρχείου. Επιστρέφει πού πήγε: λήψη του browser, «Λήψεις» της συσκευής ή μενού κοινοποίησης. */
+export async function saveFile(blob: Blob, name: string): Promise<'browser' | 'downloads' | 'shared'> {
   if (!isNative) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -77,7 +78,7 @@ export async function saveFile(blob: Blob, name: string): Promise<void> {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    return;
+    return 'browser';
   }
   const [{ Filesystem, Directory }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
   const data = await new Promise<string>((resolve, reject) => {
@@ -86,8 +87,24 @@ export async function saveFile(blob: Blob, name: string): Promise<void> {
     r.onerror = () => reject(r.error);
     r.readAsDataURL(blob);
   });
+  // Android 11 και νεότερα: κατευθείαν στις «Λήψεις» (χωρίς άδεια αποθήκευσης). Παλιότερα θα χρειαζόταν άδεια: μενού
+  // κοινοποίησης, από όπου διαλέγει κανείς πού θα πάει.
+  if (androidVersion() >= 11) {
+    try {
+      await Filesystem.writeFile({ path: `Download/${name}`, data, directory: Directory.ExternalStorage, recursive: true });
+      return 'downloads';
+    } catch {
+      /* π.χ. αρχείο με το ίδιο όνομα από παλιότερη εγκατάσταση: μενού κοινοποίησης */
+    }
+  }
   const { uri } = await Filesystem.writeFile({ path: name, data, directory: Directory.Cache });
   await Share.share({ title: name, files: [uri] });
+  return 'shared';
+}
+
+/** Η έκδοση του Android (0 αν δεν είναι Android). */
+function androidVersion(): number {
+  return Number(/Android (\d+)/.exec(navigator.userAgent)?.[1] ?? 0);
 }
 
 /** Εικονίδια της γραμμής κατάστασης (ώρα, μπαταρία) ανοιχτά στο σκοτεινό θέμα, σκούρα στο φωτεινό. Μόνο στην εφαρμογή. */
