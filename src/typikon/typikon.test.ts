@@ -351,3 +351,13 @@ describe('ρόλοι από τις πηγές', () => {
         if ((b.kind === 'text' || (b.kind === 'var' && b.text)) && !b.role) throw new Error(`${id}: χωρίς ρόλο: ${b.kind === 'var' ? b.label : b.text.slice(0, 50)}`);
   });
 });
+
+describe('ο σταυρός σε κάθε εκφώνηση της Παναγίας', () => {
+  it('«…πρεσβείαις της παναχράντου δεσποίνης ημών Θεοτόκου…» στο «Σώσον ο Θεός τον λαόν σου» του Όρθρου', () => {
+    const b = buildService('matins', buildDay(ymd(2026, 12, 6)))
+      .sections.flatMap((s) => s.blocks)
+      .find((x) => x.kind === 'text' && /πρεσβείαις της παναχράντου δεσποίνης ημών Θεοτόκου/.test(x.text));
+    expect(b?.tip?.text).toBe('Κάνουμε το σταυρό μας.');
+    expect(b?.tip?.mark?.test('πρεσβείαις της παναχράντου δεσποίνης ημών Θεοτόκου και αειπαρθένου Μαρίας')).toBe(true);
+  });
+});
