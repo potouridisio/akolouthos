@@ -44,12 +44,33 @@ function items(lines) {
 }
 // Γενική μετατροπή ενός τμήματος της ροής: διάλογοι με ρόλους, ψαλμοί, στίχοι και ύμνοι.
 const ROLE = { ΔΙΑΚΟΝΟΣ: 'D', ΙΕΡΕΥΣ: 'I', ΧΟΡΟΣ: 'X', ΨΑΛΤΗΣ: 'X', ΛΑΟΣ: 'L', ΑΝΑΓΝΩΣΤΗΣ: 'An' };
+/** Οι διαδοχικοί στίχοι ενός ύμνου (hymnlinefirst/middle/last) σε μία γραμμή «hymnline», με αλλαγές γραμμής. */
+function hymnLines(lines) {
+  const out = [];
+  for (const x of lines) {
+    const prev = out[out.length - 1];
+    if (!/^hymnline/.test(x.cls)) { out.push(x); continue; }
+    if (prev?.cls === 'hymnline' && !prev.closed && x.cls !== 'hymnlinefirst') {
+      prev.text += '\n' + x.text;
+      prev.lines++;
+    } else out.push({ ...x, cls: 'hymnline', lines: 1 });
+    if (x.cls === 'hymnlinelast') out[out.length - 1].closed = true;
+  }
+  return out;
+}
 function flowItems(lines) {
   const res = [];
   let buf = [], role = 'X', secret = false;
   const flush = () => { res.push(...items(buf)); buf = []; };
-  for (const x of lines) {
+  for (const x of hymnLines(lines)) {
     if (x.cls === 'marker') { flush(); res.push(x.item); continue; }
+    // Ύμνος σε στίχους (π.χ. «Τη υπερμάχω»): ένας ύμνος. Μόνο ο τελευταίος στίχος («…ζωήν χαρισάμενος» του χορού
+    // μετά το «Χριστός ανέστη» του ιερέα, «Έπαρσις των χειρών μου»): ό,τι λέει αυτός που έχει σειρά.
+    if (x.cls === 'hymnline') {
+      if (x.lines > 1) buf.push({ ...x, cls: 'hymn' });
+      else { flush(); res.push(x.keys.includes('liturgical.verses') ? { kind: 'refrain', text: x.text } : { kind: 'say', role, text: x.text }); }
+      continue;
+    }
     // Τα αιτήματα των συναπτών: διάκονος (όπου το DCS γράφει «ΙΕΡΕΥΣ», ο ιερέας στη θέση του διακόνου).
     if (x.cls === 'actor') { const a = x.text.replace(/\(.*\)/, '').replace(/[«»]/g, '').trim(); role = ROLE[a] ?? role; secret = /χαμηλοφώνως|μυστικώς/.test(x.text); continue; }
     if (secret || x.cls === 'inaudible' || x.cls === 'rubric' || /^(bkmrk|bmc|emc)/.test(x.cls)) continue;
