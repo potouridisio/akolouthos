@@ -29,7 +29,8 @@ interface HymnPick {
 }
 
 function hymnBlock(p: HymnPick): VariableBlock {
-  const extra: Partial<VariableBlock> = {};
+  // Απολυτίκιο: ψάλλεται (χορός), όπως οι ύμνοι του DCS.
+  const extra: Partial<VariableBlock> = { role: 'X' };
   if (p.hymn.tone) extra.tone = toneName(asTone(p.hymn.tone));
   return v(p.label, p.ref, p.hymn.text, extra);
 }

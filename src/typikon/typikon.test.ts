@@ -102,7 +102,8 @@ describe('Αριθμός στιχηρών στον Ψαλμό 140 (όπως στ
   it('Αγίου Ανδρέα: αναγνώσματα με κείμενο (όπως στο DCS), απόστιχα με στίχους', () => {
     const s = buildService('vespers', buildDay(ymd(2026, 11, 30)));
     const sec = (id: string) => s.sections.find((x) => x.id === id);
-    const rd = sec('readings')!.blocks.filter((b) => b.kind === 'text' && b.role === 'An' && b.text.length > 200);
+    // Τα αναγνώσματα: κάρτες (μεταβλητά), με τον αναγνώστη.
+    const rd = sec('readings')!.blocks.filter((b) => b.kind === 'var' && /^Ανάγνωσμα/.test(b.label) && b.role === 'An' && (b.text ?? '').length > 200);
     expect(rd).toHaveLength(3);
     const ap = sec('aposticha')!.blocks;
     expect(ap.some((b) => b.kind === 'text' && b.text.startsWith('Εις πάσαν την γην'))).toBe(true);
@@ -323,8 +324,8 @@ describe('Μεγάλες Ώρες (όπως στο DCS)', () => {
   });
 });
 
-describe('ρόλοι μόνο από το DCS', () => {
-  it('η Μεγάλη Δοξολογία: ένα κείμενο του Ωρολογίου, χωρίς ρόλο (το DCS δε γράφει ποιος τη λέει)', () => {
+describe('ρόλοι από τις πηγές', () => {
+  it('η Μεγάλη Δοξολογία: ένα κείμενο του Ωρολογίου, ψάλλεται (χορός)', () => {
     const blocks = buildService('matins', buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks);
     const doxology = blocks.filter((b) => b.kind === 'var' && /^Δόξα σοι τω δείξαντι/.test(b.text ?? ''));
     expect(doxology).toHaveLength(1);
@@ -332,12 +333,21 @@ describe('ρόλοι μόνο από το DCS', () => {
     expect(doxology[0]).toMatchObject({ text: expect.stringContaining('Δόξα Πατρί και Υιώ') });
     expect(doxology[0]).toMatchObject({ text: expect.not.stringContaining('Σήμερον σωτηρία') });
     expect(doxology[0]).toMatchObject({ ref: { book: 'Ωρολόγιον' } });
-    expect((doxology[0] as { role?: string } | undefined)?.role).toBeUndefined();
+    expect((doxology[0] as { role?: string } | undefined)?.role).toBe('X');
   });
-  it('το Ευαγγέλιο: ο ρόλος που γράφει το DCS (Όρθρος: ιερέας, Λειτουργία: διάκονος)', () => {
+  it('το Ευαγγέλιο: κάρτα με την παραπομπή, ο ρόλος που γράφει το DCS (Όρθρος: ιερέας, Λειτουργία: διάκονος)', () => {
     const gospel = (id: 'matins' | 'liturgy') =>
-      (buildService(id, buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks).find((b) => b.kind === 'text' && /^Τω καιρώ εκείνω/.test(b.text)) as { role?: string } | undefined);
-    expect(gospel('matins')?.role).toBe('I');
-    expect(gospel('liturgy')?.role).toBe('D');
+      buildService(id, buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && /^Ευαγγέλιον · /.test(b.label));
+    expect(gospel('matins')).toMatchObject({ role: 'I', ref: { book: 'Ευαγγέλιον' }, text: expect.stringMatching(/^Τω καιρώ εκείνω/) });
+    expect(gospel('liturgy')).toMatchObject({ role: 'D', label: 'Ευαγγέλιον · Λουκ. 13:10 – 17' });
+  });
+  it('το προκείμενο: κάρτα με τους στίχους του, από το βιβλίο που γράφει το DCS', () => {
+    const p = buildService('matins', buildDay(ymd(2026, 12, 5))).sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && /^Προκείμενον/.test(b.label));
+    expect(p).toMatchObject({ role: 'X', ref: { book: 'Μηναίον' }, text: expect.stringContaining('Στίχ. ') });
+  });
+  it('καμία γραμμή χωρίς ρόλο (Κυριακή: Όρθρος, Λειτουργία, Εσπερινός)', () => {
+    for (const id of ['matins', 'liturgy', 'vespers'] as const)
+      for (const b of buildService(id, buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks))
+        if ((b.kind === 'text' || (b.kind === 'var' && b.text)) && !b.role) throw new Error(`${id}: χωρίς ρόλο: ${b.kind === 'var' ? b.label : b.text.slice(0, 50)}`);
   });
 });

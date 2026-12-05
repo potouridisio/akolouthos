@@ -150,6 +150,8 @@ export interface DcsItem {
   tone?: string;
   melody?: string;
   book?: string;
+  /** Από ποιο βιβλίο του DCS (για τις κάρτες): «le.go» Ευαγγέλιον, «prokeimenon», «sy.me» Συναξάριον κ.λπ. */
+  src?: string;
 }
 export interface DcsDay {
   /** Η μνήμη της ημέρας όπως στο εξώφυλλο του Όρθρου στο DCS (Μηναίον). */

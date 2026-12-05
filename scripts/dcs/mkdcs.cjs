@@ -27,14 +27,36 @@ function actorRole(text) {
  * (τίτλο, ύμνο, ανάγνωσμα). Τίποτε δεν συμπεραίνεται.
  */
 function withActors(lines) {
-  let cur;
+  let cur, last, source;
   for (const x of lines) {
-    if (x.cls === 'actor' || x.cls === 'actorinaudible') { cur = actorRole(x.text); continue; }
+    // Το βιβλίο που έγραψε τελευταίο το DCS («Του Μηναίου», «Της Οκτωήχου»), σε όλη τη σελίδα.
+    if (x.cls === 'source0' || x.cls === 'source') { const b = Object.entries(BOOK).find(([k]) => x.text.startsWith(k)); if (b) source = b[1]; }
+    if (source) x.source = source;
+    if (x.cls === 'actor' || x.cls === 'actorinaudible') { cur = actorRole(x.text); if (cur) last = cur; continue; }
     if (/^(rubric|inaudible|bkmrk|bmc_|emc_|chapverse)/.test(x.cls)) continue;
     if (cur) x.actor = cur;
+    if (last) x.lastActor = last;
     if (!/^(dialog$|dialogzero|hymnline)/.test(x.cls)) cur = undefined;
   }
   return lines;
+}
+
+/** Λόγος (dialog) χωρίς όνομα από πάνω στο DCS. */
+function unnamedRole(x) {
+  if (/(^|,)(eu|hi)\./.test(x.keys) || /^Δι᾽ ευχών/.test(x.text)) return 'I';
+  if (/(^|,)bible/.test(x.keys)) return 'An';
+  return x.lastActor;
+}
+
+/** Το βιβλίο ενός αναγνώσματος από το κλειδί του DCS: «le.go» Ευαγγέλιο, «le.ep» Απόστολος, αλλιώς Παλαιά Διαθήκη. */
+function lection(x) {
+  const m = /(^|,)le\.(go|ep|[a-z]+)/.exec(x.keys);
+  return m ? `le.${m[2]}` : 'le';
+}
+/** Τα προκείμενα: από ποιο βιβλίο (Μηναίον, κινητός κύκλος, σταθερά). */
+function verses(x) {
+  const m = /(menaion|movable|liturgical)\.verses/.exec(x.keys);
+  return m ? { src: `${m[1]}.verses` } : {};
 }
 
 function items(lines) {
@@ -60,17 +82,17 @@ function items(lines) {
     }
     if (x.cls === 'verse') {
       if (/^(Δόξα Πατρί|Και νυν και αεί)/.test(t)) continue;
-      res.push({ kind: 'verse', text: t.replace(/^Στιχ\.\s*/, '') });
+      res.push({ kind: 'verse', text: t.replace(/^Στιχ\.\s*/, ''), ...verses(x) });
       continue;
     }
     if (x.cls === 'hymn' || x.cls === 'reading' || x.cls === 'prayer' || x.cls === 'heirmos') {
-      const role = x.actor;
+      const role = x.actor ?? (x.cls === 'reading' && !tone ? 'An' : 'X');
       // Κείμενο του Ωρολογίου σε παραγράφους (π.χ. η Μεγάλη Δοξολογία): ένα κείμενο, όχι ένα ανά παράγραφο.
       const ho = /^ho\./.test(x.keys) ? x.keys.split(',')[0] : undefined;
       const prev = res[res.length - 1];
-      if (ho && !apart && prev?.kind === 'hymn' && prev.ho === ho && prev.label === (label || undefined) && prev.tone === tone && prev.role === role) { prev.text += '\n' + t; continue; }
+      if (ho && !apart && prev?.kind === 'hymn' && prev.ho === ho && prev.label === (label || undefined) && prev.tone === tone && prev.actor === x.actor) { prev.text += '\n' + t; continue; }
       apart = false;
-      res.push({ kind: 'hymn', text: t, label: label || undefined, tone, melody, book: ho ? 'Ωρολόγιον' : book, ...(role ? { role } : {}), ...(ho ? { ho } : {}) });
+      res.push({ kind: 'hymn', text: t, label: label || undefined, tone, melody, book: ho ? 'Ωρολόγιον' : book, role, ...(ho ? { ho } : {}), ...(x.actor ? { actor: x.actor } : {}) });
     }
   }
   return res;
@@ -101,28 +123,28 @@ function flowItems(lines) {
     // μετά το «Χριστός ανέστη» του ιερέα, «Έπαρσις των χειρών μου»): ό,τι λέει αυτός που έχει σειρά.
     if (x.cls === 'hymnline') {
       if (x.lines > 1) buf.push({ ...x, cls: 'hymn' });
-      else { flush(); res.push(x.keys.includes('liturgical.verses') ? { kind: 'refrain', text: x.text, ...(x.actor ? { role: x.actor } : {}) } : { kind: 'say', role: x.actor, text: x.text }); }
+      else { flush(); res.push(x.keys.includes('liturgical.verses') ? { kind: 'refrain', text: x.text, role: x.actor ?? 'X', ...verses(x) } : { kind: 'say', role: x.actor ?? 'X', text: x.text }); }
       continue;
     }
     // Τα αιτήματα των συναπτών: διάκονος (όπου το DCS γράφει «ΙΕΡΕΥΣ», ο ιερέας στη θέση του διακόνου).
     if (x.cls === 'actor') { secret = /χαμηλοφώνως|μυστικώς/.test(x.text); continue; }
     if (secret || x.cls === 'inaudible' || x.cls === 'rubric' || /^(bkmrk|bmc|emc)/.test(x.cls)) continue;
-    if (x.cls === 'dialog' || x.cls === 'dialogzero') { flush(); res.push({ kind: 'say', role: x.reader ? 'An' : x.actor, text: x.text }); continue; }
+    if (x.cls === 'dialog' || x.cls === 'dialogzero') { flush(); res.push({ kind: 'say', role: x.reader ? 'An' : x.actor ?? unnamedRole(x), text: x.text }); continue; }
     if (x.cls === 'dialogwithactor') { flush(); const m = x.text.match(/^(ΧΟΡΟΣ|ΛΑΟΣ|ΔΙΑΚΟΝΟΣ|ΙΕΡΕΥΣ|ΑΝΑΓΝΩΣΤΗΣ|ΨΑΛΤΗΣ):\s*(.*)$/); res.push({ kind: 'say', role: m ? ROLE[m[1]] : undefined, text: m ? m[2] : x.text }); continue; }
-    if ((x.cls === 'designation' || x.cls === 'mixed') && /^Προκείμενον/.test(x.text)) { flush(); res.push({ kind: 'heading', text: x.text.replace(/\.$/, '') }); continue; }
+    if ((x.cls === 'designation' || x.cls === 'mixed') && /^Προκείμενον/.test(x.text)) { flush(); res.push({ kind: 'heading', text: x.text.replace(/\.$/, ''), ...(x.actor ? { role: x.actor } : {}), src: 'prokeimenon', ...(x.source ? { book: x.source } : {}) }); continue; }
     if (x.cls === 'designation' && x.keys.includes('ps')) { flush(); const p = x.text.match(/\((\d+)\)/); res.push({ kind: 'heading', text: p ? `Ψαλμός ${p[1]}` : x.text.replace(/\.$/, '') }); continue; }
     if (x.cls === 'reading' && (x.keys.includes('ps') || x.keys.includes('liturgical.verses'))) { flush(); res.push({ kind: 'read', text: x.text }); continue; }
-    if (x.cls === 'chant' || ((x.cls === 'hymn') && x.keys.startsWith('liturgical.verses'))) { flush(); res.push({ kind: 'refrain', text: x.text }); continue; }
-    if (x.cls === 'reading' && x.keys.includes('le.go')) { flush(); res.push({ kind: 'say', role: x.actor, text: x.text }); continue; }
+    if (x.cls === 'chant' || ((x.cls === 'hymn') && x.keys.startsWith('liturgical.verses'))) { flush(); res.push({ kind: 'refrain', text: x.text, role: x.actor ?? 'X', ...verses(x) }); continue; }
+    if (x.cls === 'reading' && x.keys.includes('le.go')) { flush(); res.push({ kind: 'say', role: x.actor ?? x.lastActor, text: x.text, src: lection(x) }); continue; }
     // Αναγνώσματα της Παλαιάς Διαθήκης (και των Προφητειών): ο αναγνώστης.
-    if (x.cls === 'reading' && /(^|,)le\./.test(x.keys)) { flush(); res.push({ kind: 'read', text: x.text }); continue; }
+    if (x.cls === 'reading' && /(^|,)le\./.test(x.keys)) { flush(); res.push({ kind: 'read', text: x.text, ...(x.actor ? { role: x.actor } : {}), src: lection(x) }); continue; }
     // Προκείμενα των αναγνωσμάτων: τίτλος, το προκείμενο και ο στίχος.
-    if (x.cls === 'readingcenter') { flush(); if (!x.keys.includes('ps')) res.push({ kind: 'heading', text: x.text.replace(/\.$/, '') }); continue; }
-    if (x.cls === 'readingzero' && x.keys.includes('verses')) { flush(); res.push({ kind: 'refrain', text: x.text }); continue; }
+    if (x.cls === 'readingcenter') { flush(); if (!x.keys.includes('ps')) res.push({ kind: 'heading', text: x.text.replace(/\.$/, ''), ...(/^Προκείμενον/.test(x.text) ? { src: 'prokeimenon' } : {}) }); continue; }
+    if (x.cls === 'readingzero' && x.keys.includes('verses')) { flush(); res.push({ kind: 'refrain', text: x.text, role: x.actor ?? 'X', ...verses(x) }); continue; }
     // Ό,τι διαβάζεται (Συναξάριο, «Κύριε, ελέησον (3)», «Δόξα· και νυν»): ο αναγνώστης.
-    if (x.cls === 'reading' && /(^|,)(sy\.|prayers|titles)/.test(x.keys)) { flush(); res.push({ kind: 'read', text: x.text }); continue; }
+    if (x.cls === 'reading' && /(^|,)(sy\.|prayers|titles)/.test(x.keys)) { flush(); res.push({ kind: 'read', text: x.text, ...(/(^|,)sy\./.test(x.keys) ? { src: /(^|,)sy\.m\d/.test(x.keys) ? 'sy.me' : 'sy.mv' } : {}) }); continue; }
     // Η παραπομπή ενός αναγνώσματος («Πραξ. 1:1 – 8»): ως επικεφαλίδα.
-    if (x.cls === 'chapverse' && x.keys.includes('bible')) { flush(); res.push({ kind: 'heading', text: x.text }); continue; }
+    if (x.cls === 'chapverse' && x.keys.includes('bible')) { flush(); res.push({ kind: 'heading', text: x.text.replace(/ and /g, ' και '), src: lection(x) }); continue; }
     if (x.cls === 'chapverse') continue;
     if (x.cls === 'readingzero') { buf.push({ ...x, cls: 'reading' }); continue; }
     buf.push(x);
@@ -576,5 +598,5 @@ for (const d of Object.values(days)) {
   // Ο Εσπερινός με ολόκληρη τη ροή του DCS δεν χρειάζεται τα επιμέρους (μένουν μόνο για την Προηγιασμένη).
   if (d.vespers?.full?.some((p) => p.bk === '01')) d.vespers = { full: d.vespers.full };
 }
-fs.writeFileSync(out, JSON.stringify({ source: { title: 'GOA Digital Chant Stand', url: 'https://dcs.goarch.org/' }, days }, (k, v) => (k === 'ho' ? undefined : v)));
+fs.writeFileSync(out, JSON.stringify({ source: { title: 'GOA Digital Chant Stand', url: 'https://dcs.goarch.org/' }, days }, (k, v) => (k === 'ho' || k === 'actor' ? undefined : v)));
 console.log(Object.keys(days).length, 'ημέρες', (fs.statSync(out).size / 1024).toFixed(0), 'KB');

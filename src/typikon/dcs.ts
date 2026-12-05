@@ -24,10 +24,88 @@ export interface DcsRenderContext {
 /** Ο ρόλος όπως τον δίνει το DCS (κανένας αν δεν τον δίνει: δε συμπεραίνεται). */
 const role = (x: DcsItem): Role | undefined => x.role as Role | undefined;
 
+/** Τα αναγνώσματα κατά βιβλίο (από το κλειδί του DCS). */
+const LECTION: Record<string, { label: string; book: string }> = {
+  'le.go': { label: 'Ευαγγέλιον', book: 'Ευαγγέλιον' },
+  'le.ep': { label: 'Απόστολος', book: 'Απόστολος' },
+};
+const lection = (src: string) => LECTION[src] ?? { label: 'Ανάγνωσμα', book: 'Παλαιά Διαθήκη' };
+const isLection = (x: DcsItem | undefined) => !!x?.src?.startsWith('le');
+
+/** Το βιβλίο του προκειμένου: του Μηναίου, αλλιώς όπου είναι τυπωμένο για την ακολουθία (Απόστολος, Ωρολόγιον, Οκτώηχος). */
+function prokeimenonBook(src: string | undefined, place: string, render?: DcsRenderContext, book?: string): string {
+  if (src === 'menaion.verses') return 'Μηναίον';
+  const service = render?.service ?? (/Λειτουργ|Απόστολος|Ευαγγέλιον/.test(place) ? 'liturgy' : /Εσπερ|Προκείμενον|Αναγνώσματα/.test(place) ? 'vespers' : 'matins');
+  if (service === 'liturgy') return 'Απόστολος';
+  // Του κινητού κύκλου: Τριώδιον ή Πεντηκοστάριον.
+  if (src === 'movable.verses') return render && render.ctx.offset >= 0 ? 'Πεντηκοστάριον' : 'Τριώδιον';
+  // Του Όρθρου: το βιβλίο που γράφει το DCS πριν από αυτό (Μηναίον σε εορτή, Οκτώηχος την Κυριακή).
+  return service === 'vespers' ? 'Ωρολόγιον' : (book ?? 'Οκτώηχος');
+}
+
+/**
+ * Ό,τι αλλάζει κάθε ημέρα είναι κάρτα, όπως οι ύμνοι: το ανάγνωσμα (με την παραπομπή του), το προκείμενο με τους στίχους
+ * του και το Συναξάριο. Επιστρέφει την κάρτα και πού συνεχίζει, ή null.
+ */
+function card(items: DcsItem[], i: number, place: string, render?: DcsRenderContext): { block: Block; next: number } | null {
+  const x = items[i]!;
+  // Ανάγνωσμα: η παραπομπή («Λουκ. 6:17 – 23») και το κείμενο (μία ή περισσότερες παράγραφοι).
+  if (isLection(x) && (x.kind === 'heading' || x.kind === 'say' || x.kind === 'read')) {
+    const src = x.src!;
+    const cite = x.kind === 'heading' ? x.text : undefined;
+    let j = x.kind === 'heading' ? i + 1 : i;
+    const lines: string[] = [];
+    let who: string | undefined;
+    while (j < items.length && items[j]!.src === src && (items[j]!.kind === 'say' || items[j]!.kind === 'read')) {
+      lines.push(items[j]!.text ?? '');
+      who ??= items[j]!.role ?? (items[j]!.kind === 'read' ? 'An' : undefined);
+      j++;
+    }
+    if (!lines.length) return null;
+    const { book } = lection(src);
+    // (Στον Εσπερινό όλα λέγονται «Ανάγνωσμα», και όσα είναι από τις Επιστολές.)
+    const label = src !== 'le.go' && /Εσπερ|Αναγνώσματα/.test(place) ? 'Ανάγνωσμα' : lection(src).label;
+    return { block: v(cite ? `${label} · ${cite}` : label, ref(book, place), lines.join('\n'), who ? { role: who as Role } : {}), next: j };
+  }
+  // Προκείμενον: ο τίτλος, το προκείμενο και οι στίχοι του.
+  if (x.kind === 'heading' && x.src === 'prokeimenon') {
+    let j = i + 1;
+    const lines: string[] = [];
+    let src: string | undefined;
+    let who: string | undefined = x.role;
+    while (j < items.length && (items[j]!.kind === 'refrain' || items[j]!.kind === 'verse')) {
+      const y = items[j]!;
+      lines.push(y.kind === 'verse' ? `Στίχ. ${y.text ?? ''}` : (y.text ?? ''));
+      src ??= y.src;
+      if (y.kind === 'refrain') who ??= y.role;
+      j++;
+    }
+    if (!lines.length) return null;
+    const label = (x.text ?? 'Προκείμενον').replace(/\. /, ' · ');
+    return { block: v(label, ref(prokeimenonBook(src, place, render, x.book), place), lines.join('\n'), { role: (who ?? 'X') as Role }), next: j };
+  }
+  // Συναξάριον: όλες οι παράγραφοι μαζί (Μηναίον, ή του κινητού κύκλου: Τριώδιον, Πεντηκοστάριον).
+  if (x.kind === 'read' && (x.src === 'sy.me' || x.src === 'sy.mv')) {
+    let j = i;
+    const lines: string[] = [];
+    while (j < items.length && items[j]!.kind === 'read' && items[j]!.src === x.src) lines.push(items[j++]!.text ?? '');
+    const book = x.src === 'sy.me' ? 'Μηναίον' : render && render.ctx.offset >= 0 ? 'Πεντηκοστάριον' : 'Τριώδιον';
+    return { block: v('Συναξάριον', ref(book, place), lines.join('\n'), { role: 'An' }), next: j };
+  }
+  return null;
+}
+
 export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string, church: Block[] = [], render?: DcsRenderContext): Block[] {
   const out: Block[] = [];
   let after: 'glory' | 'bothnow' | null = null;
-  for (const x of items) {
+  for (let i = 0; i < items.length; i++) {
+    const c = card(items, i, place, render);
+    if (c) {
+      out.push(c.block);
+      i = c.next - 1;
+      continue;
+    }
+    const x = items[i]!;
     if (x.kind === 'church') out.push(...church);
     else if (x.kind === 'kathisma') {
       // Η οδηγία του DCS «Αναγινώσκεται το οικείον Κάθισμα»: το κείμενο από το Ψαλτήριο.
@@ -46,20 +124,21 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
       else if (x.text) out.push(t(x.text, role(x)));
     }
     else if (x.kind === 'verse') out.push(t(x.text ?? '', 'St'));
-    else if (x.kind === 'refrain') out.push(t(x.text ?? '', role(x)));
+    else if (x.kind === 'refrain') out.push(t(x.text ?? '', role(x) ?? 'X')); // (Επωδός: ψάλλεται.)
     else if (x.kind === 'heading') out.push(r(x.text ?? ''));
     else if (x.kind === 'read') out.push(t(x.text ?? '', 'An'));
     else if (x.kind === 'say') out.push(t(x.text ?? '', role(x)));
-    else if (x.kind === 'glory') (out.push(t(GLORY)), (after = 'glory'));
-    else if (x.kind === 'bothnow') (out.push(t(BOTH_NOW)), (after = 'bothnow'));
-    else if (x.kind === 'glorybothnow') (out.push(t(GLORY_BOTH_NOW)), (after = 'bothnow'));
+    else if (x.kind === 'glory') (out.push(t(GLORY, 'X')), (after = 'glory'));
+    else if (x.kind === 'bothnow') (out.push(t(BOTH_NOW, 'X')), (after = 'bothnow'));
+    else if (x.kind === 'glorybothnow') (out.push(t(GLORY_BOTH_NOW, 'X')), (after = 'bothnow'));
     else {
       const label = (x.label ?? (after === 'glory' ? 'Δοξαστικόν' : after === 'bothnow' ? 'Θεοτοκίον' : fallbackLabel)).replace(/\. /, ' · '); // (μόνο ο πρώτος διαχωρισμός: όχι οι συντομογραφίες, π.χ. «Αγ. Βαρβάρας»)
       out.push(
         v(label, ref(x.book ?? 'Μηναίον', place), x.text, {
           ...(x.tone ? { tone: `Ήχος ${x.tone}` } : {}),
           ...(x.melody ? { note: x.melody } : {}),
-          ...(x.role ? { role: role(x) } : {}),
+          // Ύμνος: ο ρόλος του DCS, αλλιώς ψάλλεται (χορός).
+          role: role(x) ?? 'X',
         }),
       );
     }
