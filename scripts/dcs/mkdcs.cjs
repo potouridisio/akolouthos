@@ -305,6 +305,11 @@ for (const f of fs.readdirSync(`${dir}/flow`)) {
       lit.axion = flowItems(L.slice(a0 + 1, a1 < 0 ? L.length : a1));
     }
   }
+  // Λειτουργία του Μ. Βασιλείου: οι λόγοι της Συστάσεως («Έδωκε τοις αγίοις αυτού μαθηταίς…»), όπως ακούγονται.
+  {
+    const inst = L.filter((x) => /^dialog/.test(x.cls) && /^Έδωκε τοις αγίοις αυτού μαθηταίς/.test(x.text)).map((x) => x.text);
+    if (inst.length === 2) lit.institution = inst;
+  }
   // Κοινωνικόν
   const ki = L.findIndex((x) => x.cls === 'designation' && /^Κοινωνικόν/.test(x.text));
   if (ki >= 0) {

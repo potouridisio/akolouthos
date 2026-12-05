@@ -162,7 +162,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   sections.push({ id: 'creed', title: 'Τα Πληρωτικά · Ασπασμός και Ομολογία', blocks: [...OFFERTORY_LITANY, ...CREED] });
 
   // 12. Αναφορά, Άξιόν εστιν
-  sections.push({ id: 'anaphora', title: 'Η Αγία Αναφορά', blocks: [...ANAPHORA, ...(dcsDay(ctx)?.liturgy?.axion?.length ? dcsBlocks(dcsDay(ctx)!.liturgy!.axion!, 'Θεία Λειτουργία', 'Ύμνος εις την Θεοτόκον') : [megalynarionBlock(ctx)])] });
+  sections.push({ id: 'anaphora', title: 'Η Αγία Αναφορά', blocks: [...withInstitution(ANAPHORA, dcsDay(ctx)?.liturgy?.institution), ...(dcsDay(ctx)?.liturgy?.axion?.length ? dcsBlocks(dcsDay(ctx)!.liturgy!.axion!, 'Θεία Λειτουργία', 'Ύμνος εις την Θεοτόκον') : [megalynarionBlock(ctx)])] });
 
   // 13. Πάτερ ημών, Κοινωνικό
   sections.push({ id: 'communion-hymn', title: 'Η Κυριακή Προσευχή · Κοινωνικόν', blocks: [...AFTER_IT_IS_TRULY_RIGHT, r('Ευχαί προ της Θείας Κοινωνίας.'), ...PRE_COMMUNION_PRAYERS, communionHymnBlock(ctx)] });
@@ -178,4 +178,15 @@ export function buildLiturgy(ctx: DayContext): Service {
 
   if (f.main && f.main.rank !== 'simple') notes.unshift(`Θεία Λειτουργία της εορτής: ${shortName(f.main)}.`);
   return { id: 'liturgy', title: 'Θεία Λειτουργία', fixedBook: 'Ιερατικόν', sections, notes };
+}
+
+/** Λειτουργία του Μ. Βασιλείου (κατά το DCS): οι λόγοι της Συστάσεως στη θέση των «Λάβετε, φάγετε…», «Πίετε…». */
+function withInstitution(blocks: Block[], institution?: string[]): Block[] {
+  if (institution?.length !== 2) return blocks;
+  return blocks.map((b) => {
+    if (b.kind !== 'text') return b;
+    if (b.text.startsWith('Λάβετε, φάγετε')) return { ...b, text: institution[0]! };
+    if (b.text.startsWith('Πίετε εξ αυτού')) return { ...b, text: institution[1]! };
+    return b;
+  });
 }
