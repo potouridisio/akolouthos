@@ -60,8 +60,6 @@ const M_TRIAD = /του Πατρός και του Υιού και του [Αα]
 const M_GLORY = /Δόξα Πατρί και Υιώ και [Αα]γίω Πνεύματι/;
 const M_TRISAGION = /Άγιος ο Θεός, Άγιος [Ιι]σχυρός, Άγιος [Αα]θάνατος, ελέησον ημάς/;
 const M_THEOTOKOS = /Της [Ππ]αναγίας, αχράντου[^.]*?Μαρίας/;
-// (Και στο «…πρεσβείαις της παναχράντου δεσποίνης ημών Θεοτόκου και αειπαρθένου Μαρίας»: «σε κάθε εκφώνηση της Παναγίας».)
-const M_THEOTOKOS_INTERCESSION = /[Ππ]ρεσβείαις της παναχράντου δεσποίνης ημών Θεοτόκου και αειπαρθένου Μαρίας/;
 const M_START = /Ευλογητός ο Θεός ημών/;
 
 /** Για τους υπότιτλους «Δόξα… Και νυν…» μέσα στα μεταβλητά (π.χ. στα καθίσματα): ο σταυρός, όπως σε κάθε «Δόξα Πατρί». */
@@ -283,7 +281,6 @@ export const TIP_RULES: TipRule[] = [
     }),
   ),
   ...ALL.map((service): TipRule => ({ service, starts: 'Της παναγίας, αχράντου', every: true, tip: cross(M_THEOTOKOS) })),
-  ...ALL.map((service): TipRule => ({ service, re: M_THEOTOKOS_INTERCESSION, every: true, tip: cross(M_THEOTOKOS_INTERCESSION) })),
   ...ALL.map((service): TipRule => ({ service, starts: 'Άγιος ο Θεός, Άγιος ισχυρός', every: true, tip: cross(M_TRISAGION) })),
   ...(['vespers', 'compline'] as const).map(
     (service): TipRule => ({
