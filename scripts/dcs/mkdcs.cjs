@@ -506,6 +506,8 @@ for (const f of fs.readdirSync(`${dir}/flow`)) {
     if (g > k && a > g && z > a && L.slice(a, z).some((x) => /^Ευχή του Αγίου Εφραίμ/.test(x.text))) {
       co.ephrem = true;
     }
+    // Τα «Επί σοι χαίρει», «Άγιε Άγγελε» και «Θεοτόκε Παρθένε» στο τέλος: όχι όλες τις ημέρες.
+    if (L.some((x) => /^Άγιε Άγγελε, ο εφεστώς/.test(x.text))) co.guardian = true;
   } else {
     if (L.some((x) => /ΑΠΟΔΕΙΠΝΟΝ ΜΕΓΑ/.test(x.text))) co.great = true;
     const dx = L.findIndex((x) => x.cls === 'designation' && /^Δοξολογία/.test(x.text));

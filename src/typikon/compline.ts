@@ -64,7 +64,7 @@ export function buildCompline(ctx: DayContext): Service {
     const sections: Section[] = [
       { id: 'start', title: 'Αρχή · Ψαλμοί 50, 69, 142 · Δοξολογία · Πιστεύω', blocks: SC_START },
       { id: 'canon', title: 'Τα της ημέρας', blocks: dcsBlocks(dcs.middle, 'Απόδειπνο', 'Τροπάριον') },
-      { id: 'end', title: 'Κύριε, ελέησον (μ΄) · Ευχαί', blocks: withEphrem(SC_END, dcs.ephrem) },
+      { id: 'end', title: 'Κύριε, ελέησον (μ΄) · Ευχαί', blocks: withEphrem(dcs.guardian ? SC_END : withoutGuardian(SC_END), dcs.ephrem) },
       ...gospel(dcs.gospel),
       {
         id: 'dismissal',
@@ -178,4 +178,12 @@ function withEphrem(end: Block[], ephrem?: boolean): Block[] {
 /** Καθαρά Εβδομάδα: το Ευαγγέλιο πριν από την απόλυση, όπως στο DCS. */
 function gospel(items?: DcsItem[]): Section[] {
   return items?.length ? [{ id: 'gospel', title: 'Το Ευαγγέλιον', blocks: dcsBlocks(items, 'Απόδειπνο', 'Ευαγγέλιον') }] : [];
+}
+
+/** Χωρίς τα «Επί σοι χαίρει», «Άγιε Άγγελε» και «Θεοτόκε Παρθένε» (τις ημέρες που δεν τα έχει το DCS). */
+function withoutGuardian(end: Block[]): Block[] {
+  const at = (re: RegExp) => end.findIndex((b) => b.kind === 'text' && re.test(b.text));
+  const from = at(/^Επί σοι χαίρει/);
+  const to = at(/^Θεοτόκε Παρθένε, χαίρε/);
+  return from >= 0 && to > from ? [...end.slice(0, from), ...end.slice(to + 1)] : end;
 }

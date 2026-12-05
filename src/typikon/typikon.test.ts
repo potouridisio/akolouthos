@@ -279,6 +279,9 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
     const end = (d: Date) => JSON.stringify(buildService('compline', buildDay(d)).sections.find((s) => s.id === 'end') ?? null);
     expect(end(ymd(2027, 3, 22))).toContain('Κύριε και Δέσποτα της ζωής μου');
     expect(end(ymd(2026, 12, 7))).not.toContain('Κύριε και Δέσποτα της ζωής μου');
+    // Όπως στο DCS: τότε χωρίς το «Άγιε Άγγελε», ενώ το Σάββατο εσπέρας με αυτό.
+    expect(end(ymd(2027, 3, 22))).not.toContain('Άγιε Άγγελε');
+    expect(end(ymd(2027, 3, 21))).toContain('Άγιε Άγγελε');
   });
 });
 
