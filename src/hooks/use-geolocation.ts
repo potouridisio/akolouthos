@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { canLocate, currentPosition, isNative } from '../lib/native';
+import { canLocate, freshPosition, isNative } from '../lib/native';
 
 interface Position {
   lat: number;
@@ -41,16 +41,9 @@ export function useGeolocation(): {
     setError(null);
     let p: Pick<GeolocationPosition, 'coords'>;
     try {
-      // Πρώτα γρήγορη θέση από δίκτυο/Wi-Fi (αρκεί για ναούς σε ακτίνα χιλιομέτρων). Το GPS μέσα σε κτίριο αργεί.
-      p = await currentPosition({ enableHighAccuracy: false, timeout: 8_000, maximumAge: 300_000 });
+      p = await freshPosition();
     } catch (e) {
-      if ((e as GeolocationPositionError).code === 1) return fail(message(e));
-      try {
-        // Εφεδρικά: GPS.
-        p = await currentPosition({ enableHighAccuracy: true, timeout: 10_000, maximumAge: 600_000 });
-      } catch (e2) {
-        return fail(message(e2));
-      }
+      return fail(message(e));
     }
     const pos = { lat: p.coords.latitude, lon: p.coords.longitude };
     setPosition(pos);

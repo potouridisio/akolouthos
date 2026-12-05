@@ -7,7 +7,7 @@ import { Capacitor } from '@capacitor/core';
 export const isNative = Capacitor.isNativePlatform();
 
 /** Θέση σε μορφή GeolocationPosition (coords) και σφάλμα με code (1 = άρνηση, 3 = χρονικό όριο), όπως του browser. */
-export async function currentPosition(options: PositionOptions): Promise<Pick<GeolocationPosition, 'coords'>> {
+export async function currentPosition(options: PositionOptions): Promise<Pick<GeolocationPosition, 'coords' | 'timestamp'>> {
   if (!isNative) {
     return new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, options));
   }
@@ -19,11 +19,30 @@ export async function currentPosition(options: PositionOptions): Promise<Pick<Ge
       timeout: options.timeout,
       maximumAge: options.maximumAge,
     });
-    return { coords: p.coords as unknown as GeolocationCoordinates };
+    return { coords: p.coords as unknown as GeolocationCoordinates, timestamp: p.timestamp };
   } catch (e) {
     const msg = String((e as Error)?.message ?? e);
     throw { code: /denied|permission/i.test(msg) ? 1 : /time/i.test(msg) ? 3 : 2, message: msg };
   }
+}
+
+/** Πόσο παλιά μπορεί να είναι μια θέση (ms). Πιο παλιά: η συσκευή έδωσε την τελευταία γνωστή θέση (π.χ. της χθεσινής διαδρομής). */
+const FRESH_MS = 120_000;
+
+/**
+ * Η τρέχουσα θέση της συσκευής, πάντα πρόσφατη. Πρώτα γρήγορα από δίκτυο/Wi-Fi (αρκεί για ναούς σε ακτίνα χιλιομέτρων).
+ * Αν αυτή αποτύχει ή είναι παλιά, από το GPS με νέα μέτρηση. Παλιά θέση δε χρησιμοποιείται ποτέ: θα έδειχνε τους ναούς
+ * του τόπου όπου ήταν η συσκευή την τελευταία φορά.
+ */
+export async function freshPosition(): Promise<Pick<GeolocationPosition, 'coords'>> {
+  const fresh = (p: Pick<GeolocationPosition, 'timestamp'>) => !p.timestamp || Date.now() - p.timestamp <= FRESH_MS;
+  try {
+    const p = await currentPosition({ enableHighAccuracy: false, timeout: 8_000, maximumAge: 60_000 });
+    if (fresh(p)) return p;
+  } catch (e) {
+    if ((e as GeolocationPositionError).code === 1) throw e;
+  }
+  return currentPosition({ enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 });
 }
 
 /** Η άδεια θέσης χωρίς να ζητηθεί: «granted», «denied» ή «prompt» (θα ρωτηθεί). */

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Church } from '../data/types';
 import { fetchNearestChurches } from '../lib/overpass';
-import { canLocate, currentPosition, locationPermission } from '../lib/native';
+import { canLocate, freshPosition, locationPermission } from '../lib/native';
 
 /**
  * Αυτόματος ναός: όσο είναι ενεργό, σε κάθε άνοιγμα βρίσκει τη θέση και διαλέγει τον κοντινότερο ναό.
@@ -16,7 +16,7 @@ export function useNearestChurch(enabled: boolean, current: Church | null, onFou
     const locate = async () => {
       setSearching(true);
       try {
-        const p = await currentPosition({ enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 });
+        const p = await freshPosition();
         const found = await fetchNearestChurches(p.coords.latitude, p.coords.longitude);
         if (!cancelled && found[0] && found[0].id !== current?.id) onFound(found[0]);
       } catch {
