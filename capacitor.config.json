@@ -5,5 +5,5 @@
   "server": {
     "androidScheme": "https"
   },
-  "appendUserAgent": "Akolouthos/0.1 (+https://akolouthos.gr)"
+  "appendUserAgent": "Akolouthos/1.0 (+https://akolouthos.gr)"
 }
