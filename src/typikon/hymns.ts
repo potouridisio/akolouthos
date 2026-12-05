@@ -327,7 +327,11 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
     f.main?.dismissalStart ??
     f.afterfeast?.feast.dismissalStart ??
     (ctx.isSunday || easterPeriod ? 'Ο αναστάς εκ νεκρών, Χριστός ο αληθινός Θεός ημών' : 'Χριστός ο αληθινός Θεός ημών');
-  if (service === 'compline') start = 'Χριστός ο αληθινός Θεός ημών';
+  // Απόδειπνο: χωρίς τα ειδικά των εορτών· «Ο αναστάς» μόνο το Σάββατο εσπέρας και την παραμονή του Σαββάτου του
+  // Λαζάρου (όπως στο DCS).
+  if (service === 'compline') {
+    start = ctx.isSunday || ctx.offset === -8 ? 'Ο αναστάς εκ νεκρών, Χριστός ο αληθινός Θεός ημών' : 'Χριστός ο αληθινός Θεός ημών';
+  }
 
   // Κείμενο και στίξη όπως στο GOA Digital Chant Stand (dcs.goarch.org).
   const head =
