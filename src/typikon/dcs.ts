@@ -164,7 +164,7 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
 }
 
 /** Το απολυτίκιο του ναού του χρήστη (το DCS δεν το γνωρίζει). */
-export function churchApolytikion(ctx: DayContext, service: 'vespers' | 'matins' | 'liturgy'): Block[] {
+function churchApolytikion(ctx: DayContext, service: 'vespers' | 'matins' | 'liturgy'): Block[] {
   return apolytikiaBlocks(ctx, service).filter((b) => b.kind === 'var' && /του Ναού/.test(b.label));
 }
 
@@ -188,9 +188,10 @@ export function applyDcsLiturgy(sections: Section[], ctx: DayContext): void {
 /**
  * Οι μυστικές ευχές του DCS στη Λειτουργία: κάθε σειρά πριν από το κείμενο που λέγεται ακουστά αμέσως μετά από αυτήν
  * στο DCS (π.χ. η Ευχή του Α΄ Αντιφώνου πριν από το «Ότι πρέπει σοι…»), αλλιώς μετά από όσα λέγονται πριν.
- * Με τη σειρά του DCS: η αναζήτηση προχωρά μόνο προς τα εμπρός. Επιστρέφει όσες δεν βρήκαν θέση (για τα tests).
+ * Με τη σειρά του DCS: η αναζήτηση προχωρά μόνο προς τα εμπρός. (Όσες δεν βρίσκουν θέση, π.χ. η ευχή του Αγιασμού
+ * των Θεοφανείων που δεν έχει η εφαρμογή, παραλείπονται.)
  */
-export function withSecretPrayers(sections: Section[], runs: NonNullable<NonNullable<DcsDay['liturgy']>['secret']>): number {
+function withSecretPrayers(sections: Section[], runs: NonNullable<NonNullable<DcsDay['liturgy']>['secret']>): void {
   const flat = sections.flatMap((s) => s.blocks.map((b) => ({ text: b.text })));
   const head = (s: string) => norm(s).slice(0, 40);
   const at = (from: number, anchor: string | undefined) => {
@@ -201,7 +202,6 @@ export function withSecretPrayers(sections: Section[], runs: NonNullable<NonNull
   const before = new Map<number, Block[]>();
   const after = new Map<number, Block[]>();
   let cursor = 0;
-  let missing = 0;
   // (Όσες έχει ήδη η ακολουθία από το DCS, π.χ. η ευχή «Έλλαμψον» στα αναγνώσματα: όχι δεύτερη φορά.)
   const have = new Set(sections.flatMap((s) => s.blocks.flatMap((b) => (b.kind === 'text' && b.secret ? [b.text] : []))));
   for (const run of runs) {
@@ -219,9 +219,7 @@ export function withSecretPrayers(sections: Section[], runs: NonNullable<NonNull
     if (i >= 0) {
       after.set(i, [...(after.get(i) ?? []), ...blocks]);
       cursor = i + 1;
-      continue;
     }
-    missing++;
   }
   let k = 0;
   for (const s of sections) {
@@ -232,5 +230,4 @@ export function withSecretPrayers(sections: Section[], runs: NonNullable<NonNull
     }
     s.blocks = out;
   }
-  return missing;
 }
