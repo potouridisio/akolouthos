@@ -48,21 +48,29 @@ export function buildVespers(ctx: DayContext): Service {
   const sections: Section[] = [];
   const notes: string[] = [];
 
-  // 1. Αρχή
-  sections.push({
-    id: 'start',
-    title: 'Ο Προοιμιακός Ψαλμός',
-    blocks: [
-      t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
-      t('Αμήν.', 'X'),
-      ...COME_LET_US_WORSHIP.map((s) => t(s, 'An')),
-      r('Ψαλμός 103 (Προοιμιακός)'),
-      ...PSALM_103.map((s) => t(s, 'An')),
-    ],
-  });
-
-  // 2. Ειρηνικά
-  sections.push({ id: 'peace-litany', title: 'Τα Ειρηνικά', blocks: greatLitany() });
+  // 1. Αρχή. Διακαινήσιμος (και Απόδοση του Πάσχα): όπως στο DCS, «Δόξα τη αγία…», το «Χριστός ανέστη» με τους
+  // στίχους του Πάσχα και τα Ειρηνικά, χωρίς Προοιμιακό και Κάθισμα. Ώς την Απόδοση: «Χριστός ανέστη» (τρις) αντί του
+  // «Δεύτε προσκυνήσωμεν».
+  const dcsStart = dcs?.full?.find((p) => p.bk === 'start')?.items ?? [];
+  const paschalStart = dcsStart.length > 0 && !dcsStart.some((x) => x.kind === 'heading' && /Ψαλμός 103/.test(x.text ?? ''));
+  const risen = dcsStart.filter((x) => x.kind === 'hymn' && /^Χριστός ανέστη/.test(x.text ?? '')).map((x) => x.text!);
+  if (paschalStart) {
+    sections.push({ id: 'start', title: 'Αρχή · Χριστός ανέστη · Ειρηνικά', blocks: dcsBlocks(dcsStart, 'Εσπερινός', 'Χριστός ανέστη') });
+  } else {
+    sections.push({
+      id: 'start',
+      title: 'Ο Προοιμιακός Ψαλμός',
+      blocks: [
+        t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
+        t('Αμήν.', 'X'),
+        ...(risen.length === 3 ? risen.map((s, i) => t(s, i === 0 ? 'I' : 'X')) : COME_LET_US_WORSHIP.map((s) => t(s, 'An'))),
+        r('Ψαλμός 103 (Προοιμιακός)'),
+        ...PSALM_103.map((s) => t(s, 'An')),
+      ],
+    });
+    // 2. Ειρηνικά
+    sections.push({ id: 'peace-litany', title: 'Τα Ειρηνικά', blocks: greatLitany() });
+  }
 
   // 3. Κάθισμα Ψαλτηρίου
   const kathisma = VESPERS_KATHISMA[evening] ?? null;
@@ -75,7 +83,7 @@ export function buildVespers(ctx: DayContext): Service {
   } else {
     kathBlocks.push(r('Κυριακή εσπέρας: δε στιχολογείται κάθισμα Ψαλτηρίου.'));
   }
-  sections.push({ id: 'kathisma', title: 'Κάθισμα του Ψαλτηρίου', blocks: kathBlocks });
+  if (!paschalStart) sections.push({ id: 'kathisma', title: 'Κάθισμα του Ψαλτηρίου', blocks: kathBlocks });
 
   // Οι ημέρες του DCS: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο DCS, σε ενότητες ανά σελιδοδείκτη.
   const full = dcs?.full;

@@ -263,6 +263,21 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
     expect(JSON.stringify(ana)).toMatch(/Ο [ΑΆ]γγελος εβόα/);
     expect(buildService('compline', buildDay(addDays(orthodoxPascha(2027), 2))).title).toBe('Απόδειπνο του Πάσχα');
   });
+  it('Εσπερινός του Πεντηκοσταρίου (όπως στο DCS): Διακαινήσιμος με το «Δόξα τη αγία», μετά «Χριστός ανέστη» αντί του «Δεύτε προσκυνήσωμεν»', () => {
+    const start = (d: Date) => buildService('vespers', buildDay(d)).sections;
+    const bright = start(ymd(2027, 5, 4));
+    expect(JSON.stringify(bright[0])).toContain('Δόξα τη αγία και ομοουσίω');
+    expect(bright.some((s) => s.id === 'kathisma')).toBe(false);
+    const after = JSON.stringify(start(ymd(2027, 5, 12))[0]);
+    expect(after).toContain('Χριστός ανέστη εκ νεκρών');
+    expect(after).not.toContain('Δεύτε προσκυνήσωμεν');
+    expect(JSON.stringify(start(ymd(2026, 12, 6))[0])).toContain('Δεύτε προσκυνήσωμεν');
+  });
+  it('Λειτουργία του Μ. Βασιλείου: οι λόγοι της Συστάσεως, όπως στο DCS', () => {
+    const ana = (d: Date) => JSON.stringify(buildService('liturgy', buildDay(d)).sections.find((s) => s.id === 'anaphora'));
+    expect(ana(ymd(2027, 3, 21))).toContain('Έδωκε τοις αγίοις αυτού μαθηταίς και αποστόλοις, ειπών· Λάβετε, φάγετε');
+    expect(ana(ymd(2027, 3, 14))).not.toContain('Έδωκε τοις αγίοις αυτού μαθηταίς');
+  });
   it('Προηγιασμένη: οι δεήσεις των φωτιζομένων από την Τετάρτη της Μεσονηστίμου', () => {
     const cat = (d: Date) => JSON.stringify(buildService('vespers', buildDay(d)).sections.find((s) => s.id === 'catechumens') ?? null);
     expect(cat(ymd(2027, 4, 1))).not.toContain('προς το φώτισμα');
