@@ -482,6 +482,9 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
     const end = b.findIndex((x, k) => k > i && !(x.kind !== 'var' && x.fold));
     expect(b[end]!.kind === 'text' && b[end]!.text).toBe('Σοφία.');
     expect(b.slice(i, end).some((x) => x.kind === 'text' && /^Πλούσιοι επτώχευσαν/.test(x.text))).toBe(true);
+    // Οδηγίες για τους πιστούς: στο θυμίαμα και στην ευλογία.
+    expect(b[i]!.kind !== 'var' && b[i]!.tip?.text).toMatch(/θυμιάζει/);
+    expect(b.slice(i, end).some((x) => x.kind === 'text' && /^Ευλογία Κυρίου/.test(x.text) && /σκύβουμε/.test(x.tip?.text ?? ''))).toBe(true);
     // Καθημερινή: χωρίς Αρτοκλασία.
     expect(all(7).some((x) => x.kind !== 'var' && x.fold === 'Αρτοκλασία')).toBe(false);
   });
