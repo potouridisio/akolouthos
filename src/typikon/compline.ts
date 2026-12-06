@@ -17,6 +17,7 @@ import {
   ALL_MY_HOPE,
   MOST_GLORIOUS,
   readDoxology,
+  HEAVENLY_KING,
   trisagionPrayers,
 } from '../data/horologion';
 import {
@@ -108,6 +109,8 @@ export function buildCompline(ctx: DayContext): Service {
       blocks: [
         t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
         t('Αμήν.', 'An'),
+        // Όπως στη Σύνοψη: «Δόξα σοι ο Θεός ημών» και «Βασιλεύ ουράνιε»· όχι από το Πάσχα ώς την Πεντηκοστή.
+        ...(ctx.offset >= 0 && ctx.offset <= 49 ? [] : [t('Δόξα σοι ο Θεός ημών, δόξα σοι.', 'I'), t(HEAVENLY_KING, 'I')]),
         ...trisagionPrayers(),
         t('Κύριε, ελέησον. (ιβ΄)', 'An'),
         t(GLORY_BOTH_NOW, 'An'),

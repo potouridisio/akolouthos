@@ -354,7 +354,10 @@ function fullChunks(lines) {
       const a = items.findIndex((x) => x.kind === 'say' && /^Ελέησον ημάς, ο Θεός, κατά το μέγα έλεός σου/.test(x.text ?? ''));
       if (a >= 0) {
         const e = items.findIndex((x, i) => i > a && x.kind === 'say' && /^Ότι ελεήμων και φιλάνθρωπος Θεός υπάρχεις/.test(x.text ?? ''));
-        if (e > a) items.splice(a, e - a + (items[e + 1]?.text === 'Αμήν.' ? 2 : 1), { kind: 'ektenia' });
+        // (Και το «Είπωμεν πάντες…», «Κύριε παντοκράτορ…» πριν: τα έχει η δική μας.)
+        const s = items.findIndex((x, i) => i < a && i >= a - 6 && x.kind === 'say' && /^Είπωμεν πάντες εξ όλης της ψυχής/.test(x.text ?? ''));
+        const from = s >= 0 ? s : a;
+        if (e > a) items.splice(from, e - from + (items[e + 1]?.text === 'Αμήν.' ? 2 : 1), { kind: 'ektenia' });
       }
       return { bk: p.bk, items };
     })

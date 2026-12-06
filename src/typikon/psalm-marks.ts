@@ -26,7 +26,7 @@ export function markPsalms(blocks: Block[], { heads, verses, noFill }: PsalmMark
   let last = -1;
   // (Από την αρχή του πρώτου ψαλμού συμπληρώνονται και οι στίχοι πριν από τον πρώτο που υπάρχει.)
   let started = false;
-  let marked = false;
+  let marked = blocks.some((b) => b.kind === 'rubric' && b.text === 'Στίχοι');
   const head = (text: string) => {
     const h = heads.find(([re]) => re.test(text))?.[1];
     const prev = out.at(-1);

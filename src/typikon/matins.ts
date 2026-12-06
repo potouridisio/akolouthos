@@ -8,7 +8,6 @@ import {
   ALLELUIA_GLORY,
   GLORY_TO_THE_HOLY,
   GOD_IS_THE_LORD,
-  HEAVENLY_KING,
   LAUDS_VERSES,
   MORNING_PRAYERS,
   MATINS_TROPARIA,
@@ -52,16 +51,13 @@ function sixPsalms(): Block[] {
     r('Ψαλμός 142'),
     ...PSALM_142_SIX_PSALMS.map((s) => t(s, 'An')),
     t(ALLELUIA_GLORY, 'An'),
+    // Όπως στη Σύνοψη.
+    t('Η ελπίς ημών, Κύριε, δόξα σοι.', 'An'),
   ];
 }
 
-/**
- * Η αρχή του Όρθρου (Ωρολόγιον): ώς τα Ειρηνικά. Μετά το «Αμήν»: «Δόξα σοι ο Θεός ημών…» και «Βασιλεύ ουράνιε», όπως στο
- * DCS (όπου δίνει την αρχή του Όρθρου) και στα ελληνικά λειτουργικά κείμενα (glt.goarch.org)· όχι από το Πάσχα ώς την
- * Πεντηκοστή.
- */
-function ordinaryStart(ctx: DayContext): Section[] {
-  const paschal = ctx.offset >= 0 && ctx.offset <= 49;
+/** Η αρχή του Όρθρου (Ωρολόγιον): ώς τα Ειρηνικά, όπως στη Σύνοψη (μετά το «Αμήν» κατευθείαν το Τρισάγιον). */
+function ordinaryStart(): Section[] {
   return [
     {
       id: 'start',
@@ -69,7 +65,6 @@ function ordinaryStart(ctx: DayContext): Section[] {
       blocks: [
         t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
         t('Αμήν.', 'An'),
-        ...(paschal ? [] : [t('Δόξα σοι ο Θεός ημών, δόξα σοι.', 'An'), t(HEAVENLY_KING, 'An')]),
         ...trisagionPrayers(),
       ],
     },
@@ -92,7 +87,7 @@ export function buildMatins(ctx: DayContext): Service {
   const full = dcsDay(ctx)?.matins?.full;
   const notes: string[] = [];
   const withOrdinary = !full || full.some((p) => p.bk === '02');
-  const sections: Section[] = withOrdinary ? ordinaryStart(ctx) : [];
+  const sections: Section[] = withOrdinary ? ordinaryStart() : [];
 
   if (!full) {
     // (Χωρίς σελίδα του DCS: μόνο τα σταθερά.)
@@ -123,8 +118,31 @@ export function buildMatins(ctx: DayContext): Service {
   return { id: 'matins', title: 'Όρθρος', fixedBook: 'Ωρολόγιον', sections, notes };
 }
 
-/** Οι Αίνοι όπως στη Σύνοψη: οι επικεφαλίδες των ψαλμών 148, 149, 150, το «Στίχοι» και οι στίχοι που λείπουν. */
+/**
+ * Οι Αίνοι όπως στη Σύνοψη («Αίνοι μετά των στίχων»): με στιχηρά, μετά το «Πάσα πνοή…» και το «Αινείτε αυτόν, πάντες οι
+ * άγγελοι αυτού…» κατευθείαν το «Στίχοι» και οι στίχοι των στιχηρών (εις δ΄, ς΄ ή η΄ από το τέλος), χωρίς τους
+ * υπόλοιπους στίχους των ψαλμών που διαβάζει το DCS· συμπληρώνονται μόνο όσοι λείπουν ανάμεσά τους. Χωρίς στιχηρά, όπως
+ * στο DCS.
+ */
 function markLauds(blocks: Block[], ctx: DayContext): Block[] {
+  const isVerse = (b: Block) => b.kind === 'text' && b.role === 'St';
+  const first = blocks.findIndex((b, i) => isVerse(b) && blocks[i + 1]?.kind === 'var');
+  if (first < 0) return blocks;
+  if (ctx.offset >= 0 && ctx.offset <= 6) return markBrightLauds(blocks);
+  const verses = blocks.flatMap((b, i) => (isVerse(b) ? [i] : []));
+  const count = verses.filter((i) => i >= first).length;
+  const keep = new Set(verses.slice(-([4, 6, 8].find((n) => n >= count) ?? count)));
+  const start = Math.min(...keep);
+  const out = blocks.flatMap((b, i) => {
+    if (b.kind === 'rubric' && /^Ψαλμός 1(48|49|50)$/.test(b.text)) return [];
+    if (isVerse(b) && !keep.has(i)) return [];
+    return i === start ? [r('Στίχοι'), b] : [b];
+  });
+  return markPsalms(out, { heads: [], verses: LAUDS_VERSES });
+}
+
+/** Διακαινήσιμος: οι επικεφαλίδες και το «Στίχοι», χωρίς συμπλήρωση (το DCS συντομεύει τους ψαλμούς). */
+function markBrightLauds(blocks: Block[]): Block[] {
   return markPsalms(blocks, {
     heads: [
       [/^(Πάσα πνοή αινεσάτω τον Κύριον\.? )?Αινείτε τον Κύριον εκ των ουρανών/, 'Ψαλμός 148'],
@@ -132,7 +150,7 @@ function markLauds(blocks: Block[], ctx: DayContext): Block[] {
       [/^Αινείτε τον Θεόν εν τοις αγίοις αυτού/, 'Ψαλμός 150'],
     ],
     verses: LAUDS_VERSES,
-    noFill: ctx.offset >= 0 && ctx.offset <= 6,
+    noFill: true,
   });
 }
 
