@@ -350,6 +350,9 @@ function fullChunks(lines) {
         const e = items.findIndex((x, i) => i > g && x.kind === 'say' && /^Ότι πρέπει σοι πάσα δόξα/.test(x.text ?? ''));
         if (e > g) items.splice(g, e - g + (items[e + 1]?.text === 'Αμήν.' ? 2 : 1), { kind: 'greatLitany' });
       }
+      // Η αίτηση «Υπέρ των ευσεβών και ορθοδόξων χριστιανών» των Ειρηνικών: δεν την έχει το ελληνικό Ιερατικόν.
+      for (let i = items.length - 1; i >= 0; i--)
+        if (items[i].kind === 'say' && items[i].text === 'Υπέρ των ευσεβών και ορθοδόξων χριστιανών του Κυρίου δεηθώμεν.') items.splice(i, items[i + 1]?.text === 'Κύριε, ελέησον.' ? 2 : 1);
       // Η Εκτενής του DCS (με τα μνημόσυνα της Αμερικής): το σημάδι της δικής μας.
       const a = items.findIndex((x) => x.kind === 'say' && /^Ελέησον ημάς, ο Θεός, κατά το μέγα έλεός σου/.test(x.text ?? ''));
       if (a >= 0) {
