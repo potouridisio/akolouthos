@@ -124,11 +124,13 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
       );
     }
     return (
+      // Οδηγία (δε λέγεται): δεν παίρνει το «είμαι εδώ», όπως και οι επικεφαλίδες. (Πάτημα μόνο στη Λειτουργία ελέγχου,
+      // για την αντιγραφή του κωδικού.)
       <p
         data-part="rubric"
         data-code={code}
-        onClick={onTap}
-        className={`my-2 rounded-lg px-4 py-2 text-sm font-medium italic text-rubric ${MOTION} ${here ? HERE : 'bg-paper-2'}`}
+        onClick={checkMode ? onTap : undefined}
+        className="my-2 rounded-lg bg-paper-2 px-4 py-2 text-sm font-medium italic text-rubric"
       >
         {checkMode && <CodeTag code={code} />}
         <Marked text={text} mark={block.tip?.mark} />
