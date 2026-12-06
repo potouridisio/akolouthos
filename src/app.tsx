@@ -25,13 +25,11 @@ import { FastCalendar } from './components/fast-calendar';
 import { Footer } from './components/footer';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { BOOK_CHIP, Button, COARSE, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSettings, IconListen, IconSpinner, TapTip } from './components/kit';
+import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSettings, IconSpinner, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
-import { buildIndex, locate, type Match } from './lib/locate';
 import { sameSpeaker, secretStart } from './typikon/tips';
-import { speechSupported, useListen } from './hooks/use-listen';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
+import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
 interface VarTarget {
@@ -472,44 +470,6 @@ export default function App() {
     scrollToEl(document.getElementById(`sec-${si}`));
   };
 
-  // «Πού είμαστε;» (δοκιμαστικό): ακούει μία φορά, βρίσκει το κομμάτι της ακολουθίας και πηγαίνει εκεί («είμαι εδώ»).
-  const listen = useListen();
-  // (Στην εφαρμογή κινητού η αναγνώριση φωνής του WebView δεν λειτουργεί: χωρίς το κουμπί.)
-  const [canListen] = useState(() => !isNative && speechSupported());
-  const whereAreWe = () => {
-    if (listen.listening) return listen.stop();
-    const nodes = [...document.querySelectorAll<HTMLElement>('main [data-code]')];
-    const index = buildIndex(nodes.map((el) => ({ code: el.dataset.code ?? '', text: el.textContent ?? '' })));
-    // Η θέση ανάγνωσης τώρα: το πρώτο κομμάτι κάτω από τη γραμμή ανάγνωσης (για ισοβαθμίες, π.χ. «Κύριε, ελέησον»).
-    const line = window.innerHeight * READING_LINE;
-    const nearCode = nodes.find((el) => el.getBoundingClientRect().top >= line)?.dataset.code;
-    const near = Math.max(0, index.codes.indexOf(nearCode ?? ''));
-    const go = (m: Match) => {
-      scrollToEl(document.querySelector<HTMLElement>(`main [data-code="${m.code}"]`));
-      setHere(m.code);
-    };
-    // Σταθερό αποτέλεσμα: πηγαίνει όταν δύο διαδοχικές αναγνώσεις (των πιο πρόσφατων λέξεων) δείχνουν το ίδιο σημείο ή το
-    // αμέσως επόμενο (η ακολουθία προχωρά: στους ψαλμούς ο στίχος αλλάζει κάθε λίγα δευτερόλεπτα).
-    let last: number | null = null;
-    listen.start(
-      (text) => {
-        const m = locate(index, text, near, 8);
-        const stable = !!m && last !== null && (m.at === last || m.at === last + 1);
-        last = m?.at ?? null;
-        if (stable && m) go(m);
-        return stable;
-      },
-      (found, text, error) => {
-        if (found) return;
-        const m = locate(index, text, near, 5);
-        if (m) go(m);
-        else if (error === 'not-allowed' || error === 'service-not-allowed') showToast('Δε δόθηκε άδεια για το μικρόφωνο.');
-        else if (error === 'network') showToast('Χρειάζεται σύνδεση στο διαδίκτυο.');
-        else showToast('Δε βρέθηκε το σημείο. Δοκιμάστε ξανά.');
-      },
-    );
-  };
-
   const showToast = (msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast(null), 2200);
@@ -802,38 +762,9 @@ export default function App() {
           aria-hidden={!showFloatingSettings}
           className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
-          {/* «Πού είμαστε;» αριστερά, Ρυθμίσεις δεξιά: μόνο ό,τι χρειάζεται κανείς ενώ διαβάζει. (Το PDF είναι στη μπάρα και
-              στο υποσέλιδο. Στην αρχή της ακολουθίας πηγαίνει το πρώτο chip της μπάρας.) */}
-          <div className="mx-auto flex max-w-3xl items-end justify-between gap-2 px-4 pb-4">
-            <div className="flex">
-              {/* «Πού είμαστε;» (beta): primary κουμπί. Όσο ακούει, το εικονίδιο πάλλεται και ξαναπάτημα σταματά. */}
-              {canListen && (
-                // (Στην αφή χωρίς tooltip: θα άνοιγε μαζί με την ακρόαση.)
-                <Tooltip open={COARSE ? false : undefined}>
-                <TooltipTrigger asChild>
-                <Button
-                  onClick={whereAreWe}
-                  tabIndex={showFloatingSettings ? 0 : -1}
-                  aria-pressed={listen.listening}
-                  aria-label={listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}
-                  // Εικονίδιο και ολόκληρη λέξη, σε κινητό και υπολογιστή.
-                  className={`h-10 border-brand bg-brand text-byz-ink shadow-lg hover:bg-rubric hover:text-byz-ink dark:border-brand dark:bg-brand dark:hover:bg-role-d ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-                >
-                  <IconListen className={listen.listening ? 'animate-pulse' : ''} />
-                  <span>{listen.listening ? 'Ακούω…' : 'Πού είμαστε;'}</span>
-                  <span className="rounded-sm bg-byz-ink/20 px-1 text-xs font-medium leading-4">beta</span>
-                </Button>
-                </TooltipTrigger>
-                {/* Τι κάνει (όπως τα tooltip των άλλων κουμπιών). */}
-                <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="flex max-w-64 flex-col gap-1 px-3 py-2 text-left">
-                  <span className="opacity-80">
-                    Δοκιμαστική λειτουργία. Ακούει για λίγα δευτερόλεπτα τι λέγεται στον ναό και σας μεταφέρει στο αντίστοιχο
-                    σημείο της ακολουθίας. Στους ψαλμούς η αναγνώριση δεν είναι ακόμη αξιόπιστη.
-                  </span>
-                </TooltipContent>
-                </Tooltip>
-              )}
-            </div>
+          {/* Ρυθμίσεις δεξιά: μόνο ό,τι χρειάζεται κανείς ενώ διαβάζει. (Το PDF είναι στη μπάρα και στο υποσέλιδο. Στην
+              αρχή της ακολουθίας πηγαίνει το πρώτο chip της μπάρας.) */}
+          <div className="mx-auto flex max-w-3xl items-end justify-end gap-2 px-4 pb-4">
             <div className="flex gap-2">
               <Button
                 onClick={() => openDialog('settings')}

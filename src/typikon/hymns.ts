@@ -15,7 +15,7 @@ import { asTone, isGreatFeast, rankValue, RANK_ORDER, toneName } from '../calend
 import { feastRef, menaionRef, octoechosRef, ref, shortName, type DayContext } from './context';
 
 /** Απολυτίκιο/κοντάκιο μιας εορτής (από τις δικές μας εγγραφές). */
-export function apolOf(f: Feast, _ctx: DayContext): Hymn {
+function apolOf(f: Feast, _ctx: DayContext): Hymn {
   return { ...(f.apolytikion ?? {}) };
 }
 const kontOf = (f: Feast, _ctx: DayContext): Hymn => ({ ...(f.kontakion ?? {}) });

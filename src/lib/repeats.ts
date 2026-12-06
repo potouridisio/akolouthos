@@ -50,7 +50,7 @@ export function normalizeRepeats(text: string): string {
  * γραμμές) μία φορά με το σημάδι: «Κύριε, ελέησον. (3)». Και μέσα σε μεγαλύτερο κείμενο, μόνο το «Κύριε, ελέησον» (όχι
  * π.χ. το «Αλληλούϊα» του «Αλληλούϊα, Αλληλούϊα, Αλληλούϊα, δόξα σοι ο Θεός (3)», όπου λέγεται τρεις φορές όλο μαζί).
  */
-export function collapseRepeats(text: string): string {
+function collapseRepeats(text: string): string {
   // Κείμενο σε γραμμές (π.χ. προκείμενο, προκείμενο, στίχος, προκείμενο): οι διαδοχικές ίδιες γραμμές μία φορά.
   const lines = text.split('\n');
   if (lines.length >= 2) {

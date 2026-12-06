@@ -80,7 +80,7 @@ export function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean
 const HERE = 'bg-here';
 
 /** Η ένδειξη των κειμένων που λέγονται μυστικώς (ο όρος του Ιερατικού· το DCS γράφει «χαμηλοφώνως»). */
-export const SECRET = 'Μυστικώς';
+const SECRET = 'Μυστικώς';
 const SECRET_LABEL = 'text-xs font-medium italic text-rubric';
 
 /** Σταθερό κείμενο (με σήμα ρόλου, σαν γραμμή διαλόγου) ή τυπική διάταξη. */

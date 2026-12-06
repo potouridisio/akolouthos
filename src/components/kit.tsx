@@ -15,7 +15,6 @@ import {
   Lightbulb,
   Info,
   MapPin,
-  Microphone,
   MoonStars,
   MusicNotes,
   SunDim,
@@ -30,7 +29,6 @@ import { Button as UIButton } from '@/components/ui/button';
 import { Card as UICard } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -67,8 +65,6 @@ export const IconFast = ph(ForkKnife);
 export const IconInfo = ph(Info);
 export const IconPdf = ph(FilePdf);
 export const IconSpinner = ph(CircleNotch);
-/** «Πού είμαστε;»: ακούει και βρίσκει το σημείο. */
-export const IconListen = ph(Microphone);
 /** Οδηγία για τους πιστούς. */
 export const IconTip = ph(Lightbulb);
 
@@ -169,20 +165,6 @@ export function Chip({ active, children, onClick }: { active?: boolean; children
 }
 
 // ───────────── Φόρμες ─────────────
-
-/** Επιλογή ναι/όχι: checkbox (shadcn/ui) με ετικέτα και προαιρετική επεξήγηση. */
-export function Check({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
-  const id = useId();
-  return (
-    <div className="flex items-start gap-3">
-      <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} className="mt-1" />
-      <Label htmlFor={id} className="flex-col items-start gap-1 font-normal leading-snug">
-        <span>{label}</span>
-        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
-      </Label>
-    </div>
-  );
-}
 
 /** Επιλογή από λίστα (αντί για το εγγενές select). */
 export function Choice<T extends string>({

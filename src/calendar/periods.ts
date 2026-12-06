@@ -15,7 +15,7 @@ export function periodOf(d: Date): Period {
 }
 
 /** Η πρώτη Κυριακή μετά την Ύψωση (14/9) του έτους. */
-export function sundayAfterElevation(year: number): Date {
+function sundayAfterElevation(year: number): Date {
   return sundayAfter(ymd(year, 9, 14));
 }
 

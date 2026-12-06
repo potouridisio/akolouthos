@@ -7,7 +7,7 @@ import { Capacitor } from '@capacitor/core';
 export const isNative = Capacitor.isNativePlatform();
 
 /** Θέση σε μορφή GeolocationPosition (coords) και σφάλμα με code (1 = άρνηση, 3 = χρονικό όριο), όπως του browser. */
-export async function currentPosition(options: PositionOptions): Promise<Pick<GeolocationPosition, 'coords' | 'timestamp'>> {
+async function currentPosition(options: PositionOptions): Promise<Pick<GeolocationPosition, 'coords' | 'timestamp'>> {
   if (!isNative) {
     return new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, options));
   }
