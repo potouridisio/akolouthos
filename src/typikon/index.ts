@@ -1,4 +1,5 @@
 import type { Block, Service, ServiceId, TextBlock } from '../data/types';
+import { normalizeRepeats } from '../lib/repeats';
 import { addDays, startOfDay } from '../calendar';
 import { buildDay, type BuildOptions, type DayContext } from './context';
 import { buildVespers } from './vespers';
@@ -77,7 +78,18 @@ export interface ServiceOptions extends BuildOptions {
 }
 
 export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOptions = {}): Service {
-  return foldSecret(applyTips(applyRoles(buildServiceRaw(id, ctx, opts)), ctx));
+  return foldSecret(unifyRepeats(applyTips(applyRoles(buildServiceRaw(id, ctx, opts)), ctx)));
+}
+
+/** Τα σημάδια επανάληψης ενιαία («(3)»), στην εφαρμογή και στο PDF. */
+function unifyRepeats(service: Service): Service {
+  return {
+    ...service,
+    sections: service.sections.map((s) => ({
+      ...s,
+      blocks: s.blocks.map((b) => (b.text ? ({ ...b, text: normalizeRepeats(b.text) } as Block) : b)),
+    })),
+  };
 }
 
 /**
