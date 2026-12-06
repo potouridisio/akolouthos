@@ -231,16 +231,6 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         <Hint>Θα ακούγεται: «Υπέρ {PLACE[settings.place].gen}…», «…και {PLACE[settings.place].dat}, εις αιώνας αιώνων.»</Hint>
       </Card>
 
-      {/* Τι περιλαμβάνει η ακολουθία: τελευταίο, μετά τα «τοπικά» (ναός, μνημονεύσεις, δεήσεις). */}
-      <Card title="Όρθρος" className="">
-        <Check
-          label="Βασιλικοί ψαλμοί (19, 20)"
-          hint="Στην αρχή του Όρθρου. Συχνά παραλείπονται στις ενορίες."
-          checked={settings.royalPsalms}
-          onChange={(royalPsalms) => update({ royalPsalms })}
-        />
-      </Card>
-
       <Card title="Μυστικές ευχές" className="">
         <Check
           label="Εμφάνιση των μυστικών ευχών"

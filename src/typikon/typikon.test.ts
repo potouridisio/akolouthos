@@ -427,13 +427,34 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
     expect(b.slice(i + 1, i + 8).map((t) => t.slice(0, 8))).toEqual(['Εξάγαγε ', 'Εμέ υπομ', 'Ψαλμός 1', 'Εκ βαθέω', 'Γενηθήτω', 'Στίχοι', 'Εάν ανομ']);
   });
 
+  it('Κύριε εκέκραξα: οι στίχοι πριν από τα στιχηρά κλειστοί, οι Βασιλικοί ψαλμοί κλειστοί', () => {
+    const lic = (d: number) => buildService('vespers', buildDay(ymd(2026, 12, d))).sections.find((s) => s.id === 'lord-i-have-cried')!.blocks;
+    for (const [d, first] of [[6, /^Εξάγαγε/], [7, /^Εάν ανομίας/]] as const) {
+      const b = lic(d);
+      const i = b.findIndex((x) => x.kind === 'rubric' && x.text === 'Στίχοι');
+      expect(b[i + 1]!.kind === 'text' && b[i + 1]!.text).toMatch(first);
+      // Κλειστό: από το «Θου, Κύριε» ώς πριν από το «Στίχοι» (και την επικεφαλίδα του ψαλμού του, αν είναι ακριβώς πριν).
+      const f = b.filter((x) => x.kind !== 'var' && x.fold);
+      expect(f[0]!.kind === 'text' && f[0]!.text).toMatch(/^Θου, Κύριε/);
+      expect(b.slice(0, 3).some((x) => x.kind !== 'var' && x.fold)).toBe(false);
+      expect(b.slice(i).some((x) => x.kind !== 'var' && x.fold)).toBe(false);
+    }
+    const royal = buildService('matins', buildDay(ymd(2026, 12, 8))).sections.find((s) => s.id === 'royal-psalms')!.blocks;
+    expect(royal.every((x) => x.kind !== 'var' && x.fold)).toBe(true);
+  });
+
   it('Αίνοι όπως στη Σύνοψη: «Πάσα πνοή», «Στίχοι» και μόνο οι στίχοι των στιχηρών (και τη Μεγάλη Εβδομάδα)', () => {
     const lauds = (y: number, m: number, d: number) =>
       buildService('matins', buildDay(ymd(y, m, d))).sections.find((s) => s.id === 'lauds')!.blocks.map((b) => (b.kind === 'var' ? '*' : b.text));
     const a = lauds(2026, 12, 6);
-    expect(a.some((t) => /^Ψαλμός 14/.test(t) || /^Αινείτε αυτόν ήλιος/.test(t))).toBe(false);
-    expect(a.indexOf('Στίχοι')).toBe(2);
-    expect(a[3]).toMatch(/^Του ποιήσαι εν αυτοίς/);
+    expect(a.some((t) => /^Ψαλμός 14/.test(t))).toBe(false);
+    expect(a[a.indexOf('Στίχοι') + 1]).toMatch(/^Του ποιήσαι εν αυτοίς/);
+    // Οι υπόλοιποι στίχοι κλειστοί, ανάμεσα στο «Αινείτε αυτόν, πάντες οι άγγελοι» και το «Στίχοι».
+    const blocks = buildService('matins', buildDay(ymd(2026, 12, 6))).sections.find((s) => s.id === 'lauds')!.blocks;
+    const folded = blocks.filter((b) => b.kind !== 'var' && b.fold);
+    expect(folded).toHaveLength(20);
+    expect(folded[0]!.kind === 'text' && folded[0]!.text).toMatch(/^Αινείτε αυτόν ήλιος/);
+    expect(blocks.findIndex((b) => b.kind !== 'var' && !!b.fold)).toBe(2);
     // Μεγάλη Δευτέρα: εις δ΄, από το «Αινείτε αυτόν επί ταις δυναστείαις».
     const b = lauds(2027, 4, 26);
     expect(b[b.indexOf('Στίχοι') + 1]).toMatch(/^Αινείτε αυτόν επί ταις δυναστείαις/);

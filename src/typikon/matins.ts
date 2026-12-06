@@ -28,7 +28,7 @@ import {
 import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { dcsBlocks, dcsDay } from './dcs';
-import { markPsalms } from './psalm-marks';
+import { markPsalms, versesFold } from './psalm-marks';
 
 function sixPsalms(): Block[] {
   return [
@@ -72,7 +72,10 @@ function ordinaryStart(): Section[] {
     {
       id: 'royal-psalms',
       title: 'Βασιλικοί ψαλμοί (19, 20)',
-      blocks: [r('Ψαλμός 19'), ...PSALM_19.map((s) => t(s, 'An')), r('Ψαλμός 20'), ...PSALM_20.map((s) => t(s, 'An')), t(GLORY_BOTH_NOW, 'An'), ...trisagionPrayers()],
+      // Κλειστοί: συχνά παραλείπονται στις ενορίες (όπως στη Σύνοψη).
+      blocks: [r('Ψαλμός 19'), ...PSALM_19.map((s) => t(s, 'An')), r('Ψαλμός 20'), ...PSALM_20.map((s) => t(s, 'An')), t(GLORY_BOTH_NOW, 'An'), ...trisagionPrayers()].map(
+        (b) => ({ ...b, fold: 'Ψαλμοί 19 και 20' }),
+      ),
     },
     { id: 'troparia', title: 'Τροπάρια · Η Εκτενής', blocks: [...MATINS_TROPARIA, ...smallFerventLitany(), t(GLORY_TO_THE_HOLY, 'I'), t('Αμήν.', 'An')] },
     { id: 'six-psalms', title: 'Εξάψαλμος', blocks: sixPsalms() },
@@ -120,9 +123,9 @@ export function buildMatins(ctx: DayContext): Service {
 
 /**
  * Οι Αίνοι όπως στη Σύνοψη («Αίνοι μετά των στίχων»): με στιχηρά, μετά το «Πάσα πνοή…» και το «Αινείτε αυτόν, πάντες οι
- * άγγελοι αυτού…» κατευθείαν το «Στίχοι» και οι στίχοι των στιχηρών (εις δ΄, ς΄ ή η΄ από το τέλος), χωρίς τους
- * υπόλοιπους στίχους των ψαλμών που διαβάζει το DCS· συμπληρώνονται μόνο όσοι λείπουν ανάμεσά τους. Χωρίς στιχηρά, όπως
- * στο DCS.
+ * άγγελοι αυτού…» κατευθείαν το «Στίχοι» και οι στίχοι των στιχηρών (εις δ΄, ς΄ ή η΄ από το τέλος)· οι υπόλοιποι στίχοι
+ * των ψαλμών που διαβάζει το DCS κλειστοί· συμπληρώνονται μόνο όσοι λείπουν ανάμεσα στους στίχους των στιχηρών. Χωρίς
+ * στιχηρά, όπως στο DCS.
  */
 function markLauds(blocks: Block[], ctx: DayContext): Block[] {
   const isVerse = (b: Block) => b.kind === 'text' && b.role === 'St';
@@ -133,9 +136,11 @@ function markLauds(blocks: Block[], ctx: DayContext): Block[] {
   const count = verses.filter((i) => i >= first).length;
   const keep = new Set(verses.slice(-([4, 6, 8].find((n) => n >= count) ?? count)));
   const start = Math.min(...keep);
+  // (Οι υπόλοιποι στίχοι κλειστοί, πριν από το «Στίχοι»: ανοίγουν με ένα πάτημα.)
+  const folded = verses.filter((i) => !keep.has(i)).length;
   const out = blocks.flatMap((b, i) => {
     if (b.kind === 'rubric' && /^Ψαλμός 1(48|49|50)$/.test(b.text)) return [];
-    if (isVerse(b) && !keep.has(i)) return [];
+    if (isVerse(b) && !keep.has(i)) return [{ ...b, fold: versesFold(folded) }];
     return i === start ? [r('Στίχοι'), b] : [b];
   });
   return markPsalms(out, { heads: [], verses: LAUDS_VERSES });

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { dataVersion, subscribeData } from './data/imported';
 import { isNative, setStatusBarDark } from './lib/native';
 import { createPortal } from 'react-dom';
@@ -25,7 +25,7 @@ import { FastCalendar } from './components/fast-calendar';
 import { Footer } from './components/footer';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { BOOK_CHIP, Button, COARSE, HEADING, IconBook, IconPdf, IconSettings, IconListen, IconSpinner, TapTip } from './components/kit';
+import { BOOK_CHIP, Button, COARSE, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSettings, IconListen, IconSpinner, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
 import { buildIndex, locate, type Match } from './lib/locate';
@@ -155,6 +155,8 @@ export default function App() {
   }, [route, serviceId, dialog]);
 
   const [here, setHere] = useState<string | null>(null);
+  // Τα κλειστά κομμάτια που άνοιξε κάποιος (π.χ. οι στίχοι πριν από τα στιχηρά): «ακολουθία-ημέρα-ενότητα-κείμενο».
+  const [openFolds, setOpenFolds] = useState<ReadonlySet<string>>(() => new Set());
   const [toast, setToast] = useState<string | null>(null);
   const [nav, setNav] = useState<{ book: string; next: number; prev: number; section: string | null }>({
     book: '',
@@ -171,7 +173,6 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer],
   );
-  // Οι Βασιλικοί ψαλμοί μόνο αν τους έχει επιλέξει ο χρήστης (στην εφαρμογή και στο PDF).
   // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το GOA Digital Chant Stand): καμία ακολουθία, μόνο ενημέρωση.
   const service = useMemo(() => {
     if (!isCovered(ctx.date))
@@ -186,13 +187,13 @@ export default function App() {
           },
         ],
       };
-    const sections = settings.royalPsalms ? built.sections : built.sections.filter((s) => s.id !== 'royal-psalms');
+    const sections = built.sections;
     // Χωρίς τις μυστικές ευχές, αν το επέλεξε κάποιος στις ρυθμίσεις.
     return {
       ...built,
       sections: settings.secretPrayers ? sections : sections.map((s) => ({ ...s, blocks: s.blocks.filter((b) => !(b.kind === 'text' && b.secret)) })),
     };
-  }, [built, ctx.date, settings.royalPsalms, settings.secretPrayers]);
+  }, [built, ctx.date, settings.secretPrayers]);
   // Η κεφαλίδα δείχνει πάντα την ημέρα τέλεσης (σήμερα ή την επιλεγμένη), όχι τη λειτουργική ημέρα της ακολουθίας:
   // ο Εσπερινός ανήκει στην επόμενη ημέρα, αλλά η κεφαλίδα μένει στη σημερινή (η μπάρα ανάγνωσης δείχνει της ακολουθίας).
   const heroDate = route ? servedDay(route) : startOfDay(liveNow);
@@ -528,6 +529,49 @@ export default function App() {
     setHere((h) => (h === blockCode ? null : blockCode));
   };
 
+  // Τα διαδοχικά κείμενα με το ίδιο «fold»: μία γραμμή που ανοίγει (στη θέση τους, χωρίς να φύγει κανείς από την
+  // ακολουθία). Στο PDF τυπώνονται όλα.
+  const renderBlocks = (blocks: { b: Block; bi: number }[], si: number) => {
+    const out: ReactNode[] = [];
+    const foldOf = (b: Block) => (b.kind === 'var' ? undefined : b.fold);
+    for (let i = 0; i < blocks.length; ) {
+      const { b, bi } = blocks[i]!;
+      const fold = foldOf(b);
+      if (!fold) {
+        out.push(renderBlock(b, si, bi));
+        i++;
+        continue;
+      }
+      let j = i;
+      while (j < blocks.length && foldOf(blocks[j]!.b) === fold) j++;
+      const key = `${service.id}-${isoDate(ctx.date)}-${si}-${bi}`;
+      const open = openFolds.has(key);
+      out.push(
+        <li key={`fold-${bi}`}>
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() =>
+              setOpenFolds((s) => {
+                const n = new Set(s);
+                if (open) n.delete(key);
+                else n.add(key);
+                return n;
+              })
+            }
+            className={`my-2 flex w-full items-center gap-2 rounded-lg bg-paper-2 px-4 py-2 text-left text-sm font-medium italic text-rubric ${MOTION} ${FOCUS}`}
+          >
+            <IconChevron className={`flex-none ${MOTION} ${open ? 'rotate-90' : ''}`} />
+            {fold}
+          </button>
+        </li>,
+      );
+      if (open) for (let k = i; k < j; k++) out.push(renderBlock(blocks[k]!.b, si, blocks[k]!.bi));
+      i = j;
+    }
+    return out;
+  };
+
   const renderBlock = (b: Block, si: number, bi: number) => {
     const blockCode = `${code}-${si + 1}.${bi + 1}`;
     const isHere = here === blockCode;
@@ -750,7 +794,7 @@ export default function App() {
           {visible.map(({ s, si, blocks }) => (
             <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-section={s.id} data-book={service.fixedBook}>
               <Section id={`title-${si}`} title={s.title}>
-                {blocks.map(({ b, bi }) => renderBlock(b, si, bi))}
+                {renderBlocks(blocks, si)}
               </Section>
             </div>
           ))}

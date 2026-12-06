@@ -20,6 +20,25 @@ export interface PsalmMarks {
   noFill?: boolean;
 }
 
+/** Το κείμενο της κλειστής γραμμής για n στίχους. */
+export const versesFold = (n: number) => (n === 1 ? '1 στίχος' : `${n} στίχοι`);
+
+/**
+ * Οι στίχοι πριν από τα στιχηρά (πριν από το «Στίχοι»), κλειστοί: πολλοί ψάλτες τους παραλείπουν. Από τον πρώτο στίχο
+ * (St) ώς το «Στίχοι», χωρίς την επικεφαλίδα ψαλμού ακριβώς πριν από το «Στίχοι». Τουλάχιστον δύο στίχοι.
+ */
+export function foldBeforeStichera(blocks: Block[]): Block[] {
+  const end0 = blocks.findIndex((b) => b.kind === 'rubric' && b.text === 'Στίχοι');
+  const start = blocks.findIndex((b) => b.kind === 'text' && b.role === 'St');
+  if (end0 < 0 || start < 0 || start > end0) return blocks;
+  let end = end0;
+  while (end > start && blocks[end - 1]!.kind === 'rubric') end--;
+  const n = blocks.slice(start, end).filter((b) => b.kind === 'text').length;
+  if (n < 2) return blocks;
+  const label = versesFold(n);
+  return blocks.map((b, i) => (i >= start && i < end && b.kind !== 'var' ? { ...b, fold: label } : b));
+}
+
 export function markPsalms(blocks: Block[], { heads, verses, noFill }: PsalmMarks): Block[] {
   const index = new Map(verses.map((s, i) => [key(s), i]));
   const out: Block[] = [];

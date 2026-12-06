@@ -18,8 +18,6 @@ export interface Settings {
   place: Place;
   /** Οι μυστικές ευχές (ό,τι λέγεται χαμηλοφώνως): φαίνονται αρχικά, με την ένδειξη «Μυστικώς». */
   secretPrayers: boolean;
-  /** Οι Βασιλικοί ψαλμοί (19, 20) στην αρχή του Όρθρου: συχνά παραλείπονται στις ενορίες, γι' αυτό κρυφοί αρχικά. */
-  royalPsalms: boolean;
   /** Λειτουργία ελέγχου (διορθώσεις κειμένων): μόνο από τη διεύθυνση «?check=1». */
   checkMode: boolean;
   theme: Theme;
@@ -38,7 +36,6 @@ export const DEFAULT_SETTINGS: Settings = {
   nation: 'short',
   place: 'city',
   secretPrayers: true,
-  royalPsalms: false,
   checkMode: false,
   theme: 'auto',
   church: null,

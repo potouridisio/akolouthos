@@ -32,7 +32,7 @@ import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
 import { dcsBlocks, dcsDay } from './dcs';
-import { markPsalms } from './psalm-marks';
+import { foldBeforeStichera, markPsalms } from './psalm-marks';
 import { kathismaText, type DcsItem } from '../data/imported';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
@@ -174,11 +174,14 @@ const LORD_I_HAVE_CRIED_PSALMS: [RegExp, string][] = [
 
 /** Το «Κύριε εκέκραξα» όπως στη Σύνοψη (επικεφαλίδες, «Στίχοι», οι στίχοι που λείπουν). Όχι συμπλήρωση στη Διακαινήσιμο. */
 function markLordIHaveCried(blocks: Block[], ctx: DayContext): Block[] {
-  return markPsalms(blocks, {
+  const bright = ctx.offset >= 0 && ctx.offset <= 6;
+  const marked = markPsalms(blocks, {
     heads: LORD_I_HAVE_CRIED_PSALMS,
     verses: [...PSALM_140_141, ...LORD_I_HAVE_CRIED_VERSES],
-    noFill: ctx.offset >= 0 && ctx.offset <= 6,
+    noFill: bright,
   });
+  // Οι στίχοι πριν από τα στιχηρά κλειστοί (ανοίγουν με ένα πάτημα).
+  return bright ? marked : foldBeforeStichera(marked);
 }
 
 /** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του DCS. */
