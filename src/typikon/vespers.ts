@@ -81,9 +81,8 @@ export function buildVespers(ctx: DayContext): Service {
     // (καμία ενότητα)
   } else if (kathisma) {
     kathBlocks.push(v('Κάθισμα του Ψαλτηρίου', ref('Ψαλτήριον', kathisma), kathismaText(kathisma)), ...smallLitany(EKPH.dominion));
-  } else {
-    kathBlocks.push(r('Κυριακή εσπέρας: δε στιχολογείται κάθισμα Ψαλτηρίου.'));
   }
+  // (Κυριακή εσπέρας: χωρίς κάθισμα, και χωρίς ενότητα· ό,τι δε γίνεται δε φαίνεται.)
   if (!paschalStart && kathBlocks.length) sections.push({ id: 'kathisma', title: 'Κάθισμα του Ψαλτηρίου', blocks: kathBlocks });
 
   // Οι ημέρες του DCS: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο DCS, σε ενότητες ανά σελιδοδείκτη.

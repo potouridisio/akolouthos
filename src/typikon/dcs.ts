@@ -130,7 +130,9 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
       // (GOA) περνά κατευθείαν στο «Δόξα σοι, Χριστέ ο Θεός».
       const amen = items[i + 1];
       if (render?.service === 'vespers' && amen?.kind === 'say' && amen.text === 'Αμήν.' && !/^Υπεραγία Θεοτόκε/.test(items[i + 2]?.text ?? '')) {
-        out.push(t(amen.text, role(amen)), ...VESPERS_GREEK_ENDING.theotokos);
+        // (Όπου το DCS έχει ήδη την «Τιμιωτέρα» μετά το «Αμήν», π.χ. στη Σαρακοστή: μόνο το «Υπεραγία Θεοτόκε».)
+        const honorable = /^Την τιμιωτέραν/.test(items[i + 2]?.text ?? '');
+        out.push(t(amen.text, role(amen)), ...VESPERS_GREEK_ENDING.theotokos.filter((b) => !(honorable && b.kind === 'text' && /^Την τιμιωτέραν/.test(b.text))));
         i++;
         greekEnding = true;
       }

@@ -237,6 +237,8 @@ function hymnLines(lines) {
   }
   return out;
 }
+const EPHREM_BOWS = 'Μετά δε ταύτας, ετέρας μικράς 12 μετανοίας, λέγοντες καθ᾽ εκάστην· «Ο Θεός, ιλάσθητί μοι τω αμαρτωλώ, και ελέησόν με». Είτα μετάνοιαν μεγάλην μίαν, λέγοντες πάλιν τον τελευταίον στίχον της ευχής:';
+
 function flowItems(lines) {
   const res = [];
   let buf = [], secret = false, saidQuiet = false, entrance = false;
@@ -271,6 +273,8 @@ function flowItems(lines) {
       continue;
     }
     if (x.cls !== 'rubric' && !/^(bkmrk|bmc|emc|actor)/.test(x.cls)) entrance = false;
+    // Η οδηγία ανάμεσα στα δύο «Ναι, Κύριε βασιλεύ» της Ευχής του Αγίου Εφραίμ (οι 12 μετάνοιες): αλλιώς μοιάζει επανάληψη.
+    if (x.cls === 'rubric' && /ιβ Μετανοίας/.test(x.text)) { flush(); res.push({ kind: 'heading', text: EPHREM_BOWS }); continue; }
     if (secret || x.cls === 'inaudible' || x.cls === 'rubric' || /^(bkmrk|bmc|emc)/.test(x.cls)) continue;
     if (x.cls === 'dialog' || x.cls === 'dialogzero') { flush(); res.push({ kind: 'say', role: x.reader ? 'An' : x.actor ?? unnamedRole(x), text: x.text }); continue; }
     if (x.cls === 'dialogwithactor') { flush(); const m = x.text.match(/^(ΧΟΡΟΣ|ΛΑΟΣ|ΔΙΑΚΟΝΟΣ|ΙΕΡΕΥΣ|ΑΝΑΓΝΩΣΤΗΣ|ΨΑΛΤΗΣ):\s*(.*)$/); res.push({ kind: 'say', role: m ? ROLE[m[1]] : undefined, text: m ? m[2] : x.text }); continue; }

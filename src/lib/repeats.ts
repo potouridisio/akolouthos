@@ -44,3 +44,26 @@ export function normalizeRepeats(text: string): string {
   for (const r of findRepeats(text).reverse()) out = out.slice(0, r.start) + repeatLabel(r.times) + out.slice(r.end);
   return out;
 }
+
+/**
+ * Κείμενο γραμμένο ολόκληρο πολλές φορές («Κύριε, ελέησον. Κύριε, ελέησον. Κύριε, ελέησον.», ή ένα προκείμενο σε δύο
+ * γραμμές) μία φορά με το σημάδι: «Κύριε, ελέησον. (3)». Και μέσα σε μεγαλύτερο κείμενο, μόνο το «Κύριε, ελέησον» (όχι
+ * π.χ. το «Αλληλούϊα» του «Αλληλούϊα, Αλληλούϊα, Αλληλούϊα, δόξα σοι ο Θεός (3)», όπου λέγεται τρεις φορές όλο μαζί).
+ */
+export function collapseRepeats(text: string): string {
+  // Κείμενο σε γραμμές (π.χ. προκείμενο, προκείμενο, στίχος, προκείμενο): οι διαδοχικές ίδιες γραμμές μία φορά.
+  const lines = text.split('\n');
+  if (lines.length >= 2) {
+    const out: { line: string; n: number }[] = [];
+    for (const l of lines) {
+      const last = out.at(-1);
+      if (last && l.trim() && last.line.trim() === l.trim()) last.n++;
+      else out.push({ line: l, n: 1 });
+    }
+    if (out.length < lines.length) return out.map((x) => (x.n > 1 ? `${x.line.trim()} ${repeatLabel(x.n)}` : x.line)).join('\n');
+  }
+  if (findRepeats(text).length && !/Κύριε, ελέησον\. Κύριε, ελέησον\./.test(text)) return text;
+  const whole = text.match(/^(.+?[.·;!])((?:\s+\1)+)$/su);
+  if (whole) return `${whole[1]} ${repeatLabel(whole[2]!.split(whole[1]!).length)}`;
+  return text.replace(/Κύριε, ελέησον\.(?:\s+Κύριε, ελέησον\.)+/gu, (m) => `Κύριε, ελέησον. ${repeatLabel(m.split('Κύριε, ελέησον.').length - 1)}`);
+}

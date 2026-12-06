@@ -4,6 +4,7 @@ import { addDays, orthodoxPascha, ymd } from '../calendar';
 import { CHURCHES } from '../data/churches';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import { SECRET_TEXTS } from '../data/imported';
+import { collapseRepeats, normalizeRepeats } from '../lib/repeats';
 import { dcsDay } from './dcs';
 import {
   SERVICE_ORDER,
@@ -385,11 +386,11 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
       for (const b of svc.sections.flatMap((s) => s.blocks)) if (b.kind === 'text' && b.secret) got.set(b.text, (got.get(b.text) ?? 0) + 1);
       for (const r of runs)
         for (const x of r.items) {
-          const text = SECRET_TEXTS[x.p]!;
+          const text = collapseRepeats(normalizeRepeats(SECRET_TEXTS[x.p]!));
           // (Η ευχή του Αγιασμού των Θεοφανείων: η εφαρμογή δεν έχει τον Αγιασμό.)
           if (!got.has(text) && !/^Κύριε Ιησού Χριστέ, ο μονογενής Υιός/.test(text)) errors.push(`${day.toDateString()}: λείπει «${text.slice(0, 40)}»`);
         }
-      for (const [text, n] of got) if (n > runs.flatMap((r) => r.items).filter((x) => SECRET_TEXTS[x.p] === text).length) errors.push(`${day.toDateString()}: διπλό «${text.slice(0, 40)}»`);
+      for (const [text, n] of got) if (n > runs.flatMap((r) => r.items).filter((x) => collapseRepeats(normalizeRepeats(SECRET_TEXTS[x.p]!)) === text).length) errors.push(`${day.toDateString()}: διπλό «${text.slice(0, 40)}»`);
     }
     expect(errors.slice(0, 20)).toEqual([]);
   }, 30_000);
@@ -450,6 +451,25 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
       expect(secret.length).toBeGreaterThan(0);
       expect(secret.every((x) => x.kind === 'text' && /^Μυστικώς/.test(x.fold ?? ''))).toBe(true);
     }
+  });
+
+  it('επαναλήψεις μία φορά με «(n)»· ό,τι δε γίνεται δε φαίνεται', () => {
+    const texts = (id: 'vespers' | 'matins' | 'compline', y: number, m: number, d: number) =>
+      buildService(id, buildDay(ymd(y, m, d))).sections.flatMap((s) => s.blocks).map((b) => b.text ?? '');
+    const all = [...texts('vespers', 2026, 11, 2), ...texts('matins', 2026, 12, 6), ...texts('compline', 2026, 12, 7)];
+    expect(all.some((t) => /Κύριε, ελέησον\. Κύριε, ελέησον\./.test(t))).toBe(false);
+    expect(all.some((t) => /\((τρις|δις|ιβ΄|μ΄|γ΄)\)/.test(t))).toBe(false);
+    // Το προκείμενο: μία φορά με «(2)», όχι γραμμένο δύο φορές.
+    const v = texts('vespers', 2026, 11, 2);
+    expect(v.find((t) => t.startsWith('Ιδού δη ευλογείτε τον Κύριον'))).toBe(
+      'Ιδού δη ευλογείτε τον Κύριον, πάντες οι δούλοι Κυρίου. (2)\nΣτίχ. Οι εστώτες εν οίκω Κυρίου, εν αυλαίς οίκου Θεού ημών.\nΙδού δη ευλογείτε τον Κύριον, πάντες οι δούλοι Κυρίου.',
+    );
+    // Κυριακή εσπέρας: καμία ενότητα «Κάθισμα» μόνο για να πει ότι δε στιχολογείται.
+    expect(buildService('vespers', buildDay(ymd(2026, 12, 7))).sections.some((s) => s.id === 'kathisma')).toBe(false);
+    // Η Ευχή του Αγίου Εφραίμ: η οδηγία των 12 μετανοιών ανάμεσα στα δύο «Ναι, Κύριε βασιλεύ».
+    const e = buildService('compline', buildDay(ymd(2027, 3, 16))).sections.flatMap((s) => s.blocks);
+    const i = e.findIndex((b) => b.kind === 'text' && /^Ναι, Κύριε βασιλεύ/.test(b.text));
+    expect(e[i + 1]).toMatchObject({ kind: 'rubric', text: expect.stringMatching(/12 μετανοίας/) });
   });
 
   it('Αρτοκλασία: κλειστή στον Μέγα Εσπερινό, μετά τα απολυτίκια, πριν από το «Σοφία»', () => {

@@ -1,5 +1,5 @@
 import type { Block, Service, ServiceId, TextBlock } from '../data/types';
-import { normalizeRepeats } from '../lib/repeats';
+import { collapseRepeats, findRepeats, normalizeRepeats, repeatLabel } from '../lib/repeats';
 import { addDays, startOfDay } from '../calendar';
 import { buildDay, type BuildOptions, type DayContext } from './context';
 import { buildVespers } from './vespers';
@@ -81,14 +81,32 @@ export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOption
   return foldSecret(unifyRepeats(applyTips(applyRoles(buildServiceRaw(id, ctx, opts)), ctx)));
 }
 
-/** Τα σημάδια επανάληψης ενιαία («(3)»), στην εφαρμογή και στο PDF. */
+/**
+ * Τα σημάδια επανάληψης ενιαία («(3)»), στην εφαρμογή και στο PDF· και ό,τι είναι γραμμένο ολόκληρο πολλές φορές, μία
+ * φορά με το σημάδι: μέσα στο ίδιο κείμενο («Κύριε, ελέησον. Κύριε, ελέησον. Κύριε, ελέησον.») ή σε διαδοχικά ίδια
+ * κείμενα του ίδιου προσώπου.
+ */
 function unifyRepeats(service: Service): Service {
   return {
     ...service,
-    sections: service.sections.map((s) => ({
-      ...s,
-      blocks: s.blocks.map((b) => (b.text ? ({ ...b, text: normalizeRepeats(b.text) } as Block) : b)),
-    })),
+    sections: service.sections.map((s) => {
+      const blocks: Block[] = [];
+      for (const b0 of s.blocks) {
+        const b = b0.text ? ({ ...b0, text: collapseRepeats(normalizeRepeats(b0.text)) } as Block) : b0;
+        const prev = blocks.at(-1);
+        // Διαδοχικά ίδια κείμενα: το προηγούμενο με «(n)».
+        if (b.kind === 'text' && prev?.kind === 'text' && prev.role === b.role && !!prev.secret === !!b.secret && prev.fold === b.fold) {
+          const m = prev.text.match(/^(.*) \((\d+)\)$/su);
+          const base = m && m[1] === b.text ? m[1] : prev.text === b.text && !findRepeats(b.text).length ? b.text : null;
+          if (base !== null) {
+            blocks[blocks.length - 1] = { ...prev, text: `${base} ${repeatLabel((m && m[1] === b.text ? Number(m[2]) : 1) + 1)}` };
+            continue;
+          }
+        }
+        blocks.push(b);
+      }
+      return { ...s, blocks };
+    }),
   };
 }
 
