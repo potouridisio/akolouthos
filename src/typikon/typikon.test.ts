@@ -455,13 +455,13 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
   it('Αρτοκλασία: κλειστή στον Μέγα Εσπερινό, μετά τα απολυτίκια, πριν από το «Σοφία»', () => {
     const all = (d: number) => buildService('vespers', buildDay(ymd(2026, 12, d))).sections.flatMap((s) => s.blocks);
     const b = all(6);
-    const i = b.findIndex((x) => x.kind !== 'var' && x.fold === 'Αρτοκλασία (όταν γίνεται)');
+    const i = b.findIndex((x) => x.kind !== 'var' && x.fold === 'Αρτοκλασία');
     expect(i).toBeGreaterThan(0);
     const end = b.findIndex((x, k) => k > i && !(x.kind !== 'var' && x.fold));
     expect(b[end]!.kind === 'text' && b[end]!.text).toBe('Σοφία.');
     expect(b.slice(i, end).some((x) => x.kind === 'text' && /^Πλούσιοι επτώχευσαν/.test(x.text))).toBe(true);
     // Καθημερινή: χωρίς Αρτοκλασία.
-    expect(all(7).some((x) => x.kind !== 'var' && x.fold === 'Αρτοκλασία (όταν γίνεται)')).toBe(false);
+    expect(all(7).some((x) => x.kind !== 'var' && x.fold === 'Αρτοκλασία')).toBe(false);
   });
 
   it('Αίνοι όπως στη Σύνοψη: «Πάσα πνοή», «Στίχοι» και μόνο οι στίχοι των στιχηρών (και τη Μεγάλη Εβδομάδα)', () => {
