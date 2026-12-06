@@ -1,5 +1,5 @@
 import type { Block, Service, ServiceId, TextBlock } from '../data/types';
-import { collapseRepeats, findRepeats, normalizeRepeats, repeatLabel } from '../lib/repeats';
+import { cleanText, findRepeats, repeatLabel } from '../lib/repeats';
 import { addDays, startOfDay } from '../calendar';
 import { buildDay, type BuildOptions, type DayContext } from './context';
 import { buildVespers } from './vespers';
@@ -92,7 +92,7 @@ function unifyRepeats(service: Service): Service {
     sections: service.sections.map((s) => {
       const blocks: Block[] = [];
       for (const b0 of s.blocks) {
-        const b = b0.text ? ({ ...b0, text: collapseRepeats(normalizeRepeats(b0.text)) } as Block) : b0;
+        const b = b0.text ? ({ ...b0, text: cleanText(b0.text) } as Block) : b0;
         const prev = blocks.at(-1);
         // Διαδοχικά ίδια κείμενα: το προηγούμενο με «(n)».
         if (b.kind === 'text' && prev?.kind === 'text' && prev.role === b.role && !!prev.secret === !!b.secret && prev.fold === b.fold) {

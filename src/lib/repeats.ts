@@ -67,3 +67,11 @@ export function collapseRepeats(text: string): string {
   if (whole) return `${whole[1]} ${repeatLabel(whole[2]!.split(whole[1]!).length)}`;
   return text.replace(/Κύριε, ελέησον\.(?:\s+Κύριε, ελέησον\.)+/gu, (m) => `Κύριε, ελέησον. ${repeatLabel(m.split('Κύριε, ελέησον.').length - 1)}`);
 }
+
+/**
+ * Το κείμενο όπως το δείχνει η εφαρμογή (και το PDF): χωρίς το μουσικό αστεράκι των βιβλίων (« * », πού χωρίζεται ο
+ * στίχος στο ψάλσιμο), με τα σημάδια επανάληψης ενιαία («(3)») και ό,τι είναι γραμμένο πολλές φορές μία φορά.
+ */
+export function cleanText(text: string): string {
+  return collapseRepeats(normalizeRepeats(text.replace(/ \* /g, ' ')));
+}

@@ -4,7 +4,7 @@ import { addDays, orthodoxPascha, ymd } from '../calendar';
 import { CHURCHES } from '../data/churches';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import { SECRET_TEXTS } from '../data/imported';
-import { collapseRepeats, normalizeRepeats } from '../lib/repeats';
+import { cleanText } from '../lib/repeats';
 import { dcsDay } from './dcs';
 import {
   SERVICE_ORDER,
@@ -386,11 +386,11 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
       for (const b of svc.sections.flatMap((s) => s.blocks)) if (b.kind === 'text' && b.secret) got.set(b.text, (got.get(b.text) ?? 0) + 1);
       for (const r of runs)
         for (const x of r.items) {
-          const text = collapseRepeats(normalizeRepeats(SECRET_TEXTS[x.p]!));
+          const text = cleanText(SECRET_TEXTS[x.p]!);
           // (Η ευχή του Αγιασμού των Θεοφανείων: η εφαρμογή δεν έχει τον Αγιασμό.)
           if (!got.has(text) && !/^Κύριε Ιησού Χριστέ, ο μονογενής Υιός/.test(text)) errors.push(`${day.toDateString()}: λείπει «${text.slice(0, 40)}»`);
         }
-      for (const [text, n] of got) if (n > runs.flatMap((r) => r.items).filter((x) => collapseRepeats(normalizeRepeats(SECRET_TEXTS[x.p]!)) === text).length) errors.push(`${day.toDateString()}: διπλό «${text.slice(0, 40)}»`);
+      for (const [text, n] of got) if (n > runs.flatMap((r) => r.items).filter((x) => cleanText(SECRET_TEXTS[x.p]!) === text).length) errors.push(`${day.toDateString()}: διπλό «${text.slice(0, 40)}»`);
     }
     expect(errors.slice(0, 20)).toEqual([]);
   }, 30_000);
@@ -459,6 +459,8 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
     const all = [...texts('vespers', 2026, 11, 2), ...texts('matins', 2026, 12, 6), ...texts('compline', 2026, 12, 7)];
     expect(all.some((t) => /Κύριε, ελέησον\. Κύριε, ελέησον\./.test(t))).toBe(false);
     expect(all.some((t) => /\((τρις|δις|ιβ΄|μ΄|γ΄)\)/.test(t))).toBe(false);
+    // Χωρίς το μουσικό αστεράκι των βιβλίων.
+    expect(all.some((t) => t.includes(' * '))).toBe(false);
     // Το προκείμενο: μία φορά με «(2)», όχι γραμμένο δύο φορές.
     const v = texts('vespers', 2026, 11, 2);
     expect(v.find((t) => t.startsWith('Ιδού δη ευλογείτε τον Κύριον'))).toBe(
