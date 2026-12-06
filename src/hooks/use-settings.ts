@@ -16,8 +16,6 @@ export interface Settings {
   nation: Nation;
   /** Ο τόπος στις δεήσεις («Υπέρ της πόλεως ταύτης»…): πόλη, κώμη, νήσος ή μονή, όπως στο Ιερατικόν. */
   place: Place;
-  /** Οι μυστικές ευχές (ό,τι λέγεται χαμηλοφώνως): φαίνονται αρχικά, με την ένδειξη «Μυστικώς». */
-  secretPrayers: boolean;
   /** Λειτουργία ελέγχου (διορθώσεις κειμένων): μόνο από τη διεύθυνση «?check=1». */
   checkMode: boolean;
   theme: Theme;
@@ -35,7 +33,6 @@ export const DEFAULT_SETTINGS: Settings = {
   bishopName: '',
   nation: 'short',
   place: 'city',
-  secretPrayers: true,
   checkMode: false,
   theme: 'auto',
   church: null,

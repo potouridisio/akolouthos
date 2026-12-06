@@ -187,13 +187,8 @@ export default function App() {
           },
         ],
       };
-    const sections = built.sections;
-    // Χωρίς τις μυστικές ευχές, αν το επέλεξε κάποιος στις ρυθμίσεις.
-    return {
-      ...built,
-      sections: settings.secretPrayers ? sections : sections.map((s) => ({ ...s, blocks: s.blocks.filter((b) => !(b.kind === 'text' && b.secret)) })),
-    };
-  }, [built, ctx.date, settings.secretPrayers]);
+    return built;
+  }, [built, ctx.date]);
   // Η κεφαλίδα δείχνει πάντα την ημέρα τέλεσης (σήμερα ή την επιλεγμένη), όχι τη λειτουργική ημέρα της ακολουθίας:
   // ο Εσπερινός ανήκει στην επόμενη ημέρα, αλλά η κεφαλίδα μένει στη σημερινή (η μπάρα ανάγνωσης δείχνει της ακολουθίας).
   const heroDate = route ? servedDay(route) : startOfDay(liveNow);

@@ -1,4 +1,4 @@
-import type { Service, ServiceId } from '../data/types';
+import type { Block, Service, ServiceId, TextBlock } from '../data/types';
 import { addDays, startOfDay } from '../calendar';
 import { buildDay, type BuildOptions, type DayContext } from './context';
 import { buildVespers } from './vespers';
@@ -77,7 +77,33 @@ export interface ServiceOptions extends BuildOptions {
 }
 
 export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOptions = {}): Service {
-  return applyTips(applyRoles(buildServiceRaw(id, ctx, opts)), ctx);
+  return foldSecret(applyTips(applyRoles(buildServiceRaw(id, ctx, opts)), ctx));
+}
+
+/**
+ * Οι μυστικές ευχές (ό,τι λέγεται χαμηλοφώνως) κλειστές, όπως ό,τι δεν ακούγεται πάντα: κάθε σειρά διαδοχικών
+ * μυστικών κειμένων μία γραμμή («Μυστικώς») που ανοίγει. Στο PDF τυπώνονται όλα.
+ */
+function foldSecret(service: Service): Service {
+  const isSecret = (b: Block | undefined) => b?.kind === 'text' && !!b.secret && !b.fold;
+  return {
+    ...service,
+    sections: service.sections.map((s) => {
+      const blocks = [...s.blocks];
+      for (let i = 0; i < blocks.length; ) {
+        if (!isSecret(blocks[i])) {
+          i++;
+          continue;
+        }
+        let j = i;
+        while (isSecret(blocks[j])) j++;
+        const fold = j - i === 1 ? 'Μυστικώς' : `Μυστικώς (${j - i})`;
+        for (let k = i; k < j; k++) blocks[k] = { ...(blocks[k] as TextBlock), fold };
+        i = j;
+      }
+      return { ...s, blocks };
+    }),
+  };
 }
 
 function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): Service {

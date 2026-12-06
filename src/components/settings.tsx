@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button as UIButton } from '@/components/ui/button';
 import { Modal } from './modal';
-import { Button, Card, Check, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconClose } from './kit';
+import { Button, Card, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconClose } from './kit';
 import { ChurchSelect, PatronSelect, SaintsSelect } from './church-picker';
 import { monasteriesNear } from '../data/local-saints';
 import { formatLong, startOfDay } from '../calendar';
@@ -231,14 +231,6 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         <Hint>Θα ακούγεται: «Υπέρ {PLACE[settings.place].gen}…», «…και {PLACE[settings.place].dat}, εις αιώνας αιώνων.»</Hint>
       </Card>
 
-      <Card title="Μυστικές ευχές" className="">
-        <Check
-          label="Εμφάνιση των μυστικών ευχών"
-          hint="Ό,τι λέει ο ιερέας ή ο διάκονος μυστικώς (χαμηλοφώνως), με την ένδειξη «Μυστικώς»."
-          checked={settings.secretPrayers}
-          onChange={(secretPrayers) => update({ secretPrayers })}
-        />
-      </Card>
       </Tabs.Content>
 
       <Tabs.Content value="reading" forceMount className={PANEL}>

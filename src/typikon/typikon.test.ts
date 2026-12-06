@@ -443,6 +443,15 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
     expect(royal.every((x) => x.kind !== 'var' && x.fold)).toBe(true);
   });
 
+  it('μυστικές ευχές: κλειστές μέσα στην ακολουθία («Μυστικώς»)', () => {
+    for (const id of ['vespers', 'matins', 'liturgy'] as const) {
+      const b = buildService(id, buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks);
+      const secret = b.filter((x) => x.kind === 'text' && x.secret);
+      expect(secret.length).toBeGreaterThan(0);
+      expect(secret.every((x) => x.kind === 'text' && /^Μυστικώς/.test(x.fold ?? ''))).toBe(true);
+    }
+  });
+
   it('Αρτοκλασία: κλειστή στον Μέγα Εσπερινό, μετά τα απολυτίκια, πριν από το «Σοφία»', () => {
     const all = (d: number) => buildService('vespers', buildDay(ymd(2026, 12, d))).sections.flatMap((s) => s.blocks);
     const b = all(6);
