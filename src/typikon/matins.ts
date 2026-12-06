@@ -9,6 +9,7 @@ import {
   GLORY_TO_THE_HOLY,
   GOD_IS_THE_LORD,
   HEAVENLY_KING,
+  LAUDS_VERSES,
   MORNING_PRAYERS,
   MATINS_TROPARIA,
   PSALM_102,
@@ -28,6 +29,7 @@ import {
 import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { dcsBlocks, dcsDay } from './dcs';
+import { markPsalms } from './psalm-marks';
 
 function sixPsalms(): Block[] {
   return [
@@ -115,10 +117,23 @@ export function buildMatins(ctx: DayContext): Service {
     const known = SECTION_ID[p.bk];
     const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
     used.add(id);
-    sections.push({ id, title: sectionTitle(p.items), blocks });
+    sections.push({ id, title: sectionTitle(p.items), blocks: id === 'lauds' ? markLauds(blocks, ctx) : blocks });
   });
 
   return { id: 'matins', title: 'Όρθρος', fixedBook: 'Ωρολόγιον', sections, notes };
+}
+
+/** Οι Αίνοι όπως στη Σύνοψη: οι επικεφαλίδες των ψαλμών 148, 149, 150, το «Στίχοι» και οι στίχοι που λείπουν. */
+function markLauds(blocks: Block[], ctx: DayContext): Block[] {
+  return markPsalms(blocks, {
+    heads: [
+      [/^(Πάσα πνοή αινεσάτω τον Κύριον\.? )?Αινείτε τον Κύριον εκ των ουρανών/, 'Ψαλμός 148'],
+      [/^Άσατε τω Κυρίω άσμα καινόν/, 'Ψαλμός 149'],
+      [/^Αινείτε τον Θεόν εν τοις αγίοις αυτού/, 'Ψαλμός 150'],
+    ],
+    verses: LAUDS_VERSES,
+    noFill: ctx.offset >= 0 && ctx.offset <= 6,
+  });
 }
 
 /** Ο τίτλος μιας ενότητας του DCS από το περιεχόμενό της. */

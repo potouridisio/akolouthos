@@ -427,6 +427,24 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
     expect(b.slice(i + 1, i + 8).map((t) => t.slice(0, 8))).toEqual(['Εξάγαγε ', 'Εμέ υπομ', 'Ψαλμός 1', 'Εκ βαθέω', 'Γενηθήτω', 'Στίχοι', 'Εάν ανομ']);
   });
 
+  it('Αίνοι όπως στη Σύνοψη: επικεφαλίδες 148–150, «Στίχοι», όλοι οι στίχοι (και τη Μεγάλη Εβδομάδα)', () => {
+    const lauds = (y: number, m: number, d: number) =>
+      buildService('matins', buildDay(ymd(y, m, d))).sections.find((s) => s.id === 'lauds')!.blocks.map((b) => (b.kind === 'var' ? '*' : b.text));
+    const a = lauds(2026, 12, 6);
+    for (const h of ['Ψαλμός 148', 'Ψαλμός 149', 'Ψαλμός 150']) expect(a).toContain(h);
+    expect(a[a.indexOf('Στίχοι') + 1]).toMatch(/^Του ποιήσαι εν αυτοίς/);
+    // Μεγάλη Δευτέρα: το DCS πηδά στον ψαλμό 150· οι στίχοι από το Ωρολόγιον.
+    const b = lauds(2027, 4, 26);
+    expect(b.some((t) => /^Άσατε τω Κυρίω/.test(t))).toBe(true);
+    expect(b.some((t) => /^Αινείτε τον Θεόν εν τοις αγίοις/.test(t))).toBe(true);
+    // Κανένας στίχος δύο φορές (και όπου οι ψαλμοί είναι ολόκληροι σε ένα κείμενο).
+    for (const [m, d] of [[12, 8], [12, 9], [12, 6]] as const) {
+      const ps = lauds(2026, m, d).filter((t) => t !== '*' && !/^(Ψαλμός|Στίχοι|Δόξα|Και νυν)/.test(t));
+      expect(new Set(ps).size).toBe(ps.length);
+      expect(ps.filter((t) => /Ευφρανθήτω Ισραήλ/.test(t))).toHaveLength(1);
+    }
+  });
+
   it('ελληνικά κείμενα: ευχές λυχνικού και εωθινές μυστικώς, Εκτενής, «Βασιλεύ ουράνιε», χωρίς μνημόσυνα της Αμερικής', () => {
     const day = buildDay(ymd(2026, 12, 6));
     const all = (id: 'vespers' | 'matins' | 'liturgy') => buildService(id, day).sections.flatMap((s) => s.blocks);

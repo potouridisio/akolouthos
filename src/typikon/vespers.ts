@@ -32,12 +32,11 @@ import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
 import { dcsBlocks, dcsDay } from './dcs';
+import { markPsalms } from './psalm-marks';
 import { kathismaText, type DcsItem } from '../data/imported';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
 const LORD_I_HAVE_CRIED_TITLE = 'Κύριε εκέκραξα';
-/** Στίχοι του Ψαλμού 140 μέσα στο PSALM_140_141 (οι υπόλοιποι είναι του 141). */
-const PSALM_140_LENGTH = 11;
 
 export function buildVespers(ctx: DayContext): Service {
   const f = ctx.feasts;
@@ -97,25 +96,18 @@ export function buildVespers(ctx: DayContext): Service {
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
       used.add(id);
-      sections.push({ id, title: vespersTitle(p.bk, p.items), blocks: id === 'lord-i-have-cried' ? markLordIHaveCried(blocks) : blocks });
+      sections.push({ id, title: vespersTitle(p.bk, p.items), blocks: id === 'lord-i-have-cried' ? markLordIHaveCried(blocks, ctx) : blocks });
     });
     return { id: 'vespers', title: great ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
   }
 
   // 4. Ψαλμοί 140 και 141, και τα στιχηρά (με τους στίχους τους) όπως στο DCS. Οι ρόλοι όπως στο DCS: ο χορός τους δύο
-  // πρώτους στίχους, οι υπόλοιποι στίχοι. Όταν το DCS αρχίζει από στίχο μετά το «Εξάγαγε» (λιγότερα στιχηρά), οι
-  // ενδιάμεσοι στίχοι του ψαλμού από το Ωρολόγιον, χωρίς στιχηρό, όπως στη Σύνοψη.
-  const dcsKekr = dcs?.lordIHaveCried ?? [];
-  const firstVerse = dcsKekr.find((x) => x.kind === 'verse')?.text ?? '';
-  const skipped = Math.max(0, LORD_I_HAVE_CRIED_VERSES.findIndex((s) => s.slice(0, 20) === firstVerse.slice(0, 20)));
+  // πρώτους στίχους, οι υπόλοιποι στίχοι. (Όσους στίχους παραλείπει το DCS τους συμπληρώνει το markLordIHaveCried.)
   const kekr: Block[] = [
-    ...PSALM_140_141.slice(0, PSALM_140_LENGTH).map((s, i) => t(s, i < 2 ? 'X' : 'St')),
-    ...PSALM_140_141.slice(PSALM_140_LENGTH).map((s) => t(s, 'St')),
-    ...(dcsKekr.length
-      ? [...LORD_I_HAVE_CRIED_VERSES.slice(0, skipped).map((s) => t(s, 'St')), ...dcsBlocks(dcsKekr, LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν')]
-      : LORD_I_HAVE_CRIED_VERSES.map((s) => t(s, 'St'))),
+    ...PSALM_140_141.map((s, i) => t(s, i < 2 ? 'X' : 'St')),
+    ...(dcs?.lordIHaveCried?.length ? dcsBlocks(dcs.lordIHaveCried, LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν') : LORD_I_HAVE_CRIED_VERSES.map((s) => t(s, 'St'))),
   ];
-  sections.push({ id: 'lord-i-have-cried', title: LORD_I_HAVE_CRIED_TITLE, blocks: markLordIHaveCried(kekr) });
+  sections.push({ id: 'lord-i-have-cried', title: LORD_I_HAVE_CRIED_TITLE, blocks: markLordIHaveCried(kekr, ctx) });
 
   // 5. Είσοδος, Φως ιλαρόν, Προκείμενο (και το Ευαγγέλιο, όπου το έχει το DCS)
   const entr: Block[] = [];
@@ -180,26 +172,13 @@ const LORD_I_HAVE_CRIED_PSALMS: [RegExp, string][] = [
   [/^Αινείτε τον Κύριον,? πάντα τα έθνη/, 'Ψαλμός 116'],
 ];
 
-/**
- * Το «Κύριε εκέκραξα» όπως στη Σύνοψη: η επικεφαλίδα κάθε ψαλμού (140, 141, 129, 116) και το «Στίχοι» πριν από τον πρώτο
- * στίχο που ακολουθείται από στιχηρό (με δέκα στιχηρά το «Εξάγαγε»), για να φαίνεται από πού αρχίζουν τα στιχηρά.
- */
-function markLordIHaveCried(blocks: Block[]): Block[] {
-  const out: Block[] = [];
-  let verses = false;
-  blocks.forEach((b, i) => {
-    if (b.kind === 'text') {
-      const head = LORD_I_HAVE_CRIED_PSALMS.find(([re]) => re.test(b.text))?.[1];
-      const prev = out.at(-1);
-      if (head && !(prev?.kind === 'rubric' && prev.text === head)) out.push(r(head));
-      if (!verses && b.role === 'St' && blocks[i + 1]?.kind === 'var') {
-        out.push(r('Στίχοι'));
-        verses = true;
-      }
-    }
-    out.push(b);
+/** Το «Κύριε εκέκραξα» όπως στη Σύνοψη (επικεφαλίδες, «Στίχοι», οι στίχοι που λείπουν). Όχι συμπλήρωση στη Διακαινήσιμο. */
+function markLordIHaveCried(blocks: Block[], ctx: DayContext): Block[] {
+  return markPsalms(blocks, {
+    heads: LORD_I_HAVE_CRIED_PSALMS,
+    verses: [...PSALM_140_141, ...LORD_I_HAVE_CRIED_VERSES],
+    noFill: ctx.offset >= 0 && ctx.offset <= 6,
   });
-  return out;
 }
 
 /** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του DCS. */
