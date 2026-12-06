@@ -415,6 +415,18 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
     expect(end[i + 3]).toMatch(/^Δόξα Πατρί.*Κύριε, ευλόγησον\.$/);
   });
 
+  it('Κύριε εκέκραξα όπως στη Σύνοψη: επικεφαλίδες ψαλμών, «Στίχοι» στον πρώτο στίχο με στιχηρό, όλοι οι στίχοι', () => {
+    const kekr = (y: number, m: number, d: number) =>
+      buildService('vespers', buildDay(ymd(y, m, d))).sections.find((s) => s.id === 'lord-i-have-cried')!.blocks.map((b) => (b.kind === 'var' ? '*' : b.text));
+    const a = kekr(2026, 12, 6);
+    expect(a[a.indexOf('Στίχοι') + 1]).toMatch(/^Εξάγαγε/);
+    for (const h of ['Ψαλμός 140', 'Ψαλμός 141', 'Ψαλμός 129', 'Ψαλμός 116']) expect(a).toContain(h);
+    // Έξι στιχηρά (το DCS από το «Εάν ανομίας»): οι ενδιάμεσοι στίχοι χωρίς στιχηρό.
+    const b = kekr(2027, 5, 10);
+    const i = b.findIndex((t) => /^Ρύσαί με/.test(t));
+    expect(b.slice(i + 1, i + 8).map((t) => t.slice(0, 8))).toEqual(['Εξάγαγε ', 'Εμέ υπομ', 'Ψαλμός 1', 'Εκ βαθέω', 'Γενηθήτω', 'Στίχοι', 'Εάν ανομ']);
+  });
+
   it('ελληνικά κείμενα: ευχές λυχνικού και εωθινές μυστικώς, Εκτενής, «Βασιλεύ ουράνιε», χωρίς μνημόσυνα της Αμερικής', () => {
     const day = buildDay(ymd(2026, 12, 6));
     const all = (id: 'vespers' | 'matins' | 'liturgy') => buildService(id, day).sections.flatMap((s) => s.blocks);

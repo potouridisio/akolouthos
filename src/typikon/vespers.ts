@@ -97,20 +97,25 @@ export function buildVespers(ctx: DayContext): Service {
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
       used.add(id);
-      sections.push({ id, title: vespersTitle(p.bk, p.items), blocks });
+      sections.push({ id, title: vespersTitle(p.bk, p.items), blocks: id === 'lord-i-have-cried' ? markLordIHaveCried(blocks) : blocks });
     });
     return { id: 'vespers', title: great ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
   }
 
-  // 4. Ψαλμοί 140 και 141, και τα στιχηρά (με τους στίχους τους) όπως στο DCS.
+  // 4. Ψαλμοί 140 και 141, και τα στιχηρά (με τους στίχους τους) όπως στο DCS. Οι ρόλοι όπως στο DCS: ο χορός τους δύο
+  // πρώτους στίχους, οι υπόλοιποι στίχοι. Όταν το DCS αρχίζει από στίχο μετά το «Εξάγαγε» (λιγότερα στιχηρά), οι
+  // ενδιάμεσοι στίχοι του ψαλμού από το Ωρολόγιον, χωρίς στιχηρό, όπως στη Σύνοψη.
+  const dcsKekr = dcs?.lordIHaveCried ?? [];
+  const firstVerse = dcsKekr.find((x) => x.kind === 'verse')?.text ?? '';
+  const skipped = Math.max(0, LORD_I_HAVE_CRIED_VERSES.findIndex((s) => s.slice(0, 20) === firstVerse.slice(0, 20)));
   const kekr: Block[] = [
-    r('Ψαλμός 140'),
-    ...PSALM_140_141.slice(0, PSALM_140_LENGTH).map((s) => t(s, 'X')),
-    r('Ψαλμός 141'),
-    ...PSALM_140_141.slice(PSALM_140_LENGTH).map((s) => t(s, 'X')),
-    ...(dcs?.lordIHaveCried?.length ? dcsBlocks(dcs.lordIHaveCried, LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν') : LORD_I_HAVE_CRIED_VERSES.map((s) => t(s, 'St'))),
+    ...PSALM_140_141.slice(0, PSALM_140_LENGTH).map((s, i) => t(s, i < 2 ? 'X' : 'St')),
+    ...PSALM_140_141.slice(PSALM_140_LENGTH).map((s) => t(s, 'St')),
+    ...(dcsKekr.length
+      ? [...LORD_I_HAVE_CRIED_VERSES.slice(0, skipped).map((s) => t(s, 'St')), ...dcsBlocks(dcsKekr, LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν')]
+      : LORD_I_HAVE_CRIED_VERSES.map((s) => t(s, 'St'))),
   ];
-  sections.push({ id: 'lord-i-have-cried', title: LORD_I_HAVE_CRIED_TITLE, blocks: kekr });
+  sections.push({ id: 'lord-i-have-cried', title: LORD_I_HAVE_CRIED_TITLE, blocks: markLordIHaveCried(kekr) });
 
   // 5. Είσοδος, Φως ιλαρόν, Προκείμενο (και το Ευαγγέλιο, όπου το έχει το DCS)
   const entr: Block[] = [];
@@ -165,6 +170,36 @@ export function buildVespers(ctx: DayContext): Service {
   });
 
   return { id: 'vespers', title: great ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
+}
+
+/** Οι επικεφαλίδες των ψαλμών του «Κύριε εκέκραξα», όπως στη Σύνοψη. */
+const LORD_I_HAVE_CRIED_PSALMS: [RegExp, string][] = [
+  [/^Κύριε,? εκέκραξα προς σε/, 'Ψαλμός 140'],
+  [/^Φωνή μου προς Κύριον εκέκραξα/, 'Ψαλμός 141'],
+  [/^Εκ βαθέων εκέκραξά σοι/, 'Ψαλμός 129'],
+  [/^Αινείτε τον Κύριον,? πάντα τα έθνη/, 'Ψαλμός 116'],
+];
+
+/**
+ * Το «Κύριε εκέκραξα» όπως στη Σύνοψη: η επικεφαλίδα κάθε ψαλμού (140, 141, 129, 116) και το «Στίχοι» πριν από τον πρώτο
+ * στίχο που ακολουθείται από στιχηρό (με δέκα στιχηρά το «Εξάγαγε»), για να φαίνεται από πού αρχίζουν τα στιχηρά.
+ */
+function markLordIHaveCried(blocks: Block[]): Block[] {
+  const out: Block[] = [];
+  let verses = false;
+  blocks.forEach((b, i) => {
+    if (b.kind === 'text') {
+      const head = LORD_I_HAVE_CRIED_PSALMS.find(([re]) => re.test(b.text))?.[1];
+      const prev = out.at(-1);
+      if (head && !(prev?.kind === 'rubric' && prev.text === head)) out.push(r(head));
+      if (!verses && b.role === 'St' && blocks[i + 1]?.kind === 'var') {
+        out.push(r('Στίχοι'));
+        verses = true;
+      }
+    }
+    out.push(b);
+  });
+  return out;
 }
 
 /** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του DCS. */
