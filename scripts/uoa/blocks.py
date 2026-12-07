@@ -33,6 +33,8 @@ def blocks(text):
         joined = ' '.join(l.strip() for l in lines)
         if re.fullmatch(r'(\*\s*){3,}', joined):
             out.append({'t': 's'})
+        elif not clean(joined):
+            continue  # διακοσμητικά (μόνος αστερίσκος κ.λπ.)
         elif centered:
             kind = 'H' if joined == joined.upper() and re.search('[Α-Ω]{3}', joined) else 'r'
             out.append({'t': kind, 'x': clean(joined)})

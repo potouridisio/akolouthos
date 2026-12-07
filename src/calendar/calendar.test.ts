@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { paraklesisKind } from '../typikon/paraklesis';
+import { paraklesisKind } from './paraklesis';
 import {
   addDays,
   formatLongGen,

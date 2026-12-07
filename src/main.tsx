@@ -9,7 +9,7 @@ import './styles.css';
 import App from './app';
 import { dataFor, ensureData } from './data/imported';
 
-/** Πριν από την πρώτη εμφάνιση: τα κείμενα του DCS για σήμερα (και τους γειτονικούς μήνες). */
+/** Πριν από την πρώτη εμφάνιση: τα κείμενα για σήμερα (και τους γειτονικούς μήνες). */
 function initialData(): string[] {
   return dataFor(new Date());
 }

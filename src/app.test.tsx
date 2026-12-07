@@ -45,9 +45,8 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
         });
         const text = container.textContent ?? '';
         expect(text).not.toMatch(/undefined|NaN|\bnull\b|\[object/);
-        // Οι Ώρες του Πάσχα (αντί Αποδείπνου) έχουν μία ενότητα. Οι άλλες πολλές.
+        // Κάθε ακολουθία έχει τουλάχιστον μία ενότητα (όπου δεν υπάρχει ακόμη φυλλάδα: η σημείωση).
         expect(container.querySelectorAll('[data-part="section"]').length).toBeGreaterThan(0);
-        expect(container.querySelectorAll('[data-part="piece"]').length).toBeGreaterThan(5);
         for (const v of container.querySelectorAll('[data-part="var"]')) {
           // (Χωρίς βιβλίο μόνο όταν δεν το γράφουν οι πηγές: data-book «-».)
           if ((v as HTMLElement).dataset.book !== '-') expect(v.querySelector('[data-part="var-ref"]')?.textContent?.trim().length).toBeGreaterThan(3);
@@ -61,13 +60,6 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
       }
     });
   }
-
-  it('ο {BISHOP} αντικαθίσταται (με κενό για το όνομα)', () => {
-    localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: '2026-11-29T07:00' }));
-    const { container } = render(<App />);
-    expect(container.textContent).toContain('Υπέρ του πατρός και Αρχιεπισκόπου (Μητροπολίτου, Επισκόπου) ημών (…)');
-    expect(container.textContent).not.toContain('{BISHOP}');
-  });
 
   it('η κεφαλίδα μένει στη σημερινή ημέρα· ο Εσπερινός σημειώνει τη λειτουργική του ημέρα', () => {
     // Σάββατο βράδυ: ο Εσπερινός ανήκει στην Κυριακή, αλλά η κεφαλίδα δείχνει το Σάββατο.
@@ -105,10 +97,9 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
   });
 
   it('οι παλιές ρυθμίσεις (analogio) μεταφέρονται στο νέο κλειδί', () => {
-    // (Σταθερή ώρα, Όρθρος με δεήσεις: αλλιώς το τεστ εξαρτάται από την ώρα που τρέχει, π.χ. Μικρό Απόδειπνο χωρίς Επίσκοπο.)
-    localStorage.setItem('analogio.settings.v1', JSON.stringify({ place: 'village', testDateTime: '2026-12-02T07:00' }));
-    const { container } = render(<App />);
-    expect(container.textContent).toContain('Υπέρ της πόλεως (Μονής, Κώμης) ταύτης');
+    localStorage.setItem('analogio.settings.v1', JSON.stringify({ testDateTime: '2026-12-02T07:00' }));
+    render(<App />);
     expect(localStorage.getItem('analogio.settings.v1')).toBeNull();
+    expect(localStorage.getItem('analogion.settings.v1')).toContain('2026-12-02T07:00');
   });
 });

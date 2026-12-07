@@ -1,18 +1,18 @@
 /**
- * Τα κείμενα: GOA Digital Chant Stand (dcs.json, ανά ημέρα) και το Ψαλτήριο του GOA (glt.goarch.org).
- * Τα κείμενα του DCS είναι σε κομμάτια ανά μήνα (όχι από κάποιον server): φορτώνονται όταν χρειαστούν και ο service
+ * Τα κείμενα: οι φυλλάδες του uoa (users.uoa.gr/~nektar/fyllades), ανά ημέρα (src/data/uoa/days.json).
+ * Είναι σε κομμάτια ανά μήνα (όχι από κάποιον server): φορτώνονται όταν χρειαστούν και ο service
  * worker τα αποθηκεύει όλα για χρήση χωρίς σύνδεση (βλ. scripts/data-chunks.mjs). Η ανάγνωση μένει σύγχρονη: ό,τι δεν
  * έχει φορτωθεί ακόμη επιστρέφει undefined και ζητείται, και μόλις έρθει, όσοι ακούν (η εφαρμογή) ξαναχτίζουν.
  */
 
-import { months as DCS_MONTHS } from 'virtual:dcs/index';
+import { months as MONTHS } from 'virtual:uoa/index';
 
 type Loader = () => Promise<{ default: unknown }>;
 
 /**
  * Λεξικό που διαβάζεται σύγχρονα αλλά τα δεδομένα του είναι σε κομμάτια: κάθε κλειδί ανήκει σε ένα κομμάτι
  * (chunkFor). Αν δεν έχει φορτωθεί, ζητείται και η τιμή είναι undefined (μόλις έρθει, η εφαρμογή ξαναχτίζει).
- * (Proxy: ο υπόλοιπος κώδικας το διαβάζει σαν απλό αντικείμενο, DCS_DAYS['2026-11-01'] κ.λπ.)
+ * (Proxy: ο υπόλοιπος κώδικας το διαβάζει σαν απλό αντικείμενο, UOA_DAYS['2026-11-01'] κ.λπ.)
  */
 function lazyDict<T>(
   chunkFor: (key: string) => string,
@@ -39,8 +39,8 @@ function lazyDict<T>(
   });
 }
 
-/** Τα κομμάτια: «dcs-YYYY-MM», ένα ανά μήνα του DCS (από το scripts/data-chunks.mjs). */
-const LOADERS: Record<string, Loader> = Object.fromEntries(Object.entries(DCS_MONTHS).map(([m, load]) => [`dcs-${m}`, load]));
+/** Τα κομμάτια: «uoa-YYYY-MM», ένα ανά μήνα (από το scripts/data-chunks.mjs). */
+const LOADERS: Record<string, Loader> = Object.fromEntries(Object.entries(MONTHS).map(([m, load]) => [`uoa-${m}`, load]));
 
 const chunks = new Map<string, unknown>();
 const pending = new Map<string, Promise<void>>();
@@ -94,104 +94,36 @@ export function dataVersion(): number {
   return version;
 }
 
-/** Τα κομμάτια του DCS που χρειάζεται μια ημέρα: ο μήνας της και οι γειτονικοί (Εσπερινός της επομένης κ.λπ.). */
+/** Τα κομμάτια που χρειάζεται μια ημέρα: ο μήνας της και οι γειτονικοί (Εσπερινός της επομένης κ.λπ.). */
 export function dataFor(date: Date): string[] {
   const out: string[] = [];
   for (const d of [-1, 0, 1]) {
     const m = new Date(date.getFullYear(), date.getMonth() + d, 1);
-    const name = `dcs-${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`;
+    const name = `uoa-${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`;
     if (name in LOADERS) out.push(name);
   }
   return out;
 }
 
-// ───────────── Ψαλτήριο (λειτουργικό) ─────────────
+// ───────────── Φυλλάδες του uoa ─────────────
 
-import psalterJson from './psalter.json';
+/** Ενότητα φυλλάδας του uoa: [τίτλος, [[είδος, κείμενο], …]] (είδη: r οδηγία ή ετικέτα, p κείμενο). */
+export type UoaSection = [string, ['r' | 'p', string][]];
 
-interface PsalmText {
-  psalm: number;
-  verses: string[];
-}
-
-const PSALTER = psalterJson as unknown as { kathismata: Record<string, PsalmText[][]> };
-
-const KATHISMA_NUM: Record<string, number> = {
-  α: 1, β: 2, γ: 3, δ: 4, ε: 5, ς: 6, ζ: 7, η: 8, θ: 9, ι: 10, ια: 11, ιβ: 12, ιγ: 13, ιδ: 14, ιε: 15, ις: 16, ιζ: 17, ιη: 18, ιθ: 19, κ: 20,
-};
-
-/**
- * Το κείμενο ενός καθίσματος («Κάθισμα ζ΄»), με επικεφαλίδα ανά ψαλμό και το «Δόξα… Και νυν…» στο τέλος
- * κάθε στάσης· στη μορφή «[[ετικέτα]] κείμενο» που δείχνει το μεταβλητό μπλοκ.
- */
-export function kathismaText(name: string | number, stasesCount?: number): string | undefined {
-  const m = typeof name === 'number' ? null : /Κάθισμα (\S+?)΄/.exec(name);
-  const stases = PSALTER.kathismata[String(typeof name === 'number' ? name : (m ? KATHISMA_NUM[m[1]!] ?? '' : ''))];
-  if (!stases) return undefined;
-  const lines: string[] = [];
-  for (const stasis of stases.slice(0, stasesCount ?? stases.length)) {
-    for (const p of stasis) {
-      lines.push(`[[Ψαλμός ${p.psalm}]] ${p.verses[0] ?? ''}`, ...p.verses.slice(1));
-    }
-    lines.push('[[Δόξα… Και νυν…]] Αλληλούϊα. Αλληλούϊα. Αλληλούϊα. Δόξα σοι, ο Θεός. (τρις)');
-  }
-  return lines.join('\n');
-}
-
-// ───────────── GOA Digital Chant Stand ─────────────
-
-/** Ένα μεταβλητό του DCS: στίχος, ύμνος (με ετικέτα, ήχο, πηγή) ή «Δόξα»/«Και νυν». */
-export interface DcsItem {
-  kind: 'verse' | 'hymn' | 'glory' | 'bothnow' | 'glorybothnow' | 'church' | 'refrain' | 'heading' | 'read' | 'say' | 'kathisma' | 'ektenia' | 'stereosai' | 'dismissal' | 'greatLitany';
-  /** Για το «say»: ποιος το λέει (D, I, X, L, An). */
-  role?: string;
-  text?: string;
-  label?: string;
-  tone?: string;
-  melody?: string;
-  book?: string;
-  /** Από ποιο βιβλίο του DCS (για τις κάρτες): «le.go» Ευαγγέλιον, «prokeimenon», «sy.me» Συναξάριον κ.λπ. */
-  src?: string;
-}
-export interface DcsDay {
-  /** Η μνήμη της ημέρας όπως στο εξώφυλλο του Όρθρου στο DCS (Μηναίον). */
+/** Οι ακολουθίες μιας ημέρας από τη φυλλάδα της (scripts/uoa/days.py). */
+export interface UoaDay {
+  file: string[];
+  /** Οι μνήμες της ημέρας, όπως στην αρχή της φυλλάδας. */
   memory?: string;
-  vespers?: {
-    full?: { bk: string; items: DcsItem[] }[];
-    /**
-     * Η πανηγυρική ακολουθία (όπου πανηγυρίζει ο Άγιος), δίπλα στην ακολουθία του Μηναίου: προεπιλεγμένη στον Ναό του
-     * Αγίου (feastId του Ναού, ή keywords: ομάδες ριζών που υπάρχουν όλες στο όνομά του). Βλ. scripts/dcs/panegyric.cjs.
-     */
-    panegyric?: { title: string; feastId?: string; keywords?: string[][]; full: { bk: string; items: DcsItem[] }[] };
-    lordIHaveCried?: DcsItem[]; prokeimenon?: DcsItem[]; aposticha?: DcsItem[]; apolytikia?: DcsItem[]; readings?: DcsItem[] };
-  matins?: {
-    /** Ολόκληρος ο Όρθρος του DCS, ανά σελιδοδείκτη (με σημάδια για όσα συνθέτει η εφαρμογή). */
-    full?: { bk: string; items: DcsItem[] }[];
-  };
-  /** Μικρό: middle (τα της ημέρας) και ephrem (Σαρακοστή: λέγεται η Ευχή του Αγίου Εφραίμ), guardian (λέγονται «Επί σοι χαίρει», «Άγιε Άγγελε», «Θεοτόκε Παρθένε»). Μέγα (great): canon. gospel: Καθαρά Εβδομάδα, πριν από την απόλυση. */
-  compline?: { middle?: DcsItem[]; ephrem?: boolean; guardian?: boolean; great?: boolean; canon?: DcsItem[]; gospel?: DcsItem[] };
-  /** Οι Μεγάλες Ώρες (Μ. Παρασκευή, Παραμονές Χριστουγέννων και Θεοφανείων), ανά Ώρα. */
-  royalHours?: { title: string; items: DcsItem[] }[];
-  presanctified?: { readings?: DcsItem[] };
-  liturgy?: {
-    /** Ολόκληρη η Εσπερινή Λειτουργία (Παραμονές, Μ. Πέμπτη, Μ. Σάββατο). */
-    full?: { bk: string; items: DcsItem[] }[];
-    antiphons?: DcsItem[][];
-    eisodikon?: string;
-    entrance?: DcsItem[];
-    communionHymn?: string;
-    /** Απόστολος και Ευαγγέλιο ολόκληρα (προκείμενο, αναγνώσματα, αλληλουιάριο). */
-    readings?: DcsItem[];
-    /** «Ύμνος εις την Θεοτόκον»: το «Άξιόν εστιν» ή ό,τι ψάλλεται αντί αυτού. */
-    axion?: DcsItem[];
-    /** Λειτουργία του Μ. Βασιλείου: οι λόγοι της Συστάσεως (του Άρτου, του Ποτηρίου), όπως ακούγονται. */
-    institution?: string[];
-  };
+  vespers?: UoaSection[];
+  matins?: UoaSection[];
+  liturgy?: UoaSection[];
 }
-/** Τα μεταβλητά κάθε (λειτουργικής) ημέρας από το DCS, κλειδί «YYYY-MM-DD» (κομμάτια ανά μήνα). */
-export const DCS_DAYS = lazyDict<DcsDay>(
-  (key) => `dcs-${key.slice(0, 7)}`,
-  (data, key) => (data as Record<string, DcsDay>)[key],
-  Object.keys(LOADERS).filter((n) => n.startsWith('dcs-')),
+
+/** Οι ακολουθίες κάθε (λειτουργικής) ημέρας από τις φυλλάδες, κλειδί «YYYY-MM-DD» (κομμάτια ανά μήνα). */
+export const UOA_DAYS = lazyDict<UoaDay>(
+  (key) => `uoa-${key.slice(0, 7)}`,
+  (data, key) => (data as Record<string, UoaDay>)[key],
+  Object.keys(LOADERS),
   (_n, data) => Object.keys(data as object),
 );
