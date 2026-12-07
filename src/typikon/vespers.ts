@@ -237,7 +237,7 @@ function markLordIHaveCried(blocks: Block[], ctx: DayContext): Block[] {
 }
 
 /** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του DCS. */
-const VESPERS_SECTION: Record<string, string> = { '01': 'lord-i-have-cried', '02': 'entrance', '03': 'readings', '04': 'fervent-litany', '05': 'aposticha', '09': 'apolytikia' };
+const VESPERS_SECTION: Record<string, string> = { '01': 'lord-i-have-cried', '02': 'entrance', '03': 'readings', '04': 'fervent-litany', '05': 'aposticha', '09': 'apolytikia', lite: 'lite' };
 
 /** Η ενότητα του DCS έχει Είσοδο («Σοφία. Ορθοί.»). */
 const isEntrance = (items: DcsItem[]) => items.some((x) => x.kind === 'say' && /^Σοφία\. Ορθοί/.test(x.text ?? ''));
@@ -249,6 +249,7 @@ function vespersTitle(bk: string, items: DcsItem[]): string {
   if (bk === '02') return isEntrance(items) ? 'Η Είσοδος · Φως Ιλαρόν' : 'Φως Ιλαρόν';
   if (bk === '03') return has(/το ανάγνωσμα/) ? 'Προκείμενον · Αναγνώσματα' : 'Προκείμενον';
   if (bk === '04') return items.some((x) => x.kind === 'ektenia') ? 'Η Εκτενής · Καταξίωσον · Τα Πληρωτικά' : 'Καταξίωσον · Τα Πληρωτικά';
+  if (bk === 'lite') return 'Η Λιτή';
   if (bk === '05') return has(/Νυν απολύεις/) ? 'Απόστιχα · Νυν απολύεις' : 'Απόστιχα';
   if (bk === '09') return 'Τρισάγιον · Απολυτίκια · Απόλυσις';
   return 'Εσπερινός';

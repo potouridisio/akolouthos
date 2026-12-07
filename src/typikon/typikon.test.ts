@@ -333,6 +333,11 @@ describe('ρόλοι από τις πηγές', () => {
     expect(vesp.sections.find((x) => x.id === 'kathisma')?.blocks[0]).toMatchObject({ kind: 'var', role: 'X' });
     // Απλός Εσπερινός: χωρίς κάθισμα.
     expect(buildService('vespers', buildDay(ymd(2026, 11, 24))).sections.some((x) => x.id === 'kathisma')).toBe(false);
+    // Η Λιτή (από το Μηναίο) πριν από τα απόστιχα, και το Θεοτοκίον των αποστίχων του Μηναίου (5/12, Άγιος Σάββας).
+    const sabbas = buildService('vespers', buildDay(ymd(2026, 12, 5))).sections;
+    const ids = sabbas.map((x) => x.id);
+    expect(ids.indexOf('lite')).toBe(ids.indexOf('aposticha') - 1);
+    expect(sabbas.find((x) => x.id === 'aposticha')!.blocks.some((b) => b.kind === 'var' && b.label === 'Θεοτοκίον' && /^Ανύμφευτε Παρθένε/.test(b.text ?? ''))).toBe(true);
   });
   it('το Ευαγγέλιο: κάρτα με την παραπομπή, ο ρόλος που γράφει το DCS (Όρθρος: ιερέας, Λειτουργία: διάκονος)', () => {
     const gospel = (id: 'matins' | 'liturgy') =>
