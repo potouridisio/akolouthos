@@ -5,6 +5,7 @@
 # [τίτλος, [[είδος, κείμενο], …]] (είδη: r οδηγία/ετικέτα, p κείμενο).
 # Χρήση: python scripts/uoa/days.py 2026-11-01 2027-06-30
 import collections, datetime as D, json, os, re, sys, unicodedata
+from fixed import Fixed
 
 ROOT = os.path.join(os.path.dirname(__file__), '../..')
 
@@ -117,6 +118,7 @@ if __name__ == '__main__':
     start, end = (D.date.fromisoformat(x) for x in sys.argv[1:3])
     docs = json.load(open(os.path.join(ROOT, '.cache/uoa/services.json'), encoding='utf-8'))
     lex = lexicon(docs)
+    fixed = Fixed(docs)
     by = {}
     for x in docs:
         if x['date']:
@@ -149,12 +151,13 @@ if __name__ == '__main__':
                     sid = 'matins' if s['id'] == 'matins-gospel' else s['id']
                     if sid == 'vespers' and after_matins:
                         # ο Εσπερινός του απογεύματος (μετά τον Όρθρο και τη Λειτουργία): της επομένης ημέρας
-                        evening.setdefault((day + D.timedelta(days=1)).isoformat(), (x['file'], compact(s['sections'], lex)))
+                        evening.setdefault((day + D.timedelta(days=1)).isoformat(), (x['file'], compact(fixed.service('vespers', s['sections'], False), lex)))
                         continue
                     if sid in ('matins', 'liturgy'):
                         after_matins = True
                     if sid in ('vespers', 'matins', 'liturgy'):
-                        entry.setdefault(sid, []).extend(compact(s['sections'], lex))
+                        secs = fixed.service(s['id'] if s['id'] != 'matins-gospel' else 'matins-gospel', s['sections'], day.weekday() == 6)
+                        entry.setdefault(sid, []).extend(compact(secs, lex))
             if any(k in entry for k in ('vespers', 'matins', 'liturgy')):
                 out[day.isoformat()] = entry
                 break
