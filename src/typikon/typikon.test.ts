@@ -148,6 +148,17 @@ describe('Απόλυσις', () => {
   it('Άγιος της ημέρας', () => {
     expect(dismissalText(buildDay(ymd(2026, 11, 30)), 'matins')).toContain('Ανδρέου του Πρωτοκλήτου, ου και την μνήμην');
   });
+  it('Θεοφάνεια: ο Μέγας Αγιασμός μετά την Οπισθάμβωνο, πριν από το «Είη το όνομα»', () => {
+    const s = buildService('liturgy', buildDay(ymd(2027, 1, 6))).sections;
+    const i = s.findIndex((x) => x.id === 'great-blessing');
+    expect(i).toBeGreaterThan(0);
+    expect(s[i - 1]!.id).toBe('ambo-prayer');
+    const txt = s[i]!.blocks.map((b) => ('text' in b ? b.text : '')).join('\n');
+    expect(txt).toContain('Μέγας ει, Κύριε');
+    expect(txt).not.toContain('Προεόρτιον');
+    expect(s[i + 1]!.blocks[0]).toMatchObject({ text: expect.stringMatching(/^Είη το όνομα/) });
+    expect(buildService('liturgy', buildDay(ymd(2027, 1, 7))).sections.some((x) => x.id === 'great-blessing')).toBe(false);
+  });
   it('Εσπερινή Λειτουργία των Παραμονών: η αρχή της εορτής (Δίπτυχα 2026, 24 Δεκ.)', () => {
     const last = (d: Date) => buildService('liturgy', buildDay(d)).sections.flatMap((s) => s.blocks).filter((b) => b.kind === 'var' && b.label === 'Απόλυσις').at(-1);
     expect(last(ymd(2026, 12, 24))?.text?.startsWith('Ο εν σπηλαίω γεννηθείς')).toBe(true);

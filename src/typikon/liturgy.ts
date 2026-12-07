@@ -25,7 +25,9 @@ import {
   trisagionBlocks,
 } from '../data/liturgy';
 import { CHRIST_IS_RISEN } from '../data/movable';
-import { asTone, toneName } from '../calendar';
+import { DCS_DAYS } from '../data/imported';
+import { isoDate } from '../lib/route';
+import { addDays, asTone, toneName } from '../calendar';
 import { feastRef, ref, shortName, type DayContext } from './context';
 import { applyDcsLiturgy, dcsBlocks, dcsDay } from './dcs';
 import {
@@ -37,6 +39,20 @@ import {
   megalynarionBlock,
   trisagionKind,
 } from './hymns';
+
+/**
+ * Ο Μέγας Αγιασμός των Θεοφανείων: όπως στο DCS της Παραμονής (μετά την Εσπερινή Λειτουργία), ώς το απολυτίκιο
+ * «Εν Ιορδάνη» (χωρίς τα προεόρτια κοντάκια και την απόλυση της Παραμονής). Στις ελληνικές ενορίες τελείται και ανήμερα
+ * (users.uoa.gr/~nektar/fyllades/mousika/2026/2026-01-05_06_megas_agiasmos).
+ */
+function greatBlessing(ctx: DayContext): Block[] | null {
+  const eve = DCS_DAYS[isoDate(addDays(ctx.date, -1))]?.liturgy?.full ?? [];
+  const items = eve.find((p) => /^Φωνή Κυρίου επί των υδάτων/.test(p.items[0]?.text ?? ''))?.items;
+  if (!items) return null;
+  const last = items.filter((x) => x.kind === 'hymn' && /^Εν Ιορδάνη βαπτιζομένου/.test(x.text ?? '')).at(-1);
+  if (!last) return null;
+  return dcsBlocks(items.slice(0, items.indexOf(last) + 1), 'Μέγας Αγιασμός', 'Τροπάριον', [], { ctx, service: 'liturgy' });
+}
 
 export function buildLiturgy(ctx: DayContext): Service {
   // Εσπερινή Λειτουργία (Παραμονές Χριστουγέννων και Φώτων, Μ. Πέμπτη, Μ. Σάββατο): ολόκληρη όπως στο DCS.
@@ -170,8 +186,14 @@ export function buildLiturgy(ctx: DayContext): Service {
   // 14. Θεία Κοινωνία
   sections.push({ id: 'communion', title: 'Μετάληψις · Ευχαριστία', blocks: [...COMMUNION, ...afterCommunion(paschal)] });
 
-  // 15. Απόλυση
-  sections.push({ id: 'dismissal', title: 'Ευχή Οπισθάμβωνος · Απόλυσις', blocks: [...AMBO_PRAYER, ...dismissalBlocks(ctx, 'liturgy')] });
+  // 15. Απόλυση. Θεοφάνεια: ο Μέγας Αγιασμός μετά την Ευχή Οπισθάμβωνος, πριν από το «Είη το όνομα».
+  const blessing = f.main?.id === '01-06-theophany' ? greatBlessing(ctx) : null;
+  if (blessing) {
+    const blessed = AMBO_PRAYER.findIndex((b) => b.kind === 'text' && /^Είη το όνομα/.test(b.text));
+    sections.push({ id: 'ambo-prayer', title: 'Ευχή Οπισθάμβωνος', blocks: AMBO_PRAYER.slice(0, blessed) });
+    sections.push({ id: 'great-blessing', title: 'Ο Μέγας Αγιασμός', blocks: blessing });
+    sections.push({ id: 'dismissal', title: 'Απόλυσις', blocks: [...AMBO_PRAYER.slice(blessed), ...dismissalBlocks(ctx, 'liturgy')] });
+  } else sections.push({ id: 'dismissal', title: 'Ευχή Οπισθάμβωνος · Απόλυσις', blocks: [...AMBO_PRAYER, ...dismissalBlocks(ctx, 'liturgy')] });
 
   // Οι ημέρες του DCS: τα μεταβλητά του DCS.
   applyDcsLiturgy(sections, ctx);
