@@ -343,7 +343,10 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
   const parts = [head, 'των οσίων και θεοφόρων πατέρων ημών'];
   const day = [f.saint, f.movable, f.special].find((x) => x && x.genitive) ?? null;
   const cf = ctx.churchFeast;
-  if (cf && cf.genitive && cf.genitive !== day?.genitive) parts.push(cf.genitive);
+  // Ο Άγιος του Ναού (από τις ρυθμίσεις)· χωρίς Ναό, ή με Ναό που δεν αναγνωρίζεται, όπως στα βιβλία: «του αγίου (του ναού)».
+  if (cf?.genitive) {
+    if (cf.genitive !== day?.genitive) parts.push(cf.genitive);
+  } else parts.push('του αγίου (του ναού)');
   if (service === 'liturgy' && day?.genitive !== CHRYSOSTOM) parts.push(CHRYSOSTOM);
   let text = `${parts.join('· ')}· των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης, `;
   // Οι Άγιοι της ημέρας όπως στην απόλυση του DCS (για τις ημέρες που καλύπτει)· αλλιώς από τη δική μας βάση.
