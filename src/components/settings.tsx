@@ -9,7 +9,6 @@ import { Button, Card, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconClose 
 import { ChurchSelect, PatronSelect, SaintsSelect } from './church-picker';
 import { monasteriesNear } from '../data/local-saints';
 import { formatLong, startOfDay } from '../calendar';
-import { PLACE, type Place } from '../lib/format';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import type { Settings as S, Theme } from '../hooks/use-settings';
 
@@ -166,22 +165,6 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         )}
       </Card>
 
-      {/* Ό,τι αλλάζει στις δεήσεις: ο τόπος. */}
-      <Card title="Δεήσεις" className="">
-        <FieldLabel label="Τόπος">
-            {(id) => (
-              <>
-          <Choice<Place>
-              id={id}
-            value={settings.place}
-            onChange={(place) => update({ place })}
-            options={(Object.keys(PLACE) as Place[]).map((p) => ({ value: p, label: PLACE[p].label }))}
-          />
-              </>
-            )}
-          </FieldLabel>
-        <Hint>Θα ακούγεται: «Υπέρ {PLACE[settings.place].gen}…», «…και {PLACE[settings.place].dat}, εις αιώνας αιώνων.»</Hint>
-      </Card>
 
       </Tabs.Content>
 

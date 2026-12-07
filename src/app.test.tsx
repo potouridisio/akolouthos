@@ -65,7 +65,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
   it('ο {BISHOP} αντικαθίσταται (με κενό για το όνομα)', () => {
     localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: '2026-11-29T07:00' }));
     const { container } = render(<App />);
-    expect(container.textContent).toContain('Υπέρ του πατρός και Αρχιεπισκόπου ημών (…)');
+    expect(container.textContent).toContain('Υπέρ του πατρός και Αρχιεπισκόπου (Μητροπολίτου, Επισκόπου) ημών (…)');
     expect(container.textContent).not.toContain('{BISHOP}');
   });
 
@@ -108,7 +108,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     // (Σταθερή ώρα, Όρθρος με δεήσεις: αλλιώς το τεστ εξαρτάται από την ώρα που τρέχει, π.χ. Μικρό Απόδειπνο χωρίς Επίσκοπο.)
     localStorage.setItem('analogio.settings.v1', JSON.stringify({ place: 'village', testDateTime: '2026-12-02T07:00' }));
     const { container } = render(<App />);
-    expect(container.textContent).toContain('της κώμης ταύτης');
+    expect(container.textContent).toContain('Υπέρ της πόλεως (Μονής, Κώμης) ταύτης');
     expect(localStorage.getItem('analogio.settings.v1')).toBeNull();
   });
 });

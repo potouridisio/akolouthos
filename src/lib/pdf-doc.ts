@@ -3,7 +3,7 @@
 // Καθαρή συνάρτηση πάνω σε ένα PDFDocument (browser ή Node): οι γραμματοσειρές «Inter», «Inter-Italic», «Inter-Bold»,
 // «Manrope» καταχωρίζονται από όποιον το καλεί.
 import type { Block, Role, Service } from '../data/types';
-import { substitute, type Place } from './format';
+import { substitute } from './format';
 import { DOXA_MARK, DOXA_TIP, isDoxaHeading, lineTip, sameSpeaker, splitDoxaHeading } from '../typikon/tips';
 import { loose } from './greek';
 
@@ -11,8 +11,6 @@ export interface ServicePdfInput {
   service: Service;
   day: string;
   commemorations: string[];
-  /** Ο τόπος στις δεήσεις (πόλη, κώμη, νήσος, μονή). */
-  place?: Place;
   /** «Τελείται το απόγευμα της Τρίτης 1 Δεκεμβρίου» (Εσπερινός/Απόδειπνο, που ανήκουν στην επόμενη ημέρα). */
   servedOn?: string;
 }
@@ -61,8 +59,8 @@ export const pdfFileName = (opts: ServicePdfInput) => `${opts.service.title} · 
 
 /** Σχεδιάζει όλη την ακολουθία στο doc (A4, bufferPages: true). */
 export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
-  const { service, day, commemorations, place = 'city' } = opts;
-  const sub = (s: string) => substitute(s, place);
+  const { service, day, commemorations } = opts;
+  const sub = (s: string) => substitute(s);
   const bottom = PAGE.h - PAGE.bottom;
   let y = PAGE.m;
 

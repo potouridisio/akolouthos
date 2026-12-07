@@ -4,27 +4,20 @@ export function refText(r: Ref): string {
   return [r.book, ...r.path].filter(Boolean).join(' · ');
 }
 
-/** Ο επίσκοπος στις δεήσεις, με κενό για το όνομα όπως στα βιβλία («Αρχιεπισκόπου ημών (…)»): το λέει ο ιερέας. */
-export const BISHOP_TEXT = 'Αρχιεπισκόπου ημών (…)';
-
-/** Ο τόπος της δέησης («Υπέρ της πόλεως ταύτης», «εν τη πόλει ταύτη»), όπως στο Ιερατικόν: πόλις, κώμη, νήσος ή μονή. */
-export type Place = 'city' | 'village' | 'island' | 'monastery';
-export const PLACE: Record<Place, { label: string; gen: string; dat: string; acc: string }> = {
-  city: { label: 'Πόλη', gen: 'της πόλεως ταύτης', dat: 'τη πόλει ταύτη', acc: 'την πόλιν ταύτην' },
-  village: { label: 'Κώμη (χωριό)', gen: 'της κώμης ταύτης', dat: 'τη κώμη ταύτη', acc: 'την κώμην ταύτην' },
-  island: { label: 'Νήσος', gen: 'της νήσου ταύτης', dat: 'τη νήσω ταύτη', acc: 'την νήσον ταύτην' },
-  monastery: { label: 'Μονή', gen: 'της αγίας μονής ταύτης', dat: 'τη αγία μονή ταύτη', acc: 'την αγίαν μονήν ταύτην' },
+/**
+ * Ο επίσκοπος και ο τόπος στις δεήσεις, με τις επιλογές σε παρένθεση και κενό για το όνομα, όπως στα βιβλία των
+ * ενοριών (π.χ. «Υπέρ της πόλεως (Μονής, Κώμης) ταύτης»): ο ιερέας λέει ό,τι ισχύει.
+ */
+const PARTS: Record<string, string> = {
+  '{BISHOP}': 'Αρχιεπισκόπου (Μητροπολίτου, Επισκόπου) ημών (…)',
+  '{PLACE_GEN}': 'της πόλεως (Μονής, Κώμης) ταύτης',
+  '{PLACE_DAT}': 'τη πόλει (Μονή, Κώμη) ταύτη',
+  '{PLACE_ACC}': 'την πόλιν (Μονήν, Κώμην) ταύτην',
+  '{FOUNDED}': 'της αγίας Εκκλησίας ταύτης',
 };
 
-export function substitute(text: string, place: Place = 'city'): string {
-  const p = PLACE[place];
-  return text
-    .split('{BISHOP}').join(BISHOP_TEXT)
-    .split('{PLACE_GEN}').join(p.gen)
-    .split('{PLACE_DAT}').join(p.dat)
-    .split('{PLACE_ACC}').join(p.acc)
-    // Οι κτίτορες: «της αγίας Εκκλησίας (ή της αγίας μονής) ταύτης».
-    .split('{FOUNDED}').join(place === 'monastery' ? 'της αγίας μονής ταύτης' : 'της αγίας Εκκλησίας ταύτης');
+export function substitute(text: string): string {
+  return text.replace(/\{(?:BISHOP|PLACE_GEN|PLACE_DAT|PLACE_ACC|FOUNDED)\}/g, (m) => PARTS[m]!);
 }
 
 /** Οι πρώτες λέξεις ενός κειμένου (για τη Λειτουργία ελέγχου). */

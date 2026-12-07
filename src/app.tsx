@@ -201,7 +201,7 @@ export default function App() {
     setPdfBusy(true);
     try {
       const { downloadServicePdf } = await import('./lib/pdf');
-      const saved = await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, place: settings.place });
+      const saved = await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations });
       if (saved === 'downloads') showToast('Το PDF αποθηκεύτηκε στις Λήψεις');
     } catch {
       showToast('Δεν ήταν δυνατή η δημιουργία του PDF');
@@ -530,7 +530,7 @@ export default function App() {
     const isHere = here === blockCode;
     const tip = b.tip ? <TipLine tip={b.tip} /> : null;
     if (b.kind === 'var') {
-      const text = b.text ? substitute(b.text, settings.place) : undefined;
+      const text = b.text ? substitute(b.text) : undefined;
       return (
         <li key={bi}>
         {tip}
@@ -549,7 +549,7 @@ export default function App() {
         </li>
       );
     }
-    const text = substitute(b.text, settings.place);
+    const text = substitute(b.text);
     return (
       <li key={bi} data-book={service.fixedBook}>
         {tip}

@@ -1,6 +1,5 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
 import type { Church } from '../data/types';
-import type { Place } from '../lib/format';
 
 export type Theme = 'auto' | 'light' | 'dark';
 
@@ -8,8 +7,6 @@ export interface Settings {
   /** «YYYY-MM-DDTHH:mm» για δοκιμή (μόνο από τη διεύθυνση «?t=…» ή τα τεστ). Null = πραγματική ώρα. */
   testDateTime: string | null;
   fontScale: number;
-  /** Ο τόπος στις δεήσεις («Υπέρ της πόλεως ταύτης»…): πόλη, κώμη, νήσος ή μονή, όπως στο Ιερατικόν. */
-  place: Place;
   /** Λειτουργία ελέγχου (διορθώσεις κειμένων): μόνο από τη διεύθυνση «?check=1». */
   checkMode: boolean;
   theme: Theme;
@@ -23,7 +20,6 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   testDateTime: null,
   fontScale: 1,
-  place: 'city',
   checkMode: false,
   theme: 'auto',
   church: null,
@@ -51,7 +47,7 @@ function migrate(raw: Partial<Settings> & Record<string, unknown>): Partial<Sett
   const out: Record<string, unknown> = { ...raw };
   // Παλιές ρυθμίσεις που δεν υπάρχουν πια: ο επίσκοπος (το κείμενο έχει κενό για το όνομα) και η δέηση για το έθνος (πάντα με
   // τον στρατό).
-  for (const k of ['bishopTitle', 'bishopName', 'episkoposTitle', 'episkoposName', 'nation', 'ethnos']) delete out[k];
+  for (const k of ['bishopTitle', 'bishopName', 'episkoposTitle', 'episkoposName', 'nation', 'ethnos', 'place']) delete out[k];
   const church = out.church as Settings['church'];
   if (church) {
     const id = (x: string | undefined) => (x ? (OLD_IDS[x] ?? x) : x);
