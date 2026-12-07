@@ -80,10 +80,18 @@ export function buildVespers(ctx: DayContext): Service {
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
       used.add(id);
-      sections.push({ id, title: vespersTitle(p.bk, p.items), blocks: id === 'lord-i-have-cried' ? markLordIHaveCried(blocks, ctx) : blocks });
+      // Η Είσοδος (όπου το DCS έχει το «Σοφία. Ορθοί.»): με την οδηγία, όπως στις ημέρες χωρίς DCS.
+      const entrance = p.bk === '02' && isEntrance(p.items);
+      sections.push({
+        id,
+        title: vespersTitle(p.bk, p.items),
+        blocks: id === 'lord-i-have-cried' ? markLordIHaveCried(blocks, ctx) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks,
+      });
     });
-    if (great) withArtoklasia(sections);
-    return { id: 'vespers', title: great ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
+    // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας.
+    const withEntrance = great || full.some((p) => p.bk === '02' && isEntrance(p.items));
+    if (withEntrance) withArtoklasia(sections);
+    return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
   }
 
   // 4. Ψαλμοί 140 και 141, και τα στιχηρά (με τους στίχους τους) όπως στο DCS. Οι ρόλοι όπως στο DCS: ο χορός τους δύο
@@ -215,11 +223,14 @@ function markLordIHaveCried(blocks: Block[], ctx: DayContext): Block[] {
 /** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του DCS. */
 const VESPERS_SECTION: Record<string, string> = { '01': 'lord-i-have-cried', '02': 'entrance', '03': 'readings', '04': 'fervent-litany', '05': 'aposticha', '09': 'apolytikia' };
 
+/** Η ενότητα του DCS έχει Είσοδο («Σοφία. Ορθοί.»). */
+const isEntrance = (items: DcsItem[]) => items.some((x) => x.kind === 'say' && /^Σοφία\. Ορθοί/.test(x.text ?? ''));
+
 /** Ο τίτλος μιας ενότητας του Εσπερινού του DCS. */
 function vespersTitle(bk: string, items: DcsItem[]): string {
   const has = (re: RegExp) => items.some((x) => re.test(`${x.label ?? ''} ${x.text ?? ''}`));
   if (bk === '01') return LORD_I_HAVE_CRIED_TITLE;
-  if (bk === '02') return has(/Σοφία\. Ορθοί/) ? 'Η Είσοδος · Φως Ιλαρόν' : 'Φως Ιλαρόν';
+  if (bk === '02') return isEntrance(items) ? 'Η Είσοδος · Φως Ιλαρόν' : 'Φως Ιλαρόν';
   if (bk === '03') return has(/το ανάγνωσμα/) ? 'Προκείμενον · Αναγνώσματα' : 'Προκείμενον';
   if (bk === '04') return items.some((x) => x.kind === 'ektenia') ? 'Η Εκτενής · Καταξίωσον · Τα Πληρωτικά' : 'Καταξίωσον · Τα Πληρωτικά';
   if (bk === '05') return has(/Νυν απολύεις/) ? 'Απόστιχα · Νυν απολύεις' : 'Απόστιχα';
