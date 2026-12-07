@@ -329,8 +329,10 @@ describe('ρόλοι από τις πηγές', () => {
     const vesp = buildService('vespers', buildDay(ymd(2026, 12, 6)));
     for (const b of vesp.sections.find((x) => x.id === 'lord-i-have-cried')!.blocks)
       if (b.kind === 'var' && /^Στιχηρόν [ΑΒΓΔ]΄/.test(b.label)) expect(b.ref.book, b.label).toBe('Οκτώηχος');
-    // Σάββατο εσπέρας: χωρίς «Μακάριος ανήρ» (όπως στο DCS).
-    expect(vesp.sections.some((x) => x.id === 'kathisma')).toBe(false);
+    // Σάββατο εσπέρας: «το πρώτον Κάθισμα του Ψαλτηρίου» (όπως στα φυλλάδια των ενοριών), από τον χορό.
+    expect(vesp.sections.find((x) => x.id === 'kathisma')?.blocks[0]).toMatchObject({ kind: 'var', role: 'X' });
+    // Απλός Εσπερινός: χωρίς κάθισμα.
+    expect(buildService('vespers', buildDay(ymd(2026, 11, 24))).sections.some((x) => x.id === 'kathisma')).toBe(false);
   });
   it('το Ευαγγέλιο: κάρτα με την παραπομπή, ο ρόλος που γράφει το DCS (Όρθρος: ιερέας, Λειτουργία: διάκονος)', () => {
     const gospel = (id: 'matins' | 'liturgy') =>

@@ -1,7 +1,7 @@
 // Εσπερινός: τα σταθερά του Ωρολογίου και τα μεταβλητά της ημέρας όπως στο GOA Digital Chant Stand (dcs.goarch.org).
 // Όπου το DCS δεν δίνει κάτι, δεν το συμπληρώνουμε από άλλη πηγή (μένουν οι σταθεροί στίχοι και οι οδηγίες).
 import type { Block, Section, Service } from '../data/types';
-import { r, t } from '../data/build';
+import { r, t, v } from '../data/build';
 import {
   COME_LET_US_WORSHIP,
   EKPH,
@@ -22,14 +22,15 @@ import {
   vouchsafe,
   completionLitany,
   trisagionPrayers,
+  smallLitany,
 } from '../data/horologion';
 import { asTone, toneName } from '../calendar';
-import type { DayContext } from './context';
+import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
 import { dcsBlocks, dcsDay } from './dcs';
 import { foldBeforeStichera, markPsalms } from './psalm-marks';
-import type { DcsItem } from '../data/imported';
+import { kathismaText, type DcsItem } from '../data/imported';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
 const LORD_I_HAVE_CRIED_TITLE = 'Κύριε εκέκραξα';
@@ -67,16 +68,27 @@ export function buildVespers(ctx: DayContext): Service {
     sections.push({ id: 'peace-litany', title: 'Τα Ειρηνικά', blocks: greatLitany() });
   }
 
-  // 3. Χωρίς Κάθισμα του Ψαλτηρίου και τη μικρή συναπτή του: στις ενορίες από τα Ειρηνικά κατευθείαν στο «Κύριε
-  // εκέκραξα» (όπως ψάλλεται, π.χ. Εσπερινός 8/12/2026, Ι.Ν. Αγίου Γεωργίου Κουλούρας Βέροιας).
-
   // Οι ημέρες του DCS: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο DCS, σε ενότητες ανά σελιδοδείκτη.
   const full = dcs?.full;
-  if (full?.some((p) => p.bk === '01') && !dcsDay(ctx)?.presanctified) {
+  const fromDcs = !!full?.some((p) => p.bk === '01') && !dcsDay(ctx)?.presanctified;
+  // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
+  // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
+  const withEntrance = fromDcs ? isSatEve || full!.some((p) => p.bk === '02' && isEntrance(p.items)) : great;
+
+  // 3. Κάθισμα του Ψαλτηρίου, μόνο στον Μέγα Εσπερινό, όπως στα φυλλάδια των ενοριών (users.uoa.gr/~nektar/fyllades):
+  // στις εορτές «Στιχολογούμεν του, Μακάριος ανήρ, την α΄ στάσιν», το Σάββατο εσπέρας «το πρώτον Κάθισμα του
+  // Ψαλτηρίου», και η μικρή συναπτή με το «Ότι σον το κράτος». Στον απλό Εσπερινό από τα Ειρηνικά στο «Κύριε εκέκραξα».
+  if (!paschalStart && withEntrance && !dcsDay(ctx)?.presanctified) {
+    const label = isSatEve ? 'Κάθισμα α΄ του Ψαλτηρίου' : 'Μακάριος ανήρ · α΄ στάσις';
+    sections.push({
+      id: 'kathisma',
+      title: isSatEve ? 'Κάθισμα του Ψαλτηρίου' : 'Μακάριος ανήρ',
+      blocks: [v(label, ref('Ψαλτήριον', 'Κάθισμα α΄'), kathismaText(1, isSatEve ? undefined : 1), { role: 'X' }), ...smallLitany(EKPH.dominion)],
+    });
+  }
+
+  if (fromDcs && full) {
     const used = new Set<string>();
-    // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
-    // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
-    const withEntrance = isSatEve || full.some((p) => p.bk === '02' && isEntrance(p.items));
     full.forEach((p, i) => {
       if (p.bk === 'start' || p.bk === '00') return;
       // Στον απλό Εσπερινό χωρίς την Εκτενή μετά τα απολυτίκια: από τα απολυτίκια στην απόλυση, όπως ψάλλεται στις ενορίες

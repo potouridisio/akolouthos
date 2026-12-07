@@ -124,12 +124,12 @@ const KATHISMA_NUM: Record<string, number> = {
  * Το κείμενο ενός καθίσματος («Κάθισμα ζ΄»), με επικεφαλίδα ανά ψαλμό και το «Δόξα… Και νυν…» στο τέλος
  * κάθε στάσης· στη μορφή «[[ετικέτα]] κείμενο» που δείχνει το μεταβλητό μπλοκ.
  */
-export function kathismaText(name: string | number): string | undefined {
+export function kathismaText(name: string | number, stasesCount?: number): string | undefined {
   const m = typeof name === 'number' ? null : /Κάθισμα (\S+?)΄/.exec(name);
   const stases = PSALTER.kathismata[String(typeof name === 'number' ? name : (m ? KATHISMA_NUM[m[1]!] ?? '' : ''))];
   if (!stases) return undefined;
   const lines: string[] = [];
-  for (const stasis of stases) {
+  for (const stasis of stases.slice(0, stasesCount ?? stases.length)) {
     for (const p of stasis) {
       lines.push(`[[Ψαλμός ${p.psalm}]] ${p.verses[0] ?? ''}`, ...p.verses.slice(1));
     }
