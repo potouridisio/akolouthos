@@ -5,11 +5,6 @@ export function t(text: string, role?: Role): TextBlock {
   return role ? { kind: 'text', text, role } : { kind: 'text', text };
 }
 
-/** Κείμενο που λέγεται μυστικώς (χαμηλοφώνως), όπως σημειώνει το DCS. */
-export function secret(text: string, role?: Role): TextBlock {
-  return { ...t(text, role), secret: true };
-}
-
 /** Τυπική διάταξη. */
 export function r(text: string): RubricBlock {
   return { kind: 'rubric', text };

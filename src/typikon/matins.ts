@@ -3,13 +3,12 @@
 // του Όρθρου (Διακαινήσιμος, Μεγάλη Εβδομάδα), ολόκληρη η ακολουθία από το DCS.
 import type { DcsItem } from '../data/imported';
 import type { Block, Section, Service } from '../data/types';
-import { GLORY_BOTH_NOW, r, secret, t, v } from '../data/build';
+import { GLORY_BOTH_NOW, r, t, v } from '../data/build';
 import {
   ALLELUIA_GLORY,
   GLORY_TO_THE_HOLY,
   GOD_IS_THE_LORD,
   LAUDS_VERSES,
-  MORNING_PRAYERS,
   MATINS_TROPARIA,
   PSALM_102,
   PSALM_142_SIX_PSALMS,
@@ -32,8 +31,6 @@ import { markPsalms, versesFold } from './psalm-marks';
 
 function sixPsalms(): Block[] {
   return [
-    // Οι εωθινές ευχές, μυστικώς, όπως στα ελληνικά λειτουργικά κείμενα (glt.goarch.org): πριν από τον Εξάψαλμο.
-    ...MORNING_PRAYERS.map((s) => secret(s, 'I')),
     ...SIX_PSALMS_START.map((s) => t(s, 'An')),
     r('Ψαλμός 3'),
     ...PSALM_3.map((s) => t(s, 'An')),

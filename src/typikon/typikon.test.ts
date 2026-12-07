@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Service, ServiceId } from '../data/types';
+import type { Block, Service, ServiceId } from '../data/types';
 import { addDays, orthodoxPascha, ymd } from '../calendar';
 import { CHURCHES } from '../data/churches';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
-import { SECRET_TEXTS } from '../data/imported';
-import { cleanText } from '../lib/repeats';
-import { dcsDay } from './dcs';
 import {
   SERVICE_ORDER,
   apolytikiaPicks,
@@ -374,37 +371,17 @@ describe('ρόλοι από τις πηγές', () => {
   });
 });
 
-describe('μυστικές ευχές (όπως στο DCS)', () => {
-  it('Λειτουργία: κάθε μυστική ευχή του DCS στη θέση της, μία φορά, σε όλες τις ημέρες', () => {
-    const errors: string[] = [];
-    for (let day = COVERAGE_FROM; day <= COVERAGE_TO; day = addDays(day, 1)) {
-      const ctx = buildDay(day);
-      const runs = dcsDay(ctx)?.liturgy?.secret;
-      if (!runs) continue;
-      const svc = buildService('liturgy', ctx);
-      const got = new Map<string, number>();
-      for (const b of svc.sections.flatMap((s) => s.blocks)) if (b.kind === 'text' && b.secret) got.set(b.text, (got.get(b.text) ?? 0) + 1);
-      for (const r of runs)
-        for (const x of r.items) {
-          const text = cleanText(SECRET_TEXTS[x.p]!);
-          // (Η ευχή του Αγιασμού των Θεοφανείων: η εφαρμογή δεν έχει τον Αγιασμό.)
-          if (!got.has(text) && !/^Κύριε Ιησού Χριστέ, ο μονογενής Υιός/.test(text)) errors.push(`${day.toDateString()}: λείπει «${text.slice(0, 40)}»`);
-        }
-      for (const [text, n] of got) if (n > runs.flatMap((r) => r.items).filter((x) => cleanText(SECRET_TEXTS[x.p]!) === text).length) errors.push(`${day.toDateString()}: διπλό «${text.slice(0, 40)}»`);
-    }
-    expect(errors.slice(0, 20)).toEqual([]);
-  }, 30_000);
-
-  it('6 Δεκ.: η Ευχή του Α΄ Αντιφώνου πριν από το «Ότι πρέπει σοι», η κεκλιμένη κεφαλή στον Εσπερινό, όλες με ρόλο', () => {
-    const lit = buildService('liturgy', buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks);
-    const i = lit.findIndex((b) => b.kind === 'text' && b.secret && /^Κύριε ο Θεός ημών, ου το κράτος/.test(b.text));
-    expect(lit[i + 1]).toMatchObject({ kind: 'text', text: expect.stringMatching(/^Ότι πρέπει σοι/) });
-    const vesp = buildService('vespers', buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks);
-    expect(vesp.find((b) => b.kind === 'text' && /^Κύριε ο Θεός ημών, ο κλίνας ουρανούς/.test(b.text))).toMatchObject({ role: 'I', secret: true });
-    // Η Είσοδος: «Του Κυρίου δεηθώμεν», η Ευχή της Εισόδου, «Ευλόγησον, δέσποτα», «Ευλογημένη η είσοδος» μυστικώς (μία φορά).
-    expect(vesp.filter((b) => b.kind === 'text' && b.secret && /^Του Κυρίου δεηθώμεν/.test(b.text))).toHaveLength(1);
-    expect(vesp.find((b) => b.kind === 'text' && /^Ευλογημένη η είσοδος/.test(b.text))).toMatchObject({ role: 'I', secret: true });
-    for (const b of [...lit, ...vesp]) if (b.kind === 'text' && b.secret) expect(b.role, b.text.slice(0, 40)).toBeTruthy();
+describe('μυστικές ευχές', () => {
+  it('δεν υπάρχουν στις ακολουθίες· η ευχή της κεκλιμένης κεφαλής του Εσπερινού λέγεται (όπως στα βιβλία των ενοριών)', () => {
+    const day = buildDay(ymd(2026, 12, 6));
+    const all = (id: 'vespers' | 'matins' | 'liturgy') => buildService(id, day).sections.flatMap((s) => s.blocks);
+    const has = (blocks: Block[], re: RegExp) => blocks.some((b) => b.kind === 'text' && re.test(b.text));
+    const vesp = all('vespers');
+    expect(has(vesp, /^Κύριε, οικτίρμον και ελεήμον/)).toBe(false);
+    expect(has(vesp, /^Ευλογημένη η είσοδος/)).toBe(false);
+    expect(vesp.find((b) => b.kind === 'text' && /^Κύριε ο Θεός ημών, ο κλίνας ουρανούς/.test(b.text))).toMatchObject({ role: 'I' });
+    expect(has(all('matins'), /^Ευχαριστούμεν σοι, Κύριε, ο Θεός ημών, τω εξαναστήσαντι/)).toBe(false);
+    expect(has(all('liturgy'), /^Κύριε ο Θεός ημών, ου το κράτος/)).toBe(false);
   });
 
   it('τέλος του Εσπερινού (Ωρολόγιον): «Υπεραγία Θεοτόκε», «Την τιμιωτέραν», ο αναγνώστης μετά το «Δόξα σοι, Χριστέ ο Θεός»', () => {
@@ -444,14 +421,6 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
     expect(royal.every((x) => x.kind !== 'var' && x.fold)).toBe(true);
   });
 
-  it('μυστικές ευχές: κλειστές μέσα στην ακολουθία («Μυστικώς»)', () => {
-    for (const id of ['vespers', 'matins', 'liturgy'] as const) {
-      const b = buildService(id, buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks);
-      const secret = b.filter((x) => x.kind === 'text' && x.secret);
-      expect(secret.length).toBeGreaterThan(0);
-      expect(secret.every((x) => x.kind === 'text' && /^Μυστικώς/.test(x.fold ?? ''))).toBe(true);
-    }
-  });
 
   it('επαναλήψεις μία φορά με «(n)»· ό,τι δε γίνεται δε φαίνεται', () => {
     const texts = (id: 'vespers' | 'matins' | 'compline', y: number, m: number, d: number) =>
@@ -511,14 +480,10 @@ describe('μυστικές ευχές (όπως στο DCS)', () => {
     }
   });
 
-  it('ελληνικά κείμενα: ευχές λυχνικού και εωθινές μυστικώς, Εκτενής, «Βασιλεύ ουράνιε» όπως στη Σύνοψη, χωρίς μνημόσυνα της Αμερικής', () => {
+  it('ελληνικά κείμενα: Εκτενής, «Βασιλεύ ουράνιε» όπως στη Σύνοψη, χωρίς μνημόσυνα της Αμερικής', () => {
     const day = buildDay(ymd(2026, 12, 6));
     const all = (id: 'vespers' | 'matins' | 'liturgy') => buildService(id, day).sections.flatMap((s) => s.blocks);
-    const ves = all('vespers');
-    const ps103 = ves.findIndex((b) => b.kind === 'rubric' && /Ψαλμός 103/.test(b.text));
-    expect(ves.slice(ps103 - 7, ps103).every((b) => b.kind === 'text' && b.secret && b.role === 'I')).toBe(true);
     const mat = all('matins');
-    expect(mat.filter((b) => b.kind === 'text' && b.secret && /^(Ευχαριστούμεν σοι, Κύριε, ο Θεός ημών, τω εξαναστήσαντι|Αινούμεν, υμνούμεν)/.test(b.text))).toHaveLength(2);
     // Όπως στη Σύνοψη: ο Όρθρος χωρίς «Βασιλεύ ουράνιε», το Απόδειπνο με· τέλος του Εξαψάλμου «Η ελπίς ημών…».
     expect(mat.some((b) => b.kind === 'text' && /^Βασιλεύ ουράνιε/.test(b.text))).toBe(false);
     expect(mat.some((b) => b.kind === 'text' && b.text === 'Η ελπίς ημών, Κύριε, δόξα σοι.')).toBe(true);

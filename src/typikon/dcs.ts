@@ -1,13 +1,12 @@
 // Τα μεταβλητά μιας ημέρας όπως στο GOA Digital Chant Stand (dcs.goarch.org): στίχοι, ύμνοι (με ετικέτα, ήχο και
 // πηγή) και «Δόξα»/«Και νυν», με τη σειρά τους. Για τις ημέρες που καλύπτει το DCS (src/lib/coverage.ts).
 import type { Block, Role, Section } from '../data/types';
-import { BOTH_NOW, GLORY, GLORY_BOTH_NOW, GLORY_TO_CHRIST, r, secret, t, v } from '../data/build';
-import { DCS_DAYS, SECRET_TEXTS, type DcsDay, type DcsItem } from '../data/imported';
-import { norm } from './tips';
+import { BOTH_NOW, GLORY, GLORY_BOTH_NOW, GLORY_TO_CHRIST, r, t, v } from '../data/build';
+import { DCS_DAYS, type DcsDay, type DcsItem } from '../data/imported';
 import { isoDate } from '../lib/route';
 import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalText } from './hymns';
-import { endingBeforeDismissal, ferventLitany, greatLitany, VESPERS_ENTRANCE, VESPERS_GREEK_ENDING } from '../data/horologion';
+import { endingBeforeDismissal, ferventLitany, greatLitany, VESPERS_GREEK_ENDING } from '../data/horologion';
 import { kathismaText } from '../data/imported';
 import { greekNumeral } from '../calendar';
 
@@ -121,8 +120,6 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
       out.push(v(`Στιχολογία · ${k}`, ref('Ψαλτήριον', k), kathismaText(Number(x.text))));
     } else if (x.kind === 'ektenia') out.push(...ferventLitany());
     else if (x.kind === 'greatLitany') out.push(...greatLitany());
-    // (Το «Ευλογημένη η είσοδος» το έχει ήδη το DCS.)
-    else if (x.kind === 'entrancePrayer') out.push(...VESPERS_ENTRANCE.filter((b) => !(b.kind === 'text' && /^Ευλογημένη η είσοδος/.test(b.text))));
     else if (x.kind === 'stereosai') {
       const s = endingBeforeDismissal().find((b) => b.kind === 'text' && /Στερεώσαι/.test(b.text));
       if (s?.kind === 'text') out.push(t(s.text.replace(/^Αμήν\. /, ''), role(x)));
@@ -145,7 +142,7 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
     else if (x.kind === 'refrain') out.push(t(x.text ?? '', role(x) ?? 'X')); // (Επωδός: ψάλλεται.)
     else if (x.kind === 'heading') out.push(r(x.text ?? ''));
     else if (x.kind === 'read') out.push(t(x.text ?? '', 'An'));
-    else if (x.kind === 'say') out.push(x.secret ? secret(x.text ?? '', role(x)) : t(x.text ?? '', role(x)));
+    else if (x.kind === 'say') out.push(t(x.text ?? '', role(x)));
     else if (x.kind === 'glory') (out.push(t(GLORY, 'X')), (after = 'glory'));
     else if (x.kind === 'bothnow') (out.push(t(BOTH_NOW, 'X')), (after = 'bothnow'));
     else if (x.kind === 'glorybothnow') (out.push(t(GLORY_BOTH_NOW, 'X')), (after = 'bothnow'));
@@ -184,52 +181,5 @@ export function applyDcsLiturgy(sections: Section[], ctx: DayContext): void {
   }
   const ch = sec('communion-hymn');
   if (ch && d.communionHymn) ch.blocks = ch.blocks.map((b) => (b.kind === 'var' && b.label.startsWith('Κοινωνικόν') ? v(b.label, b.ref, d.communionHymn) : b));
-  withSecretPrayers(sections, d.secret ?? []);
 }
 
-/**
- * Οι μυστικές ευχές του DCS στη Λειτουργία: κάθε σειρά πριν από το κείμενο που λέγεται ακουστά αμέσως μετά από αυτήν
- * στο DCS (π.χ. η Ευχή του Α΄ Αντιφώνου πριν από το «Ότι πρέπει σοι…»), αλλιώς μετά από όσα λέγονται πριν.
- * Με τη σειρά του DCS: η αναζήτηση προχωρά μόνο προς τα εμπρός. (Όσες δεν βρίσκουν θέση, π.χ. η ευχή του Αγιασμού
- * των Θεοφανείων που δεν έχει η εφαρμογή, παραλείπονται.)
- */
-function withSecretPrayers(sections: Section[], runs: NonNullable<NonNullable<DcsDay['liturgy']>['secret']>): void {
-  const flat = sections.flatMap((s) => s.blocks.map((b) => ({ text: b.text })));
-  const head = (s: string) => norm(s).slice(0, 40);
-  const at = (from: number, anchor: string | undefined) => {
-    if (!anchor) return -1;
-    const h = head(anchor);
-    return h ? flat.findIndex((x, i) => i >= from && !!x.text && norm(x.text.slice(0, 120)).startsWith(h)) : -1;
-  };
-  const before = new Map<number, Block[]>();
-  const after = new Map<number, Block[]>();
-  let cursor = 0;
-  // (Όσες έχει ήδη η ακολουθία από το DCS, π.χ. η ευχή «Έλλαμψον» στα αναγνώσματα: όχι δεύτερη φορά.)
-  const have = new Set(sections.flatMap((s) => s.blocks.flatMap((b) => (b.kind === 'text' && b.secret ? [b.text] : []))));
-  for (const run of runs) {
-    if (run.items.every((x) => have.has(SECRET_TEXTS[x.p] ?? ''))) continue;
-    const blocks = run.items.map((x) => secret(SECRET_TEXTS[x.p] ?? '', x.role as Role | undefined));
-    let i = at(cursor, run.before);
-    if (i >= 0) {
-      before.set(i, [...(before.get(i) ?? []), ...blocks]);
-      cursor = i;
-      continue;
-    }
-    // (Αλλιώς μετά από όσα ειπώθηκαν πριν από αυτήν, π.χ. το «Είη το όνομα», ή το Πάσχα την Ευχή Οπισθάμβωνος.)
-    i = -1;
-    for (const a of run.after) if (i < 0) i = at(cursor, a);
-    if (i >= 0) {
-      after.set(i, [...(after.get(i) ?? []), ...blocks]);
-      cursor = i + 1;
-    }
-  }
-  let k = 0;
-  for (const s of sections) {
-    const out: Block[] = [];
-    for (const b of s.blocks) {
-      out.push(...(before.get(k) ?? []), b, ...(after.get(k) ?? []));
-      k++;
-    }
-    s.blocks = out;
-  }
-}

@@ -28,7 +28,7 @@ import { ChurchPicker } from './components/church-picker';
 import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSettings, IconSpinner, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
-import { sameSpeaker, secretStart } from './typikon/tips';
+import { sameSpeaker } from './typikon/tips';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
@@ -562,7 +562,6 @@ export default function App() {
           onTap={() => onTapBlock(blockCode, text)}
           continued={sameSpeaker(service.sections[si]?.blocks[bi - 1], b)}
           first={bi === 0}
-          secretStart={secretStart(service.sections[si]?.blocks[bi - 1], b)}
         />
       </li>
     );

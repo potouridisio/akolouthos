@@ -4,11 +4,8 @@
 // «Manrope» καταχωρίζονται από όποιον το καλεί.
 import type { Block, Role, Service } from '../data/types';
 import { substitute, type Place } from './format';
-import { DOXA_MARK, DOXA_TIP, isDoxaHeading, lineTip, sameSpeaker, secretStart, splitDoxaHeading } from '../typikon/tips';
+import { DOXA_MARK, DOXA_TIP, isDoxaHeading, lineTip, sameSpeaker, splitDoxaHeading } from '../typikon/tips';
 import { loose } from './greek';
-
-/** Η ένδειξη των κειμένων που λέγονται μυστικώς (όπως στην εφαρμογή). */
-const SECRET = 'Μυστικώς';
 
 export interface ServicePdfInput {
   service: Service;
@@ -168,21 +165,15 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     doc.save().roundedRect(x, top, 16, 16, 4).fill(r.fill).restore();
     doc.font('Inter-Bold').fontSize(8.5).fillColor(r.color).text(r.letter, x, top + 3, { width: 16, align: 'center', lineBreak: false });
   };
-  const text = (b: Extract<Block, { kind: 'text' }>, continued = false, secretFirst = false) => {
+  const text = (b: Extract<Block, { kind: 'text' }>, continued = false) => {
     const t = sub(b.text);
     const x = PAGE.m + 28;
     const w = W - 28;
     const h = height(t, 'Inter', BODY, w);
-    // Μυστικώς (όπως στην εφαρμογή): η ένδειξη στην αρχή της σειράς, το κείμενο απαλότερο.
-    const label = secretFirst ? height(SECRET, 'Inter-Italic', 8.5, w) + 3 : 0;
-    ensure(Math.min(h, 80) + 8 + label);
+    ensure(Math.min(h, 80) + 8);
     if (b.role && !continued) roleMark(b.role, PAGE.m, y);
-    if (label) {
-      doc.font('Inter-Italic').fontSize(8.5).fillColor(C.brand).text(SECRET, x, y, { width: w });
-      y += label;
-    }
     // Η φράση της οδηγίας (π.χ. όπου κάνουμε το σταυρό) στο χρώμα της οδηγίας, όπως στην εφαρμογή.
-    drawMarked(t, x, y, w, 'Inter', BODY, b.secret ? C.inkSoft : C.ink, b.tip?.mark, 'Inter-Bold');
+    drawMarked(t, x, y, w, 'Inter', BODY, C.ink, b.tip?.mark, 'Inter-Bold');
     y += height(t, 'Inter', BODY, w);
     y += 7;
   };
@@ -410,7 +401,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       // Η οδηγία πάντα πριν από το κομμάτι (και πριν από τυπική διάταξη, π.χ. «Δόξα… Και νυν…»).
       if (b.tip) tipLine(b.tip.text);
       // Ίδιος ομιλητής με το προηγούμενο: χωρίς σήμα (όπως στην εφαρμογή).
-      if (b.kind === 'text') text(b, sameSpeaker(s.blocks[bi - 1], b), secretStart(s.blocks[bi - 1], b));
+      if (b.kind === 'text') text(b, sameSpeaker(s.blocks[bi - 1], b));
       else if (b.kind === 'rubric') rubric(b, bi === 0);
       else variable(b);
     });

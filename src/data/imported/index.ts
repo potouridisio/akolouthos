@@ -108,10 +108,6 @@ export function dataFor(date: Date): string[] {
 // ───────────── Ψαλτήριο (λειτουργικό) ─────────────
 
 import psalterJson from './psalter.json';
-import secretJson from './dcs-secret.json';
-
-/** Τα κείμενα των μυστικών ευχών της Λειτουργίας του DCS, μία φορά (οι ημέρες έχουν τη θέση τους). */
-export const SECRET_TEXTS: string[] = secretJson;
 
 interface PsalmText {
   psalm: number;
@@ -146,7 +142,7 @@ export function kathismaText(name: string | number): string | undefined {
 
 /** Ένα μεταβλητό του DCS: στίχος, ύμνος (με ετικέτα, ήχο, πηγή) ή «Δόξα»/«Και νυν». */
 export interface DcsItem {
-  kind: 'verse' | 'hymn' | 'glory' | 'bothnow' | 'glorybothnow' | 'church' | 'refrain' | 'heading' | 'read' | 'say' | 'kathisma' | 'ektenia' | 'stereosai' | 'dismissal' | 'entrancePrayer' | 'greatLitany';
+  kind: 'verse' | 'hymn' | 'glory' | 'bothnow' | 'glorybothnow' | 'church' | 'refrain' | 'heading' | 'read' | 'say' | 'kathisma' | 'ektenia' | 'stereosai' | 'dismissal' | 'greatLitany';
   /** Για το «say»: ποιος το λέει (D, I, X, L, An). */
   role?: string;
   text?: string;
@@ -154,8 +150,6 @@ export interface DcsItem {
   tone?: string;
   melody?: string;
   book?: string;
-  /** Λέγεται μυστικώς (χαμηλοφώνως), όπως σημειώνει το DCS. */
-  secret?: boolean;
   /** Από ποιο βιβλίο του DCS (για τις κάρτες): «le.go» Ευαγγέλιον, «prokeimenon», «sy.me» Συναξάριον κ.λπ. */
   src?: string;
 }
@@ -185,11 +179,6 @@ export interface DcsDay {
     axion?: DcsItem[];
     /** Λειτουργία του Μ. Βασιλείου: οι λόγοι της Συστάσεως (του Άρτου, του Ποτηρίου), όπως ακούγονται. */
     institution?: string[];
-    /**
-     * Οι μυστικές ευχές (και ό,τι λέγεται χαμηλοφώνως), όπως στο DCS: κάθε σειρά με το κείμενο που λέγεται ακουστά
-     * αμέσως μετά (before) και πριν (after: οι τρεις τελευταίες, η πιο πρόσφατη πρώτη) από αυτήν. Τα κείμενα στο SECRET_TEXTS (p: η θέση τους).
-     */
-    secret?: { before?: string; after: string[]; items: { role?: string; p: number }[] }[];
   };
 }
 /** Τα μεταβλητά κάθε (λειτουργικής) ημέρας από το DCS, κλειδί «YYYY-MM-DD» (κομμάτια ανά μήνα). */

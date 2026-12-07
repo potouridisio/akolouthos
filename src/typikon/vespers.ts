@@ -1,7 +1,7 @@
 // Εσπερινός: τα σταθερά του Ωρολογίου και τα μεταβλητά της ημέρας όπως στο GOA Digital Chant Stand (dcs.goarch.org).
 // Όπου το DCS δεν δίνει κάτι, δεν το συμπληρώνουμε από άλλη πηγή (μένουν οι σταθεροί στίχοι και οι οδηγίες).
 import type { Block, Section, Service } from '../data/types';
-import { r, secret, t } from '../data/build';
+import { r, t } from '../data/build';
 import {
   COME_LET_US_WORSHIP,
   EKPH,
@@ -12,10 +12,8 @@ import {
   LENTEN_WEEKDAY_ADDITION,
   LORD_I_HAVE_CRIED_VERSES,
   SONG_OF_SIMEON,
-  LAMP_PRAYERS,
   PSALM_103,
   PSALM_140_141,
-  VESPERS_ENTRANCE,
   VESPERS_FINAL_EKPH,
   VESPERS_PROKEIMENA,
   ferventLitany,
@@ -61,8 +59,6 @@ export function buildVespers(ctx: DayContext): Service {
         t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
         t('Αμήν.', 'X'),
         ...(risen.length === 3 ? risen.map((s, i) => t(s, i === 0 ? 'I' : 'X')) : COME_LET_US_WORSHIP.map((s) => t(s, 'An'))),
-        // Οι ευχές του λυχνικού, μυστικώς, όπως στα ελληνικά λειτουργικά κείμενα (glt.goarch.org): πριν από τον ψαλμό.
-        ...LAMP_PRAYERS.map((s) => secret(s, 'I')),
         r('Ψαλμός 103 (Προοιμιακός)'),
         ...PSALM_103.map((s) => t(s, 'An')),
       ],
@@ -100,7 +96,7 @@ export function buildVespers(ctx: DayContext): Service {
 
   // 5. Είσοδος, Φως ιλαρόν, Προκείμενο (και το Ευαγγέλιο, όπου το έχει το DCS)
   const entr: Block[] = [];
-  if (great) entr.push(r('Είσοδος μετά θυμιατού.'), ...VESPERS_ENTRANCE, t('Σοφία. Ορθοί.', 'D'));
+  if (great) entr.push(r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ορθοί.', 'D'));
   entr.push(t(JOYFUL_LIGHT, 'X'));
   if (dcs?.prokeimenon?.length) entr.push(...dcsBlocks(dcs.prokeimenon, 'Προκείμενον', 'Προκείμενον'));
   else {
@@ -224,7 +220,7 @@ const VESPERS_SECTION: Record<string, string> = { '01': 'lord-i-have-cried', '02
 function vespersTitle(bk: string, items: DcsItem[]): string {
   const has = (re: RegExp) => items.some((x) => re.test(`${x.label ?? ''} ${x.text ?? ''}`));
   if (bk === '01') return LORD_I_HAVE_CRIED_TITLE;
-  if (bk === '02') return items.some((x) => x.kind === 'entrancePrayer') ? 'Η Είσοδος · Φως Ιλαρόν' : 'Φως Ιλαρόν';
+  if (bk === '02') return has(/Σοφία\. Ορθοί/) ? 'Η Είσοδος · Φως Ιλαρόν' : 'Φως Ιλαρόν';
   if (bk === '03') return has(/το ανάγνωσμα/) ? 'Προκείμενον · Αναγνώσματα' : 'Προκείμενον';
   if (bk === '04') return items.some((x) => x.kind === 'ektenia') ? 'Η Εκτενής · Καταξίωσον · Τα Πληρωτικά' : 'Καταξίωσον · Τα Πληρωτικά';
   if (bk === '05') return has(/Νυν απολύεις/) ? 'Απόστιχα · Νυν απολύεις' : 'Απόστιχα';

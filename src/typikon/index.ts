@@ -1,4 +1,4 @@
-import type { Block, Service, ServiceId, TextBlock } from '../data/types';
+import type { Block, Service, ServiceId } from '../data/types';
 import { cleanText, findRepeats, repeatLabel } from '../lib/repeats';
 import { addDays, startOfDay } from '../calendar';
 import { buildDay, type BuildOptions, type DayContext } from './context';
@@ -78,7 +78,7 @@ export interface ServiceOptions extends BuildOptions {
 }
 
 export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOptions = {}): Service {
-  return foldSecret(unifyRepeats(applyTips(applyRoles(buildServiceRaw(id, ctx, opts)), ctx)));
+  return unifyRepeats(applyTips(applyRoles(buildServiceRaw(id, ctx, opts)), ctx));
 }
 
 /**
@@ -95,7 +95,7 @@ function unifyRepeats(service: Service): Service {
         const b = b0.text ? ({ ...b0, text: cleanText(b0.text) } as Block) : b0;
         const prev = blocks.at(-1);
         // Διαδοχικά ίδια κείμενα: το προηγούμενο με «(n)».
-        if (b.kind === 'text' && prev?.kind === 'text' && prev.role === b.role && !!prev.secret === !!b.secret && prev.fold === b.fold) {
+        if (b.kind === 'text' && prev?.kind === 'text' && prev.role === b.role && prev.fold === b.fold) {
           const m = prev.text.match(/^(.*) \((\d+)\)$/su);
           const base = m && m[1] === b.text ? m[1] : prev.text === b.text && !findRepeats(b.text).length ? b.text : null;
           if (base !== null) {
@@ -104,32 +104,6 @@ function unifyRepeats(service: Service): Service {
           }
         }
         blocks.push(b);
-      }
-      return { ...s, blocks };
-    }),
-  };
-}
-
-/**
- * Οι μυστικές ευχές (ό,τι λέγεται χαμηλοφώνως) κλειστές, όπως ό,τι δεν ακούγεται πάντα: κάθε σειρά διαδοχικών
- * μυστικών κειμένων μία γραμμή («Μυστικώς») που ανοίγει. Στο PDF τυπώνονται όλα.
- */
-function foldSecret(service: Service): Service {
-  const isSecret = (b: Block | undefined) => b?.kind === 'text' && !!b.secret && !b.fold;
-  return {
-    ...service,
-    sections: service.sections.map((s) => {
-      const blocks = [...s.blocks];
-      for (let i = 0; i < blocks.length; ) {
-        if (!isSecret(blocks[i])) {
-          i++;
-          continue;
-        }
-        let j = i;
-        while (isSecret(blocks[j])) j++;
-        const fold = j - i === 1 ? 'Μυστικώς' : `Μυστικώς (${j - i})`;
-        for (let k = i; k < j; k++) blocks[k] = { ...(blocks[k] as TextBlock), fold };
-        i = j;
       }
       return { ...s, blocks };
     }),
