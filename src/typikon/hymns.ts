@@ -1,4 +1,5 @@
 import { DISMISSAL_SAINTS } from '../data/dcs-days';
+import { DCS_DAYS } from '../data/imported';
 import { isoDate } from '../lib/route';
 import type { Block, Feast, Hymn, Ref, VariableBlock } from '../data/types';
 import { GLORY, BOTH_NOW, t, v } from '../data/build';
@@ -310,10 +311,13 @@ export function kontakionBlock(ctx: DayContext): VariableBlock {
 // ───────────── Απόλυση ─────────────
 
 function relativePronoun(genitive: string): string {
+  if (genitive.startsWith('των ') || / και (του|της|των) /.test(genitive)) return 'ων';
   if (genitive.startsWith('της ')) return 'ης';
-  if (genitive.startsWith('των ')) return 'ων';
   return 'ου';
 }
+
+/** Τίτλοι (όχι ονόματα) στη γενική των Αγίων. */
+const TITLES = new Set(['Αγίου', 'Αγίων', 'Αγίας', 'Οσίου', 'Οσίων', 'Οσίας', 'Πατρός', 'Μάρτυρος', 'Μαρτύρων', 'Μεγαλομάρτυρος', 'Ιερομάρτυρος', 'Οσιομάρτυρος', 'Προφήτου', 'Αποστόλου', 'Αρχιεπισκόπου', 'Επισκόπου', 'Πατριάρχου', 'Θεοτόκου', 'Υπεραγίας']);
 
 const CHRYSOSTOM = 'του εν αγίοις πατρός ημών Ιωάννου, Αρχιεπισκόπου Κωνσταντινουπόλεως, του Χρυσοστόμου';
 
@@ -343,9 +347,18 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
   if (service === 'liturgy' && day?.genitive !== CHRYSOSTOM) parts.push(CHRYSOSTOM);
   let text = `${parts.join('· ')}· των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης, `;
   // Οι Άγιοι της ημέρας όπως στην απόλυση του DCS (για τις ημέρες που καλύπτει)· αλλιώς από τη δική μας βάση.
+  // Όπου το DCS δεν ονομάζει Άγιο, «του αγίου (της ημέρας), ου και την μνήμην επιτελούμεν» (users.uoa.gr/~nektar/fyllades):
+  // από τη δική μας βάση ή από τη μνήμη της ημέρας στο DCS («Μνήμη του Οσίου…», ήδη σε γενική).
   const dcsSaints = DISMISSAL_SAINTS[isoDate(ctx.date)];
-  if (dcsSaints !== undefined) text += dcsSaints;
-  else if (day?.genitive) text += `${day.genitive}, ${relativePronoun(day.genitive)} και την μνήμην επιτελούμεν· `;
+  const memory = /^Μνήμη (του|της|των) /.test(DCS_DAYS[isoDate(ctx.date)]?.memory ?? '')
+    ? DCS_DAYS[isoDate(ctx.date)]!.memory!.replace(/^Μνήμη /, '').replace(/[.\s]+$/, '')
+    : undefined;
+  // (Και οι δύο, όταν είναι άλλοι Άγιοι: π.χ. 17/12 ο Προφήτης Δανιήλ και οι τρεις Παίδες του DCS και ο Άγιος Διονύσιος.)
+  const names = (s: string) => (s.match(/\p{Lu}\p{L}{3,}/gu) ?? []).filter((w) => !TITLES.has(w));
+  const other = !!memory && !!day?.genitive && !names(day.genitive).some((w) => memory.includes(w));
+  const saints = other ? `${memory}, και ${day!.genitive}` : (day?.genitive ?? memory);
+  if (dcsSaints) text += dcsSaints;
+  else if (saints) text += `${saints}, ${relativePronoun(saints)} και την μνήμην επιτελούμεν· `;
   return `${text}και πάντων των αγίων, ελεήσαι και σώσαι ημάς, ως αγαθός και φιλάνθρωπος και ελεήμων Θεός.`;
 }
 

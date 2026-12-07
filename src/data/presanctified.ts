@@ -2,7 +2,7 @@
 // «Η Θεία Λειτουργία των Προηγιασμένων»). Μόνο ό,τι ακούγεται (όχι οι μυστικές ευχές του ιερέα). Τα μνημόσυνα της
 // Ιεραρχίας στην ελλαδική μορφή, όπως σε όλες τις ακολουθίες μας.
 import type { Block } from './types';
-import { GLORY_TO_CHRIST, r, t } from './build';
+import { GLORY_OUR_HOPE, r, t } from './build';
 import { EKPH, BISHOP, smallLitany } from './horologion';
 import { PRE_COMMUNION_PRAYERS } from './liturgy';
 
@@ -252,7 +252,7 @@ export const PRES_BEFORE_DISMISSAL: Block[] = [
   t('Κύριε, ελέησον.', 'X'),
   t('Ευλογία Κυρίου και έλεος έλθοι εφ᾽ υμάς τη αυτού θεία χάριτι και φιλανθρωπία πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
   t('Αμήν.', 'X'),
-  t(GLORY_TO_CHRIST, 'I'),
+  t(GLORY_OUR_HOPE, 'I'),
 ];
 
 /** Μετά την απόλυση: Ψαλμοί 33 και 144, «Δι᾽ ευχών». */

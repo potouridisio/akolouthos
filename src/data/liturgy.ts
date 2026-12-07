@@ -1,5 +1,5 @@
 import type { Block } from './types';
-import { GLORY, GLORY_TO_CHRIST, BOTH_NOW, t } from './build';
+import { GLORY, GLORY_OUR_HOPE, BOTH_NOW, t } from './build';
 import { BISHOP, OUR_FATHER, CREED_TEXT } from './horologion';
 
 /** Θεία Λειτουργία του Ιωάννου του Χρυσοστόμου: σταθερά μέρη (Ιερατικόν). */
@@ -372,7 +372,7 @@ export const AMBO_PRAYER: Block[] = [
     'I',
   ),
   t('Αμήν.', 'X'),
-  t(GLORY_TO_CHRIST, 'I'),
+  t(GLORY_OUR_HOPE, 'I'),
   // Ελληνική πράξη (όχι στο DCS).
   t(`${GLORY} ${BOTH_NOW} Κύριε, ελέησον. (τρις) Πάτερ άγιε, ευλόγησον.`, 'X'),
 ];

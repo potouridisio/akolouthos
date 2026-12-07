@@ -1,7 +1,7 @@
 // Τα μεταβλητά μιας ημέρας όπως στο GOA Digital Chant Stand (dcs.goarch.org): στίχοι, ύμνοι (με ετικέτα, ήχο και
 // πηγή) και «Δόξα»/«Και νυν», με τη σειρά τους. Για τις ημέρες που καλύπτει το DCS (src/lib/coverage.ts).
 import type { Block, Role, Section } from '../data/types';
-import { BOTH_NOW, GLORY, GLORY_BOTH_NOW, GLORY_TO_CHRIST, r, t, v } from '../data/build';
+import { BOTH_NOW, GLORY, GLORY_BOTH_NOW, GLORY_OUR_HOPE, r, t, v } from '../data/build';
 import { DCS_DAYS, type DcsDay, type DcsItem } from '../data/imported';
 import { isoDate } from '../lib/route';
 import { ref, type DayContext } from './context';
@@ -98,7 +98,7 @@ function card(items: DcsItem[], i: number, place: string, render?: DcsRenderCont
 export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string, church: Block[] = [], render?: DcsRenderContext): Block[] {
   const out: Block[] = [];
   let after: 'glory' | 'bothnow' | null = null;
-  // (Μετά το «Στερεώσαι» των ελληνικών ενοριών: και ο αναγνώστης μετά το «Δόξα σοι, Χριστέ ο Θεός».)
+  // (Μετά το «Στερεώσαι» των ελληνικών ενοριών: και ο αναγνώστης μετά το «Δόξα σοι, ο Θεός, η ελπίς ημών».)
   let greekEnding = false;
   for (let i = 0; i < items.length; i++) {
     const c = card(items, i, place, render);
@@ -108,7 +108,7 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
       continue;
     }
     const x = items[i]!;
-    if (greekEnding && x.kind === 'say' && x.text === GLORY_TO_CHRIST) {
+    if (greekEnding && x.kind === 'say' && x.text === GLORY_OUR_HOPE) {
       out.push(t(x.text!, role(x)), ...VESPERS_GREEK_ENDING.reader);
       greekEnding = false;
       continue;
@@ -124,7 +124,7 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
       const s = endingBeforeDismissal().find((b) => b.kind === 'text' && /Στερεώσαι/.test(b.text));
       if (s?.kind === 'text') out.push(t(s.text.replace(/^Αμήν\. /, ''), role(x)));
       // Εσπερινός, στις ελληνικές ενορίες (Ωρολόγιον), μετά το «Αμήν»: «Υπεραγία Θεοτόκε, σώσον ημάς» και «Την τιμιωτέραν». Το DCS
-      // (GOA) περνά κατευθείαν στο «Δόξα σοι, Χριστέ ο Θεός».
+      // (GOA) περνά κατευθείαν στο «Δόξα σοι, ο Θεός, η ελπίς ημών».
       const amen = items[i + 1];
       if (render?.service === 'vespers' && amen?.kind === 'say' && amen.text === 'Αμήν.' && !/^Υπεραγία Θεοτόκε/.test(items[i + 2]?.text ?? '')) {
         // (Όπου το DCS έχει ήδη την «Τιμιωτέρα» μετά το «Αμήν», π.χ. στη Σαρακοστή: μόνο το «Υπεραγία Θεοτόκε».)

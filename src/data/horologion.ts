@@ -1,5 +1,5 @@
 import type { Block } from './types';
-import { GLORY, GLORY_BOTH_NOW, GLORY_TO_CHRIST, BOTH_NOW, r, t } from './build';
+import { GLORY, GLORY_BOTH_NOW, GLORY_OUR_HOPE, BOTH_NOW, r, t } from './build';
 
 /**
  * Ωρολόγιο: σταθερά μέρη Εσπερινού, Όρθρου και Αποδείπνου.
@@ -522,7 +522,7 @@ export const LENTEN_VESPERS_CLOSE: Block[] = [
   t(GLORY_BOTH_NOW, 'An'),
   t('Κύριε, ελέησον. (τρις)', 'An'),
   t('Ευλόγησον.', 'An'),
-  t(GLORY_TO_CHRIST, 'I'),
+  t(GLORY_OUR_HOPE, 'I'),
 ];
 
 /** Τα τροπάρια του Εσπερινού της Σαρακοστής (Ωρολόγιον), όπως στο DCS. */
@@ -599,7 +599,7 @@ export const IT_IS_TRULY_RIGHT_LITURGY =
 
 /**
  * Τέλος του Εσπερινού στις ελληνικές ενορίες (Ωρολόγιον), όσα δεν έχει το DCS (GOA): μετά το «Στερεώσαι… Αμήν»
- * (theotokos) και μετά το «Δόξα σοι, Χριστέ ο Θεός, η ελπίς ημών» (reader).
+ * (theotokos) και μετά το «Δόξα σοι, ο Θεός, η ελπίς ημών» (reader).
  */
 export const VESPERS_GREEK_ENDING: { theotokos: Block[]; reader: Block[] } = {
   theotokos: [t('Υπεραγία Θεοτόκε, σώσον ημάς.', 'I'), t(MORE_HONORABLE_READ, 'An')],
@@ -612,7 +612,7 @@ export function vespersEnding(): Block[] {
     const prev = all[i - 1];
     // Μετά το «Αμήν» του «Στερεώσαι»: «Υπεραγία Θεοτόκε», «Την τιμιωτέραν». Μετά το «Δόξα σοι, Χριστέ ο Θεός»: ο αναγνώστης.
     if (b.kind === 'text' && b.text === 'Αμήν.' && prev?.kind === 'text' && /Στερεώσαι/.test(prev.text)) return [b, ...VESPERS_GREEK_ENDING.theotokos];
-    if (b.kind === 'text' && b.text === GLORY_TO_CHRIST) return [b, ...VESPERS_GREEK_ENDING.reader];
+    if (b.kind === 'text' && b.text === GLORY_OUR_HOPE) return [b, ...VESPERS_GREEK_ENDING.reader];
     return [b];
   });
 }
@@ -629,7 +629,7 @@ export function endingBeforeDismissal(): Block[] {
       'X',
     ),
     t('Αμήν.', 'X'),
-    t(GLORY_TO_CHRIST, 'I'),
+    t(GLORY_OUR_HOPE, 'I'),
   ];
 }
 

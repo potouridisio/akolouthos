@@ -374,7 +374,7 @@ describe('μυστικές ευχές', () => {
     const i = end.findIndex((t) => /^Υπεραγία Θεοτόκε/.test(t));
     expect(end[i - 1]).toBe('Αμήν.');
     expect(end[i + 1]).toMatch(/^Την τιμιωτέραν/);
-    expect(end[i + 2]).toBe('Δόξα σοι, Χριστέ ο Θεός, η ελπίς ημών, δόξα σοι.');
+    expect(end[i + 2]).toBe('Δόξα σοι, ο Θεός, η ελπίς ημών, δόξα σοι.');
     expect(end[i + 3]).toMatch(/^Δόξα Πατρί.*Πάτερ άγιε, ευλόγησον\.$/);
   });
 
@@ -520,5 +520,15 @@ describe('Πανηγυρική ακολουθία', () => {
     const ek = buildService('vespers', buildDay(ymd(2026, 12, 17))).sections.find((x) => x.id === 'fervent-litany')!.blocks;
     const m = ek.findIndex((b) => b.kind === 'text' && /^Ότι ελεήμων/.test(b.text));
     expect(ek[m + 1]).toMatchObject({ text: 'Αμήν.', role: 'An' });
+  });
+});
+
+describe('Απόλυση: ο Άγιος της ημέρας', () => {
+  const saints = (y: number, m: number, d: number) => dismissalText(buildDay(ymd(y, m, d)), 'vespers').split('Άννης, ')[1]!;
+  it('όπου το DCS δεν ονομάζει Άγιο: από τη μνήμη της ημέρας ή τη δική μας βάση', () => {
+    expect(saints(2026, 12, 16)).toMatch(/^του Αγίου Προφήτου Αγγαίου, ου και την μνήμην επιτελούμεν· /);
+    expect(saints(2026, 11, 5)).toMatch(/^των Αγίων Μαρτύρων Γαλακτίωνος και Επιστήμης, ων και την μνήμην/);
+    expect(saints(2026, 12, 17)).toMatch(/^του Αγίου Προφήτου Δανιήλ και των αγίων τριών Παίδων, και του εν αγίοις πατρός ημών Διονυσίου, .*, ων και την μνήμην/);
+    expect(saints(2026, 12, 15)).toMatch(/^του αγίου Ιερομάρτυρος Ελευθερίου, ου/);
   });
 });
