@@ -88,8 +88,9 @@ export function buildVespers(ctx: DayContext): Service {
         blocks: id === 'lord-i-have-cried' ? markLordIHaveCried(blocks, ctx) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks,
       });
     });
-    // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας.
-    const withEntrance = great || full.some((p) => p.bk === '02' && isEntrance(p.items));
+    // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
+    // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
+    const withEntrance = isSatEve || full.some((p) => p.bk === '02' && isEntrance(p.items));
     if (withEntrance) withArtoklasia(sections);
     return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
   }
