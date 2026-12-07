@@ -142,28 +142,6 @@ describe('Απόλυσις', () => {
     expect(txt).toContain('Νικολάου');
     expect(txt).toContain('Χρυσοστόμου');
   });
-  it('Άγιοι κοντινών μονών (επιλογή για τον ναό): μετά τον Άγιο του ναού, μόνο όσοι επιλέχθηκαν', () => {
-    // Άγιος Γεώργιος, Βασιλικά: κοντά η Μονή Αγίας Αναστασίας και η Μονή Αγίου Ιωάννου Θεολόγου (Σουρωτή).
-    const church = { id: 'vasilika', name: 'Ι.Ν. Αγίου Γεωργίου', lat: 40.4812, lon: 23.1355, saints: ['anastasia-deliverer-from-potions', 'arsenius-of-cappadocia', 'paisius-the-athonite'] };
-    const txt = dismissalText(buildDay(ymd(2026, 12, 3), { church }), 'liturgy');
-    const georgios = txt.indexOf('Γεωργίου');
-    expect(georgios).toBeGreaterThan(0);
-    expect(txt.indexOf('Αναστασίας της Φαρμακολυτρίας')).toBeGreaterThan(georgios);
-    // Σειρά της απόλυσης: Μάρτυρες πριν από Οσίους (Αναστασία, Αρσένιος, Παΐσιος), όχι κατά απόσταση της μονής.
-    expect(txt.indexOf('Αρσενίου του Καππαδόκου')).toBeGreaterThan(txt.indexOf('Αναστασίας της Φαρμακολυτρίας'));
-    expect(txt.indexOf('Παϊσίου του Αγιορείτου')).toBeGreaterThan(txt.indexOf('Αρσενίου του Καππαδόκου'));
-    expect(txt).not.toContain('Ιωάννου του Θεολόγου');
-    // Χωρίς επιλογή: κανένας.
-    expect(dismissalText(buildDay(ymd(2026, 12, 3), { church: { ...church, saints: [] } }), 'liturgy')).not.toContain('Αρσενίου');
-  });
-  it('Ναός με δύο Αγίους: απολυτίκια και απόλυση και για τον δεύτερο, μετά τον πρώτο', () => {
-    const church = { id: 'two', name: 'Ι.Ν. Αγίου Γεωργίου', feastId: '04-23-george', feastId2: '02-10-charalambos' };
-    const ctx = buildDay(ymd(2026, 12, 3), { church });
-    const labels = apolytikiaPicks(ctx, 'liturgy').map((p) => p.label);
-    expect(labels.indexOf('Απολυτίκιον του Ναού (β΄ Αγίου)')).toBeGreaterThan(labels.indexOf('Απολυτίκιον του Ναού'));
-    const txt = dismissalText(ctx, 'vespers');
-    expect(txt.indexOf('Χαραλάμπους')).toBeGreaterThan(txt.indexOf('Γεωργίου'));
-  });
   it('Χριστούγεννα: ειδική αρχή', () => {
     expect(dismissalText(buildDay(ymd(2026, 12, 25)), 'vespers').startsWith('Ο εν σπηλαίω γεννηθείς')).toBe(true);
   });

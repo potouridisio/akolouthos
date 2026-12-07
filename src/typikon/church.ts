@@ -40,16 +40,6 @@ export function feastHome(id: string): FeastHome | null {
   return HOMES.get(id) ?? null;
 }
 
-/**
- * Οι εορτές του Μηναίου που μπορούν να είναι Άγιος ναού: με γενική (για την απόλυση), με τη σειρά του έτους. (Το
- * απολυτίκιο έρχεται, όπου δεν είναι εδώ, από το εισαγμένο Μηναίο της ημέρας.)
- */
-export function patronFeasts(): { feast: Feast; key: string }[] {
-  return Object.entries(MENAION)
-    .sort(([a], [b]) => (a < b ? -1 : 1))
-    .flatMap(([key, list]) => list.filter((f) => f.genitive).map((feast) => ({ feast, key })));
-}
-
 const GENERIC_THEOTOKOS = '08-15-dormition';
 
 /**

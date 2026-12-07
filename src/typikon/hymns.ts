@@ -157,11 +157,6 @@ export function apolytikiaPicks(ctx: DayContext, service: 'vespers' | 'matins' |
   if (cf && cf !== f.main && cf !== f.saint && cf !== f.afterfeast?.feast && cf !== f.movable) {
     picks.push({ label: 'Απολυτίκιον του Ναού', hymn: apolOf(cf, ctx), ref: feastRef(cf, ctx, 'Απολυτίκιον'), source: 'church' });
   }
-  // Ναός με δύο Αγίους: και του δεύτερου, μετά του πρώτου (όχι αν είναι ήδη Άγιος ή εορτή της ημέρας).
-  const cf2 = service === 'liturgy' ? ctx.churchFeast2 : undefined;
-  if (cf2 && cf2 !== cf && cf2 !== f.main && cf2 !== f.saint && cf2 !== f.afterfeast?.feast && cf2 !== f.movable) {
-    picks.push({ label: 'Απολυτίκιον του Ναού (β΄ Αγίου)', hymn: apolOf(cf2, ctx), ref: feastRef(cf2, ctx, 'Απολυτίκιον'), source: 'church' });
-  }
 
   if (picks.length === 0) {
     if (service === 'vespers') {
@@ -345,11 +340,6 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
   const day = [f.saint, f.movable, f.special].find((x) => x && x.genitive) ?? null;
   const cf = ctx.churchFeast;
   if (cf && cf.genitive && cf.genitive !== day?.genitive) parts.push(cf.genitive);
-  const cf2 = ctx.churchFeast2;
-  if (cf2 && cf2.genitive && cf2.genitive !== day?.genitive && cf2.genitive !== cf?.genitive) parts.push(cf2.genitive);
-  // Οι Άγιοι των κοντινών μονών που επέλεξε ο χρήστης για τον ναό του, μετά τον Άγιο του ναού (τοπική πρακτική). Όχι ξανά
-  // αν είναι ήδη ο Άγιος του ναού ή της ημέρας.
-  for (const g of ctx.localSaints) if (g !== cf?.genitive && g !== day?.genitive) parts.push(g);
   if (service === 'liturgy' && day?.genitive !== CHRYSOSTOM) parts.push(CHRYSOSTOM);
   let text = `${parts.join('· ')}· των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης, `;
   // Οι Άγιοι της ημέρας όπως στην απόλυση του DCS (για τις ημέρες που καλύπτει)· αλλιώς από τη δική μας βάση.

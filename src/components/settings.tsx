@@ -6,8 +6,7 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/compon
 import { Button as UIButton } from '@/components/ui/button';
 import { Modal } from './modal';
 import { Button, Card, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconClose } from './kit';
-import { ChurchSelect, PatronSelect, SaintsSelect } from './church-picker';
-import { monasteriesNear } from '../data/local-saints';
+import { ChurchSelect } from './church-picker';
 import { formatLong, startOfDay } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import type { Settings as S, Theme } from '../hooks/use-settings';
@@ -39,7 +38,6 @@ interface Props {
 }
 
 export function Settings({ open = true, settings, update, day, pinned, today, onPickDate, onToday, onClose }: Props) {
-  const nearMonasteries = monasteriesNear(settings.church);
   const [pickDate, setPickDate] = useState(false);
   return (
     <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
@@ -128,39 +126,6 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
             αλλάζει πια αυτόματα. */}
         <ChurchSelect id={fieldId} current={settings.church} onSelect={(c) => update({ church: c, churchAuto: false })} />
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
-        {/* Ναός με δύο Αγίους (π.χ. Αγίου Γεωργίου και Αγίου Χαραλάμπους): ο δεύτερος, από τις εορτές του Μηναίου. */}
-        {settings.church && (
-          <FieldLabel label="Δεύτερος Άγιος του ναού" className="mt-2">
-            {(id) => (
-              <>
-                <PatronSelect
-                  id={id}
-                  value={settings.church?.feastId2}
-                  exclude={settings.church?.feastId}
-                  onChange={(feastId2) => update({ church: { ...settings.church!, feastId2 }, churchAuto: false })}
-                />
-                <Hint>Για ναούς με δύο Αγίους: το απολυτίκιό του μετά του Ναού, και μνημόνευση στην απόλυση.</Hint>
-              </>
-            )}
-          </FieldLabel>
-        )}
-        {/* Άγιοι των μονών κοντά στον ναό: ανήκουν στον επιλεγμένο ναό (με άλλον ναό, άλλες μονές και νέα επιλογή). */}
-        {settings.church && nearMonasteries.length > 0 && (
-          <FieldLabel label="Μνημόνευση στην απόλυση" className="mt-2">
-            {(id) => (
-              <>
-            {/* Dropdown με πολλαπλή επιλογή: οι Άγιοι ανά μονή, και «Επιλογή όλων». */}
-            <SaintsSelect
-              id={id}
-              monasteries={nearMonasteries}
-              selected={settings.church?.saints ?? []}
-              onChange={(saints) => update({ church: { ...settings.church!, saints }, churchAuto: false })}
-            />
-            <Hint>Άγιοι των κοντινών μονών. Μνημονεύονται μετά τον Άγιο του ναού, όπου συνηθίζεται.</Hint>
-              </>
-            )}
-          </FieldLabel>
-        )}
         </>
         )}
       </Card>
