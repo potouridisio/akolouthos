@@ -122,6 +122,7 @@ if __name__ == '__main__':
         if x['date']:
             by.setdefault(x['date'], []).append(x)
     out = {}
+    evening = {}
     day = start
     while day <= end:
         before = day < pascha(day.year) - D.timedelta(days=70)
@@ -137,6 +138,7 @@ if __name__ == '__main__':
                 continue
             entry = {'file': [x['file'] for x in found]}
             for x in found:
+                after_matins = False
                 for s in x['services']:
                     # οι μνήμες: η πρώτη παράγραφος της αρχής που δεν είναι η ημερομηνία
                     if s['id'] == 'head' and 'memory' not in entry:
@@ -145,12 +147,26 @@ if __name__ == '__main__':
                         if memo:
                             entry['memory'] = memo
                     sid = 'matins' if s['id'] == 'matins-gospel' else s['id']
+                    if sid == 'vespers' and after_matins:
+                        # ο Εσπερινός του απογεύματος (μετά τον Όρθρο και τη Λειτουργία): της επομένης ημέρας
+                        evening.setdefault((day + D.timedelta(days=1)).isoformat(), (x['file'], compact(s['sections'], lex)))
+                        continue
+                    if sid in ('matins', 'liturgy'):
+                        after_matins = True
                     if sid in ('vespers', 'matins', 'liturgy'):
                         entry.setdefault(sid, []).extend(compact(s['sections'], lex))
             if any(k in entry for k in ('vespers', 'matins', 'liturgy')):
                 out[day.isoformat()] = entry
                 break
         day += D.timedelta(days=1)
+    for d, (f, secs) in evening.items():
+        if D.date.fromisoformat(d) > end:
+            continue
+        entry = out.setdefault(d, {'file': []})
+        if 'vespers' not in entry:
+            entry['vespers'] = secs
+            entry['file'].append(f)
+    out = dict(sorted(out.items()))
     os.makedirs(os.path.join(ROOT, 'src/data/uoa'), exist_ok=True)
     json.dump(out, open(os.path.join(ROOT, 'src/data/uoa/days.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print(len(out), 'ημέρες')

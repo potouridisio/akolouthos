@@ -3,14 +3,15 @@
 # Ακολουθία: από την επικεφαλίδα «ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ», «ΕΙΣ ΤΗΝ ΘΕΙΑΝ ΛΕΙΤΟΥΡΓΙΑΝ» κ.λπ. ως την επόμενη· ενότητα: από
 # κάθε άλλη επικεφαλίδα (H) ως την επόμενη. Ό,τι προηγείται της πρώτης ακολουθίας: «head» (τίτλος, μνήμες, ήχος).
 # Χρήση: python scripts/uoa/services.py
-import json, os, re
+import json, os, re, unicodedata
 
 ROOT = os.path.join(os.path.dirname(__file__), '../../.cache/uoa')
 
 SERVICES = [
     (r'ΜΕΣΟΝΥΚΤΙΚΟΝ', 'midnight'),
-    (r'ΜΙΚΡΟΝ ΕΣΠΕΡΙΝΟΝ|ΜΙΚΡΟΣ ΕΣΠΕΡΙΝΟΣ', 'small-vespers'),
-    (r'ΕΣΠΕΡΙΝΟΝ|ΕΣΠΕΡΙΝΟΣ|^ΕΣΠΕΡΑΣ$', 'vespers'),
+    (r'ΜΙΚΡΟΝ ΕΣΠΕΡΙΝΟΝ|ΜΙΚΡΟΣ ΕΣΠΕΡΙΝΟΣ|ΜΙΚΡΩ ΕΣΠΕΡΙΝΩ', 'small-vespers'),
+    (r'ΕΣΠΕΡΙΝ|ΕΣΠΕΡΑΣ$', 'vespers'),
+    (r'^ΤΗ .*ΠΡΩΙ$', 'skip'),
     (r'^ΕΙΣ ΤΟΝ ΟΡΘΡΟΝ|^Ο ΟΡΘΡΟΣ|^ΟΡΘΡΟΣ$', 'matins'),
     (r'ΤΑΞΙΣ (ΕΩΘΙΝΟΥ )?ΕΥΑΓΓΕΛΙΟΥ (ΤΟΥ )?ΟΡΘΡΟΥ|ΤΑΞΙΣ ΕΩΘΙΝΟΥ ΕΥΑΓΓΕΛΙΟΥ', 'matins-gospel'),
     (r'ΛΕΙΤΟΥΡΓΙΑ', 'liturgy'),
@@ -23,7 +24,13 @@ SERVICES = [
 ]
 
 
+def bare(s):
+    """Χωρίς τόνους, πνεύματα και υπογεγραμμένες (Τῼ → ΤΩ)."""
+    return ''.join(c for c in unicodedata.normalize('NFD', s) if not unicodedata.combining(c))
+
+
 def service_of(h):
+    h = bare(h)
     for pat, sid in SERVICES:
         if re.search(pat, h):
             return sid
@@ -41,6 +48,11 @@ def split(blocks):
         if b['t'] == 'H':
             sid = service_of(b['x'])
             # «ΕΙΣ ΤΟΥΣ ΑΙΝΟΥΣ» κ.λπ. μέσα στην ακολουθία είναι ενότητες
+            if sid == 'skip':
+                continue
+            # διαδοχικές επικεφαλίδες της ίδιας ακολουθίας («ΤΩ ΣΑΒΒΑΤΩ ΕΣΠΕΡΑΣ», «ΕΝ ΤΩ ΜΕΓΑΛΩ ΕΣΠΕΡΙΝΩ»): μία
+            if sid and services[-1]['id'] == sid and not any(x['items'] for x in services[-1]['sections']):
+                continue
             if sid and not re.match(r'ΕΙΣ ΤΟΥΣ|ΕΙΣ ΤΟ (ΚΥΡΙΕ|ΕΞΑΙΡΕΤΩΣ)|ΕΙΣ ΤΟΝ ΣΤΙΧΟΝ', b['x']):
                 services.append({'id': sid, 'heading': b['x'], 'sections': [{'title': '', 'items': []}]})
                 continue

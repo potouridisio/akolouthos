@@ -36,7 +36,8 @@ def blocks(text):
         elif not clean(joined):
             continue  # διακοσμητικά (μόνος αστερίσκος κ.λπ.)
         elif centered:
-            kind = 'H' if joined == joined.upper() and re.search('[Α-Ω]{3}', joined) else 'r'
+            # κεφαλαία: χωρίς πεζά (το «ῼ» είναι κεφαλαίο με προσγεγραμμένη: όχι ίσο με το upper() του)
+            kind = 'H' if not any(c.islower() for c in joined) and re.search('[Α-Ω]{3}', joined) else 'r'
             out.append({'t': kind, 'x': clean(joined)})
         else:
             out.append({'t': 'p', 'x': clean(joined)})

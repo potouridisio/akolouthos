@@ -51,6 +51,13 @@ const SUNG_SECTION = /δοξολογ|Τρισάγιος ύμνος/i;
 /** Η αρίθμηση του στίχου («Στίχ. α´.»). */
 const VERSE_PREFIX = /^Στίχ\.\s*([^\s.]{1,4}[´΄ʹ´’']\.\s*)?/;
 
+/** Παράγραφος που είναι οδηγία (όχι κείμενο που λέγεται): «Πληρωθέντος…», «Εἶτα…», «Καὶ ψάλλεται…». */
+const INSTRUCTION =
+  /^(Εἶτα|Εἶτ᾿|Πληρωθέντος|Ψαλλομένου|Μετὰ τὴν|Μετὰ τὸν|Μετὰ τὸ|Ἱστῶμεν|Λέγεται|Καὶ ψάλλ|Καὶ ἀναγινώσκ|Καὶ εὐθὺς|Καὶ ὁ |Καὶ γίνεται|Καὶ τὰ |Ὁ δὲ |Οἱ δὲ |Ἐὰν |Ἐάν |Σημείωσις|Εἰ δὲ|Ψάλλεται|Ψάλλονται|Ἀναγινώσκεται|Ἀναγινώσκονται)/;
+
+/** Μόνο το πρόσωπο («Ὁ ἱερεὺς ἐκφώνως·», «Ὁ προεστὼς (ἢ ὁ ἀναγνώστης)·»): ο ρόλος της επόμενης παραγράφου. */
+const PERSON_ONLY = /^(?:Εἶτα |Καὶ )?(?:ὁ|Ὁ|οἱ|Οἱ) [^··]{2,50}[··:]$/;
+
 /** Οδηγία που εισάγει ύμνο ή ανάγνωσμα (ετικέτα κάρτας). */
 const LABEL =
   /Ηχος|^(Δοξα|Και νυν|Θεοτοκιον|Τροπαρια|Ο ειρμος|Ειρμος|Κοντακιον|Ο Οικος|Οικος|Καθισμα|Απολυτικιον|Το αναστασιμον|Αναστασιμον|Του Αγιου|Της Αγιας|Των Αγιων|Εξαποστειλαριον|Φωταγωγικον|Προκειμενον|Εισοδικον|Κοινωνικον|Αντιφωνον|Ωδη|Καταβασια|Στιχηρα|Ιδιομελον|Δοξαστικον|Συναξαριον|Μεγαλυναριον|Υπακοη|Οι Αναβαθμοι|Το Πεντηκοσταριον|Αλληλουια|Εκ του κατα|Ευαγγελιον|.*ανα[γ]νωσμα)/i;
@@ -97,7 +104,25 @@ function blocks(items: UoaSection[1], section: string, service: ServiceId): Bloc
   let role: Role | undefined;
   let current: Card | null = null;
   let afterPerson = false;
+  let next: Role | undefined;
   for (const [kind, text] of items) {
+    if (kind === 'p' && PERSON_ONLY.test(text)) {
+      const p = PERSON.exec(bare(text).replace(/^(Ειτα|Και) /, '').toLowerCase());
+      if (p) {
+        next = personRole(p[1]!, /αναγνωστης/.test(bare(text).toLowerCase()) && p[1] !== 'αναγνωστης');
+        continue;
+      }
+    }
+    if (kind === 'p' && !current && INSTRUCTION.test(text) && text.length < 500) {
+      out.push({ kind: 'rubric', text });
+      continue;
+    }
+    if (kind === 'p' && next) {
+      out.push({ kind: 'text', text, role: next });
+      next = undefined;
+      afterPerson = true;
+      continue;
+    }
     if (kind === 'r' && CENTERED_VERSE.test(text)) {
       out.push({ kind: 'text', text, role: 'St' });
       continue;
