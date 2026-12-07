@@ -321,11 +321,12 @@ const TITLES = new Set(['Αγίου', 'Αγίων', 'Αγίας', 'Οσίου', 
 
 const CHRYSOSTOM = 'του εν αγίοις πατρός ημών Ιωάννου, Αρχιεπισκόπου Κωνσταντινουπόλεως, του Χρυσοστόμου';
 
-/** Δυναμική απόλυση. */
-export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | 'liturgy' | 'compline'): string {
+/** Δυναμική απόλυση· `festalStart`: η αρχή της εορτής, όπου τη δίνει η πηγή (π.χ. «Ο εν σπηλαίω γεννηθείς…»). */
+export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | 'liturgy' | 'compline', festalStart?: string): string {
   const f = ctx.feasts;
   const easterPeriod = ctx.offset >= 0 && ctx.offset <= 38;
   let start =
+    festalStart ??
     f.main?.dismissalStart ??
     f.afterfeast?.feast.dismissalStart ??
     (ctx.isSunday || easterPeriod ? 'Ο αναστάς εκ νεκρών, Χριστός ο αληθινός Θεός ημών' : 'Χριστός ο αληθινός Θεός ημών');

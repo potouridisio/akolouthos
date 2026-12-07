@@ -135,7 +135,10 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
       }
     } else if (x.kind === 'dismissal') {
       // (Χωρίς σύνθεση από την εφαρμογή: η απόλυση όπως στο DCS.)
-      if (render) out.push(v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(render.ctx, render.service), x.role ? { role: role(x) } : {}));
+      // Η Εσπερινή Λειτουργία (Παραμονές Χριστουγέννων και Φώτων, Μ. Πέμπτη, Μ. Σάββατο) ανήκει στην εορτή: η αρχή της
+      // απόλυσης όπως στο DCS και στα Δίπτυχα («Ο εν σπηλαίω γεννηθείς…»), όχι της ημέρας.
+      const festal = render?.service === 'liturgy' ? x.text?.match(/^(Ο .+?), Χριστός ο αληθινός Θεός ημών/)?.[0] : undefined;
+      if (render) out.push(v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(render.ctx, render.service, festal), x.role ? { role: role(x) } : {}));
       else if (x.text) out.push(t(x.text, role(x)));
     }
     else if (x.kind === 'verse') out.push(t(x.text ?? '', 'St'));

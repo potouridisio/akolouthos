@@ -148,6 +148,11 @@ describe('Απόλυσις', () => {
   it('Άγιος της ημέρας', () => {
     expect(dismissalText(buildDay(ymd(2026, 11, 30)), 'matins')).toContain('Ανδρέου του Πρωτοκλήτου, ου και την μνήμην');
   });
+  it('Εσπερινή Λειτουργία των Παραμονών: η αρχή της εορτής (Δίπτυχα 2026, 24 Δεκ.)', () => {
+    const last = (d: Date) => buildService('liturgy', buildDay(d)).sections.flatMap((s) => s.blocks).filter((b) => b.kind === 'var' && b.label === 'Απόλυσις').at(-1);
+    expect(last(ymd(2026, 12, 24))?.text?.startsWith('Ο εν σπηλαίω γεννηθείς')).toBe(true);
+    expect(last(ymd(2027, 1, 5))?.text?.startsWith('Ο εν Ιορδάνη')).toBe(true);
+  });
 });
 
 describe('Ώρα και λειτουργική ημέρα', () => {
