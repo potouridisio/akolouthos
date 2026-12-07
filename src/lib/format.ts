@@ -4,8 +4,9 @@ export function refText(r: Ref): string {
   return [r.book, ...r.path].filter(Boolean).join(' · ');
 }
 
-/** Αντικατάσταση του {BISHOP} με το όνομα από τις ρυθμίσεις. */
-/** Τα μέρη των δεήσεων που ορίζει ο χρήστης: ο επίσκοπος και (στη δέηση για το έθνος) η προσθήκη για τον στρατό. */
+/** Ο επίσκοπος στις δεήσεις, με κενό για το όνομα όπως στα βιβλία («Αρχιεπισκόπου ημών (…)»): το λέει ο ιερέας. */
+export const BISHOP_TEXT = 'Αρχιεπισκόπου ημών (…)';
+
 /** Ο τόπος της δέησης («Υπέρ της πόλεως ταύτης», «εν τη πόλει ταύτη»), όπως στο Ιερατικόν: πόλις, κώμη, νήσος ή μονή. */
 export type Place = 'city' | 'village' | 'island' | 'monastery';
 export const PLACE: Record<Place, { label: string; gen: string; dat: string; acc: string }> = {
@@ -15,10 +16,10 @@ export const PLACE: Record<Place, { label: string; gen: string; dat: string; acc
   monastery: { label: 'Μονή', gen: 'της αγίας μονής ταύτης', dat: 'τη αγία μονή ταύτη', acc: 'την αγίαν μονήν ταύτην' },
 };
 
-export function substitute(text: string, bishop: string, place: Place = 'city'): string {
+export function substitute(text: string, place: Place = 'city'): string {
   const p = PLACE[place];
   return text
-    .split('{BISHOP}').join(bishop)
+    .split('{BISHOP}').join(BISHOP_TEXT)
     .split('{PLACE_GEN}').join(p.gen)
     .split('{PLACE_DAT}').join(p.dat)
     .split('{PLACE_ACC}').join(p.acc)

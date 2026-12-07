@@ -20,7 +20,7 @@ export interface Page {
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const para = (s: string) => esc(substitute(s, '(του δείνος)')).replace(/\n/g, '<br>');
+const para = (s: string) => esc(substitute(s)).replace(/\n/g, '<br>');
 
 /** Οι ακολουθίες που έχουν σελίδα την ημέρα αυτή (η Παράκληση μόνο τον Δεκαπενταύγουστο). */
 export function servicesOf(date: Date): ServiceId[] {

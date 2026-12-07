@@ -11,7 +11,7 @@ import { readPosition, restorable, snippet, writePosition } from './lib/reading-
 import { useKeepAwake } from './hooks/use-keep-awake';
 import { r } from './data/build';
 import { isoDate, parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
-import { useSettings, bishopText } from './hooks/use-settings';
+import { useSettings } from './hooks/use-settings';
 import { useNow } from './hooks/use-now';
 import { useNearestChurch } from './hooks/use-nearest-church';
 import { isOrthodoxChurch } from './lib/overpass';
@@ -195,14 +195,13 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [heroDate.getTime(), settings.church, dataVer],
   );
-  const bishop = bishopText(settings);
   // PDF της επιλεγμένης ακολουθίας, φτιαγμένο από την εφαρμογή (το pdfmake φορτώνεται μόνο τότε).
   const [pdfBusy, setPdfBusy] = useState(false);
   const downloadPdf = async () => {
     setPdfBusy(true);
     try {
       const { downloadServicePdf } = await import('./lib/pdf');
-      const saved = await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, bishop, place: settings.place });
+      const saved = await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations, place: settings.place });
       if (saved === 'downloads') showToast('Το PDF αποθηκεύτηκε στις Λήψεις');
     } catch {
       showToast('Δεν ήταν δυνατή η δημιουργία του PDF');
@@ -531,7 +530,7 @@ export default function App() {
     const isHere = here === blockCode;
     const tip = b.tip ? <TipLine tip={b.tip} /> : null;
     if (b.kind === 'var') {
-      const text = b.text ? substitute(b.text, bishop, settings.place) : undefined;
+      const text = b.text ? substitute(b.text, settings.place) : undefined;
       return (
         <li key={bi}>
         {tip}
@@ -550,7 +549,7 @@ export default function App() {
         </li>
       );
     }
-    const text = substitute(b.text, bishop, settings.place);
+    const text = substitute(b.text, settings.place);
     return (
       <li key={bi} data-book={service.fixedBook}>
         {tip}

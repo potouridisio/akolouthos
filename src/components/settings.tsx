@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Tabs } from 'radix-ui';
 import { el } from 'date-fns/locale';
 import { Calendar } from '@/components/ui/calendar';
-import { Input } from '@/components/ui/input';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button as UIButton } from '@/components/ui/button';
 import { Modal } from './modal';
@@ -12,8 +11,7 @@ import { monasteriesNear } from '../data/local-saints';
 import { formatLong, startOfDay } from '../calendar';
 import { PLACE, type Place } from '../lib/format';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
-import type { BishopTitle, Settings as S, Theme } from '../hooks/use-settings';
-import { bishopText } from '../hooks/use-settings';
+import type { Settings as S, Theme } from '../hooks/use-settings';
 
 /** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
 const TAB =
@@ -168,38 +166,9 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         )}
       </Card>
 
-      {/* Ό,τι αλλάζει στις δεήσεις: ο επίσκοπος και ο τόπος. */}
+      {/* Ό,τι αλλάζει στις δεήσεις: ο τόπος. */}
       <Card title="Δεήσεις" className="">
-        <div className="grid grid-cols-1 gap-2 *:min-w-0 sm:grid-cols-2">
-          <FieldLabel label="Επίσκοπος">
-            {(id) => (
-              <>
-            <Choice<BishopTitle>
-              id={id}
-              value={settings.bishopTitle}
-              onChange={(bishopTitle) => update({ bishopTitle })}
-              options={(['Αρχιεπισκόπου', 'Μητροπολίτου', 'Επισκόπου'] as const).map((t) => ({ value: t, label: t }))}
-            />
-              </>
-            )}
-          </FieldLabel>
-          <FieldLabel label="Όνομα (γενική)">
-            {(id) => (
-              <>
-            <Input
-              id={id}
-              type="text"
-              className="bg-card"
-              placeholder="π.χ. Ιερωνύμου"
-              value={settings.bishopName}
-              onChange={(e) => update({ bishopName: e.target.value })}
-            />
-              </>
-            )}
-          </FieldLabel>
-        </div>
-        <Hint>Θα ακούγεται: «Υπέρ του πατρός και {bishopText(settings)}…»</Hint>
-        <FieldLabel label="Τόπος" className="mt-2">
+        <FieldLabel label="Τόπος">
             {(id) => (
               <>
           <Choice<Place>
