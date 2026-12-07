@@ -486,3 +486,29 @@ describe('μυστικές ευχές', () => {
     expect(pasch.some((b) => b.kind === 'text' && /^Βασιλεύ ουράνιε/.test(b.text))).toBe(false);
   });
 });
+
+describe('Πανηγυρική ακολουθία', () => {
+  const texts = (s: Service) => s.sections.flatMap((x) => x.blocks).map((b) => b.text ?? '');
+  it('8/12: επιλογή Μηναίου ή πανηγυρικής· προεπιλογή η πανηγυρική μόνο στον Ναό του Αγίου', () => {
+    const plain = buildService('vespers', buildDay(ymd(2026, 12, 8)));
+    expect(plain.variants?.map((v) => v.value)).toEqual(['menaion', 'panegyric']);
+    expect(plain.variant).toBe('menaion');
+    expect(texts(plain).some((t) => /^Σήμερον ως φωταυγής/.test(t))).toBe(false);
+    const pan = buildService('vespers', buildDay(ymd(2026, 12, 8)), { variant: 'panegyric' });
+    expect(pan.title).toBe('Μέγας Εσπερινός');
+    expect(texts(pan).some((t) => /^Σήμερον ως φωταυγής/.test(t))).toBe(true);
+    expect(texts(pan).some((t) => /^Γερανείων το κλέος/.test(t))).toBe(true);
+    const church = { ...nikolaos, name: 'Ιερός Ναός Οσίου Παταπίου', feastId: undefined };
+    expect(buildService('vespers', buildDay(ymd(2026, 12, 8), { church })).variant).toBe('panegyric');
+    // Χωρίς πανηγυρική: καμία επιλογή.
+    expect(buildService('vespers', buildDay(ymd(2026, 12, 10))).variants).toBeUndefined();
+  });
+  it('17/12: του Μηναίου με Προφήτη, Παίδες και Άγιο· η πανηγυρική μόνο του Αγίου', () => {
+    const men = texts(buildService('vespers', buildDay(ymd(2026, 12, 17))));
+    expect(men.some((t) => /^Μεγάλα τα της πίστεως/.test(t))).toBe(true);
+    expect(men.some((t) => /^Της Ζακύνθου τον γόνον/.test(t))).toBe(true);
+    const pan = texts(buildService('vespers', buildDay(ymd(2026, 12, 17)), { variant: 'panegyric' }));
+    expect(pan.some((t) => /^Μεγάλα τα της πίστεως/.test(t))).toBe(false);
+    expect(pan.some((t) => /^Χαίροις ο των Στροφάδων/.test(t))).toBe(true);
+  });
+});

@@ -3,7 +3,7 @@ import { dataVersion, subscribeData } from './data/imported';
 import { isNative, setStatusBarDark } from './lib/native';
 import { createPortal } from 'react-dom';
 import { Button as UIButton } from '@/components/ui/button';
-import type { Block, ServiceId } from './data/types';
+import type { Block, ServiceId, ServiceVariant } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES, servicesOn } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
 import { isCovered } from './lib/coverage';
@@ -166,10 +166,14 @@ export default function App() {
   const minuteKey = Math.floor(now.getTime() / 60_000);
   // Κάθε φορά που φορτώνεται ένα κομμάτι των βιβλίων (Μηναίο ανά μήνα, Τριώδιο, Πεντηκοστάριο), η ακολουθία ξαναχτίζεται.
   const dataVer = useSyncExternalStore(subscribeData, dataVersion);
+  // Η παραλλαγή που διάλεξε ο χρήστης (π.χ. πανηγυρική), μόνο για εκείνη την ακολουθία της ημέρας· αλλιώς η προεπιλογή.
+  const [variantPick, setVariantPick] = useState<{ key: string; value: ServiceVariant } | null>(null);
+  const variantKey = `${serviceId}:${liturgicalDate(serviceId, now).getTime()}`;
+  const variant = variantPick?.key === variantKey ? variantPick.value : undefined;
   const { ctx, service: built } = useMemo(
-    () => composeAt(serviceId, now, { church: settings.church }),
+    () => composeAt(serviceId, now, { church: settings.church, variant }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer],
+    [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer, variant],
   );
   // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το GOA Digital Chant Stand): καμία ακολουθία, μόνο ενημέρωση.
   const service = useMemo(() => {
@@ -738,6 +742,23 @@ export default function App() {
               {ctx.commemorations.length > 0 && ` · ${ctx.commemorations.join(' · ')}`}
             </p>
           </div>
+          {service.variants && (
+            <div role="radiogroup" aria-label="Ακολουθία" className="mb-2 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1 print:hidden">
+              {service.variants.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={service.variant === o.value}
+                  data-state={service.variant === o.value ? 'active' : 'inactive'}
+                  onClick={() => setVariantPick({ key: variantKey, value: o.value })}
+                  className={`h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          )}
           {service.notes.map((n) => (
             <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">
               {n}

@@ -1,4 +1,4 @@
-import type { Block, Service, ServiceId } from '../data/types';
+import type { Block, Service, ServiceId, ServiceVariant } from '../data/types';
 import { cleanText, findRepeats, repeatLabel } from '../lib/repeats';
 import { addDays, startOfDay } from '../calendar';
 import { buildDay, type BuildOptions, type DayContext } from './context';
@@ -75,6 +75,8 @@ export function liturgicalDate(service: ServiceId, now: Date): Date {
 
 export interface ServiceOptions extends BuildOptions {
   paraklesis?: ParaklesisKind;
+  /** Η παραλλαγή της ακολουθίας (αλλιώς η προεπιλογή: η πανηγυρική στον Ναό του Αγίου, αλλού του Μηναίου). */
+  variant?: ServiceVariant;
 }
 
 export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOptions = {}): Service {
@@ -113,7 +115,7 @@ function unifyRepeats(service: Service): Service {
 function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): Service {
   switch (id) {
     case 'vespers':
-      return buildVespers(ctx);
+      return buildVespers(ctx, opts.variant);
     case 'matins':
       return buildMatins(ctx);
     case 'hours':

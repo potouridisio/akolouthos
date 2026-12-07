@@ -1,6 +1,6 @@
 // Εσπερινός: τα σταθερά του Ωρολογίου και τα μεταβλητά της ημέρας όπως στο GOA Digital Chant Stand (dcs.goarch.org).
 // Όπου το DCS δεν δίνει κάτι, δεν το συμπληρώνουμε από άλλη πηγή (μένουν οι σταθεροί στίχοι και οι οδηγίες).
-import type { Block, Section, Service } from '../data/types';
+import type { Block, Section, Service, ServiceVariant } from '../data/types';
 import { r, t, v } from '../data/build';
 import {
   COME_LET_US_WORSHIP,
@@ -26,6 +26,7 @@ import {
 } from '../data/horologion';
 import { asTone, toneName } from '../calendar';
 import { ref, type DayContext } from './context';
+import { normalizeGreek } from './church';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
 import { dcsBlocks, dcsDay } from './dcs';
@@ -35,7 +36,7 @@ import { kathismaText, type DcsItem } from '../data/imported';
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
 const LORD_I_HAVE_CRIED_TITLE = 'Κύριε εκέκραξα';
 
-export function buildVespers(ctx: DayContext): Service {
+export function buildVespers(ctx: DayContext, variant?: ServiceVariant): Service {
   const f = ctx.feasts;
   const isSatEve = ctx.isSunday;
   const evening = (ctx.weekday + 6) % 7; // 6 = Σάββατο εσπέρας
@@ -68,8 +69,16 @@ export function buildVespers(ctx: DayContext): Service {
     sections.push({ id: 'peace-litany', title: 'Τα Ειρηνικά', blocks: greatLitany() });
   }
 
+  // Η πανηγυρική ακολουθία, όπου υπάρχει: επιλογή, προεπιλεγμένη στον Ναό του Αγίου (αλλού η ακολουθία του Μηναίου).
+  const pan = dcs?.panegyric;
+  const chosen: ServiceVariant | undefined = pan ? (variant ?? (isPatronChurch(ctx, pan) ? 'panegyric' : 'menaion')) : undefined;
+  const choice = pan
+    ? { variants: [{ value: 'menaion' as const, label: 'Του Μηναίου' }, { value: 'panegyric' as const, label: 'Πανηγυρική' }], variant: chosen }
+    : {};
+
   // Οι ημέρες του DCS: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο DCS, σε ενότητες ανά σελιδοδείκτη.
-  const full = dcs?.full;
+  const full = chosen === 'panegyric' ? pan!.full : dcs?.full;
+  if (chosen === 'panegyric') notes.push(pan!.title);
   const fromDcs = !!full?.some((p) => p.bk === '01') && !dcsDay(ctx)?.presanctified;
   // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
   // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
@@ -107,7 +116,7 @@ export function buildVespers(ctx: DayContext): Service {
       });
     });
     if (withEntrance) withArtoklasia(sections);
-    return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
+    return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes, ...choice };
   }
 
   // 4. Ψαλμοί 140 και 141, και τα στιχηρά (με τους στίχους τους) όπως στο DCS. Οι ρόλοι όπως στο DCS: ο χορός τους δύο
@@ -253,4 +262,11 @@ function vespersTitle(bk: string, items: DcsItem[]): string {
   if (bk === '05') return has(/Νυν απολύεις/) ? 'Απόστιχα · Νυν απολύεις' : 'Απόστιχα';
   if (bk === '09') return 'Τρισάγιον · Απολυτίκια · Απόλυσις';
   return 'Εσπερινός';
+}
+
+/** Ο Ναός είναι του Αγίου της πανηγυρικής: από την εορτή του Ναού ή από το όνομά του. */
+function isPatronChurch(ctx: DayContext, pan: { feastId?: string; keywords?: string[][] }): boolean {
+  if (pan.feastId && ctx.churchFeast?.id === pan.feastId) return true;
+  const name = ctx.church ? normalizeGreek(ctx.church.name) : '';
+  return !!name && !!pan.keywords?.some((group) => group.every((stem) => name.includes(normalizeGreek(stem))));
 }

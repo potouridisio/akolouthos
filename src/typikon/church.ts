@@ -3,7 +3,7 @@ import { MENAION } from '../data/menaion';
 import { MOVABLE, SPECIAL_SUNDAYS } from '../data/movable';
 
 /** Αφαίρεση τόνων, πεζά, τελικό σίγμα → σ. */
-function normalizeGreek(s: string): string {
+export function normalizeGreek(s: string): string {
   return s
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')

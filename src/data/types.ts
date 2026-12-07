@@ -93,7 +93,13 @@ export interface Service {
   fixedBook: string;
   sections: Section[];
   notes: string[];
+  /** Όταν η ακολουθία έχει παραλλαγές (π.χ. του Μηναίου και πανηγυρική): οι επιλογές και η τρέχουσα. */
+  variants?: { value: ServiceVariant; label: string }[];
+  variant?: ServiceVariant;
 }
+
+/** Παραλλαγή της ακολουθίας: του Μηναίου (για όλους τους Ναούς) ή η πανηγυρική (όπου πανηγυρίζει ο Άγιος). */
+export type ServiceVariant = 'menaion' | 'panegyric';
 
 /** Ύμνος με ήχο. Το κείμενο λείπει όταν δεν είναι βέβαιο. */
 export interface Hymn {

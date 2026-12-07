@@ -47,7 +47,7 @@ const done = [];
     const keep = verses.length - stichera.length;
     b01.items = [...head, ...verses.slice(0, keep), ...verses.slice(keep).flatMap((v, i) => [v, stichera[i]]), ...tail];
     const theo = tail.find((x, i) => i > 0 && tail[i - 1].kind === 'bothnow');
-    Object.assign(theo, { label: 'Προεόρτιον', tone: 'β΄', text: black(toks, 'Σπήλαιον εὐτρεπίζου') });
+    Object.assign(theo, { label: 'Προεόρτιον', tone: 'πλ. β΄', text: black(toks, 'Σπήλαιον εὐτρεπίζου') });
     // Αναγνώσματα
     const readings = [
       ['Παροιμιών το ανάγνωσμα.', 'Παροιμ. ι΄ 7 · γ΄ 13 – 16', 'Μνήμη δικαίου'],
@@ -73,7 +73,7 @@ const done = [];
       hymn(black(toks, 'Ἔστερξας συμπαθῶς'), 'Απόστιχα. Του Αγίου', 'πλ. α΄', 'Χαίροις ασκητικών'),
     );
     const ati = apo.findIndex((x, i) => i > 0 && apo[i - 1].kind === 'bothnow');
-    Object.assign(apo[ati], { label: 'Προεόρτιον', tone: 'πλ. β΄', text: black(toks, 'Ὑπόδεξαι Βηθλεέμ') });
+    Object.assign(apo[ati], { label: 'Προεόρτιον', tone: 'πλ. δ΄', text: black(toks, 'Ὑπόδεξαι Βηθλεέμ') });
     // Λιτή: τα ιδιόμελα του Αγίου, Δόξα, Και νυν Προεόρτιον.
     const iLite = toks.findIndex((x) => x.red && /Εἰς τὴν λιτ/i.test(x.red));
     const iSt = toks.findIndex((x, i) => i > iLite && x.red && /Εἰς τὸν Στίχ/.test(x.red));
