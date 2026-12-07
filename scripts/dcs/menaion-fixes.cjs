@@ -2,6 +2,7 @@
 // (azbyka.ru/otechnik/greek/mineja-…) ή τα Δίπτυχα της Εκκλησίας της Ελλάδος:
 //  - 17/12: ο Άγιος Διονύσιος Αιγίνης (Μέγας Εσπερινός: στιχηρά, αναγνώσματα, Λιτή, απόστιχα, απολυτίκιον)·
 //  - 19/12: «Είσοδος δεν γίνεται», τρία μαρτυρικά απόστιχα χωρίς το νεκρώσιμο, μόνο το απολυτίκιο του Αγίου (Δίπτυχα)·
+//  - 1/1: η Λιτή του Μεγάλου Βασιλείου (το DCS δεν την έχει)·
 //  - 30/6: τα στιχηρά «Έδωκας…» και τα απόστιχα της Συνάξεως των Αγίων Αποστόλων.
 // Χρήση: node scripts/dcs/menaion-fixes.cjs <φάκελος με MM-DD.html> [--write]
 const fs = require('fs');
@@ -120,6 +121,26 @@ const done = [];
     if (gi < 0 || bi < gi) throw new Error('19/12: απολυτίκια');
     b09.splice(gi, bi - gi + 1, { kind: 'glorybothnow' });
     done.push('19/12');
+  }
+}
+
+// ───────────── 1/1: Λιτή του Μεγάλου Βασιλείου ─────────────
+{
+  const full = data.days['2027-01-01'].vespers.full;
+  if (!part(full, 'lite')) {
+    const toks = page('01-01');
+    const iLite = toks.findIndex((x) => x.red && /Εἰς τὴν λιτ/i.test(x.red));
+    const iApo = toks.findIndex((x, i) => i > iLite && x.red && /Ἀπόστιχα/.test(x.red));
+    const lite = [];
+    for (const h of hymns(toks.slice(iLite, iApo))) {
+      if (h.label === 'Δοξαστικόν') lite.push({ kind: 'glory' });
+      const feast = /^Συγκαταβαίνων/.test(mono(h.text));
+      if (feast) lite.push({ kind: 'bothnow' });
+      const label = feast ? 'Της Εορτής' : h.label === 'Ιδιόμελον' ? 'Στιχηρά ιδιόμελα' : h.label;
+      lite.push(hymn(mono(h.text), label, h.tone));
+    }
+    full.splice(full.indexOf(part(full, '05')), 0, { bk: 'lite', items: lite });
+    done.push('1/1');
   }
 }
 
