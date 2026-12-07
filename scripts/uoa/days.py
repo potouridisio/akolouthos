@@ -126,41 +126,68 @@ if __name__ == '__main__':
     out = {}
     evening = {}
     day = start
+    def build(found, day, evening_ok=True):
+        """Οι ακολουθίες της ημέρας από τις φυλλάδες της (και ο Εσπερινός του απογεύματος για την επομένη)."""
+        entry = {'file': [x['file'] for x in found]}
+        for x in found:
+            after_matins = False
+            for s in x['services']:
+                # οι μνήμες: η πρώτη παράγραφος της αρχής που δεν είναι η ημερομηνία
+                if s['id'] == 'head' and 'memory' not in entry:
+                    texts = [b['x'] for sec in s['sections'] for b in sec['items'] if b['t'] == 'p']
+                    memo = next((t for t in texts if not re.fullmatch(r'([Α-ΩΪΫ]+ )?\d+ [Α-ΩΪΫ]+ \d{4}', t)), None)
+                    if memo:
+                        entry['memory'] = memo
+                sid = 'matins' if s['id'] == 'matins-gospel' else s['id']
+                if sid == 'vespers' and after_matins:
+                    # ο Εσπερινός του απογεύματος (μετά τον Όρθρο και τη Λειτουργία): της επομένης ημέρας
+                    if evening_ok:
+                        evening.setdefault((day + D.timedelta(days=1)).isoformat(), (x['file'], compact(fixed.service('vespers', s['sections'], False), lex)))
+                    continue
+                if sid in ('matins', 'liturgy'):
+                    after_matins = True
+                if sid in ('vespers', 'matins', 'liturgy'):
+                    secs = fixed.service(s['id'], s['sections'], day.weekday() == 6)
+                    entry.setdefault(sid, []).extend(compact(secs, lex))
+        return entry if any(k in entry for k in ('vespers', 'matins', 'liturgy')) else None
+
+    def movable(d):
+        """Από το Τριώδιο ως την Κυριακή των Αγίων Πάντων."""
+        p = pascha(d.year)
+        return p - D.timedelta(days=70) <= d <= p + D.timedelta(days=56)
+
+    # φυλλάδες που ισχύουν μόνο σε ορισμένη ημέρα της εβδομάδας (Σάββατο/Κυριακή πριν ή μετά από εορτή, Ώρες, παραμονές)
+    WEEKDAY_BOUND = re.compile(r'kyriakh|sabbaton|wrai|paramonh|_pro_|_meta_')
+    years = sorted({int(k[:4]) for k in by}, reverse=True)
+    day = start
     while day <= end:
         before = day < pascha(day.year) - D.timedelta(days=70)
-        for z in sorted({int(k[:4]) for k in by}, reverse=True):
+        entry = None
+        # 1. η ίδια ημέρα έτους με το ίδιο ημερολόγιο
+        for z in years:
             if not same_calendar(day.year, z, before):
                 continue
             try:
-                alt = day.replace(year=z).isoformat()
+                found = by.get(day.replace(year=z).isoformat())
             except ValueError:
                 continue
-            found = by.get(alt)
-            if not found:
-                continue
-            entry = {'file': [x['file'] for x in found]}
-            for x in found:
-                after_matins = False
-                for s in x['services']:
-                    # οι μνήμες: η πρώτη παράγραφος της αρχής που δεν είναι η ημερομηνία
-                    if s['id'] == 'head' and 'memory' not in entry:
-                        texts = [b['x'] for sec in s['sections'] for b in sec['items'] if b['t'] == 'p']
-                        memo = next((t for t in texts if not re.fullmatch(r'([Α-ΩΪΫ]+ )?\d+ [Α-ΩΪΫ]+ \d{4}', t)), None)
-                        if memo:
-                            entry['memory'] = memo
-                    sid = 'matins' if s['id'] == 'matins-gospel' else s['id']
-                    if sid == 'vespers' and after_matins:
-                        # ο Εσπερινός του απογεύματος (μετά τον Όρθρο και τη Λειτουργία): της επομένης ημέρας
-                        evening.setdefault((day + D.timedelta(days=1)).isoformat(), (x['file'], compact(fixed.service('vespers', s['sections'], False), lex)))
-                        continue
-                    if sid in ('matins', 'liturgy'):
-                        after_matins = True
-                    if sid in ('vespers', 'matins', 'liturgy'):
-                        secs = fixed.service(s['id'] if s['id'] != 'matins-gospel' else 'matins-gospel', s['sections'], day.weekday() == 6)
-                        entry.setdefault(sid, []).extend(compact(secs, lex))
-            if any(k in entry for k in ('vespers', 'matins', 'liturgy')):
-                out[day.isoformat()] = entry
+            if found and (entry := build(found, day)):
                 break
+        # 2. καθημερινή εκτός Τριωδίου και Πεντηκοσταρίου: η ίδια ημερομηνία άλλου έτους, όταν ήταν επίσης καθημερινή
+        #    (η ακολουθία του Μηναίου), από φυλλάδα που δεν δένεται με ημέρα της εβδομάδας
+        if not entry and day.weekday() != 6 and not movable(day):
+            for z in years:
+                try:
+                    other = day.replace(year=z)
+                except ValueError:
+                    continue
+                if other.weekday() == 6 or movable(other):
+                    continue
+                found = [x for x in by.get(other.isoformat(), []) if not WEEKDAY_BOUND.search(x['file']) or other.weekday() == day.weekday()]
+                if found and (entry := build(found, day, evening_ok=False)):
+                    break
+        if entry:
+            out[day.isoformat()] = entry
         day += D.timedelta(days=1)
     for d, (f, secs) in evening.items():
         if D.date.fromisoformat(d) > end:
