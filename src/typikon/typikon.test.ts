@@ -434,7 +434,10 @@ describe('μυστικές ευχές', () => {
     const i = b.findIndex((x) => x.kind !== 'var' && x.fold === 'Αρτοκλασία');
     expect(i).toBeGreaterThan(0);
     const end = b.findIndex((x, k) => k > i && !(x.kind !== 'var' && x.fold));
-    expect(b[end]!.kind === 'text' && b[end]!.text).toBe('Σοφία.');
+    // Μετά την αρτοκλασία «Στερεώσαι»· χωρίς αρτοκλασία «Σοφία», «Ο ων ευλογητός» (users.uoa.gr/~nektar/fyllades).
+    expect(b[end - 1]!.kind === 'rubric' && b[end - 1]!.text).toMatch(/Στερεώσαι/);
+    expect(b[end]!.kind === 'rubric' && b[end]!.text).toBe('Χωρίς αρτοκλασία:');
+    expect(b[end + 1]!.kind === 'text' && b[end + 1]!.text).toBe('Σοφία.');
     expect(b.slice(i, end).some((x) => x.kind === 'text' && /^Πλούσιοι επτώχευσαν/.test(x.text))).toBe(true);
     // Οδηγία για τους πιστούς: στο θυμίαμα.
     expect(b[i]!.kind !== 'var' && b[i]!.tip?.text).toMatch(/θυμιάζει/);
@@ -510,5 +513,8 @@ describe('Πανηγυρική ακολουθία', () => {
     const pan = texts(buildService('vespers', buildDay(ymd(2026, 12, 17)), { variant: 'panegyric' }));
     expect(pan.some((t) => /^Μεγάλα τα της πίστεως/.test(t))).toBe(false);
     expect(pan.some((t) => /^Χαίροις ο των Στροφάδων/.test(t))).toBe(true);
+    // Μία φορά η Εκτενής (μετά τα αναγνώσματα, όχι ξανά μετά τα απολυτίκια).
+    expect(pan.filter((t) => /^Είπωμεν πάντες/.test(t))).toHaveLength(1);
+    expect(men.filter((t) => /^Είπωμεν πάντες/.test(t))).toHaveLength(1);
   });
 });

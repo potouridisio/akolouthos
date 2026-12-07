@@ -102,7 +102,10 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant): Service
       if (p.bk === 'start' || p.bk === '00') return;
       // Στον απλό Εσπερινό χωρίς την Εκτενή μετά τα απολυτίκια: από τα απολυτίκια στην απόλυση, όπως ψάλλεται στις ενορίες
       // (π.χ. 24/11, 15/12/2026, users.uoa.gr/~nektar/fyllades).
-      const items = p.bk === '09' && !withEntrance ? p.items.filter((x) => x.kind !== 'ektenia') : p.items;
+      // Και στον Μέγα Εσπερινό μία φορά η Εκτενής: όπου είναι ήδη μετά τα αναγνώσματα (ή το προκείμενο), όχι ξανά μετά τα
+      // απολυτίκια (π.χ. 17/12/2026, users.uoa.gr/~nektar/fyllades).
+      const before = full.slice(0, i).some((q) => q.items.some((x) => x.kind === 'ektenia'));
+      const items = p.bk === '09' && (!withEntrance || before) ? p.items.filter((x) => x.kind !== 'ektenia') : p.items;
       const blocks = dcsBlocks(items, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
@@ -211,7 +214,7 @@ const ARTOKLASIA: Block[] = [
   t('Κύριε, ελέησον.', 'X'),
   t('Ευλογία Κυρίου και έλεος αυτού έλθοι εφ᾽ υμάς, τη αυτού θεία χάριτι και φιλανθρωπία, πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
   t('Αμήν.', 'X'),
-  r('Και ευθύς το «Δόξα σοι, Χριστέ ο Θεός, η ελπίς ημών, δόξα σοι» και η απόλυση.'),
+  r('Και ευθύς το «Στερεώσαι Κύριος ο Θεός…».'),
 ].map((b) => ({ ...b, fold: 'Αρτοκλασία' }));
 
 /** Η Αρτοκλασία κλειστή, πριν από το «Σοφία» της απόλυσης (μετά τα απολυτίκια). */
@@ -220,7 +223,8 @@ function withArtoklasia(sections: Section[]): void {
     if (s.id !== 'apolytikia' && s.id !== 'dismissal') continue;
     const i = s.blocks.findIndex((b) => b.kind === 'text' && b.role === 'D' && b.text === 'Σοφία.');
     if (i < 0) continue;
-    s.blocks = [...s.blocks.slice(0, i), ...ARTOKLASIA, ...s.blocks.slice(i)];
+    // Μετά τα απολυτίκια, «εάν δε δεν προηγήθη αρτοκλασία», το «Σοφία», «Ο ων ευλογητός» (users.uoa.gr/~nektar/fyllades).
+    s.blocks = [...s.blocks.slice(0, i), ...ARTOKLASIA, r('Χωρίς αρτοκλασία:'), ...s.blocks.slice(i)];
     return;
   }
 }
