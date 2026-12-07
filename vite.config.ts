@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { fileURLToPath } from 'node:url';
+import { dataChunks } from './scripts/data-chunks.mjs';
 
 // Απόλυτο base ('/'): η εφαρμογή ζει στη ρίζα του akolouthos.gr και έχει σελίδες σε υποφακέλους (/2026-11-09/orthros/).
 // Για άλλη φιλοξενία (υποφάκελος, Capacitor): BASE_PATH (π.χ. './').
@@ -12,8 +13,10 @@ const base = process.env.BASE_PATH ?? '/';
 export default defineConfig(({ isSsrBuild, mode }) => ({
   base,
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  build: { ...(mode === 'app' ? { outDir: 'dist-app' } : {}) },
+  // Τα λειτουργικά κείμενα είναι μέρος του κώδικα (το Μηναίο, το Τριώδιο και το Πεντηκοστάριο σε χωριστά κομμάτια).
+  build: { chunkSizeWarningLimit: 25000, ...(mode === 'app' ? { outDir: 'dist-app' } : {}) },
   plugins: [
+    dataChunks(),
     react(),
     tailwindcss(),
     // Στο build των στατικών σελίδων (SSR) δεν χρειάζεται service worker.

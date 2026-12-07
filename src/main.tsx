@@ -7,9 +7,17 @@ import '@fontsource-variable/inter/wght-italic.css';
 import '@fontsource-variable/manrope/wght.css';
 import './styles.css';
 import App from './app';
+import { dataFor, ensureData } from './data/imported';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+/** Πριν από την πρώτη εμφάνιση: τα κείμενα του DCS για σήμερα (και τους γειτονικούς μήνες). */
+function initialData(): string[] {
+  return dataFor(new Date());
+}
+
+void ensureData(initialData()).finally(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  ),
 );

@@ -101,7 +101,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
               // όπως το Χ. (Πάτημα στην ήδη επιλεγμένη ημέρα: καμία αλλαγή.)
               selected={pinned ? day : today}
               defaultMonth={pinned ? day : today}
-              // Μόνο οι ημέρες που δείχνει η εφαρμογή.
+              // Μόνο οι ημέρες για τις οποίες έχουμε πηγή (GOA Digital Chant Stand).
               startMonth={COVERAGE_FROM}
               endMonth={COVERAGE_TO}
               disabled={{ before: COVERAGE_FROM, after: COVERAGE_TO }}

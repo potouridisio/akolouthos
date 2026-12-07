@@ -1,5 +1,7 @@
 import type { Church, Feast, Ref } from '../data/types';
 import { localSaintGenitives } from '../data/local-saints';
+import { DCS_DAYS } from '../data/imported';
+import { isoDate } from '../lib/route';
 import {
   dayFeasts,
   dayMonth,
@@ -62,7 +64,8 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
   const main = feasts.main;
   const despotic = main?.rank === 'despotic';
   const top = Math.max(rankValue(main), rankValue(feasts.saint), rankValue(feasts.movable));
-  // (Και όταν το Μηναίο της ημέρας έχει Μεγάλη Δοξολογία: «εορτάσιμη», με Είσοδο.)
+  // (Και όταν το Μηναίο της ημέρας έχει Αίνους με δοξαστικό, δηλαδή Μεγάλη Δοξολογία: «εορτάσιμη», με Είσοδο, όπως στις
+  // ακολουθίες του melodos.com, π.χ. 27 Ιαν. του Χρυσοστόμου.)
   const festal = top >= RANK_ORDER.doxology || !!feasts.afterfeast?.apodosis;
 
   const commemorations: string[] = [];
@@ -77,7 +80,8 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
     commemorations.push(af.apodosis ? `Απόδοση της εορτής: ${shortName(af.feast)}` : `Μεθέορτα: ${shortName(af.feast)}`);
   }
   for (const f of feasts.fixed) push(f);
-  if (commemorations.length === 0) commemorations.push('Μνήμη των Αγίων της ημέρας (βλ. Μηναίον)');
+  // Χωρίς δική μας εγγραφή: η μνήμη της ημέρας όπως στο DCS.
+  if (commemorations.length === 0) commemorations.push(DCS_DAYS[isoDate(d)]?.memory ?? 'Μνήμη των Αγίων της ημέρας (βλ. Μηναίον)');
 
   return {
     date: d,

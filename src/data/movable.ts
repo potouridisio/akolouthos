@@ -5,6 +5,25 @@ import type { Feast } from './types';
  * Όπου λείπει `text`, φαίνεται μόνο η παραπομπή στο Τριώδιο / Πεντηκοστάριο.
  */
 
+const APOL_LAZARUS =
+  'Την κοινήν Ανάστασιν προ του σου Πάθους πιστούμενος, εκ νεκρών ήγειρας τον Λάζαρον, Χριστέ ο Θεός· όθεν και ημείς ως οι Παίδες, τα της νίκης σύμβολα φέροντες, σοι τω Νικητή του θανάτου βοώμεν· Ωσαννά εν τοις υψίστοις, ευλογημένος ο ερχόμενος, εν ονόματι Κυρίου.';
+const APOL_BRIDEGROOM =
+  'Ιδού ο Νυμφίος έρχεται εν τω μέσω της νυκτός, και μακάριος ο δούλος, ον ευρήσει γρηγορούντα, ανάξιος δε πάλιν, ον ευρήσει ραθυμούντα. Βλέπε ουν ψυχή μου, μη τω ύπνω κατενεχθής, ίνα μη τω θανάτω παραδοθής, και της βασιλείας έξω κλεισθής· αλλά ανάνηψον κράζουσα· Άγιος, άγιος, άγιος ει ο Θεός ημών. Διά της Θεοτόκου ελέησον ημάς.';
+const APOL_NOBLE_JOSEPH =
+  'Ο ευσχήμων Ιωσήφ, από του ξύλου καθελών, το άχραντόν σου Σώμα, σινδόνι καθαρά ειλήσας και αρώμασιν, εν μνήματι καινώ κηδεύσας απέθετο· αλλά τριήμερος ανέστης, Κύριε, παρέχων τω κόσμω το μέγα έλεος.';
+const APOL_FATHERS =
+  'Υπερδεδοξασμένος ει, Χριστέ ο Θεός ημών, ο φωστήρας επί γης τους Πατέρας ημών θεμελιώσας, και δι᾽ αυτών προς την αληθινήν πίστιν πάντας ημάς οδηγήσας· πολυεύσπλαγχνε, δόξα σοι.';
+const APOL_PENTECOST =
+  'Ευλογητός ει, Χριστέ ο Θεός ημών, ο πανσόφους τους αλιείς αναδείξας, καταπέμψας αυτοίς το Πνεύμα το Άγιον, και δι᾽ αυτών την οικουμένην σαγηνεύσας· φιλάνθρωπε, δόξα σοι.';
+const KONT_PENTECOST =
+  'Ότε καταβάς τας γλώσσας συνέχεε, διεμέριζεν έθνη ο Ύψιστος· ότε του πυρός τας γλώσσας διένειμεν, εις ενότητα πάντας εκάλεσε· και συμφώνως δοξάζομεν το Πανάγιον Πνεύμα.';
+const KONT_PASCHA =
+  'Ει και εν τάφω κατήλθες Αθάνατε, αλλά του άδου καθείλες την δύναμιν· και ανέστης ως νικητής, Χριστέ ο Θεός, γυναιξί Μυροφόροις φθεγξάμενος, Χαίρετε, και τοις σοις Αποστόλοις ειρήνην δωρούμενος, ο τοις πεσούσι παρέχων ανάστασιν.';
+export const CHRIST_IS_RISEN =
+  'Χριστός ανέστη εκ νεκρών, θανάτω θάνατον πατήσας, και τοις εν τοις μνήμασι, ζωήν χαρισάμενος.';
+const KONT_TO_THE_CHAMPION =
+  'Τη υπερμάχω στρατηγώ τα νικητήρια, ως λυτρωθείσα των δεινών ευχαριστήρια, αναγράφω σοι η Πόλις σου, Θεοτόκε· αλλ᾽ ως έχουσα το κράτος απροσμάχητον, εκ παντοίων με κινδύνων ελευθέρωσον, ίνα κράζω σοι· Χαίρε, Νύμφη ανύμφευτε.';
+
 export const MOVABLE: Record<number, Feast> = {
   [-70]: {
     id: 'm-publican-pharisee',
@@ -12,6 +31,10 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'other',
+    kontakion: {
+      tone: 4,
+      text: 'Φαρισαίου φύγωμεν υψηγορίαν, και Τελώνου μάθωμεν, το ταπεινόν εν στεναγμοίς, προς τον Σωτήρα κραυγάζοντες· Ίλαθι μόνε ημίν ευδιάλλακτε.',
+    },
   },
   [-63]: {
     id: 'm-prodigal-son',
@@ -19,6 +42,7 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'other',
+    kontakion: {},
   },
   [-57]: {
     id: 'm-soul-saturday-1',
@@ -26,6 +50,7 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'saints',
+    kontakion: {},
   },
   [-56]: {
     id: 'm-meatfare',
@@ -33,6 +58,7 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'other',
+    kontakion: {},
   },
   [-49]: {
     id: 'm-cheesefare',
@@ -40,6 +66,7 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'other',
+    kontakion: {},
   },
   [-48]: {
     id: 'm-clean-monday',
@@ -54,6 +81,11 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'other',
+    apolytikion: {
+      tone: 2,
+      text: 'Την άχραντον Εικόνα σου προσκυνούμεν αγαθέ, αιτούμενοι συγχώρησιν των πταισμάτων ημών, Χριστέ ο Θεός· βουλήσει γαρ ηυδόκησας σαρκί, ανελθείν εν τω Σταυρώ, ίνα ρύση ους έπλασας, εκ της δουλείας του εχθρού· όθεν ευχαρίστως βοώμέν σοι· Χαράς επλήρωσας τα πάντα ο Σωτήρ ημών, παραγενόμενος εις το σώσαι τον κόσμον.',
+    },
+    kontakion: { tone: 8, text: KONT_TO_THE_CHAMPION },
     note: 'Τελείται η Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
   [-35]: {
@@ -62,6 +94,11 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: 'του εν αγίοις πατρός ημών Γρηγορίου του Παλαμά, Αρχιεπισκόπου Θεσσαλονίκης',
     rank: 'simple',
     category: 'hierarch',
+    apolytikion: {
+      tone: 8,
+      text: 'Ορθοδοξίας ο φωστήρ, Εκκλησίας το στήριγμα και διδάσκαλε, των μοναστών η καλλονή, των θεολόγων υπέρμαχος απροσμάχητος, Γρηγόριε θαυματουργέ, Θεσσαλονίκης το καύχημα, κήρυξ της χάριτος, ικέτευε διά παντός, σωθήναι τας ψυχάς ημών.',
+    },
+    kontakion: { tone: 8, text: KONT_TO_THE_CHAMPION },
     note: 'Τελείται η Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
   [-28]: {
@@ -70,6 +107,11 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'cross',
+    apolytikion: {
+      tone: 1,
+      text: 'Σώσον, Κύριε, τον λαόν σου, και ευλόγησον την κληρονομίαν σου, νίκας τοις βασιλεύσι κατά βαρβάρων δωρούμενος, και το σον φυλάττων, διά του Σταυρού σου πολίτευμα.',
+    },
+    kontakion: { tone: 8, text: KONT_TO_THE_CHAMPION },
     trisagion: 'cross',
     note: 'Τελείται η Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
@@ -79,6 +121,8 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: 'του οσίου πατρός ημών Ιωάννου του συγγραφέως της Κλίμακος',
     rank: 'simple',
     category: 'monastic',
+    apolytikion: {},
+    kontakion: { tone: 8, text: KONT_TO_THE_CHAMPION },
     note: 'Τελείται η Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
   [-15]: {
@@ -87,6 +131,7 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'theotokos',
+    kontakion: { tone: 8, text: KONT_TO_THE_CHAMPION },
   },
   [-14]: {
     id: 'm-mary-of-egypt',
@@ -94,6 +139,8 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: 'της οσίας μητρός ημών Μαρίας της Αιγυπτίας',
     rank: 'simple',
     category: 'monastic',
+    apolytikion: {},
+    kontakion: { tone: 8, text: KONT_TO_THE_CHAMPION },
     note: 'Τελείται η Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
   [-8]: {
@@ -103,6 +150,9 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'great',
     category: 'lord',
     keywords: [['λαζαρ']],
+    apolytikion: { tone: 1, text: APOL_LAZARUS },
+    kontakion: {},
+    communionHymn: 'Εκ στόματος νηπίων και θηλαζόντων κατηρτίσω αίνον. Αλληλούϊα.',
     trisagion: 'baptized',
   },
   [-7]: {
@@ -112,6 +162,16 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'despotic',
     category: 'lord',
     keywords: [['βαιων']],
+    apolytikion: { tone: 1, text: APOL_LAZARUS },
+    kontakion: {
+      tone: 6,
+      text: 'Τω θρόνω εν ουρανώ, τω πώλω επί της γης, εποχούμενος Χριστέ ο Θεός, των Αγγέλων την αίνεσιν, και των Παίδων ανύμνησιν προσεδέξω βοώντων σοι· Ευλογημένος ει ο ερχόμενος, τον Αδάμ ανακαλέσασθαι.',
+    },
+    communionHymn: 'Ευλογημένος ο ερχόμενος εν ονόματι Κυρίου· Θεός Κύριος, και επέφανεν ημίν. Αλληλούϊα.',
+    megalynarion:
+      'Θεός Κύριος, και επέφανεν ημίν· συστήσασθε εορτήν, και αγαλλόμενοι, δεύτε μεγαλύνωμεν Χριστόν, μετά βαΐων και κλάδων, ύμνοις κραυγάζοντες· Ευλογημένος ο ερχόμενος, εν ονόματι Κυρίου, Σωτήρος ημών.',
+    dismissalStart:
+      'Ο επί πώλου όνου καθεσθήναι καταδεξάμενος διά την ημών σωτηρίαν, Χριστός ο αληθινός Θεός ημών',
   },
   [-6]: {
     id: 'm-holy-monday',
@@ -119,6 +179,8 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'great',
     category: 'lord',
+    apolytikion: { tone: 8, text: APOL_BRIDEGROOM },
+    kontakion: {},
     note: 'Οι ακολουθίες της Μεγάλης Εβδομάδος τελούνται κατά το Τριώδιον.',
   },
   [-5]: {
@@ -127,6 +189,8 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'great',
     category: 'lord',
+    apolytikion: { tone: 8, text: APOL_BRIDEGROOM },
+    kontakion: {},
     note: 'Οι ακολουθίες της Μεγάλης Εβδομάδος τελούνται κατά το Τριώδιον.',
   },
   [-4]: {
@@ -135,6 +199,8 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'great',
     category: 'lord',
+    apolytikion: { tone: 8, text: APOL_BRIDEGROOM },
+    kontakion: {},
     note: 'Οι ακολουθίες της Μεγάλης Εβδομάδος τελούνται κατά το Τριώδιον.',
   },
   [-3]: {
@@ -143,6 +209,13 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'great',
     category: 'lord',
+    apolytikion: {
+      tone: 8,
+      text: 'Ότε οι ένδοξοι Μαθηταί, εν τω νιπτήρι του Δείπνου εφωτίζοντο, τότε Ιούδας ο δυσσεβής, φιλαργυρίαν νοσήσας εσκοτίζετο, και ανόμοις κριταίς, σε τον δίκαιον Κριτήν παραδίδωσι. Βλέπε χρημάτων εραστά, τον διά ταύτα αγχόνη χρησάμενον· φεύγε ακόρεστον ψυχήν, την Διδασκάλω τοιαύτα τολμήσασαν. Ο περί πάντας αγαθός, Κύριε δόξα σοι.',
+    },
+    kontakion: {},
+    communionHymn:
+      'Του δείπνου σου του μυστικού σήμερον, Υιέ Θεού, κοινωνόν με παράλαβε· ου μη γαρ τοις εχθροίς σου το μυστήριον είπω· ου φίλημά σοι δώσω καθάπερ ο Ιούδας· αλλ᾽ ως ο ληστής ομολογώ σοι· Μνήσθητί μου, Κύριε, εν τη βασιλεία σου. Αλληλούϊα.',
     note: 'Τελείται ο Εσπερινός με τη Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
   [-2]: {
@@ -151,6 +224,10 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'great',
     category: 'lord',
+    apolytikion: {
+      text: 'Εξηγόρασας ημάς εκ της κατάρας του νόμου, τω τιμίω σου αίματι· τω Σταυρώ προσηλωθείς, και τη λόγχη κεντηθείς, την αθανασίαν επήγασας ανθρώποις. Σωτήρ ημών δόξα σοι.',
+    },
+    kontakion: {},
     note: 'Δεν τελείται Θεία Λειτουργία. Ημέρα αυστηράς νηστείας.',
   },
   [-1]: {
@@ -159,6 +236,8 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'great',
     category: 'lord',
+    apolytikion: { tone: 2, text: APOL_NOBLE_JOSEPH },
+    kontakion: {},
     trisagion: 'baptized',
     note: 'Τελείται ο Εσπερινός με τη Θεία Λειτουργία του Μεγάλου Βασιλείου.',
   },
@@ -169,6 +248,13 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'despotic',
     category: 'lord',
     keywords: [['αναστασ', 'χριστου'], ['αναστασεως']],
+    apolytikion: { tone: 5, text: CHRIST_IS_RISEN },
+    kontakion: { tone: 8, text: KONT_PASCHA },
+    communionHymn: 'Σώμα Χριστού μεταλάβετε, πηγής αθανάτου γεύσασθε. Αλληλούϊα.',
+    megalynarion:
+      'Ο Άγγελος εβόα τη Κεχαριτωμένη· Αγνή Παρθένε, χαίρε, και πάλιν ερώ, χαίρε· ο σος Υιός ανέστη τριήμερος εκ τάφου, και τους νεκρούς εγείρας· λαοί, αγαλλιάσθε. Φωτίζου, φωτίζου, η νέα Ιερουσαλήμ· η γαρ δόξα Κυρίου επί σε ανέτειλε. Χόρευε νυν και αγάλλου, Σιών· συ δε, αγνή, τέρπου, Θεοτόκε, εν τη εγέρσει του τόκου σου.',
+    dismissalStart:
+      'Ο αναστάς εκ νεκρών, θανάτω τον θάνατον πατήσας, και τοις εν τοις μνήμασι ζωήν χαρισάμενος, Χριστός ο αληθινός Θεός ημών',
     trisagion: 'baptized',
     apodosis: 38,
   },
@@ -179,6 +265,8 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'great',
     category: 'theotokos',
     keywords: [['ζωοδοχ']],
+    apolytikion: {},
+    kontakion: {},
   },
   [7]: {
     id: 'm-thomas-sunday',
@@ -186,6 +274,12 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'great',
     category: 'lord',
+    apolytikion: {
+      tone: 7,
+      text: 'Εσφραγισμένου του μνήματος, η ζωή εκ τάφου ανέτειλας, Χριστέ ο Θεός· και των θυρών κεκλεισμένων, τοις Μαθηταίς επέστης, η πάντων ανάστασις, πνεύμα ευθές δι᾽ αυτών εγκαινίζων ημίν, κατά το μέγα σου έλεος.',
+    },
+    kontakion: {},
+    communionHymn: 'Επαίνει, Ιερουσαλήμ, τον Κύριον· αίνει τον Θεόν σου, Σιών. Αλληλούϊα.',
   },
   [14]: {
     id: 'm-myrrhbearers',
@@ -193,6 +287,8 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'saints',
+    apolytikion: { tone: 2, text: APOL_NOBLE_JOSEPH },
+    kontakion: {},
   },
   [21]: {
     id: 'm-paralytic',
@@ -200,6 +296,7 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'other',
+    kontakion: {},
   },
   [24]: {
     id: 'm-mid-pentecost',
@@ -207,6 +304,12 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'great',
     category: 'lord',
+    apolytikion: {
+      tone: 8,
+      text: 'Μεσούσης της εορτής, διψώσάν μου την ψυχήν, ευσεβείας πότισον νάματα· ότι πάσι Σωτήρ εβόησας· Ο διψών, ερχέσθω προς με και πινέτω. Η πηγή της ζωής, Χριστέ ο Θεός, δόξα σοι.',
+    },
+    kontakion: {},
+    communionHymn: 'Ο τρώγων μου την σάρκα, και πίνων μου το αίμα, εν εμοί μένει, καγώ εν αυτώ, λέγει ο Κύριος. Αλληλούϊα.',
     apodosis: 7,
   },
   [28]: {
@@ -215,6 +318,7 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'other',
+    kontakion: {},
   },
   [35]: {
     id: 'm-blind-man',
@@ -222,6 +326,7 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'other',
+    kontakion: {},
   },
   [39]: {
     id: 'm-ascension',
@@ -230,6 +335,19 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'despotic',
     category: 'lord',
     keywords: [['αναληψ']],
+    apolytikion: {
+      tone: 4,
+      text: 'Ανελήφθης εν δόξη, Χριστέ ο Θεός ημών, χαροποιήσας τους Μαθητάς, τη επαγγελία του αγίου Πνεύματος, βεβαιωθέντων αυτών διά της ευλογίας, ότι συ ει ο Υιός του Θεού, ο Λυτρωτής του κόσμου.',
+    },
+    kontakion: {
+      tone: 6,
+      text: 'Την υπέρ ημών πληρώσας οικονομίαν, και τα επί γης ενώσας τοις ουρανίοις, ανελήφθης εν δόξη, Χριστέ ο Θεός ημών, ουδαμόθεν χωριζόμενος, αλλά μένων αδιάστατος, και βοών τοις αγαπώσί σε· Εγώ ειμί μεθ᾽ υμών, και ουδείς καθ᾽ υμών.',
+    },
+    communionHymn: 'Ανέβη ο Θεός εν αλαλαγμώ, Κύριος εν φωνή σάλπιγγος. Αλληλούϊα.',
+    megalynarion:
+      'Σε την υπέρ νουν, και λόγον Μητέρα Θεού, την εν χρόνω τον άχρονον αφράστως κυήσασαν, οι πιστοί ομοφρόνως μεγαλύνομεν.',
+    dismissalStart:
+      'Ο εν δόξη αναληφθείς αφ᾽ ημών εις τους ουρανούς, και εν δεξιά καθίσας του Θεού και Πατρός, Χριστός ο αληθινός Θεός ημών',
     apodosis: 8,
   },
   [42]: {
@@ -238,6 +356,8 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: 'των αγίων θεοφόρων Πατέρων των εν Νικαία',
     rank: 'simple',
     category: 'fathers',
+    apolytikion: { tone: 8, text: APOL_FATHERS },
+    kontakion: {},
   },
   [48]: {
     id: 'm-soul-saturday-2',
@@ -245,6 +365,7 @@ export const MOVABLE: Record<number, Feast> = {
     genitive: '',
     rank: 'simple',
     category: 'saints',
+    kontakion: {},
   },
   [49]: {
     id: 'm-pentecost',
@@ -253,6 +374,11 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'despotic',
     category: 'lord',
     keywords: [['πεντηκοστ']],
+    apolytikion: { tone: 8, text: APOL_PENTECOST },
+    kontakion: { tone: 8, text: KONT_PENTECOST },
+    communionHymn: 'Το πνεύμά σου το αγαθόν οδηγήσει με εν γη ευθεία. Αλληλούϊα.',
+    dismissalStart:
+      'Ο εν είδει πυρίνων γλωσσών εξ ουρανών καταπέμψας το Πανάγιον Πνεύμα επί τους αγίους αυτού Μαθητάς και Αποστόλους, Χριστός ο αληθινός Θεός ημών',
     trisagion: 'baptized',
     apodosis: 6,
   },
@@ -263,6 +389,9 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'great',
     category: 'lord',
     keywords: [['αγια', 'τριαδ'], ['αγιας', 'τριαδ'], ['αγιου', 'πνευματ'], ['τριαδ']],
+    apolytikion: { tone: 8, text: APOL_PENTECOST },
+    kontakion: { tone: 8, text: KONT_PENTECOST },
+    communionHymn: 'Το πνεύμά σου το αγαθόν οδηγήσει με εν γη ευθεία. Αλληλούϊα.',
   },
   [56]: {
     id: 'm-all-saints',
@@ -271,6 +400,14 @@ export const MOVABLE: Record<number, Feast> = {
     rank: 'great',
     category: 'saints',
     keywords: [['αγιων', 'παντων']],
+    apolytikion: {
+      tone: 4,
+      text: 'Των εν όλω τω κόσμω Μαρτύρων σου, ως πορφύραν και βύσσον τα αίματα η Εκκλησία σου στολισαμένη, δι᾽ αυτών βοά σοι, Χριστέ ο Θεός· τω λαώ σου τους οικτιρμούς σου κατάπεμψον, ειρήνην τη πολιτεία σου δώρησαι, και ταις ψυχαίς ημών το μέγα έλεος.',
+    },
+    kontakion: {
+      tone: 8,
+      text: 'Ως απαρχάς της φύσεως, τω φυτουργώ της κτίσεως, η οικουμένη προσφέρει σοι Κύριε, τους θεοφόρους Μάρτυρας· ταις αυτών ικεσίαις, εν ειρήνη βαθεία, την Εκκλησίαν σου, διά της Θεοτόκου συντήρησον, πολυέλεε.',
+    },
   },
 };
 
@@ -285,6 +422,11 @@ interface SpecialSunday {
   feast: Feast;
 }
 
+const APOL_FOREFATHERS =
+  'Εν πίστει τους Προπάτορας εδικαίωσας, την εξ εθνών δι᾽ αυτών προμνηστευσάμενος Εκκλησίαν· καυχώνται εν δόξη οι Άγιοι, ότι εκ σπέρματος αυτών υπάρχει καρπός ευκλεής, η ασπόρως τεκούσά σε. Ταις αυτών ικεσίαις, Χριστέ ο Θεός, σώσον τας ψυχάς ημών.';
+const APOL_FATHERS_BEFORE =
+  'Μεγάλα τα της πίστεως κατορθώματα! Εν τη πηγή της φλογός, ως επί ύδατος αναπαύσεως, οι άγιοι τρεις Παίδες ηγάλλοντο· και ο Προφήτης Δανιήλ, λεόντων ποιμήν, ως προβάτων εδείκνυτο. Ταις αυτών ικεσίαις Χριστέ ο Θεός, σώσον τας ψυχάς ημών.';
+
 export const SPECIAL_SUNDAYS: SpecialSunday[] = [
   {
     from: '12-11',
@@ -295,6 +437,8 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       genitive: 'των αγίων και δικαίων Προπατόρων',
       rank: 'simple',
       category: 'righteous',
+      apolytikion: { tone: 2, text: APOL_FOREFATHERS },
+      kontakion: {},
     },
   },
   {
@@ -306,6 +450,8 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       genitive: 'των αγίων και δικαίων Πατέρων',
       rank: 'simple',
       category: 'righteous',
+      apolytikion: { tone: 2, text: APOL_FATHERS_BEFORE },
+      kontakion: {},
     },
   },
   {
@@ -317,6 +463,8 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       genitive: 'των αγίων Ιωσήφ του Μνήστορος, Δαυΐδ του Προφητάνακτος και Ιακώβου του Αδελφοθέου',
       rank: 'simple',
       category: 'righteous',
+      apolytikion: {},
+      kontakion: {},
     },
   },
   {
@@ -350,6 +498,8 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       genitive: 'των αγίων θεοφόρων Πατέρων της Δ΄ Οικουμενικής Συνόδου',
       rank: 'simple',
       category: 'fathers',
+      apolytikion: { tone: 8, text: APOL_FATHERS },
+      kontakion: {},
     },
   },
   {
@@ -361,6 +511,8 @@ export const SPECIAL_SUNDAYS: SpecialSunday[] = [
       genitive: 'των αγίων θεοφόρων Πατέρων της Ζ΄ Οικουμενικής Συνόδου',
       rank: 'simple',
       category: 'fathers',
+      apolytikion: { tone: 8, text: APOL_FATHERS },
+      kontakion: {},
     },
   },
 ];
