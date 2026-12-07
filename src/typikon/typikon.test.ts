@@ -516,5 +516,9 @@ describe('Πανηγυρική ακολουθία', () => {
     // Μία φορά η Εκτενής (μετά τα αναγνώσματα, όχι ξανά μετά τα απολυτίκια).
     expect(pan.filter((t) => /^Είπωμεν πάντες/.test(t))).toHaveLength(1);
     expect(men.filter((t) => /^Είπωμεν πάντες/.test(t))).toHaveLength(1);
+    // Το «Αμήν» της Εκτενούς ο αναγνώστης, που συνεχίζει με το «Καταξίωσον».
+    const ek = buildService('vespers', buildDay(ymd(2026, 12, 17))).sections.find((x) => x.id === 'fervent-litany')!.blocks;
+    const m = ek.findIndex((b) => b.kind === 'text' && /^Ότι ελεήμων/.test(b.text));
+    expect(ek[m + 1]).toMatchObject({ text: 'Αμήν.', role: 'An' });
   });
 });

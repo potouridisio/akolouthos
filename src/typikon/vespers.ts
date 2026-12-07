@@ -153,7 +153,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant): Service
 
   // 7. Εκτενής, Καταξίωσον, Πληρωθήτω
   const ek: Block[] = [];
-  if (great) ek.push(...ferventLitany());
+  if (great) ek.push(...ferventLitany('An'));
   ek.push(t(vouchsafe('εσπέρα'), 'An'));
   ek.push(...completionLitany('εσπερινήν', EKPH.good, VESPERS_FINAL_EKPH));
   sections.push({ id: 'fervent-litany', title: great ? 'Η Εκτενής · Καταξίωσον · Τα Πληρωτικά' : 'Καταξίωσον · Τα Πληρωτικά', blocks: ek });

@@ -383,8 +383,11 @@ export function smallLitany(ekphonesis: string): Block[] {
   ];
 }
 
-/** Εκτενής Ικεσία («Είπωμεν πάντες…»). */
-export function ferventLitany(): Block[] {
+/**
+ * Εκτενής Ικεσία («Είπωμεν πάντες…»). Το «Αμήν» της εκφώνησης: στον Εσπερινό ο αναγνώστης, που συνεχίζει με το
+ * «Καταξίωσον» (users.uoa.gr/~nektar/fyllades: «Ὁ ἀναγνώστης· Ἀμήν»)· αλλού ο χορός.
+ */
+export function ferventLitany(amen: 'X' | 'An' = 'X'): Block[] {
   const petitions = [
     'Είπωμεν πάντες εξ όλης της ψυχής και εξ όλης της διανοίας ημών είπωμεν.',
     'Κύριε παντοκράτορ, ο Θεός των πατέρων ημών, δεόμεθά σου, επάκουσον και ελέησον.',
@@ -401,7 +404,7 @@ export function ferventLitany(): Block[] {
     ...petitions.flatMap((p) => [t(p, 'D'), t('Κύριε, ελέησον.', 'X')]),
     ...triple.flatMap((p) => [t(p, 'D'), t('Κύριε, ελέησον. (τρις)', 'X')]),
     t(EKPH.merciful, 'I'),
-    t('Αμήν.', 'X'),
+    t('Αμήν.', amen),
   ];
 }
 
