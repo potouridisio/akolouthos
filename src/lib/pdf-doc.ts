@@ -5,6 +5,7 @@
 import type { Block, Role, Service } from '../data/types';
 import { substitute, type Place } from './format';
 import { DOXA_MARK, DOXA_TIP, isDoxaHeading, lineTip, sameSpeaker, secretStart, splitDoxaHeading } from '../typikon/tips';
+import { loose } from './greek';
 
 /** Η ένδειξη των κειμένων που λέγονται μυστικώς (όπως στην εφαρμογή). */
 const SECRET = 'Μυστικώς';
@@ -89,7 +90,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   };
   /** Κείμενο με τη φράση μιας οδηγίας (π.χ. όπου κάνουμε το σταυρό) στο χρώμα της οδηγίας. Χωρίς φράση, όπως είναι. */
   const drawMarked = (t: string, x: number, top: number, width: number, font: string, size: number, color: string, mark: RegExp | undefined, markFont: string, gap = GAP) => {
-    const m = mark ? new RegExp(mark.source).exec(t) : null;
+    const m = mark ? loose(new RegExp(mark.source)).exec(t) : null;
     const all: [string, string, string][] = m
       ? [
           [t.slice(0, m.index), font, color],

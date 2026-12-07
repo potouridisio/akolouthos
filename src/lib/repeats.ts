@@ -1,9 +1,12 @@
+import { loose } from './greek';
+
 // Σημάδια επανάληψης στα κείμενα. Τα βιβλία γράφουν άλλοτε «(τρις)», άλλοτε «(γ΄)», «(εκ γ΄)» ή «(3)». Η εφαρμογή
 // (και το PDF) τα γράφει ενιαία με αριθμό, όπως και τους ψαλμούς: «(2)», «(3)», «(12)», «(40)».
 
+// (Χωρίς τόνους και πνεύματα: η παρένθεση συγκρίνεται χωρίς αυτά, και στο πολυτονικό.)
 const REPEATS: ReadonlyArray<readonly [RegExp, number]> = [
-  [/^(?:δ[ιί]ς|β΄)$/, 2],
-  [/^(?:τρ[ιί]ς|γ΄|εκ γ΄|εκ τρίτου)$/, 3],
+  [/^(?:δις|β΄)$/, 2],
+  [/^(?:τρις|γ΄|εκ γ΄|εκ τριτου)$/, 3],
   [/^ιβ΄$/, 12],
   [/^μ΄$/, 40],
 ];
@@ -17,12 +20,20 @@ function timesOf(inner: string): number | undefined {
   return REPEATS.find(([re]) => re.test(inner))?.[1];
 }
 
+/** Η παρένθεση για σύγκριση: πεζά, η κεραία ενιαία («΄»), τα γράμματα χωρίς τόνους και πνεύματα. */
+function plain(inner: string): string {
+  return inner
+    .trim()
+    .toLowerCase()
+    .replace(/[´'’ʹʹ΄]/g, '΄')
+    .replace(/\p{L}/gu, (c) => c.normalize('NFD').replace(/\p{M}/gu, ''));
+}
+
 /** Τα σημάδια επανάληψης μέσα σε ένα κείμενο, με θέση και πόσες φορές λέγεται. */
 export function findRepeats(text: string): { start: number; end: number; times: number }[] {
   const out: { start: number; end: number; times: number }[] = [];
   for (const m of text.matchAll(/\(([^()]{1,12})\)/gu)) {
-    const inner = (m[1] ?? '').trim().toLowerCase().replace(/[´'’ʹ]/g, '΄');
-    const times = timesOf(inner);
+    const times = timesOf(plain(m[1] ?? ''));
     if (times) out.push({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, times });
   }
   return out;
@@ -45,10 +56,16 @@ export function normalizeRepeats(text: string): string {
   return out;
 }
 
+const LORD_HAVE_MERCY = loose(/Κύριε, ελέησον\./u);
+const LORD_HAVE_MERCY_ALL = loose(/Κύριε, ελέησον\./gu);
+const LORD_HAVE_MERCY_TWICE = loose(/Κύριε, ελέησον\. Κύριε, ελέησον\./u);
+const LORD_HAVE_MERCY_RUN = loose(/Κύριε, ελέησον\.(?:\s+Κύριε, ελέησον\.)+/gu);
+
 /**
  * Κείμενο γραμμένο ολόκληρο πολλές φορές («Κύριε, ελέησον. Κύριε, ελέησον. Κύριε, ελέησον.», ή ένα προκείμενο σε δύο
  * γραμμές) μία φορά με το σημάδι: «Κύριε, ελέησον. (3)». Και μέσα σε μεγαλύτερο κείμενο, μόνο το «Κύριε, ελέησον» (όχι
  * π.χ. το «Αλληλούϊα» του «Αλληλούϊα, Αλληλούϊα, Αλληλούϊα, δόξα σοι ο Θεός (3)», όπου λέγεται τρεις φορές όλο μαζί).
+ * Και στο πολυτονικό («Κύριε, ἐλέησον»).
  */
 function collapseRepeats(text: string): string {
   // Κείμενο σε γραμμές (π.χ. προκείμενο, προκείμενο, στίχος, προκείμενο): οι διαδοχικές ίδιες γραμμές μία φορά.
@@ -62,10 +79,11 @@ function collapseRepeats(text: string): string {
     }
     if (out.length < lines.length) return out.map((x) => (x.n > 1 ? `${x.line.trim()} ${repeatLabel(x.n)}` : x.line)).join('\n');
   }
-  if (findRepeats(text).length && !/Κύριε, ελέησον\. Κύριε, ελέησον\./.test(text)) return text;
-  const whole = text.match(/^(.+?[.·;!])((?:\s+\1)+)$/su);
+  if (findRepeats(text).length && !LORD_HAVE_MERCY_TWICE.test(text)) return text;
+  // (Η τελεία, η άνω τελεία και το ερωτηματικό και με τους ελληνικούς κωδικούς τους.)
+  const whole = text.match(/^(.+?[.·;!·;])((?:\s+\1)+)$/su);
   if (whole) return `${whole[1]} ${repeatLabel(whole[2]!.split(whole[1]!).length)}`;
-  return text.replace(/Κύριε, ελέησον\.(?:\s+Κύριε, ελέησον\.)+/gu, (m) => `Κύριε, ελέησον. ${repeatLabel(m.split('Κύριε, ελέησον.').length - 1)}`);
+  return text.replace(LORD_HAVE_MERCY_RUN, (m) => `${LORD_HAVE_MERCY.exec(m)![0]} ${repeatLabel(m.match(LORD_HAVE_MERCY_ALL)!.length)}`);
 }
 
 /**

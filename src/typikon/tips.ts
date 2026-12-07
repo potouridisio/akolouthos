@@ -3,6 +3,7 @@
 // Οι κανόνες δένουν την οδηγία στην αρχή ενός κειμένου ή μιας τυπικής διάταξης, χωρίς να αλλάζουν τα κείμενα ή την αρίθμηση.
 import type { Block, Service, ServiceId, Tip } from '../data/types';
 import type { DayContext } from './context';
+import { loose } from '../lib/greek';
 
 export interface TipRule {
   service: ServiceId;
@@ -73,21 +74,21 @@ export const DOXA_MARK = /Δόξα Πατρί και Υιώ και [Αα]γίω 
  * (είναι κείμενο), ο υπόλοιπος είναι τίτλος (το είδος του ύμνου). null αν δεν αρχίζει έτσι.
  */
 export function splitDoxaHeading(h: string): { said: string; title: string } | null {
-  const m = /^(Δόξα…(?:\s*Και νυν…)?)\s*(.*)$/s.exec(h.trim());
-  return m ? { said: m[1] ?? '', title: (m[2] ?? '').replace(/^·\s*/, '') } : null;
+  const m = loose(/^(Δόξα…(?:\s*Και νυν…)?)\s*(.*)$/s).exec(h.trim());
+  return m ? { said: m[1] ?? '', title: (m[2] ?? '').replace(loose(/^·\s*/), '') } : null;
 }
 /**
  * Οδηγία για μια παράγραφο μέσα σε ένα μεταβλητό (π.χ. η Μεγάλη Δοξολογία είναι μία κάρτα): ο σταυρός στο «Δόξα Πατρί…»
  * και στο Τρισάγιο, όπως όταν είναι χωριστό κείμενο. (Η πρώτη παράγραφος έχει την οδηγία της κάρτας.)
  */
 export function lineTip(line: string): Tip | null {
-  if (/^Δόξα Πατρί και Υιώ/.test(line)) return cross(M_GLORY);
-  if (/^Άγιος ο Θεός, Άγιος [Ιι]σχυρός/.test(line)) return cross(M_TRISAGION);
+  if (loose(/^Δόξα Πατρί και Υιώ/).test(line)) return cross(M_GLORY);
+  if (loose(/^Άγιος ο Θεός, Άγιος [Ιι]σχυρός/).test(line)) return cross(M_TRISAGION);
   return null;
 }
 
 /** Υπότιτλος που είναι «Δόξα Πατρί» (ολόκληρο ή συντομευμένο «Δόξα…»), όχι «Δόξα σοι…». */
-export const isDoxaHeading = (h: string) => /^Δόξα(…| Πατρί)/.test(h.trim());
+export const isDoxaHeading = (h: string) => loose(/^Δόξα(…| Πατρί)/).test(h.trim());
 
 /** Κυριακή ή περίοδος του Πεντηκοσταρίου (από το Πάσχα ώς την Πεντηκοστή): όχι γονυκλισία (κανών κ΄). */
 const noKneeling = (ctx: DayContext) => ctx.isSunday || (ctx.offset >= 0 && ctx.offset <= 49);
@@ -367,7 +368,7 @@ export function applyTips(service: Service, ctx: DayContext, rules: TipRule[] = 
         if (r.section && r.section !== sec.id) return false;
         if (r.skip?.includes(sec.id)) return false;
         if (r.byLabel) return b.kind === 'var' && norm(b.label).startsWith(normStarts(r));
-        if (r.re) return r.re.test(raw);
+        if (r.re) return loose(r.re).test(raw);
         const st = normStarts(r);
         if (!st || !raw) return false;
         head ??= norm(raw.slice(0, 6)).slice(0, 2);
