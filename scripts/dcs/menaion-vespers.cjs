@@ -85,6 +85,10 @@ function hymns(toks) {
   return out;
 }
 
+module.exports = { tokens, hymns, key };
+if (require.main === module) main();
+
+function main() {
 const report = { lite: [], theotokion: [], skipped: [] };
 for (const [date, day] of Object.entries(data.days)) {
   const full = day.vespers?.full;
@@ -142,3 +146,4 @@ console.log('Θεοτοκίον:', report.theotokion.length);
 for (const s of report.theotokion) console.log('  ' + s);
 console.log('Λιτή χωρίς ίδια ακολουθία (παραλείπεται):', report.skipped.join(' '));
 if (WRITE) fs.writeFileSync(DCS, JSON.stringify(data));
+}
