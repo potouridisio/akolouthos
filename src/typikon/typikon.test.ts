@@ -135,6 +135,17 @@ describe('Κοντάκιον κατά προτεραιότητα', () => {
   });
 });
 
+describe('Εσπερινός μετά από Εσπερινή Λειτουργία', () => {
+  it('Χριστούγεννα, Θεοφάνεια, Μ. Παρασκευή, Πάσχα: χωρίς χωριστό Εσπερινό· η Σύναξη της Θεοτόκου με Εσπερινό', () => {
+    for (const d of ['2026-12-25', '2027-01-06', '2027-04-30', '2027-05-02']) {
+      const v = buildService('vespers', buildDay(new Date(`${d}T12:00:00`)));
+      expect(v.sections.map((s) => s.id), d).toEqual(['no-vespers']);
+    }
+    const synaxis = buildService('vespers', buildDay(new Date('2026-12-26T12:00:00')));
+    expect(synaxis.sections.length).toBeGreaterThan(3);
+  });
+});
+
 describe('Απόλυσις', () => {
   it('Κυριακή: «Ο αναστάς εκ νεκρών», Ναός, Χρυσόστομος στη Λειτουργία', () => {
     const txt = dismissalText(buildDay(ymd(2026, 11, 29), { church: nikolaos }), 'liturgy');

@@ -24,14 +24,15 @@ import {
   trisagionPrayers,
   smallLitany,
 } from '../data/horologion';
-import { asTone, toneName } from '../calendar';
+import { addDays, asTone, toneName } from '../calendar';
+import { isoDate } from '../lib/route';
 import { ref, type DayContext } from './context';
 import { normalizeGreek } from './church';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
 import { dcsBlocks, dcsDay } from './dcs';
 import { foldBeforeStichera, markPsalms } from './psalm-marks';
-import { kathismaText, type DcsItem } from '../data/imported';
+import { DCS_DAYS, kathismaText, type DcsItem } from '../data/imported';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
 const LORD_I_HAVE_CRIED_TITLE = 'Κύριε εκέκραξα';
@@ -44,6 +45,14 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant): Service
   const dcs = dcsDay(ctx)?.vespers;
   const sections: Section[] = [];
   const notes: string[] = [];
+
+  // Μετά από Εσπερινή Λειτουργία (Παραμονές Χριστουγέννων και Θεοφανείων, Μ. Πέμπτη, Μ. Σάββατο) ο Εσπερινός της
+  // ημέρας έχει τελεστεί το πρωί μαζί με τη Λειτουργία του Μ. Βασιλείου· το βράδυ δεν τελείται χωριστός Εσπερινός
+  // (Δίπτυχα: μετά τη Λειτουργία ακολουθεί το Μεσονυκτικό και ο Όρθρος της εορτής).
+  if (!dcs && DCS_DAYS[isoDate(addDays(ctx.date, -1))]?.liturgy?.full?.length) {
+    const text = 'Ο Εσπερινός τελέστηκε το πρωί, μαζί με τη Θεία Λειτουργία του Μεγάλου Βασιλείου (στη Λειτουργία της προηγούμενης ημέρας).';
+    return { id: 'vespers', title: 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections: [{ id: 'no-vespers', title: 'Δεν τελείται χωριστός Εσπερινός', blocks: [r(text)] }], notes };
+  }
 
   // 1. Αρχή. Διακαινήσιμος (και Απόδοση του Πάσχα): όπως στο DCS, «Δόξα τη αγία…», το «Χριστός ανέστη» με τους
   // στίχους του Πάσχα και τα Ειρηνικά, χωρίς Προοιμιακό και Κάθισμα. Ώς την Απόδοση: «Χριστός ανέστη» (τρις) αντί του
