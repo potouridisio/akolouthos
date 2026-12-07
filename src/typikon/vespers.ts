@@ -112,8 +112,8 @@ export function buildVespers(ctx: DayContext): Service {
   entr.push(t(JOYFUL_LIGHT, 'X'));
   if (dcs?.prokeimenon?.length) entr.push(...dcsBlocks(dcs.prokeimenon, 'Προκείμενον', 'Προκείμενον'));
   else {
-    // Όπως στο DCS: με έναν στίχο ο χορός ψάλλει το προκείμενο δύο φορές, ο στίχος και πάλι το προκείμενο· με δύο
-    // στίχους (Σάββατο εσπέρας) μία φορά πριν από κάθε στίχο και στο τέλος.
+    // Με έναν στίχο ο χορός ψάλλει το προκείμενο δύο φορές, ο στίχος και πάλι το προκείμενο· με δύο (όλες οι ημέρες)
+    // μία φορά πριν από κάθε στίχο και στο τέλος (όπως στα φυλλάδια των ενοριών, π.χ. 24/11/2026).
     const pk = VESPERS_PROKEIMENA[evening]!;
     entr.push(t('Εσπέρας προκείμενον.', 'D'), r(`Προκείμενον. ${toneName(asTone(pk.tone))}.`), t(pk.text, 'X'));
     if (pk.verses.length === 1) entr.push(t(pk.text, 'X'));
