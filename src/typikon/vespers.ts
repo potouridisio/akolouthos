@@ -74,9 +74,15 @@ export function buildVespers(ctx: DayContext): Service {
   const full = dcs?.full;
   if (full?.some((p) => p.bk === '01') && !dcsDay(ctx)?.presanctified) {
     const used = new Set<string>();
+    // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
+    // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
+    const withEntrance = isSatEve || full.some((p) => p.bk === '02' && isEntrance(p.items));
     full.forEach((p, i) => {
       if (p.bk === 'start' || p.bk === '00') return;
-      const blocks = dcsBlocks(p.items, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
+      // Στον απλό Εσπερινό χωρίς την Εκτενή μετά τα απολυτίκια: από τα απολυτίκια στην απόλυση, όπως ψάλλεται στις ενορίες
+      // (π.χ. 24/11, 15/12/2026, users.uoa.gr/~nektar/fyllades).
+      const items = p.bk === '09' && !withEntrance ? p.items.filter((x) => x.kind !== 'ektenia') : p.items;
+      const blocks = dcsBlocks(items, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
       used.add(id);
@@ -88,9 +94,6 @@ export function buildVespers(ctx: DayContext): Service {
         blocks: id === 'lord-i-have-cried' ? markLordIHaveCried(blocks, ctx) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks,
       });
     });
-    // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
-    // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
-    const withEntrance = isSatEve || full.some((p) => p.bk === '02' && isEntrance(p.items));
     if (withEntrance) withArtoklasia(sections);
     return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
   }
