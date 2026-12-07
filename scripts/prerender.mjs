@@ -8,8 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 const SITE = 'https://akolouthos.gr';
 const DIST = 'dist';
-const { dayPage, servicePage, servicesOf, isoDate, todayServicePage, todayFastPage, preloadAllData } = await import(pathToFileURL('dist-ssr/prerender.js').href);
-await preloadAllData();
+const { dayPage, servicePage, servicesOf, isoDate, todayServicePage, todayFastPage } = await import(pathToFileURL('dist-ssr/prerender.js').href);
 
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 if (!template.includes('<!--ssr-->')) throw new Error('Λείπει το <!--ssr--> από το index.html');

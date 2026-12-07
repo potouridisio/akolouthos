@@ -13,7 +13,6 @@ import {
   ForkKnife,
   Gear,
   Lightbulb,
-  Info,
   MapPin,
   MoonStars,
   MusicNotes,
@@ -62,7 +61,6 @@ export const IconCalendar = ph(CalendarDots);
 export const IconToday = ph(ArrowCounterClockwise);
 export const IconMusic = ph(MusicNotes);
 export const IconFast = ph(ForkKnife);
-export const IconInfo = ph(Info);
 export const IconPdf = ph(FilePdf);
 export const IconSpinner = ph(CircleNotch);
 /** Οδηγία για τους πιστούς. */

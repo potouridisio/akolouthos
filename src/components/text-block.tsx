@@ -79,7 +79,7 @@ export function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean
 
 const HERE = 'bg-here';
 
-/** Η ένδειξη των κειμένων που λέγονται μυστικώς (ο όρος του Ιερατικού· το DCS γράφει «χαμηλοφώνως»). */
+/** Η ένδειξη των κειμένων που λέγονται μυστικώς (ο όρος του Ιερατικού). */
 const SECRET = 'Μυστικώς';
 const SECRET_LABEL = 'text-xs font-medium italic text-rubric';
 
@@ -143,7 +143,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
       {/* Σε συνέχεια του ίδιου ομιλητή το σήμα εννοείται. Φαίνεται όταν η γραμμή είναι τονισμένη («είμαι εδώ»). */}
       {block.role && sp ? <RoleBadge role={block.role} faded={continued && !here} /> : <span className="w-6 flex-none" aria-hidden="true" />}
       {/* text-wrap: pretty: χωρίς μοναχικές λέξεις στην τελευταία γραμμή. */}
-      {/* Μυστικώς (χαμηλοφώνως, όπως στο DCS): η ένδειξη στην αρχή της σειράς, το κείμενο απαλότερο. */}
+      {/* Μυστικώς (χαμηλοφώνως): η ένδειξη στην αρχή της σειράς, το κείμενο απαλότερο. */}
       <p className={`m-0 min-w-0 flex-1 text-pretty ${block.secret ? 'text-ink-soft' : ''}`} data-secret={block.secret || undefined}>
         {checkMode && <CodeTag code={code} />}
         {block.secret && secretStart && <span className={`mb-1 block ${SECRET_LABEL}`}>{SECRET}</span>}

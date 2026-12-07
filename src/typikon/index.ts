@@ -2,27 +2,20 @@ import type { Block, Service, ServiceId, TextBlock } from '../data/types';
 import { cleanText, findRepeats, repeatLabel } from '../lib/repeats';
 import { addDays, startOfDay } from '../calendar';
 import { buildDay, type BuildOptions, type DayContext } from './context';
-import { buildVespers } from './vespers';
-import { buildMatins } from './matins';
-import { buildRoyalHours } from './hours';
-import { DCS_DAYS } from '../data/imported';
-import { isoDate } from '../lib/route';
-import { buildLiturgy } from './liturgy';
-import { buildCompline } from './compline';
-import { buildParaklesis, type ParaklesisKind } from './paraklesis';
+import { paraklesisKind, type ParaklesisKind } from './paraklesis';
 import { inRangeMMDD } from '../calendar';
 import { applyTips } from './tips';
 import { applyRoles } from './roles';
+import { r } from '../data/build';
 
 export * from './context';
-export * from './hymns';
 export * from './church';
 
 export const SERVICE_ORDER: ServiceId[] = ['matins', 'hours', 'liturgy', 'vespers', 'compline', 'paraklesis'];
 
-/** Οι ακολουθίες μιας ημέρας: οι Μεγάλες Ώρες μόνο όπου τις έχει το DCS (Μ. Παρασκευή, Παραμονές). */
-export function servicesOn(date: Date): ServiceId[] {
-  return SERVICE_ORDER.filter((id) => id !== 'hours' || !!DCS_DAYS[isoDate(date)]?.royalHours?.length);
+/** Οι ακολουθίες μιας ημέρας (οι Μεγάλες Ώρες μόνο τις ημέρες που τελούνται, όταν έρθουν τα κείμενά τους). */
+export function servicesOn(_date: Date): ServiceId[] {
+  return SERVICE_ORDER.filter((id) => id !== 'hours');
 }
 
 export const SERVICE_NAMES: Record<ServiceId, string> = {
@@ -136,21 +129,21 @@ function foldSecret(service: Service): Service {
   };
 }
 
+/** Οι τίτλοι των ακολουθιών (της Παράκλησης κατά την ημέρα). */
+function titleOf(id: ServiceId, ctx: DayContext, opts: ServiceOptions): string {
+  if (id !== 'paraklesis') return SERVICE_NAMES[id];
+  return (opts.paraklesis ?? paraklesisKind(ctx.date)) === 'great' ? 'Μέγας Παρακλητικός Κανών' : 'Μικρός Παρακλητικός Κανών';
+}
+
+/** Τα κείμενα θα έρθουν από τα βιβλία της Αποστολικής Διακονίας: ώς τότε η ακολουθία χωρίς κείμενα. */
 function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): Service {
-  switch (id) {
-    case 'vespers':
-      return buildVespers(ctx);
-    case 'matins':
-      return buildMatins(ctx);
-    case 'hours':
-      return buildRoyalHours(ctx);
-    case 'liturgy':
-      return buildLiturgy(ctx);
-    case 'compline':
-      return buildCompline(ctx);
-    case 'paraklesis':
-      return buildParaklesis(ctx, opts.paraklesis);
-  }
+  return {
+    id,
+    title: titleOf(id, ctx, opts),
+    fixedBook: '',
+    sections: [{ id: 'pending', title: 'Τα κείμενα ετοιμάζονται', blocks: [r('Τα κείμενα της ακολουθίας θα έρθουν από τα βιβλία της Αποστολικής Διακονίας.')] }],
+    notes: [],
+  };
 }
 
 /** Σύνθεση ακολουθίας για συγκεκριμένη στιγμή. */

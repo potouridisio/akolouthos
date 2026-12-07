@@ -1,10 +1,3 @@
-import type { Service } from '../data/types';
-import { PARAKLESIS_GREAT, PARAKLESIS_GREAT_END, PARAKLESIS_SMALL, PARAKLESIS_SMALL_END } from '../data/paraklesis';
-import { v } from '../data/build';
-import { dismissalText } from './hymns';
-import { inRangeMMDD } from '../calendar';
-import { ref, type DayContext } from './context';
-
 export type ParaklesisKind = 'small' | 'great';
 
 /**
@@ -25,33 +18,4 @@ export function paraklesisKind(date: Date): ParaklesisKind {
     if (kind) prev = kind;
   }
   return 'small';
-}
-
-/** Δεν ψάλλεται Παράκληση στον Δεκαπενταύγουστο: Σάββατο εσπέρας και παραμονή της Μεταμορφώσεως. */
-function noParaklesis(date: Date): boolean {
-  return date.getMonth() === 7 && date.getDate() <= 13 && (date.getDay() === 6 || date.getDate() === 5);
-}
-
-/** Παρακλητικός Κανών (Μικρός ή Μέγας), όπως στο DCS (Ωρολόγιον). Η απόλυση συντίθεται κατά την ημέρα. */
-export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = paraklesisKind(ctx.date)): Service {
-  const notes: string[] = [];
-  if (noParaklesis(ctx.date)) {
-    notes.push('Στον Δεκαπενταύγουστο δεν ψάλλεται Παράκληση το Σάββατο εσπέρας και την παραμονή της Μεταμορφώσεως.');
-  } else if (inRangeMMDD(ctx.date, '08-01', '08-13')) {
-    notes.push('Δεκαπενταύγουστος: εναλλάξ ο Μικρός και ο Μέγας Παρακλητικός Κανών. Τις Κυριακές και στις 6 Αυγούστου ο Μέγας.');
-  }
-  const src = kind === 'great' ? PARAKLESIS_GREAT : PARAKLESIS_SMALL;
-  const end = kind === 'great' ? PARAKLESIS_GREAT_END : PARAKLESIS_SMALL_END;
-  const last = src[src.length - 1]!;
-  return {
-    id: 'paraklesis',
-    title: kind === 'great' ? 'Μέγας Παρακλητικός Κανών' : 'Μικρός Παρακλητικός Κανών',
-    fixedBook: 'Ωρολόγιον',
-    // (Χωρίς υπότιτλο που επαναλαμβάνει τον τίτλο της ενότητας, π.χ. «Ψαλμός 142».)
-    sections: [
-      ...src.slice(0, -1).map((sec) => ({ ...sec, blocks: sec.blocks.filter((b, i) => !(i === 0 && b.kind === 'rubric' && b.text.trim() === sec.title.trim())) })),
-      { ...last, blocks: [...last.blocks, v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, 'vespers'), { role: 'I' }), ...end] },
-    ],
-    notes,
-  };
 }

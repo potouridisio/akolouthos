@@ -1,10 +1,7 @@
-import { from, to } from 'virtual:dcs/index';
-
-// Οι ημέρες για τις οποίες έχουμε πηγή: όσες έχει το GOA Digital Chant Stand (dcs.goarch.org) στο dcs.json
-// (ενημέρωση: npm run dcs). Έξω από αυτό η εφαρμογή δεν δείχνει ακολουθίες (το ημερολόγιο τις έχει απενεργοποιημένες).
-const day = (iso: string) => new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
-export const COVERAGE_FROM = day(from);
-export const COVERAGE_TO = day(to);
+// Οι ημέρες που δείχνει η εφαρμογή. Έξω από αυτές δεν δείχνει ακολουθίες (το ημερολόγιο τις έχει απενεργοποιημένες).
+// Θα οριστούν ξανά όταν έρθουν τα κείμενα από τα βιβλία της Αποστολικής Διακονίας.
+export const COVERAGE_FROM = new Date(2026, 10, 1);
+export const COVERAGE_TO = new Date(2027, 5, 30);
 
 /** Η (λειτουργική) ημέρα έχει πηγή. */
 export function isCovered(date: Date): boolean {

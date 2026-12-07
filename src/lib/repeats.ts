@@ -8,7 +8,7 @@ const REPEATS: ReadonlyArray<readonly [RegExp, number]> = [
   [/^μ΄$/, 40],
 ];
 
-/** Πόσες φορές λέγεται, από το περιεχόμενο της παρένθεσης (και «3», όπως στο DCS: 2 ώς 40, όχι χρονολογίες). */
+/** Πόσες φορές λέγεται, από το περιεχόμενο της παρένθεσης (και «3»: 2 ώς 40, όχι χρονολογίες). */
 function timesOf(inner: string): number | undefined {
   if (/^\d{1,2}$/.test(inner)) {
     const n = Number(inner);

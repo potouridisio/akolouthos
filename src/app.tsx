@@ -1,5 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { dataVersion, subscribeData } from './data/imported';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { isNative, setStatusBarDark } from './lib/native';
 import { createPortal } from 'react-dom';
 import { Button as UIButton } from '@/components/ui/button';
@@ -165,13 +164,12 @@ export default function App() {
 
   const minuteKey = Math.floor(now.getTime() / 60_000);
   // Κάθε φορά που φορτώνεται ένα κομμάτι των βιβλίων (Μηναίο ανά μήνα, Τριώδιο, Πεντηκοστάριο), η ακολουθία ξαναχτίζεται.
-  const dataVer = useSyncExternalStore(subscribeData, dataVersion);
   const { ctx, service: built } = useMemo(
     () => composeAt(serviceId, now, { church: settings.church }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer],
+    [serviceId, minuteKey, route?.date.getTime(), settings.church],
   );
-  // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το GOA Digital Chant Stand): καμία ακολουθία, μόνο ενημέρωση.
+  // Ημέρα έξω από όσες δείχνει η εφαρμογή: καμία ακολουθία, μόνο ενημέρωση.
   const service = useMemo(() => {
     if (!isCovered(ctx.date))
       return {
@@ -181,7 +179,7 @@ export default function App() {
           {
             id: 'no-source',
             title: 'Χωρίς πηγή για αυτή την ημέρα',
-            blocks: [r('Οι ακολουθίες δίνονται μόνο για τις ημέρες 1 Νοεμβρίου 2026 – 30 Ιουνίου 2027, για τις οποίες έχουμε πηγή (GOA Digital Chant Stand).')],
+            blocks: [r('Οι ακολουθίες δίνονται μόνο για τις ημέρες 1 Νοεμβρίου 2026 – 30 Ιουνίου 2027.')],
           },
         ],
       };
@@ -193,7 +191,7 @@ export default function App() {
   const heroCtx = useMemo(
     () => buildDay(heroDate, { church: settings.church }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [heroDate.getTime(), settings.church, dataVer],
+    [heroDate.getTime(), settings.church],
   );
   const bishop = bishopText(settings);
   const armedForces = armedForcesText(settings);
