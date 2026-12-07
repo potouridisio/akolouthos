@@ -15,11 +15,10 @@ export const PLACE: Record<Place, { label: string; gen: string; dat: string; acc
   monastery: { label: 'Μονή', gen: 'της αγίας μονής ταύτης', dat: 'τη αγία μονή ταύτη', acc: 'την αγίαν μονήν ταύτην' },
 };
 
-export function substitute(text: string, bishop: string, armedForces = '', place: Place = 'city'): string {
+export function substitute(text: string, bishop: string, place: Place = 'city'): string {
   const p = PLACE[place];
   return text
     .split('{BISHOP}').join(bishop)
-    .split('{ARMED_FORCES}').join(armedForces)
     .split('{PLACE_GEN}').join(p.gen)
     .split('{PLACE_DAT}').join(p.dat)
     .split('{PLACE_ACC}').join(p.acc)

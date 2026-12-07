@@ -12,8 +12,8 @@ import { monasteriesNear } from '../data/local-saints';
 import { formatLong, startOfDay } from '../calendar';
 import { PLACE, type Place } from '../lib/format';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
-import type { BishopTitle, Nation, Settings as S, Theme } from '../hooks/use-settings';
-import { bishopText, armedForcesText } from '../hooks/use-settings';
+import type { BishopTitle, Settings as S, Theme } from '../hooks/use-settings';
+import { bishopText } from '../hooks/use-settings';
 
 /** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
 const TAB =
@@ -168,7 +168,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         )}
       </Card>
 
-      {/* Ό,τι αλλάζει στις δεήσεις: ο επίσκοπος και η δέηση για το έθνος (με 16px ανάμεσα στα δύο). */}
+      {/* Ό,τι αλλάζει στις δεήσεις: ο επίσκοπος και ο τόπος. */}
       <Card title="Δεήσεις" className="">
         <div className="grid grid-cols-1 gap-2 *:min-w-0 sm:grid-cols-2">
           <FieldLabel label="Επίσκοπος">
@@ -198,24 +198,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
             )}
           </FieldLabel>
         </div>
-        <Hint>Θα ακούγεται: «Υπέρ του {bishopText(settings)}…»</Hint>
-        <FieldLabel label="Έθνος" className="mt-2">
-            {(id) => (
-              <>
-          <Choice<Nation>
-              id={id}
-            value={settings.nation}
-            onChange={(nation) => update({ nation })}
-            options={[
-              { value: 'short', label: 'Σύντομη (όπως στο Ιερατικό)' },
-              { value: 'army', label: 'Με τον στρατό' },
-              { value: 'security', label: 'Με τον στρατό και τα σώματα ασφαλείας' },
-            ]}
-          />
-              </>
-            )}
-          </FieldLabel>
-        <Hint>Θα ακούγεται: «…πάσης αρχής και εξουσίας εν αυτώ{armedForcesText(settings)}, του Κυρίου δεηθώμεν.»</Hint>
+        <Hint>Θα ακούγεται: «Υπέρ του πατρός και {bishopText(settings)}…»</Hint>
         <FieldLabel label="Τόπος" className="mt-2">
             {(id) => (
               <>

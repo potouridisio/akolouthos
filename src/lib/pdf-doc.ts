@@ -16,7 +16,6 @@ export interface ServicePdfInput {
   commemorations: string[];
   bishop: string;
   /** Η προσθήκη για τον στρατό στη δέηση για το έθνος (κενό: η σύντομη). */
-  armedForces?: string;
   /** Ο τόπος στις δεήσεις (πόλη, κώμη, νήσος, μονή). */
   place?: Place;
   /** «Τελείται το απόγευμα της Τρίτης 1 Δεκεμβρίου» (Εσπερινός/Απόδειπνο, που ανήκουν στην επόμενη ημέρα). */
@@ -67,8 +66,8 @@ export const pdfFileName = (opts: ServicePdfInput) => `${opts.service.title} · 
 
 /** Σχεδιάζει όλη την ακολουθία στο doc (A4, bufferPages: true). */
 export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
-  const { service, day, commemorations, bishop, armedForces = '', place = 'city' } = opts;
-  const sub = (s: string) => substitute(s, bishop, armedForces, place);
+  const { service, day, commemorations, bishop, place = 'city' } = opts;
+  const sub = (s: string) => substitute(s, bishop, place);
   const bottom = PAGE.h - PAGE.bottom;
   let y = PAGE.m;
 

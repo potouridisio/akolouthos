@@ -4,8 +4,6 @@ import type { Place } from '../lib/format';
 
 export type BishopTitle = 'Αρχιεπισκόπου' | 'Μητροπολίτου' | 'Επισκόπου';
 export type Theme = 'auto' | 'light' | 'dark';
-/** Η δέηση για το έθνος: σύντομη (όπως στο Ιερατικό), με τον στρατό, ή και με τα σώματα ασφαλείας (τοπική πρακτική). */
-export type Nation = 'short' | 'army' | 'security';
 
 export interface Settings {
   /** «YYYY-MM-DDTHH:mm» για δοκιμή (μόνο από τη διεύθυνση «?t=…» ή τα τεστ). Null = πραγματική ώρα. */
@@ -13,7 +11,6 @@ export interface Settings {
   fontScale: number;
   bishopTitle: BishopTitle;
   bishopName: string;
-  nation: Nation;
   /** Ο τόπος στις δεήσεις («Υπέρ της πόλεως ταύτης»…): πόλη, κώμη, νήσος ή μονή, όπως στο Ιερατικόν. */
   place: Place;
   /** Λειτουργία ελέγχου (διορθώσεις κειμένων): μόνο από τη διεύθυνση «?check=1». */
@@ -31,7 +28,6 @@ export const DEFAULT_SETTINGS: Settings = {
   fontScale: 1,
   bishopTitle: 'Μητροπολίτου',
   bishopName: '',
-  nation: 'short',
   place: 'city',
   checkMode: false,
   theme: 'auto',
@@ -47,7 +43,7 @@ const KEY = 'analogion.settings.v1';
 const LEGACY_KEY = 'analogio.settings.v1';
 
 // Παλιά ονόματα (ελληνικά με λατινικούς χαρακτήρες) → τα σημερινά, ώστε να μη χαθούν οι αποθηκευμένες ρυθμίσεις.
-const OLD_KEYS: Record<string, keyof Settings> = { episkoposTitle: 'bishopTitle', episkoposName: 'bishopName', ethnos: 'nation' };
+const OLD_KEYS: Record<string, keyof Settings> = { episkoposTitle: 'bishopTitle', episkoposName: 'bishopName' };
 const OLD_SERVICES: Record<string, string> = { orthros: 'matins', paraklisi: 'paraklesis' };
 const OLD_SECTIONS: Record<string, string> = {
   arxi: 'start', eirinika: 'peace-litany', kekragarion: 'lord-i-have-cried', eisodos: 'entrance', anagnosmata: 'readings',
@@ -66,6 +62,9 @@ function migrate(raw: Partial<Settings> & Record<string, unknown>): Partial<Sett
       delete out[oldKey];
     }
   }
+  // (Η παλιά ρύθμιση για τη δέηση του έθνους: η δέηση είναι πλέον πάντα με τον στρατό.)
+  delete out.nation;
+  delete out.ethnos;
   const church = out.church as Settings['church'];
   if (church) {
     const id = (x: string | undefined) => (x ? (OLD_IDS[x] ?? x) : x);
@@ -133,13 +132,6 @@ export function useSettings(): [Settings, (patch: Partial<Settings>) => void] {
 }
 
 /** Κείμενο που μπαίνει στη θέση του {BISHOP}. */
-/** Η προσθήκη στη δέηση για το έθνος, μετά το «…εν αυτώ». */
-export function armedForcesText(s: Settings): string {
-  if (s.nation === 'short') return '';
-  const army = ', και του κατά ξηράν, θάλασσαν και αέρα φιλοχρίστου ημών στρατού';
-  return s.nation === 'security' ? `${army} και των σωμάτων ασφαλείας` : army;
-}
-
 export function bishopText(s: Settings): string {
   const name = s.bishopName.trim() || '(του δείνος)';
   return `${s.bishopTitle} ημών ${name}`;

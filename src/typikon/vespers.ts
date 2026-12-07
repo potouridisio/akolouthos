@@ -1,7 +1,7 @@
 // Εσπερινός: τα σταθερά του Ωρολογίου και τα μεταβλητά της ημέρας όπως στο GOA Digital Chant Stand (dcs.goarch.org).
 // Όπου το DCS δεν δίνει κάτι, δεν το συμπληρώνουμε από άλλη πηγή (μένουν οι σταθεροί στίχοι και οι οδηγίες).
 import type { Block, Section, Service } from '../data/types';
-import { r, secret, t, v } from '../data/build';
+import { r, secret, t } from '../data/build';
 import {
   COME_LET_US_WORSHIP,
   EKPH,
@@ -17,23 +17,21 @@ import {
   PSALM_140_141,
   VESPERS_ENTRANCE,
   VESPERS_FINAL_EKPH,
-  VESPERS_KATHISMA,
   VESPERS_PROKEIMENA,
   ferventLitany,
   vespersEnding,
   greatLitany,
   vouchsafe,
   completionLitany,
-  smallLitany,
   trisagionPrayers,
 } from '../data/horologion';
 import { asTone, toneName } from '../calendar';
-import { ref, type DayContext } from './context';
+import type { DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
 import { dcsBlocks, dcsDay } from './dcs';
 import { foldBeforeStichera, markPsalms } from './psalm-marks';
-import { kathismaText, type DcsItem } from '../data/imported';
+import type { DcsItem } from '../data/imported';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
 const LORD_I_HAVE_CRIED_TITLE = 'Κύριε εκέκραξα';
@@ -73,17 +71,8 @@ export function buildVespers(ctx: DayContext): Service {
     sections.push({ id: 'peace-litany', title: 'Τα Ειρηνικά', blocks: greatLitany() });
   }
 
-  // 3. Κάθισμα Ψαλτηρίου
-  const kathisma = VESPERS_KATHISMA[evening] ?? null;
-  const kathBlocks: Block[] = [];
-  // Σάββατο εσπέρας: χωρίς το «Μακάριος ανήρ» και τη μικρή συναπτή, όπως στο DCS (από τα Ειρηνικά στο «Κύριε εκέκραξα»).
-  if (evening === 6) {
-    // (καμία ενότητα)
-  } else if (kathisma) {
-    kathBlocks.push(v('Κάθισμα του Ψαλτηρίου', ref('Ψαλτήριον', kathisma), kathismaText(kathisma)), ...smallLitany(EKPH.dominion));
-  }
-  // (Κυριακή εσπέρας: χωρίς κάθισμα, και χωρίς ενότητα· ό,τι δε γίνεται δε φαίνεται.)
-  if (!paschalStart && kathBlocks.length) sections.push({ id: 'kathisma', title: 'Κάθισμα του Ψαλτηρίου', blocks: kathBlocks });
+  // 3. Χωρίς Κάθισμα του Ψαλτηρίου και τη μικρή συναπτή του: στις ενορίες από τα Ειρηνικά κατευθείαν στο «Κύριε
+  // εκέκραξα» (όπως ψάλλεται, π.χ. Εσπερινός 8/12/2026, Ι.Ν. Αγίου Γεωργίου Κουλούρας Βέροιας).
 
   // Οι ημέρες του DCS: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο DCS, σε ενότητες ανά σελιδοδείκτη.
   const full = dcs?.full;
