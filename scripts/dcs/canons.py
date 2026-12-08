@@ -220,6 +220,28 @@ def items_of(o, ode):
             # οι επαναλήψεις είναι άλλες (ενορία, 8/12/2026: «Χαράς ημίν» μία φορά).
             text = re.sub(r'\s*\((δίς|δις|τρίς|τρις)\)\s*$', '', text)
             out.append({'kind': 'hymn', 'label': extra or 'Τροπάριον', 'tone': tone, 'text': plain(text), 'book': 'Μηναίον', 'role': 'X'})
+    # Ο στίχος πριν από τα προεόρτια τροπάρια: «Δόξα σοι, ο Θεός ημών, δόξα σοι» (ενορία, 8/12/2026), όχι το «Υπεραγία
+    # Θεοτόκε» των φυλλάδων της Κυριακής.
+    for i, x in enumerate(out):
+        nxt = out[i + 1] if i + 1 < len(out) else None
+        if x['kind'] == 'verse' and nxt and nxt.get('label') == 'Προεόρτιον' and x['text'].startswith('Υπεραγία Θεοτόκε'):
+            x['text'] = 'Δόξα σοι, ο Θεός ημών, δόξα σοι.'
+    # Το «Δόξα» πριν από τροπάριο (όχι θεοτοκίο): ο στίχος του προηγούμενου τροπαρίου, και το «Δόξα… Και νυν…» μαζί πριν
+    # από το θεοτοκίο (ενορία, 8/12/2026: «Ρώμην σοφέ», «Όσιε του Θεού…», «Αποβαλών»).
+    for i, x in enumerate(out):
+        nxt = out[i + 1] if i + 1 < len(out) else None
+        if x['kind'] == 'glory' and nxt and nxt['kind'] == 'hymn' and nxt.get('label') != 'Θεοτοκίον':
+            verse = next((y for y in reversed(out[:i]) if y['kind'] == 'verse'), None)
+            if verse:
+                out[i] = {'kind': 'verse', 'text': verse['text']}
+                k = next((j for j in range(i + 1, len(out)) if out[j]['kind'] == 'bothnow'), None)
+                if k is not None:
+                    out[k] = {'kind': 'glorybothnow'}
+    # Πριν από το θεοτοκίο ο στίχος «Υπεραγία Θεοτόκε, σώσον ημάς», όχι «Δόξα… Και νυν…» (ενορία, 8/12/2026).
+    for i, x in enumerate(out):
+        nxt = out[i + 1] if i + 1 < len(out) else None
+        if x['kind'] in ('glory', 'bothnow', 'glorybothnow') and nxt and nxt.get('label') == 'Θεοτοκίον':
+            out[i] = {'kind': 'verse', 'text': 'Υπεραγία Θεοτόκε, σώσον ημάς.'}
     # (Ό,τι δεν είναι τροπάριο στο τέλος, π.χ. στίχος χωρίς τροπάριο: όχι.)
     while out and out[-1]['kind'] != 'hymn':
         out.pop()
