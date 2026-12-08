@@ -237,10 +237,10 @@ export const TIP_RULES: TipRule[] = [
   },
   {
     service: 'matins',
+    // (Η στιχολογία του Ψαλτηρίου δεν διαβάζεται: στην αρχή της ενότητας των καθισμάτων.)
     section: 'psalter-reading',
-    starts: 'Στιχολογία',
-    byLabel: true,
-    tip: { text: 'Στη στιχολογία και στα καθίσματα μπορούμε να καθίσουμε. Από αυτό πήραν το όνομά τους τα καθίσματα.', source: KATHISMATA },
+    re: /./,
+    tip: { text: 'Στα καθίσματα μπορούμε να καθίσουμε. Από αυτό πήραν το όνομά τους.', source: KATHISMATA },
   },
   {
     service: 'matins',

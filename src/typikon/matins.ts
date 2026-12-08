@@ -114,7 +114,9 @@ export function buildMatins(ctx: DayContext): Service {
   full.forEach((p, i) => {
     // (Με τη δική μας αρχή: από το «Θεός Κύριος».)
     if (withOrdinary && (p.bk === 'start' || p.bk === '00' || p.bk === '01')) return;
-    const blocks = dcsBlocks(p.items, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
+    // Η στιχολογία του Ψαλτηρίου δεν διαβάζεται στις ενορίες (φυλλάδες: «[Τὸ Ψαλτήριον καὶ ὁ Ἄμωμος]»· έτσι και στην
+    // ενορία, 8/12/2026): μετά τα απολυτίκια κατευθείαν η μικρή συναπτή.
+    const blocks = dcsBlocks(p.items.filter((x) => x.kind !== 'kathisma'), 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
     const known = SECTION_ID[p.bk];
     const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
     used.add(id);
@@ -169,7 +171,7 @@ function sectionTitle(items: DcsItem[]): string {
   if (items.some((x) => x.kind === 'refrain' && /^Θεός Κύριος/.test(x.text ?? ''))) parts.push('Θεός Κύριος');
   if (items.some((x) => x.kind === 'refrain' && /^Αλληλούϊα/.test(x.text ?? ''))) parts.push('Αλληλούϊα');
   if (has(/Απολυτίκιον|Τριαδικ/) && !has(/Ωδή/)) parts.push('Απολυτίκια');
-  if (items.some((x) => x.kind === 'kathisma') || has(/Κάθισμα [ΑΒΓ]΄/)) parts.push('Στιχολογία · Καθίσματα');
+  if (items.some((x) => x.kind === 'kathisma') || has(/Κάθισμα [ΑΒΓ]΄/)) parts.push('Καθίσματα');
   if (has(/Ευλογητάρια/)) parts.push('Ευλογητάρια');
   if (has(/Υπακοή/)) parts.push('Υπακοή');
   if (has(/Αντίφωνον/)) parts.push('Αναβαθμοί');
