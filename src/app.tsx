@@ -170,10 +170,13 @@ export default function App() {
   const [variantPick, setVariantPick] = useState<{ key: string; value: ServiceVariant } | null>(null);
   const variantKey = `${serviceId}:${liturgicalDate(serviceId, now).getTime()}`;
   const variant = variantPick?.key === variantKey ? variantPick.value : undefined;
+  // Με ή χωρίς Αρτοκλασία (Μέγας Εσπερινός), όπως η παραλλαγή: μόνο για εκείνη την ακολουθία της ημέρας.
+  const [artoPick, setArtoPick] = useState<{ key: string; value: boolean } | null>(null);
+  const artoklasia = artoPick?.key === variantKey ? artoPick.value : undefined;
   const { ctx, service: built } = useMemo(
-    () => composeAt(serviceId, now, { church: settings.church, variant }),
+    () => composeAt(serviceId, now, { church: settings.church, variant, artoklasia }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer, variant],
+    [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer, variant, artoklasia],
   );
   // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το GOA Digital Chant Stand): καμία ακολουθία, μόνο ενημέρωση.
   const service = useMemo(() => {
@@ -752,6 +755,26 @@ export default function App() {
                   aria-checked={service.variant === o.value}
                   data-state={service.variant === o.value ? 'active' : 'inactive'}
                   onClick={() => setVariantPick({ key: variantKey, value: o.value })}
+                  className={`h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {service.artoklasia !== undefined && (
+            <div role="radiogroup" aria-label="Αρτοκλασία" className="mb-2 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1 print:hidden">
+              {[
+                { value: true, label: 'Με αρτοκλασία' },
+                { value: false, label: 'Χωρίς αρτοκλασία' },
+              ].map((o) => (
+                <button
+                  key={o.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={service.artoklasia === o.value}
+                  data-state={service.artoklasia === o.value ? 'active' : 'inactive'}
+                  onClick={() => setArtoPick({ key: variantKey, value: o.value })}
                   className={`h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
                 >
                   {o.label}

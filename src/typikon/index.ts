@@ -77,6 +77,8 @@ export interface ServiceOptions extends BuildOptions {
   paraklesis?: ParaklesisKind;
   /** Η παραλλαγή της ακολουθίας (αλλιώς η προεπιλογή: η πανηγυρική στον Ναό του Αγίου, αλλού του Μηναίου). */
   variant?: ServiceVariant;
+  /** Μέγας Εσπερινός: με ή χωρίς Αρτοκλασία (αλλιώς η προεπιλογή: με). */
+  artoklasia?: boolean;
 }
 
 export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOptions = {}): Service {
@@ -115,7 +117,7 @@ function unifyRepeats(service: Service): Service {
 function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): Service {
   switch (id) {
     case 'vespers':
-      return buildVespers(ctx, opts.variant);
+      return buildVespers(ctx, opts.variant, opts.artoklasia);
     case 'matins':
       return buildMatins(ctx);
     case 'hours':

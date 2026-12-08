@@ -456,21 +456,30 @@ describe('μυστικές ευχές', () => {
     expect(e[i + 1]).toMatchObject({ kind: 'rubric', text: expect.stringMatching(/12 μετανοίας/) });
   });
 
-  it('Αρτοκλασία: κλειστή στον Μέγα Εσπερινό, μετά τα απολυτίκια, πριν από το «Σοφία»', () => {
-    const all = (d: number) => buildService('vespers', buildDay(ymd(2026, 12, d))).sections.flatMap((s) => s.blocks);
-    const b = all(6);
-    const i = b.findIndex((x) => x.kind !== 'var' && x.fold === 'Αρτοκλασία');
+  it('Αρτοκλασία: επιλογή στον Μέγα Εσπερινό, ή η Αρτοκλασία ή το «Σοφία… Ο ων ευλογητός», ποτέ και τα δύο', () => {
+    const vespers = (d: number, artoklasia?: boolean) => buildService('vespers', buildDay(ymd(2026, 12, d)), { artoklasia });
+    const texts = (sv: ReturnType<typeof vespers>) => sv.sections.flatMap((s) => s.blocks);
+    // Με αρτοκλασία (προεπιλογή): μετά την Ευλογία κατευθείαν το «Στερεώσαι», χωρίς το «Σοφία».
+    const withA = vespers(6);
+    expect(withA.artoklasia).toBe(true);
+    const a = texts(withA);
+    const i = a.findIndex((x) => x.kind === 'rubric' && /^Ο ιερεύς θυμιάζει/.test(x.text));
     expect(i).toBeGreaterThan(0);
-    const end = b.findIndex((x, k) => k > i && !(x.kind !== 'var' && x.fold));
-    // Μετά την αρτοκλασία «Στερεώσαι»· χωρίς αρτοκλασία «Σοφία», «Ο ων ευλογητός» (users.uoa.gr/~nektar/fyllades).
-    expect(b[end - 1]!.kind === 'rubric' && b[end - 1]!.text).toMatch(/Στερεώσαι/);
-    expect(b[end]!.kind === 'rubric' && b[end]!.text).toBe('Χωρίς αρτοκλασία:');
-    expect(b[end + 1]!.kind === 'text' && b[end + 1]!.text).toBe('Σοφία.');
-    expect(b.slice(i, end).some((x) => x.kind === 'text' && /^Πλούσιοι επτώχευσαν/.test(x.text))).toBe(true);
+    expect(a.slice(i).some((x) => x.kind === 'text' && /^Πλούσιοι επτώχευσαν/.test(x.text))).toBe(true);
+    expect(a.some((x) => x.kind === 'text' && x.text === 'Σοφία.')).toBe(false);
+    const amen = a.findIndex((x, k) => k > i && x.kind === 'text' && /^Ευλογία Κυρίου/.test(x.text));
+    expect(a[amen + 2]!.kind === 'text' && a[amen + 2]!.text).toMatch(/^Στερεώσαι/);
     // Οδηγία για τους πιστούς: στο θυμίαμα.
-    expect(b[i]!.kind !== 'var' && b[i]!.tip?.text).toMatch(/θυμιάζει/);
-    // Καθημερινή: χωρίς Αρτοκλασία.
-    expect(all(7).some((x) => x.kind !== 'var' && x.fold === 'Αρτοκλασία')).toBe(false);
+    expect(a[i]!.kind !== 'var' && a[i]!.tip?.text).toMatch(/θυμιάζει/);
+    // Χωρίς αρτοκλασία: το «Σοφία», «Ο ων ευλογητός», καμία Αρτοκλασία.
+    const withoutA = vespers(6, false);
+    expect(withoutA.artoklasia).toBe(false);
+    const b = texts(withoutA);
+    expect(b.some((x) => x.kind === 'rubric' && /θυμιάζει/.test(x.text))).toBe(false);
+    expect(b.some((x) => x.kind === 'text' && x.text === 'Σοφία.')).toBe(true);
+    // Καθημερινή: χωρίς επιλογή και χωρίς Αρτοκλασία.
+    expect(vespers(7).artoklasia).toBeUndefined();
+    expect(texts(vespers(7)).some((x) => x.kind === 'rubric' && /θυμιάζει/.test(x.text))).toBe(false);
   });
 
   it('Αίνοι όπως στη Σύνοψη: «Πάσα πνοή», «Στίχοι» και μόνο οι στίχοι των στιχηρών (και τη Μεγάλη Εβδομάδα)', () => {
