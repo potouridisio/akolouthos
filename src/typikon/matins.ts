@@ -125,7 +125,7 @@ export function buildMatins(ctx: DayContext): Service {
     const known = SECTION_ID[p.bk];
     const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
     used.add(id);
-    sections.push({ id, title: sectionTitle(p.items), blocks: id === 'lauds' ? markLauds(blocks, ctx) : blocks });
+    sections.push({ id, title: sectionTitle(items, p.bk), blocks: id === 'lauds' ? markLauds(blocks, ctx) : blocks });
   });
 
   return { id: 'matins', title: 'Όρθρος', fixedBook: 'Ωρολόγιον', sections, notes };
@@ -170,13 +170,14 @@ function markBrightLauds(blocks: Block[]): Block[] {
 }
 
 /** Ο τίτλος μιας ενότητας του DCS από το περιεχόμενό της. */
-function sectionTitle(items: DcsItem[]): string {
+/** (bk: η θέση στον Όρθρο του DCS· «03»: τα καθίσματα μετά τη στιχολογία, που δεν διαβάζεται.) */
+function sectionTitle(items: DcsItem[], bk?: string): string {
   const has = (re: RegExp) => items.some((x) => re.test(`${x.label ?? ''} ${x.kind === 'heading' || x.kind === 'say' || x.kind === 'refrain' ? (x.text ?? '') : ''}`));
   const parts: string[] = [];
   if (items.some((x) => x.kind === 'refrain' && /^Θεός Κύριος/.test(x.text ?? ''))) parts.push('Θεός Κύριος');
   if (items.some((x) => x.kind === 'refrain' && /^Αλληλούϊα/.test(x.text ?? ''))) parts.push('Αλληλούϊα');
   if (has(/Απολυτίκιον|Τριαδικ/) && !has(/Ωδή/)) parts.push('Απολυτίκια');
-  if (items.some((x) => x.kind === 'kathisma') || has(/Κάθισμα [ΑΒΓ]΄/)) parts.push('Καθίσματα');
+  if (bk === '03' || has(/Κάθισμα [ΑΒΓ]΄/)) parts.push('Καθίσματα');
   if (has(/Ευλογητάρια/)) parts.push('Ευλογητάρια');
   if (has(/Υπακοή/)) parts.push('Υπακοή');
   if (has(/Αντίφωνον/)) parts.push('Αναβαθμοί');
