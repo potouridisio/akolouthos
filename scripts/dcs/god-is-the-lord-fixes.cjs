@@ -1,6 +1,8 @@
 // Το «Θεός Κύριος» του Όρθρου όπως στα ελληνικά βιβλία (users.uoa.gr/~nektar/fyllades) και όπως ψάλλεται στην ενορία
 // (9/12/2026): ο α΄ στίχος «Εξομολογείσθε τω Κυρίω, ότι αγαθός, ότι εις τον αιώνα το έλεος αυτού» (όχι «και επικαλείσθε
 // το όνομα το άγιον αυτού» του DCS), και το «Θεός Κύριος» μετά από κάθε στίχο (όχι μόνο πριν από τους στίχους).
+// Και με ένα μόνο απολυτίκιο: το απολυτίκιο, «Δόξα» και πάλι το ίδιο, «Και νυν» και το θεοτοκίο («Δόξα. Τὸ αὐτό. Καὶ
+// νῦν. Θεοτοκίον», φυλλάδες· έτσι και στην ενορία, 8/12/2026), όπου το DCS το έχει μία φορά.
 // Χρήση: node scripts/dcs/god-is-the-lord-fixes.cjs [--write]
 const fs = require('fs');
 const path = require('path');
@@ -29,6 +31,20 @@ const visit = (items) => {
         changed = true;
       }
       j += 2;
+    }
+    // Ένα απολυτίκιο και μετά το θεοτοκίο: «Δόξα», το ίδιο, «Και νυν».
+    const h = items[j];
+    if (h?.kind === 'hymn' && !/Θεοτοκίον/.test(h.label ?? '')) {
+      const nx = items[j + 1];
+      const theo = (k) => items[k]?.kind === 'hymn' && /Θεοτοκίον/.test(items[k].label ?? '');
+      const again = { ...h, label: 'Το αυτό' };
+      if (nx?.kind === 'glorybothnow' && theo(j + 2)) {
+        items.splice(j + 1, 1, { kind: 'glory' }, again, { kind: 'bothnow' });
+        changed = true;
+      } else if (nx?.kind === 'glory' && items[j + 2]?.kind === 'bothnow' && theo(j + 3)) {
+        items.splice(j + 2, 0, again);
+        changed = true;
+      }
     }
     if (changed) n++;
   }
