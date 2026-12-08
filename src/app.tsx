@@ -561,7 +561,7 @@ export default function App() {
       return (
         <li key={bi}>
           {tip}
-          <div role="radiogroup" aria-label={b.options.map((o) => o.label).join(' / ')} className="my-2 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1 print:hidden">
+          <div role="radiogroup" aria-label={b.options.map((o) => o.label).join(' / ')} className="mb-2 mt-6 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1 print:hidden">
             {b.options.map((o) => (
               <button
                 key={o.value}
