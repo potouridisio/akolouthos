@@ -259,12 +259,13 @@ def az_canon(mmdd, day):
     if start is None:
         return None
     odes = collections.defaultdict(list)
-    ode, name, kind, skip = None, saint_label('', day), None, False  # (χωρίς επικεφαλίδα κανόνα: του Αγίου της ημέρας)
+    ode, name, kind, skip, tone_now = None, saint_label('', day), None, False, ''  # (χωρίς επικεφαλίδα κανόνα: του Αγίου της ημέρας)
     for k, x in toks[start:]:
         if k == 'R':
             if re.search(r'Ἐξαποστειλάριον|Εἰς τοὺς Αἴνους|Ἡ Τιμιωτέρα|ΕΞΑΠΟΣΤΕΙΛ', x):
                 break
-            is_canon = re.search(r'Κανὼν|Κανών|Ἕτερος', x) or ode and re.search(r'Προεόρτιος|τοῦ Ἁγίου|τῆς Ἁγίας|τοῦ Ὁσίου', x)
+            other = re.search(r'Κάθισμα|Κοντάκιον|Οἶκος|Σ Υ Ν Α Ξ Α Ρ Ι Ο Ν|ΣΥΝΑΞΑΡΙΟΝ|Καταβασία|Στίχοι|Ἐξαποστειλ', x)
+            is_canon = not other and (re.search(r'Κανὼν|Κανών|Ἕτερος', x) or ode and re.search(r'Προεόρτιος|τοῦ Ἁγίου|τῆς Ἁγίας|τοῦ Ὁσίου', x))
             if not is_canon and re.search(r'Κάθισμα|Κοντάκιον|Οἶκος|Σ Υ Ν Α Ξ Α Ρ Ι Ο Ν|ΣΥΝΑΞΑΡΙΟΝ|Καταβασία|Στίχοι', x):
                 skip = True
                 continue
@@ -286,6 +287,8 @@ def az_canon(mmdd, day):
                 kind = 'theotokion'
                 continue
             tone = TONE.search(x)
+            if tone:
+                tone_now = tone.group(1)
             if tone and ode and name and not any(e[0] == 'heirmos' for e in odes[ode]):
                 odes[ode].append(('heirmos', tone.group(1), ''))
             elif not tone and ode and name and odes[ode] and odes[ode][0][0] == 'heirmos' and not odes[ode][0][2]:
@@ -298,7 +301,11 @@ def az_canon(mmdd, day):
             kind = None
             if odes[ode] and odes[ode][0][0] == 'heirmos' and not odes[ode][0][2]:
                 odes[ode][0] = ('heirmos', odes[ode][0][1], text)
-            continue  # (ο ειρμός στο τέλος της ωδής, ως καταβασία: όχι)
+            elif ode in ('γ', 'ϛ'):
+                # Ο ειρμός στο τέλος της γ΄ και της ϛ΄ ωδής: η καταβασία (ενορία, 8/12/2026: «Ἐξήνθησεν ἡ ἔρημος»), και μετά η
+                # μικρή συναπτή.
+                odes[ode].append(('katavasia', tone_now, text))
+            continue
         if kind == 'theotokion':
             kind = None
             odes[ode] += [('verse', '', 'Ὑπεραγία Θεοτόκε, σῶσον ἡμᾶς.'), ('troparion', 'Θεοτοκίον', text)]
@@ -312,14 +319,35 @@ def az_canon(mmdd, day):
         last = max((i for i, e in enumerate(v) if e[0] == 'troparion' and e[1] != 'Θεοτοκίον'), default=0)
         if last and v[last - 1][0] == 'verse':
             v[last - 1] = ('verse', '', 'Εὐλογοῦμεν Πατέρα, Υἱὸν καὶ Ἅγιον Πνεῦμα, τὸν Κύριον· ὑμνοῦμεν καὶ ὑπερυψοῦμεν αὐτὸν εἰς τοὺς αἰῶνας.') if o == 'η' else ('glory!', '', '')
-        if v[-1][0] == 'troparion' and v[-1][1] == 'Θεοτοκίον' and last < len(v) - 1 and v[-2][0] == 'verse':
-            v[-2] = ('bothnow!', '', '')
+        t = max((i for i, e in enumerate(v) if e[0] == 'troparion' and e[1] == 'Θεοτοκίον'), default=0)
+        if t > last and v[t - 1][0] == 'verse':
+            v[t - 1] = ('bothnow!', '', '')
     # (Στη Σαρακοστή το Μηναίο δίνει μόνο ειρμό και θεοτοκίο: όχι από εδώ.)
     full = [o for o, v in c.items() if sum(e[0] == 'troparion' and e[1] != 'Θεοτοκίον' for e in v) >= 2]
     return c if len(c) >= 7 and len(full) == len(c) else None
 
 TONES = {'α': 'α΄', 'β': 'β΄', 'γ': 'γ΄', 'δ': 'δ΄', 'πλ. α': 'πλ. α΄', 'πλ. β': 'πλ. β΄', 'βαρύς': 'βαρύς', 'πλ. δ': 'πλ. δ΄'}
 ODE_NAME = {o: o.replace('ϛ', 'ς') + '΄' for o in ODES}
+
+
+LITANY_END = {
+    'γ': 'Ότι συ ει ο Θεός ημών και σοι την δόξαν αναπέμπομεν, τω Πατρί και τω Υιώ και τω αγίω Πνεύματι, νυν και αεί και εις τους αιώνας των αιώνων.',
+    'ϛ': 'Συ γαρ ει ο βασιλεύς της ειρήνης και σωτήρ των ψυχών ημών, και σοι την δόξαν αναπέμπομεν, τω Πατρί και τω Υιώ και τω αγίω Πνεύματι, νυν και αεί και εις τους αιώνας των αιώνων.',
+}
+
+
+def small_litany(end):
+    """Η μικρή συναπτή, όπως μετά την θ΄ ωδή στα δεδομένα."""
+    return [
+        {'kind': 'say', 'role': 'I', 'text': 'Έτι και έτι εν ειρήνη του Κυρίου δεηθώμεν.'},
+        {'kind': 'say', 'role': 'X', 'text': 'Κύριε, ελέησον.'},
+        {'kind': 'say', 'role': 'I', 'text': 'Αντιλαβού, σώσον, ελέησον και διαφύλαξον ημάς, ο Θεός, τη ση χάριτι.'},
+        {'kind': 'say', 'role': 'X', 'text': 'Κύριε, ελέησον.'},
+        {'kind': 'say', 'role': 'I', 'text': 'Της παναγίας, αχράντου, υπερευλογημένης, ενδόξου, δεσποίνης ημών Θεοτόκου και αειπαρθένου Μαρίας μετά πάντων των αγίων μνημονεύσαντες, εαυτούς και αλλήλους και πάσαν την ζωήν ημών Χριστώ τω Θεώ παραθώμεθα.'},
+        {'kind': 'say', 'role': 'X', 'text': 'Σοι, Κύριε.'},
+        {'kind': 'say', 'role': 'I', 'text': end},
+        {'kind': 'say', 'role': 'X', 'text': 'Αμήν.'},
+    ]
 
 
 def items_of(o, ode):
@@ -338,6 +366,9 @@ def items_of(o, ode):
                 out.append({'kind': 'heading', 'text': f'{label}: «{mono(text)}…»'})
         elif kind == 'verse':
             out.append({'kind': 'verse', 'text': mono(text)})
+        elif kind == 'katavasia':
+            out.append({'kind': 'hymn', 'label': 'Ο Ειρμός', 'tone': TONES.get(extra, extra), 'text': plain(text), 'book': 'Μηναίον', 'role': 'X'})
+            out += small_litany(LITANY_END[o])
         elif kind in ('glory', 'bothnow', 'glorybothnow'):
             out.append({'kind': kind})
         elif kind in ('glory!', 'bothnow!'):
@@ -374,7 +405,7 @@ def items_of(o, ode):
         if x['kind'] in ('glory', 'bothnow', 'glorybothnow') and not x.get('keep') and nxt and nxt.get('label') == 'Θεοτοκίον':
             out[i] = {'kind': 'verse', 'text': 'Υπεραγία Θεοτόκε, σώσον ημάς.'}
     # (Ό,τι δεν είναι τροπάριο στο τέλος, π.χ. στίχος χωρίς τροπάριο: όχι.)
-    while out and out[-1]['kind'] != 'hymn':
+    while out and out[-1]['kind'] not in ('hymn', 'say'):
         out.pop()
     for x in out:
         x.pop('keep', None)
