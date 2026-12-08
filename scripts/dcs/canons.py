@@ -35,6 +35,14 @@ def mono(s):
     return re.sub(r'[^\W\d_]+', word, x)
 
 
+REPEAT = re.compile(r'\s*\((δίς|δις|τρίς|τρις)\)\s*$')
+
+
+def plain(text):
+    """Μονοτονικό, χωρίς το «(δίς)» των φυλλάδων της Κυριακής (στην καθημερινή οι επαναλήψεις είναι άλλες)."""
+    return REPEAT.sub('', mono(text))
+
+
 def bare(s):
     s = unicodedata.normalize('NFD', s)
     return re.sub(r'[^α-ω ]', '', ''.join(c for c in s if not unicodedata.combining(c)).lower().replace('ς', 'σ'))
@@ -121,7 +129,8 @@ def canon(doc):
                         inc = re.sub(r'^[\s.,´΄´]+', '', x[tone.end():]).rstrip('.') if tone else ''
                         if cur and not odes[cur]:
                             odes[cur].append(('heirmos', tone.group(1) if tone else '', inc))
-                        label = 'heirmos' if cur and (not inc or re.match(r'Ὁ [εΕ]ἱρμός', inc)) else x
+                        # (Η επόμενη παράγραφος είναι ο ειρμός μόνο όταν το γράφει: «… Ὁ εἱρμός.». Αλλιώς τροπάριο.)
+                        label = 'heirmos' if cur and re.search(r'[Εε]ἱρμός', x) and (not inc or re.match(r'Ὁ [εΕ]ἱρμός', inc)) else x
                         continue
                     if re.match(r'Συναπτὴ|Εἶτα|Καταβασία|Ἐκ τῶν κανόνων|ΜΕΣ|Κάθισμα', x):
                         cur = None if not re.match(r'Εἶτα αἱ', x) else cur
@@ -194,10 +203,11 @@ def items_of(o, ode):
     for kind, extra, text in ode:
         if kind == 'heirmos':
             tone = TONES.get(extra, extra)
+            text = re.sub(r'\s*\((δίς|δις|τρίς|τρις)\)\s*$', '', text)
             full = text if len(text) > 40 else full_heirmos(text)
             label = f'Ωδή {ODE_NAME[o]}. Ο Ειρμός'
             if full:
-                out.append({'kind': 'hymn', 'label': label, 'tone': tone, 'text': mono(full), 'book': 'Μηναίον', 'role': 'X'})
+                out.append({'kind': 'hymn', 'label': label, 'tone': tone, 'text': plain(full), 'book': 'Μηναίον', 'role': 'X'})
             elif text and not re.match(r'Ὁ αὐτός|Ὁ εἱρμός', text):
                 # (Μόνο η αρχή του ειρμού στις φυλλάδες: ως οδηγία.)
                 out.append({'kind': 'heading', 'text': f'{label}: «{mono(text)}…»'})
@@ -206,7 +216,10 @@ def items_of(o, ode):
         elif kind in ('glory', 'bothnow', 'glorybothnow'):
             out.append({'kind': kind})
         elif kind == 'troparion':
-            out.append({'kind': 'hymn', 'label': extra or 'Τροπάριον', 'tone': tone, 'text': mono(text), 'book': 'Μηναίον', 'role': 'X'})
+            # Χωρίς το «(δίς)» των φυλλάδων της Κυριακής (ο κανόνας εκεί «εἰς δ´» δίπλα στον αναστάσιμο): στην καθημερινή
+            # οι επαναλήψεις είναι άλλες (ενορία, 8/12/2026: «Χαράς ημίν» μία φορά).
+            text = re.sub(r'\s*\((δίς|δις|τρίς|τρις)\)\s*$', '', text)
+            out.append({'kind': 'hymn', 'label': extra or 'Τροπάριον', 'tone': tone, 'text': plain(text), 'book': 'Μηναίον', 'role': 'X'})
     # (Ό,τι δεν είναι τροπάριο στο τέλος, π.χ. στίχος χωρίς τροπάριο: όχι.)
     while out and out[-1]['kind'] != 'hymn':
         out.pop()
