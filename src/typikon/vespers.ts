@@ -119,7 +119,10 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant): Service
           : p.bk === '03' && !withEntrance
             ? dailyProkeimenon(p.items)
             : p.items;
-      const blocks = dcsBlocks(items, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
+      const all = dcsBlocks(items, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
+      // Η Εκτενής μετά τα απολυτίκια από το «Ελέησον ημάς, ο Θεός», χωρίς το «Είπωμεν πάντες» και το «Κύριε
+      // παντοκράτορ» (με τις αποκρίσεις τους), όπως λέγεται στην ενορία (8/12/2026) και στις φυλλάδες.
+      const blocks = p.bk === '09' ? withoutEktenisOpening(all) : all;
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
       used.add(id);
@@ -276,6 +279,14 @@ function dailyProkeimenon(items: DcsItem[]): DcsItem[] {
   while (end < items.length && (items[end]!.kind === 'refrain' || items[end]!.kind === 'verse')) end++;
   const refrain = items[first]!;
   return [...items.slice(0, first), refrain, { ...refrain }, items[verse]!, { ...refrain }, ...items.slice(end)];
+}
+
+/** Χωρίς τις δύο πρώτες δεήσεις της Εκτενούς («Είπωμεν πάντες», «Κύριε παντοκράτορ») και τις αποκρίσεις τους. */
+function withoutEktenisOpening(blocks: Block[]): Block[] {
+  return blocks.filter((b, i) => {
+    const opening = (x: Block | undefined) => x?.kind === 'text' && x.role === 'D' && /^(Είπωμεν πάντες|Κύριε παντοκράτορ)/.test(x.text);
+    return !opening(b) && !(opening(blocks[i - 1]) && b.kind === 'text' && b.role === 'X');
+  });
 }
 
 /** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του DCS. */

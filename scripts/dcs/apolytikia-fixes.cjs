@@ -18,7 +18,8 @@ for (const f of FIXES) {
   // Κάθε λίστα στοιχείων της ημέρας: το απολυτίκιο και (μετά το «Δόξα… Και νυν…») το θεοτοκίο του.
   const visit = (items) => {
     items.forEach((x, i) => {
-      if (x?.kind !== 'hymn' || !(x.text ?? '').startsWith(f.from)) return;
+      // (Και όπου έχει ήδη εφαρμοστεί: για να αλλάζει το θεοτοκίο.)
+      if (x?.kind !== 'hymn' || !((x.text ?? '').startsWith(f.from) || (x.text ?? '').startsWith(text.slice(0, 30)))) return;
       Object.assign(x, { text, tone: f.tone, ...(f.melody ? { melody: f.melody } : {}) });
       n++;
       const next = items[i + 1]?.kind === 'glorybothnow' ? items[i + 2] : undefined;
