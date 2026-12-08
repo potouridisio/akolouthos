@@ -1,0 +1,44 @@
+// Το «Θεός Κύριος» του Όρθρου όπως στα ελληνικά βιβλία (users.uoa.gr/~nektar/fyllades) και όπως ψάλλεται στην ενορία
+// (9/12/2026): ο α΄ στίχος «Εξομολογείσθε τω Κυρίω, ότι αγαθός, ότι εις τον αιώνα το έλεος αυτού» (όχι «και επικαλείσθε
+// το όνομα το άγιον αυτού» του DCS), και το «Θεός Κύριος» μετά από κάθε στίχο (όχι μόνο πριν από τους στίχους).
+// Χρήση: node scripts/dcs/god-is-the-lord-fixes.cjs [--write]
+const fs = require('fs');
+const path = require('path');
+
+const WRITE = process.argv.includes('--write');
+const DCS = path.join(__dirname, '../../src/data/imported/dcs.json');
+const data = JSON.parse(fs.readFileSync(DCS, 'utf8'));
+const FIRST = 'Εξομολογείσθε τω Κυρίω, ότι αγαθός, ότι εις τον αιώνα το έλεος αυτού.';
+
+let n = 0;
+const visit = (items) => {
+  for (let i = 0; i < items.length; i++) {
+    const x = items[i];
+    if (x?.kind !== 'refrain' || !/^Θεός Κύριος/.test(x.text ?? '')) continue;
+    let j = i + 1;
+    let changed = false;
+    while (items[j]?.kind === 'verse') {
+      const v = items[j];
+      if (/Εξομολογείσθε τω Κυρίω και επικαλείσθε/.test(v.text ?? '')) {
+        v.text = v.text.replace(/Εξομολογείσθε τω Κυρίω και επικαλείσθε το όνομα το άγιον αυτού\./, FIRST);
+        changed = true;
+      }
+      // μετά από κάθε στίχο το «Θεός Κύριος» (αν δεν υπάρχει ήδη)
+      if (items[j + 1]?.kind !== 'refrain') {
+        items.splice(j + 1, 0, { ...x });
+        changed = true;
+      }
+      j += 2;
+    }
+    if (changed) n++;
+  }
+};
+const walk = (o) => {
+  if (Array.isArray(o)) {
+    if (o.some((x) => x?.kind === 'refrain')) visit(o);
+    o.forEach(walk);
+  } else if (o && typeof o === 'object') Object.values(o).forEach(walk);
+};
+walk(data.days);
+console.log(`Θεός Κύριος: ${n}`);
+if (WRITE) fs.writeFileSync(DCS, JSON.stringify(data));
