@@ -66,22 +66,28 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   } else {
     sections.push({
       id: 'start',
-      title: 'Ο Προοιμιακός Ψαλμός',
+      title: 'Αρχή του Εσπερινού',
       blocks: [
         t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
         t('Αμήν.', 'X'),
         // Η συνήθης αρχή, όπως λέγεται στις ενορίες (8/12/2026): «Δόξα σοι, ο Θεός ημών», «Βασιλεύ ουράνιε» (όχι από το
         // Πάσχα ως την Πεντηκοστή), το Τρισάγιον ώς το «Ότι σου εστιν», «Κύριε, ελέησον» (12), «Δόξα… Και νυν…».
         ...(risen.length === 3
-          ? []
+          ? risen.map((s, i) => t(s, i === 0 ? 'I' : 'X'))
           : [
               t('Δόξα σοι, ο Θεός ημών, δόξα σοι.', 'I'),
               ...(ctx.offset >= 0 && ctx.offset <= 49 ? [] : [t(HEAVENLY_KING, 'An')]),
               ...trisagionPrayers(),
               t('Κύριε, ελέησον. (12)', 'An'),
               t(GLORY_BOTH_NOW, 'An'),
+              ...COME_LET_US_WORSHIP.map((s) => t(s, 'An')),
             ]),
-        ...(risen.length === 3 ? risen.map((s, i) => t(s, i === 0 ? 'I' : 'X')) : COME_LET_US_WORSHIP.map((s) => t(s, 'An'))),
+      ],
+    });
+    sections.push({
+      id: 'prooimiakos',
+      title: 'Ο Προοιμιακός Ψαλμός',
+      blocks: [
         r('Ψαλμός 103 (Προοιμιακός)'),
         ...PSALM_103.map((s) => t(s, 'An')),
       ],
