@@ -513,8 +513,11 @@ describe('μυστικές ευχές', () => {
     const day = buildDay(ymd(2026, 12, 6));
     const all = (id: 'vespers' | 'matins' | 'liturgy') => buildService(id, day).sections.flatMap((s) => s.blocks);
     const mat = all('matins');
-    // Όπως στη Σύνοψη: ο Όρθρος χωρίς «Βασιλεύ ουράνιε», το Απόδειπνο με· τέλος του Εξαψάλμου «Η ελπίς ημών…».
-    expect(mat.some((b) => b.kind === 'text' && /^Βασιλεύ ουράνιε/.test(b.text))).toBe(false);
+    // Όπως στην ενορία (8/12/2026) και στις φυλλάδες: ο Όρθρος με «Βασιλεύ ουράνιε» (μετά το «Δόξα σοι, ο Θεός ημών»),
+    // το Απόδειπνο με· τέλος του Εξαψάλμου «Η ελπίς ημών…».
+    const k = mat.findIndex((b) => b.kind === 'text' && /^Βασιλεύ ουράνιε/.test(b.text));
+    expect(k).toBeGreaterThan(0);
+    expect(mat[k - 1]!.kind === 'text' && mat[k - 1]!.text).toBe('Δόξα σοι, ο Θεός ημών, δόξα σοι.');
     expect(mat.some((b) => b.kind === 'text' && b.text === 'Η ελπίς ημών, Κύριε, δόξα σοι.')).toBe(true);
     const com = buildService('compline', buildDay(ymd(2026, 12, 7))).sections.flatMap((s) => s.blocks);
     expect(com.some((b) => b.kind === 'text' && /^Βασιλεύ ουράνιε/.test(b.text))).toBe(true);

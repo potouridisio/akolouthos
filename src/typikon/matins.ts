@@ -23,6 +23,7 @@ import {
   greatLitany,
   smallFerventLitany,
   trisagionPrayers,
+  HEAVENLY_KING,
 } from '../data/horologion';
 import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
@@ -53,8 +54,11 @@ function sixPsalms(): Block[] {
   ];
 }
 
-/** Η αρχή του Όρθρου (Ωρολόγιον): ώς τα Ειρηνικά, όπως στη Σύνοψη (μετά το «Αμήν» κατευθείαν το Τρισάγιον). */
-function ordinaryStart(): Section[] {
+/**
+ * Η αρχή του Όρθρου (Ωρολόγιον): ώς τα Ειρηνικά. Μετά το «Αμήν» το «Δόξα σοι, ο Θεός ημών» και το «Βασιλεύ ουράνιε»
+ * (όχι από το Πάσχα ως την Πεντηκοστή), όπως λέγεται στην ενορία (8/12/2026) και στις φυλλάδες, και το Τρισάγιον.
+ */
+function ordinaryStart(ctx: DayContext): Section[] {
   return [
     {
       id: 'start',
@@ -62,6 +66,8 @@ function ordinaryStart(): Section[] {
       blocks: [
         t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
         t('Αμήν.', 'An'),
+        t('Δόξα σοι, ο Θεός ημών, δόξα σοι.', 'I'),
+        ...(ctx.offset >= 0 && ctx.offset <= 49 ? [] : [t(HEAVENLY_KING, 'An')]),
         ...trisagionPrayers(),
       ],
     },
@@ -87,7 +93,7 @@ export function buildMatins(ctx: DayContext): Service {
   const full = dcsDay(ctx)?.matins?.full;
   const notes: string[] = [];
   const withOrdinary = !full || full.some((p) => p.bk === '02');
-  const sections: Section[] = withOrdinary ? ordinaryStart() : [];
+  const sections: Section[] = withOrdinary ? ordinaryStart(ctx) : [];
 
   if (!full) {
     // (Χωρίς σελίδα του DCS: μόνο τα σταθερά.)
