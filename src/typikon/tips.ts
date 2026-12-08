@@ -309,8 +309,9 @@ export const TIP_RULES: TipRule[] = [
       source: SIGN_OF_CROSS,
     },
   },
+  // Στο «Δι᾽ ευχών» της απόλυσης, όπως στην Παράκληση (η κάρτα της απόλυσης δεν λέγεται παντού «Απόλυση»).
   ...(['vespers', 'matins'] as const).map(
-    (service): TipRule => ({ service, starts: 'Απόλυση', byLabel: true, tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS } }),
+    (service): TipRule => ({ service, starts: 'Δι᾽ ευχών των αγίων πατέρων', tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS } }),
   ),
   { service: 'compline', starts: 'Απόλυση', byLabel: true, tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS } },
   { service: 'paraklesis', section: 'p13', starts: 'Δι᾽ ευχών των Αγίων Πατέρων', tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS } },
