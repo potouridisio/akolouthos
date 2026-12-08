@@ -193,6 +193,131 @@ for mmdd, xs in by.items():
 
 DCS = os.path.join(ROOT, 'src/data/imported/dcs.json')
 data = json.load(open(DCS, encoding='utf-8'))
+
+
+# ── Το ελληνικό Μηναίο του azbyka.ru (.cache/azbyka/ΜΜ-ΗΗ.html, scripts/dcs/azbyka-fetch.sh): οι κανόνες ολόκληροι ──
+# (Η άδεια: 8/12/2026, «λογικά για όλα»: ό,τι λείπει από τους κανόνες των φυλλάδων, π.χ. δεύτεροι κανόνες.)
+import html as H
+
+SAINT_VERSE = {
+    'Του Οσίου': 'Όσιε του Θεού, πρέσβευε υπέρ ημών.',
+    'Της Οσίας': 'Οσία του Θεού, πρέσβευε υπέρ ημών.',
+    'Των Οσίων': 'Όσιοι του Θεού, πρεσβεύσατε υπέρ ημών.',
+    'Του Αγίου': 'Άγιε του Θεού, πρέσβευε υπέρ ημών.',
+    'Της Αγίας': 'Αγία του Θεού, πρέσβευε υπέρ ημών.',
+    'Των Αγίων': 'Άγιοι του Θεού, πρεσβεύσατε υπέρ ημών.',
+}
+
+
+GREAT_FEASTS = {'09-08', '09-14', '11-21', '12-25', '01-01', '01-06', '02-02', '03-25', '08-06', '08-15'}
+
+
+def az_tokens(page):
+    """Τα κόκκινα (R) και μαύρα (b) κομμάτια της σελίδας, με τη σειρά τους."""
+    t = page.replace('<span class="break"> </span>', '¶').replace('pl.', 'πλ.')
+    toks, last = [], 0
+    for m in re.finditer(r'<span class="color-red">([\s\S]*?)</span>', t):
+        for part in re.split(r'¶|\n\s*\n', H.unescape(re.sub(r'<[^>]+>', ' ', t[last:m.start()]))):
+            part = re.sub(r'\s+', ' ', part).strip()
+            if part:
+                toks.append(('b', part))
+        r = re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', ' ', m.group(1))).replace('¶', ' ')).strip()
+        if r:
+            toks.append(('R', r))
+        last = m.end()
+    return toks
+
+
+def saint_label(red, day):
+    """Η ετικέτα των τροπαρίων του Αγίου: από το κόκκινο του κανόνα, ή (γενικό «τοῦ Ἁγίου») από το απολυτίκιο της ημέρας."""
+    r = bare(red)
+    if 'οσιασ' in r:
+        return 'Της Οσίας'
+    if 'οσιων' in r:
+        return 'Των Οσίων'
+    if 'οσιου' in r:
+        return 'Του Οσίου'
+    if 'αγιασ' in r or 'μαρτυροσ' in r and 'τησ' in r:
+        return 'Της Αγίας'
+    if 'αγιων' in r or 'μαρτυρων' in r:
+        return 'Των Αγίων'
+    for lab in re.findall(r'"label": ?"Απολυτίκιον\.? ([^"]*)', json.dumps(day, ensure_ascii=False)):
+        m = re.match(r'(Του Οσίου|Της Οσίας|Των Οσίων|Της Αγίας|Των Αγίων)', lab[:1].upper() + lab[1:])
+        if m:
+            return m.group(1)
+    return 'Του Αγίου'
+
+
+def az_canon(mmdd, day):
+    """Οι ωδές από το azbyka, στη μορφή του canon(): {ωδή: [(είδος, ετικέτα, κείμενο)]}, με τους στίχους της ενορίας.
+    None όταν ο κανόνας είναι εορτής (τους στίχους τους δεν τους έχουμε ακούσει) ή δεν βρίσκεται."""
+    path = os.path.join(ROOT, '.cache/azbyka', mmdd + '.html')
+    if mmdd in GREAT_FEASTS or not os.path.exists(path):
+        return None
+    toks = az_tokens(open(path, encoding='utf-8').read())
+    start = next((i for i, (k, x) in enumerate(toks) if k == 'R' and re.search(r'Κανὼν|Κανών|ᾨδὴ α', x)), None)
+    if start is None:
+        return None
+    odes = collections.defaultdict(list)
+    ode, name, kind, skip = None, saint_label('', day), None, False  # (χωρίς επικεφαλίδα κανόνα: του Αγίου της ημέρας)
+    for k, x in toks[start:]:
+        if k == 'R':
+            if re.search(r'Ἐξαποστειλάριον|Εἰς τοὺς Αἴνους|Ἡ Τιμιωτέρα|ΕΞΑΠΟΣΤΕΙΛ', x):
+                break
+            is_canon = re.search(r'Κανὼν|Κανών|Ἕτερος', x) or ode and re.search(r'Προεόρτιος|τοῦ Ἁγίου|τῆς Ἁγίας|τοῦ Ὁσίου', x)
+            if not is_canon and re.search(r'Κάθισμα|Κοντάκιον|Οἶκος|Σ Υ Ν Α Ξ Α Ρ Ι Ο Ν|ΣΥΝΑΞΑΡΙΟΝ|Καταβασία|Στίχοι', x):
+                skip = True
+                continue
+            m = re.search(r"ᾨδὴ ([α-θϚϛς])['΄´]", x)
+            if m:
+                ode, skip, kind = m.group(1).replace('ς', 'ϛ').replace('Ϛ', 'ϛ'), False, None
+            if is_canon:
+                fore = re.search(r'Προεό[ρ]?τ', x)  # (και «Προεότιος», όπως τυπώθηκε στις 8/12)
+                if re.search(r'Ἑορτ|ἑορτ|Ἐορτ|Μεθέορτ|Δεσποτ|τοῦ Κυρίου|Ἰαμβικ', x) and not fore:
+                    return None
+                # (Ο κανόνας της Θεοτόκου πριν από του Αγίου, π.χ. 17/1: δεν τον λέμε στην ενορία.)
+                name = 'Προεόρτιον' if fore else '' if re.search(r'τῆς Θεοτόκου|Θεοτόκου', x) else saint_label(x, day)
+                skip = False
+                continue
+            if re.match(r'Ὁ Εἱρμὸς|Ὁ Εἱρμός', x):
+                kind = 'heirmos'
+                continue
+            if re.match(r'Θεοτοκίον|Σταυροθεοτοκίον|Τριαδικόν', x):
+                kind = 'theotokion'
+                continue
+            tone = TONE.search(x)
+            if tone and ode and name and not any(e[0] == 'heirmos' for e in odes[ode]):
+                odes[ode].append(('heirmos', tone.group(1), ''))
+            elif not tone and ode and name and odes[ode] and odes[ode][0][0] == 'heirmos' and not odes[ode][0][2]:
+                odes[ode][0] = ('heirmos', odes[ode][0][1], x)  # (μόνο η αρχή του ειρμού, π.χ. «Δεῦτε λαοί»)
+            continue
+        if skip or not ode or not name:
+            continue
+        text = re.sub(r"(?<=\w)'", '᾽', x.replace('«', '').replace('»', '')).strip()
+        if kind == 'heirmos':
+            kind = None
+            if odes[ode] and odes[ode][0][0] == 'heirmos' and not odes[ode][0][2]:
+                odes[ode][0] = ('heirmos', odes[ode][0][1], text)
+            continue  # (ο ειρμός στο τέλος της ωδής, ως καταβασία: όχι)
+        if kind == 'theotokion':
+            kind = None
+            odes[ode] += [('verse', '', 'Ὑπεραγία Θεοτόκε, σῶσον ἡμᾶς.'), ('troparion', 'Θεοτοκίον', text)]
+            continue
+        verse = 'Ὑπεραγία Θεοτόκε, σῶσον ἡμᾶς.' if name == 'Προεόρτιον' else SAINT_VERSE[name]
+        odes[ode] += [('verse', '', verse), ('troparion', name, text)]
+    c = {o: v for o, v in odes.items() if any(e[0] == 'troparion' for e in v)}
+    # Στον τελευταίο κανόνα της ωδής: «Δόξα Πατρί…» πριν από το τελευταίο τροπάριο και «Καὶ νῦν…» πριν από το θεοτοκίο
+    # (ενορία, 8/12/2026: «Αἰγυπτίους…», Δόξα, «Τῆς σαρκὸς…», Καὶ νῦν, θεοτοκίο). Στην η΄ ωδή το «Εὐλογοῦμεν» αντί για το «Δόξα».
+    for o, v in c.items():
+        last = max((i for i, e in enumerate(v) if e[0] == 'troparion' and e[1] != 'Θεοτοκίον'), default=0)
+        if last and v[last - 1][0] == 'verse':
+            v[last - 1] = ('verse', '', 'Εὐλογοῦμεν Πατέρα, Υἱὸν καὶ Ἅγιον Πνεῦμα, τὸν Κύριον· ὑμνοῦμεν καὶ ὑπερυψοῦμεν αὐτὸν εἰς τοὺς αἰῶνας.') if o == 'η' else ('glory!', '', '')
+        if v[-1][0] == 'troparion' and v[-1][1] == 'Θεοτοκίον' and last < len(v) - 1 and v[-2][0] == 'verse':
+            v[-2] = ('bothnow!', '', '')
+    # (Στη Σαρακοστή το Μηναίο δίνει μόνο ειρμό και θεοτοκίο: όχι από εδώ.)
+    full = [o for o, v in c.items() if sum(e[0] == 'troparion' and e[1] != 'Θεοτοκίον' for e in v) >= 2]
+    return c if len(c) >= 7 and len(full) == len(c) else None
+
 TONES = {'α': 'α΄', 'β': 'β΄', 'γ': 'γ΄', 'δ': 'δ΄', 'πλ. α': 'πλ. α΄', 'πλ. β': 'πλ. β΄', 'βαρύς': 'βαρύς', 'πλ. δ': 'πλ. δ΄'}
 ODE_NAME = {o: o.replace('ϛ', 'ς') + '΄' for o in ODES}
 
@@ -215,6 +340,8 @@ def items_of(o, ode):
             out.append({'kind': 'verse', 'text': mono(text)})
         elif kind in ('glory', 'bothnow', 'glorybothnow'):
             out.append({'kind': kind})
+        elif kind in ('glory!', 'bothnow!'):
+            out.append({'kind': kind[:-1], 'keep': True})
         elif kind == 'troparion':
             # Χωρίς το «(δίς)» των φυλλάδων της Κυριακής (ο κανόνας εκεί «εἰς δ´» δίπλα στον αναστάσιμο): στην καθημερινή
             # οι επαναλήψεις είναι άλλες (ενορία, 8/12/2026: «Χαράς ημίν» μία φορά).
@@ -222,18 +349,19 @@ def items_of(o, ode):
             out.append({'kind': 'hymn', 'label': extra or 'Τροπάριον', 'tone': tone, 'text': plain(text), 'book': 'Μηναίον', 'role': 'X'})
     # Ο στίχος πριν από τα προεόρτια τροπάρια: ο πρώτος όπως στο βιβλίο («Υπεραγία Θεοτόκε»), οι επόμενοι «Δόξα σοι, ο
     # Θεός ημών, δόξα σοι» (ενορία, 8/12/2026).
-    first = True
+    # Από ωδή σε ωδή εναλλάξ: στη γ΄ πρώτα «Δόξα σοι…» («Σαλπίσωμεν») και μετά «Υπεραγία» (ενορία, 8/12/2026).
+    n = 'αγδεϛζηθ'.index(o) % 2
     for i, x in enumerate(out):
         nxt = out[i + 1] if i + 1 < len(out) else None
         if x['kind'] == 'verse' and nxt and nxt.get('label') == 'Προεόρτιον' and x['text'].startswith('Υπεραγία Θεοτόκε'):
-            if not first:
+            if n % 2:
                 x['text'] = 'Δόξα σοι, ο Θεός ημών, δόξα σοι.'
-            first = False
+            n += 1
     # Το «Δόξα» πριν από τροπάριο (όχι θεοτοκίο): ο στίχος του προηγούμενου τροπαρίου, και το «Δόξα… Και νυν…» μαζί πριν
     # από το θεοτοκίο (ενορία, 8/12/2026: «Ρώμην σοφέ», «Όσιε του Θεού…», «Αποβαλών»).
     for i, x in enumerate(out):
         nxt = out[i + 1] if i + 1 < len(out) else None
-        if x['kind'] == 'glory' and nxt and nxt['kind'] == 'hymn' and nxt.get('label') != 'Θεοτοκίον':
+        if x['kind'] == 'glory' and not x.get('keep') and nxt and nxt['kind'] == 'hymn' and nxt.get('label') != 'Θεοτοκίον':
             verse = next((y for y in reversed(out[:i]) if y['kind'] == 'verse'), None)
             if verse:
                 out[i] = {'kind': 'verse', 'text': verse['text']}
@@ -243,23 +371,49 @@ def items_of(o, ode):
     # Πριν από το θεοτοκίο ο στίχος «Υπεραγία Θεοτόκε, σώσον ημάς», όχι «Δόξα… Και νυν…» (ενορία, 8/12/2026).
     for i, x in enumerate(out):
         nxt = out[i + 1] if i + 1 < len(out) else None
-        if x['kind'] in ('glory', 'bothnow', 'glorybothnow') and nxt and nxt.get('label') == 'Θεοτοκίον':
+        if x['kind'] in ('glory', 'bothnow', 'glorybothnow') and not x.get('keep') and nxt and nxt.get('label') == 'Θεοτοκίον':
             out[i] = {'kind': 'verse', 'text': 'Υπεραγία Θεοτόκε, σώσον ημάς.'}
     # (Ό,τι δεν είναι τροπάριο στο τέλος, π.χ. στίχος χωρίς τροπάριο: όχι.)
     while out and out[-1]['kind'] != 'hymn':
         out.pop()
+    for x in out:
+        x.pop('keep', None)
     return out
 
 
 done = []
 for date, day in data['days'].items():
     d = D.date.fromisoformat(date)
-    if d.weekday() == 6 or movable(d) or date[5:] not in canons:
+    if d.weekday() == 6 or movable(d):
         continue
     full = day.get('matins', {}).get('full')
     if not full or any(p.get('bk', '').startswith('canon') for p in full):
         continue
-    src, c = canons[date[5:]]
+    az = az_canon(date[5:], day)
+    if az and date[5:] in canons:
+        # (Τα κείμενα που υπάρχουν και στην προηγούμενη πηγή μένουν όπως ήταν: μόνο τα υπόλοιπα από το azbyka.)
+        import difflib
+        key = lambda t: bare(t).replace(' ', '')[:40]
+        known = []
+        for v in canons[date[5:]][1].values():
+            for k, _, t in v:
+                t = (t if len(t) > 40 else full_heirmos(t) or '') if k == 'heirmos' else t
+                if t:
+                    known.append((key(t), t))
+
+        def same(t):
+            # (Ίδιο τροπάριο με άλλη γραφή, π.χ. «Ἱδρυθεὶς»/«Ἱδρυνθεὶς»: το κείμενο της προηγούμενης πηγής.)
+            if not t:
+                return t
+            best = max(known, key=lambda kt: difflib.SequenceMatcher(None, kt[0], key(t)).ratio(), default=None)
+            return best[1] if best and difflib.SequenceMatcher(None, best[0], key(t)).ratio() >= 0.85 else t
+        az = {o: [(k, l, same(t)) for k, l, t in v] for o, v in az.items()}
+    if az:
+        src, c = 'azbyka ' + date[5:], az
+    elif date[5:] in canons:
+        src, c = canons[date[5:]]
+    else:
+        continue
     i50 = next((i for i, p in enumerate(full) if any(x.get('kind') == 'heading' and re.match(r'Ψαλμός 50', x.get('text', '')) for x in p['items'])), None)
     if i50 is None:
         continue
