@@ -116,7 +116,12 @@ export function buildMatins(ctx: DayContext): Service {
     if (withOrdinary && (p.bk === 'start' || p.bk === '00' || p.bk === '01')) return;
     // Η στιχολογία του Ψαλτηρίου δεν διαβάζεται στις ενορίες (φυλλάδες: «[Τὸ Ψαλτήριον καὶ ὁ Ἄμωμος]»· έτσι και στην
     // ενορία, 8/12/2026): μετά τα απολυτίκια κατευθείαν η μικρή συναπτή.
-    const blocks = dcsBlocks(p.items.filter((x) => x.kind !== 'kathisma'), 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
+    // Πριν από τον Ψαλμό 50 όχι το «Κύριε, ελέησον (3) – Δόξα· και νυν» του DCS: κατευθείαν ο ψαλμός (ενορία, 8/12/2026).
+    const beforePs50 = (i: number) => p.items.slice(i + 1, i + 3).some((y) => y.kind === 'heading' && /^Ψαλμός 50/.test(y.text ?? ''));
+    const items = p.items.filter(
+      (x, i) => x.kind !== 'kathisma' && !(x.kind === 'read' && /^(Κύριε, ελέησον\. \(3\)|Δόξα· και νυν\.)$/.test(x.text ?? '') && beforePs50(i)),
+    );
+    const blocks = dcsBlocks(items, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
     const known = SECTION_ID[p.bk];
     const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
     used.add(id);
