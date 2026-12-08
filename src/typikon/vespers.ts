@@ -134,8 +134,8 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
         blocks: id === 'lord-i-have-cried' ? markLordIHaveCried(blocks, ctx) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks,
       });
     });
-    const arto = withEntrance ? { artoklasia: withArtoklasia(sections, artoklasia) } : {};
-    return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes, ...choice, ...arto };
+    if (withEntrance) withArtoklasia(sections, artoklasia);
+    return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes, ...choice };
   }
 
   // 4. Ψαλμοί 140 και 141, και τα στιχηρά (με τους στίχους τους) όπως στο DCS. Οι ρόλοι όπως στο DCS: ο χορός τους δύο
@@ -198,8 +198,8 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       : [...vespersEnding(), ...dismissalBlocks(ctx, 'vespers')],
   });
 
-  const arto = great && !lentenEnding ? { artoklasia: withArtoklasia(sections, artoklasia) } : {};
-  return { id: 'vespers', title: great ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes, ...arto };
+  if (great && !lentenEnding) withArtoklasia(sections, artoklasia);
+  return { id: 'vespers', title: great ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
 }
 
 /**
@@ -233,26 +233,34 @@ const ARTOKLASIA: Block[] = [
 ];
 
 /**
- * Η Αρτοκλασία ή όχι (επιλογή του χρήστη): με Αρτοκλασία, μετά τα απολυτίκια η Αρτοκλασία και «ευθύς το Στερεώσαι»·
- * χωρίς, το «Σοφία», «Ευλόγησον», «Ο ων ευλογητός» (users.uoa.gr/~nektar/fyllades: «εάν δε δεν προηγήθη αρτοκλασία»).
- * Ποτέ και τα δύο. Επιστρέφει αν έγινε.
+ * Η Αρτοκλασία ή όχι: καρτέλες μέσα στη ροή, μετά τα απολυτίκια («Με αρτοκλασία» / «Χωρίς αρτοκλασία»), και από κάτω
+ * μόνο ό,τι διάλεξε ο χρήστης. Με Αρτοκλασία: η Αρτοκλασία και «ευθύς το Στερεώσαι»· χωρίς: το «Σοφία», «Ευλόγησον»,
+ * «Ο ων ευλογητός» (users.uoa.gr/~nektar/fyllades: «εάν δε δεν προηγήθη αρτοκλασία»).
  */
-function withArtoklasia(sections: Section[], on: boolean): boolean {
-  if (!on) return false;
+function withArtoklasia(sections: Section[], on: boolean): void {
   for (const s of sections) {
     if (s.id !== 'apolytikia' && s.id !== 'dismissal') continue;
     const i = s.blocks.findIndex((b) => b.kind === 'text' && b.role === 'D' && b.text === 'Σοφία.');
     const j = s.blocks.findIndex((b, k) => k > i && b.kind === 'text' && /^Ο ων ευλογητός/.test(b.text));
     if (i < 0 || j < 0) continue;
+    const options = [
+      { value: 'with', label: 'Με αρτοκλασία' },
+      { value: 'without', label: 'Χωρίς αρτοκλασία' },
+    ];
+    const pick = options[on ? 0 : 1]!;
+    const choice: Block = { kind: 'choice', name: 'artoklasia', options, value: pick.value, text: pick.label };
+    if (!on) {
+      s.blocks = [...s.blocks.slice(0, i), choice, ...s.blocks.slice(i)];
+      return;
+    }
     // Μετά το «Ο ων ευλογητός» το «Αμήν» (χωριστά ή στην αρχή του «Στερεώσαι»): μετά την Αρτοκλασία όχι.
     const next = s.blocks[j + 1];
     const tail = s.blocks.slice(j + 1);
     if (next?.kind === 'text' && next.text === 'Αμήν.') tail.shift();
     else if (next?.kind === 'text' && /^Αμήν\. Στερεώσαι/.test(next.text)) tail[0] = { ...next, text: next.text.replace(/^Αμήν\. /, '') };
-    s.blocks = [...s.blocks.slice(0, i), ...ARTOKLASIA, ...tail];
-    return true;
+    s.blocks = [...s.blocks.slice(0, i), choice, ...ARTOKLASIA, ...tail];
+    return;
   }
-  return false;
 }
 
 /** Οι επικεφαλίδες των ψαλμών του «Κύριε εκέκραξα», όπως στη Σύνοψη. */

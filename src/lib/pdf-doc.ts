@@ -401,7 +401,8 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       // Ίδιος ομιλητής με το προηγούμενο: χωρίς σήμα (όπως στην εφαρμογή).
       if (b.kind === 'text') text(b, sameSpeaker(s.blocks[bi - 1], b));
       else if (b.kind === 'rubric') rubric(b, bi === 0);
-      else variable(b);
+      // (Η επιλογή, π.χ. «Με/Χωρίς αρτοκλασία», δεν τυπώνεται: τυπώνεται ό,τι διάλεξε ο χρήστης.)
+      else if (b.kind === 'var') variable(b);
     });
   });
 

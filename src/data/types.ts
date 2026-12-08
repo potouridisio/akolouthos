@@ -76,7 +76,22 @@ export interface VariableBlock {
   tip?: Tip;
 }
 
-export type Block = TextBlock | RubricBlock | VariableBlock;
+/**
+ * Επιλογή μέσα στη ροή της ακολουθίας (καρτέλες): ό,τι ακολουθεί εξαρτάται από αυτήν (π.χ. «Με αρτοκλασία» ή «Χωρίς
+ * αρτοκλασία»). Η ακολουθία ξαναχτίζεται με την επιλογή· φαίνεται μόνο το ένα από τα δύο.
+ */
+export interface ChoiceBlock {
+  kind: 'choice';
+  name: 'artoklasia';
+  options: { value: string; label: string }[];
+  value: string;
+  /** Η ετικέτα της επιλεγμένης καρτέλας (για αναζήτηση και έλεγχο· δεν φαίνεται ως κείμενο). */
+  text: string;
+  fold?: string;
+  tip?: Tip;
+}
+
+export type Block = TextBlock | RubricBlock | VariableBlock | ChoiceBlock;
 
 export interface Section {
   id: string;
@@ -96,8 +111,6 @@ export interface Service {
   /** Όταν η ακολουθία έχει παραλλαγές (π.χ. του Μηναίου και πανηγυρική): οι επιλογές και η τρέχουσα. */
   variants?: { value: ServiceVariant; label: string }[];
   variant?: ServiceVariant;
-  /** Μέγας Εσπερινός: γίνεται Αρτοκλασία (επιλογή «Με / Χωρίς αρτοκλασία»). Μόνο όπου μπορεί να γίνει. */
-  artoklasia?: boolean;
 }
 
 /** Παραλλαγή της ακολουθίας: του Μηναίου (για όλους τους Ναούς) ή η πανηγυρική (όπου πανηγυρίζει ο Άγιος). */

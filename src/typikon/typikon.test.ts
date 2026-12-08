@@ -222,7 +222,7 @@ function problems(service: Service): string[] {
       const where = `${s.id}#${i}`;
       const all = JSON.stringify(b);
       if (all.includes('undefined') || all.includes('null') || all.includes('NaN')) out.push(`${where}: undefined/null`);
-      if (b.kind === 'text' || b.kind === 'rubric') {
+      if (b.kind === 'text' || b.kind === 'rubric' || b.kind === 'choice') {
         if (!b.text.trim()) out.push(`${where}: κενό κείμενο`);
       } else {
         if (!b.label.trim()) out.push(`${where}: κενή ετικέτα`);
@@ -460,9 +460,12 @@ describe('μυστικές ευχές', () => {
     const vespers = (d: number, artoklasia?: boolean) => buildService('vespers', buildDay(ymd(2026, 12, d)), { artoklasia });
     const texts = (sv: ReturnType<typeof vespers>) => sv.sections.flatMap((s) => s.blocks);
     // Με αρτοκλασία (προεπιλογή): μετά την Ευλογία κατευθείαν το «Στερεώσαι», χωρίς το «Σοφία».
+    const choice = (sv: ReturnType<typeof vespers>) => texts(sv).find((x) => x.kind === 'choice');
     const withA = vespers(6);
-    expect(withA.artoklasia).toBe(true);
+    expect(choice(withA)).toMatchObject({ value: 'with', text: 'Με αρτοκλασία' });
     const a = texts(withA);
+    // Οι καρτέλες ακριβώς πριν από την Αρτοκλασία.
+    expect(a[a.findIndex((x) => x.kind === 'choice') + 1]!.text).toMatch(/^Ο ιερεύς θυμιάζει/);
     const i = a.findIndex((x) => x.kind === 'rubric' && /^Ο ιερεύς θυμιάζει/.test(x.text));
     expect(i).toBeGreaterThan(0);
     expect(a.slice(i).some((x) => x.kind === 'text' && /^Πλούσιοι επτώχευσαν/.test(x.text))).toBe(true);
@@ -473,12 +476,13 @@ describe('μυστικές ευχές', () => {
     expect(a[i]!.kind !== 'var' && a[i]!.tip?.text).toMatch(/θυμιάζει/);
     // Χωρίς αρτοκλασία: το «Σοφία», «Ο ων ευλογητός», καμία Αρτοκλασία.
     const withoutA = vespers(6, false);
-    expect(withoutA.artoklasia).toBe(false);
+    expect(choice(withoutA)).toMatchObject({ value: 'without', text: 'Χωρίς αρτοκλασία' });
     const b = texts(withoutA);
+    expect(b[b.findIndex((x) => x.kind === 'choice') + 1]!.text).toBe('Σοφία.');
     expect(b.some((x) => x.kind === 'rubric' && /θυμιάζει/.test(x.text))).toBe(false);
     expect(b.some((x) => x.kind === 'text' && x.text === 'Σοφία.')).toBe(true);
     // Καθημερινή: χωρίς επιλογή και χωρίς Αρτοκλασία.
-    expect(vespers(7).artoklasia).toBeUndefined();
+    expect(choice(vespers(7))).toBeUndefined();
     expect(texts(vespers(7)).some((x) => x.kind === 'rubric' && /θυμιάζει/.test(x.text))).toBe(false);
   });
 

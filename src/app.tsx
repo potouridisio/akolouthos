@@ -493,7 +493,7 @@ export default function App() {
   // ακολουθία). Στο PDF τυπώνονται όλα.
   const renderBlocks = (blocks: { b: Block; bi: number }[], si: number) => {
     const out: ReactNode[] = [];
-    const foldOf = (b: Block) => (b.kind === 'var' ? undefined : b.fold);
+    const foldOf = (b: Block) => (b.kind === 'var' || b.kind === 'choice' ? undefined : b.fold);
     for (let i = 0; i < blocks.length; ) {
       const { b, bi } = blocks[i]!;
       const fold = foldOf(b);
@@ -553,6 +553,29 @@ export default function App() {
           onTapLine={(i, line) => onTapBlock(`${blockCode}#${i}`, line)}
           onChurch={() => openDialog('church')}
         />
+        </li>
+      );
+    }
+    if (b.kind === 'choice') {
+      // Επιλογή μέσα στη ροή (καρτέλες): ό,τι ακολουθεί είναι της επιλογής.
+      return (
+        <li key={bi}>
+          {tip}
+          <div role="radiogroup" aria-label={b.options.map((o) => o.label).join(' / ')} className="my-2 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1 print:hidden">
+            {b.options.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                role="radio"
+                aria-checked={b.value === o.value}
+                data-state={b.value === o.value ? 'active' : 'inactive'}
+                onClick={() => setArtoPick({ key: variantKey, value: o.value === 'with' })}
+                className={`h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
         </li>
       );
     }
@@ -755,26 +778,6 @@ export default function App() {
                   aria-checked={service.variant === o.value}
                   data-state={service.variant === o.value ? 'active' : 'inactive'}
                   onClick={() => setVariantPick({ key: variantKey, value: o.value })}
-                  className={`h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          )}
-          {service.artoklasia !== undefined && (
-            <div role="radiogroup" aria-label="Αρτοκλασία" className="mb-2 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1 print:hidden">
-              {[
-                { value: true, label: 'Με αρτοκλασία' },
-                { value: false, label: 'Χωρίς αρτοκλασία' },
-              ].map((o) => (
-                <button
-                  key={o.label}
-                  type="button"
-                  role="radio"
-                  aria-checked={service.artoklasia === o.value}
-                  data-state={service.artoklasia === o.value ? 'active' : 'inactive'}
-                  onClick={() => setArtoPick({ key: variantKey, value: o.value })}
                   className={`h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
                 >
                   {o.label}

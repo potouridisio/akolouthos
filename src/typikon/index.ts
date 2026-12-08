@@ -96,7 +96,7 @@ function unifyRepeats(service: Service): Service {
     sections: service.sections.map((s) => {
       const blocks: Block[] = [];
       for (const b0 of s.blocks) {
-        const b = b0.text ? ({ ...b0, text: cleanText(b0.text) } as Block) : b0;
+        const b = b0.kind !== 'choice' && b0.text ? ({ ...b0, text: cleanText(b0.text) } as Block) : b0;
         const prev = blocks.at(-1);
         // Διαδοχικά ίδια κείμενα: το προηγούμενο με «(n)».
         if (b.kind === 'text' && prev?.kind === 'text' && prev.role === b.role && prev.fold === b.fold) {

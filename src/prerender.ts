@@ -31,10 +31,11 @@ function block(b: Block): string {
   // Οδηγία για τους πιστούς (όρθιοι, σταυρός…): μικρή γραμμή πριν από το κομμάτι (και πριν από τυπική διάταξη).
   const tip = b.tip ? `<p><small>${esc(b.tip.text)}</small></p>` : '';
   if (b.kind === 'rubric') return `${tip}<p><em>${para(b.text)}</em></p>`;
+  if (b.kind === 'choice') return '';
   return tip + blockBody(b);
 }
 
-function blockBody(b: Exclude<Block, { kind: 'rubric' }>): string {
+function blockBody(b: Exclude<Block, { kind: 'rubric' | 'choice' }>): string {
   const role = b.role ? `<b>${ROLE_LABELS[b.role]}</b> ` : '';
   if (b.kind === 'text') return `<p>${role}${para(b.text)}</p>`;
   const head = `<h3>${esc(b.label)}${b.tone ? ` · ${esc(b.tone)}` : ''}</h3>`;
