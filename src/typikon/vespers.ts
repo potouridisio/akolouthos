@@ -1,7 +1,7 @@
 // Εσπερινός: τα σταθερά του Ωρολογίου και τα μεταβλητά της ημέρας όπως στο GOA Digital Chant Stand (dcs.goarch.org).
 // Όπου το DCS δεν δίνει κάτι, δεν το συμπληρώνουμε από άλλη πηγή (μένουν οι σταθεροί στίχοι και οι οδηγίες).
 import type { Block, Section, Service, ServiceVariant } from '../data/types';
-import { r, t, v } from '../data/build';
+import { GLORY_BOTH_NOW, r, t, v } from '../data/build';
 import {
   COME_LET_US_WORSHIP,
   EKPH,
@@ -22,6 +22,7 @@ import {
   vouchsafe,
   completionLitany,
   trisagionPrayers,
+  HEAVENLY_KING,
   smallLitany,
 } from '../data/horologion';
 import { addDays, asTone, toneName } from '../calendar';
@@ -69,6 +70,17 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       blocks: [
         t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
         t('Αμήν.', 'X'),
+        // Η συνήθης αρχή, όπως λέγεται στις ενορίες (8/12/2026): «Δόξα σοι, ο Θεός ημών», «Βασιλεύ ουράνιε» (όχι από το
+        // Πάσχα ως την Πεντηκοστή), το Τρισάγιον ώς το «Ότι σου εστιν», «Κύριε, ελέησον» (12), «Δόξα… Και νυν…».
+        ...(risen.length === 3
+          ? []
+          : [
+              t('Δόξα σοι, ο Θεός ημών, δόξα σοι.', 'I'),
+              ...(ctx.offset >= 0 && ctx.offset <= 49 ? [] : [t(HEAVENLY_KING, 'An')]),
+              ...trisagionPrayers(),
+              t('Κύριε, ελέησον. (12)', 'An'),
+              t(GLORY_BOTH_NOW, 'An'),
+            ]),
         ...(risen.length === 3 ? risen.map((s, i) => t(s, i === 0 ? 'I' : 'X')) : COME_LET_US_WORSHIP.map((s) => t(s, 'An'))),
         r('Ψαλμός 103 (Προοιμιακός)'),
         ...PSALM_103.map((s) => t(s, 'An')),
