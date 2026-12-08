@@ -396,30 +396,31 @@ describe('μυστικές ευχές', () => {
     expect(has(all('liturgy'), /^Κύριε ο Θεός ημών, ου το κράτος/)).toBe(false);
   });
 
-  it('τέλος του Εσπερινού (Ωρολόγιον): «Υπεραγία Θεοτόκε», «Την τιμιωτέραν», ο αναγνώστης μετά το «Δόξα σοι, Χριστέ ο Θεός»', () => {
+  it('τέλος του Εσπερινού (Ωρολόγιον): «Υπεραγία Θεοτόκε», «Άξιόν εστιν» (δύο στροφές), ο αναγνώστης μετά το «Δόξα σοι, Χριστέ ο Θεός»', () => {
     const end = buildService('vespers', buildDay(ymd(2026, 12, 6))).sections.at(-1)!.blocks.map((b) => (b.kind === 'var' ? b.label : b.text));
     const i = end.findIndex((t) => /^Υπεραγία Θεοτόκε/.test(t));
     expect(end[i - 1]).toBe('Αμήν.');
-    expect(end[i + 1]).toMatch(/^Την τιμιωτέραν/);
+    expect(end[i + 1]).toMatch(/^Άξιόν εστιν .*Την τιμιωτέραν/);
     expect(end[i + 2]).toBe('Δόξα σοι, ο Θεός, η ελπίς ημών, δόξα σοι.');
     expect(end[i + 3]).toMatch(/^Δόξα Πατρί.*Πάτερ άγιε, ευλόγησον\.$/);
   });
 
-  it('Κύριε εκέκραξα όπως στη Σύνοψη: επικεφαλίδες ψαλμών, «Στίχοι» στον πρώτο στίχο με στιχηρό, όλοι οι στίχοι', () => {
+  it('Κύριε εκέκραξα όπως στη Σύνοψη: επικεφαλίδες ψαλμών, «Στίχοι» στο «Ρύσαί με» (όπως στην ενορία), όλοι οι στίχοι', () => {
     const kekr = (y: number, m: number, d: number) =>
       buildService('vespers', buildDay(ymd(y, m, d))).sections.find((s) => s.id === 'lord-i-have-cried')!.blocks.map((b) => (b.kind === 'var' ? '*' : b.text));
     const a = kekr(2026, 12, 6);
-    expect(a[a.indexOf('Στίχοι') + 1]).toMatch(/^Εξάγαγε/);
+    expect(a[a.indexOf('Στίχοι') + 1]).toMatch(/^Ρύσαί με/);
     for (const h of ['Ψαλμός 140', 'Ψαλμός 141', 'Ψαλμός 129', 'Ψαλμός 116']) expect(a).toContain(h);
     // Έξι στιχηρά (το DCS από το «Εάν ανομίας»): οι ενδιάμεσοι στίχοι χωρίς στιχηρό.
     const b = kekr(2027, 5, 10);
     const i = b.findIndex((t) => /^Ρύσαί με/.test(t));
-    expect(b.slice(i + 1, i + 8).map((t) => t.slice(0, 8))).toEqual(['Εξάγαγε ', 'Εμέ υπομ', 'Ψαλμός 1', 'Εκ βαθέω', 'Γενηθήτω', 'Στίχοι', 'Εάν ανομ']);
+    expect(b[i - 1]).toBe('Στίχοι');
+    expect(b.slice(i + 1, i + 7).map((t) => t.slice(0, 8))).toEqual(['Εξάγαγε ', 'Εμέ υπομ', 'Ψαλμός 1', 'Εκ βαθέω', 'Γενηθήτω', 'Εάν ανομ']);
   });
 
   it('Κύριε εκέκραξα: οι στίχοι πριν από τα στιχηρά κλειστοί, οι Βασιλικοί ψαλμοί κλειστοί', () => {
     const lic = (d: number) => buildService('vespers', buildDay(ymd(2026, 12, d))).sections.find((s) => s.id === 'lord-i-have-cried')!.blocks;
-    for (const [d, first] of [[6, /^Εξάγαγε/], [7, /^Εάν ανομίας/]] as const) {
+    for (const [d, first] of [[6, /^Ρύσαί με/], [7, /^Ρύσαί με/]] as const) {
       const b = lic(d);
       const i = b.findIndex((x) => x.kind === 'rubric' && x.text === 'Στίχοι');
       expect(b[i + 1]!.kind === 'text' && b[i + 1]!.text).toMatch(first);

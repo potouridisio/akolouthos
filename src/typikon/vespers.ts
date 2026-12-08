@@ -109,12 +109,16 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant): Service
     const used = new Set<string>();
     full.forEach((p, i) => {
       if (p.bk === 'start' || p.bk === '00') return;
-      // Στον απλό Εσπερινό χωρίς την Εκτενή μετά τα απολυτίκια: από τα απολυτίκια στην απόλυση, όπως ψάλλεται στις ενορίες
-      // (π.χ. 24/11, 15/12/2026, users.uoa.gr/~nektar/fyllades).
-      // Και στον Μέγα Εσπερινό μία φορά η Εκτενής: όπου είναι ήδη μετά τα αναγνώσματα (ή το προκείμενο), όχι ξανά μετά τα
-      // απολυτίκια (π.χ. 17/12/2026, users.uoa.gr/~nektar/fyllades).
+      // Η Εκτενής («Ελέησον ημάς, ο Θεός… Έτι δεόμεθα…») μετά τα απολυτίκια, και στον απλό Εσπερινό (έτσι λέγεται στην
+      // ενορία, 8/12/2026). Μία φορά: όπου είναι ήδη μετά τα αναγνώσματα (Μέγας Εσπερινός), όχι ξανά μετά τα απολυτίκια
+      // (π.χ. 17/12/2026, users.uoa.gr/~nektar/fyllades).
       const before = full.slice(0, i).some((q) => q.items.some((x) => x.kind === 'ektenia'));
-      const items = p.bk === '09' && (!withEntrance || before) ? p.items.filter((x) => x.kind !== 'ektenia') : p.items;
+      const items =
+        p.bk === '09' && before
+          ? p.items.filter((x) => x.kind !== 'ektenia')
+          : p.bk === '03' && !withEntrance
+            ? dailyProkeimenon(p.items)
+            : p.items;
       const blocks = dcsBlocks(items, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
@@ -253,9 +257,25 @@ function markLordIHaveCried(blocks: Block[], ctx: DayContext): Block[] {
     heads: LORD_I_HAVE_CRIED_PSALMS,
     verses: [...PSALM_140_141, ...LORD_I_HAVE_CRIED_VERSES],
     noFill: bright,
+    // Οι στίχοι ψάλλονται από το «Ρύσαί με» (όπως στην ενορία, 8/12/2026), όσα κι αν είναι τα στιχηρά.
+    versesFrom: PSALM_140_141.find((v) => v.startsWith('Ρύσαί με'))!,
   });
   // Οι στίχοι πριν από τα στιχηρά κλειστοί (ανοίγουν με ένα πάτημα).
   return bright ? marked : foldBeforeStichera(marked);
+}
+
+/**
+ * Το προκείμενο του καθημερινού Εσπερινού όπως ψάλλεται στην ενορία (8/12/2026): το προκείμενο δύο φορές, ο πρώτος
+ * στίχος, και πάλι το προκείμενο (όχι και ο δεύτερος στίχος).
+ */
+function dailyProkeimenon(items: DcsItem[]): DcsItem[] {
+  const first = items.findIndex((x) => x.kind === 'refrain');
+  const verse = items.findIndex((x, i) => i > first && x.kind === 'verse');
+  if (first < 0 || verse < 0) return items;
+  let end = verse + 1;
+  while (end < items.length && (items[end]!.kind === 'refrain' || items[end]!.kind === 'verse')) end++;
+  const refrain = items[first]!;
+  return [...items.slice(0, first), refrain, { ...refrain }, items[verse]!, { ...refrain }, ...items.slice(end)];
 }
 
 /** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του DCS. */

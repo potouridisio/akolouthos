@@ -123,13 +123,13 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
     else if (x.kind === 'stereosai') {
       const s = endingBeforeDismissal().find((b) => b.kind === 'text' && /Στερεώσαι/.test(b.text));
       if (s?.kind === 'text') out.push(t(s.text.replace(/^Αμήν\. /, ''), role(x)));
-      // Εσπερινός, στις ελληνικές ενορίες (Ωρολόγιον), μετά το «Αμήν»: «Υπεραγία Θεοτόκε, σώσον ημάς» και «Την τιμιωτέραν». Το DCS
+      // Εσπερινός, στις ελληνικές ενορίες (Ωρολόγιον), μετά το «Αμήν»: «Υπεραγία Θεοτόκε, σώσον ημάς» και «Άξιόν εστιν». Το DCS
       // (GOA) περνά κατευθείαν στο «Δόξα σοι, ο Θεός, η ελπίς ημών».
       const amen = items[i + 1];
       if (render?.service === 'vespers' && amen?.kind === 'say' && amen.text === 'Αμήν.' && !/^Υπεραγία Θεοτόκε/.test(items[i + 2]?.text ?? '')) {
         // (Όπου το DCS έχει ήδη την «Τιμιωτέρα» μετά το «Αμήν», π.χ. στη Σαρακοστή: μόνο το «Υπεραγία Θεοτόκε».)
         const honorable = /^Την τιμιωτέραν/.test(items[i + 2]?.text ?? '');
-        out.push(t(amen.text, role(amen)), ...VESPERS_GREEK_ENDING.theotokos.filter((b) => !(honorable && b.kind === 'text' && /^Την τιμιωτέραν/.test(b.text))));
+        out.push(t(amen.text, role(amen)), ...VESPERS_GREEK_ENDING.theotokos.filter((b) => !(honorable && b.kind === 'text' && /^Άξιόν εστιν/.test(b.text))));
         i++;
         greekEnding = true;
       }

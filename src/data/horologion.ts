@@ -602,7 +602,8 @@ export const IT_IS_TRULY_RIGHT_LITURGY =
  * (theotokos) και μετά το «Δόξα σοι, ο Θεός, η ελπίς ημών» (reader).
  */
 export const VESPERS_GREEK_ENDING: { theotokos: Block[]; reader: Block[] } = {
-  theotokos: [t('Υπεραγία Θεοτόκε, σώσον ημάς.', 'I'), t(MORE_HONORABLE_READ, 'An')],
+  // Το «Άξιόν εστιν» με τις δύο στροφές («Άξιόν εστιν», «Την τιμιωτέραν»), όπως ψάλλεται στην ενορία (8/12/2026).
+  theotokos: [t('Υπεραγία Θεοτόκε, σώσον ημάς.', 'I'), t(IT_IS_TRULY_RIGHT, 'X')],
   reader: [t(`${GLORY_BOTH_NOW} Κύριε, ελέησον. Κύριε, ελέησον. Κύριε, ελέησον. Πάτερ άγιε, ευλόγησον.`, 'An')],
 };
 

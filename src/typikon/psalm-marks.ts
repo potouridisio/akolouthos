@@ -18,6 +18,11 @@ export interface PsalmMarks {
   verses: string[];
   /** Χωρίς συμπλήρωση (π.χ. Διακαινήσιμος, όπου το DCS συντομεύει τους ψαλμούς). */
   noFill?: boolean;
+  /**
+   * Ο στίχος από τον οποίο ψάλλονται οι στίχοι, αν είναι πριν από τον πρώτο με στιχηρό: εκεί το «Στίχοι» (π.χ. στο
+   * «Κύριε εκέκραξα» από το «Ρύσαί με», όπως στην ενορία, 8/12/2026).
+   */
+  versesFrom?: string;
 }
 
 /** Το κείμενο της κλειστής γραμμής για n στίχους. */
@@ -39,7 +44,7 @@ export function foldBeforeStichera(blocks: Block[]): Block[] {
   return blocks.map((b, i) => (i >= start && i < end && b.kind !== 'var' ? { ...b, fold: label } : b));
 }
 
-export function markPsalms(blocks: Block[], { heads, verses, noFill }: PsalmMarks): Block[] {
+export function markPsalms(blocks: Block[], { heads, verses, noFill, versesFrom }: PsalmMarks): Block[] {
   const index = new Map(verses.map((s, i) => [key(s), i]));
   const out: Block[] = [];
   let last = -1;
@@ -73,5 +78,13 @@ export function markPsalms(blocks: Block[], { heads, verses, noFill }: PsalmMark
     }
     out.push(b);
   });
+  if (versesFrom) {
+    const from = out.findIndex((b) => b.kind === 'text' && b.role === 'St' && key(b.text) === key(versesFrom));
+    const mark = out.findIndex((b) => b.kind === 'rubric' && b.text === 'Στίχοι');
+    if (from >= 0 && mark > from) {
+      out.splice(mark, 1);
+      out.splice(from, 0, r('Στίχοι'));
+    }
+  }
   return out;
 }
