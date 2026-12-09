@@ -87,6 +87,9 @@ function ordinaryStart(ctx: DayContext): Section[] {
 }
 
 /** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του DCS (για τις παραπομπές της εφαρμογής). */
+/** Η ευχή της κεφαλοκλισίας του Όρθρου (μυστική, του ιερέα). */
+const BOWING_PRAYER =
+  'Κύριε άγιε, ο εν υψηλοίς κατοικών και τα ταπεινά εφορών και τω παντεφόρω σου όμματι επιβλέπων επί πάσαν την κτίσιν, σοι εκλίναμεν τον αυχένα της ψυχής και του σώματος και δεόμεθά σου, άγιε αγίων· Έκτεινον την χείρά σου την αόρατον εξ αγίου κατοικητηρίου σου και ευλόγησον πάντας ημάς· και ει τι ημάρτομεν εκουσίως ή ακουσίως, ως αγαθός και φιλάνθρωπος Θεός συγχώρησον, δωρούμενος ημίν τα εγκόσμια και υπερκόσμια αγαθά σου.';
 const SECTION_ID: Record<string, string> = { '02': 'god-is-the-lord', '03': 'psalter-reading', '10': 'exaposteilaria', '11': 'lauds', '12': 'doxology' };
 
 export function buildMatins(ctx: DayContext): Service {
@@ -127,7 +130,14 @@ export function buildMatins(ctx: DayContext): Service {
         !(x.kind === 'read' && /^(Κύριε, ελέησον\. \(3\)|Δόξα· και νυν\.)$/.test(x.text ?? '') && beforePs50(i)) &&
         !(laudsRead && x.kind === 'read' && i === p.items.length - 1 && /^Δόξα Πατρί/.test(x.text ?? '')),
     );
-    const blocks = dcsBlocks(items, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
+    // Η ευχή της κεφαλοκλισίας πριν από το «Σον γαρ εστι το ελεείν» (όπως στον Εσπερινό το «Κύριε ο Θεός ημών, ο κλίνας
+    // ουρανούς»· κείμενο από τις φυλλάδες· ενορία, 8/12/2026).
+    const withPrayer = items.flatMap((x, i) =>
+      x.kind === 'say' && /^Σον γαρ εστι το ελεείν/.test(x.text ?? '') && items[i - 1]?.text === 'Σοι, Κύριε.'
+        ? [{ kind: 'say' as const, role: 'I', text: BOWING_PRAYER }, x]
+        : [x],
+    );
+    const blocks = dcsBlocks(withPrayer, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
     const known = SECTION_ID[p.bk];
     const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
     used.add(id);
