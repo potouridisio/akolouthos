@@ -134,10 +134,14 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       const items =
         p.bk === '09' && before
           ? p.items.filter((x) => x.kind !== 'ektenia')
-          : p.bk === '03' && !withEntrance
+          : p.bk === '03'
             ? dailyProkeimenon(p.items)
             : p.items;
-      const all = dcsBlocks(items, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
+      // «Πληρώσωμεν την εσπερινήν δέησιν» (ενορία, 9/12/2026)· το DCS γράφει σκέτο «την δέησιν».
+      const evening = items.map((x) =>
+        x.text === 'Πληρώσωμεν την δέησιν ημών τω Κυρίω.' ? { ...x, text: 'Πληρώσωμεν την εσπερινήν δέησιν ημών τω Κυρίω.' } : x,
+      );
+      const all = dcsBlocks(evening, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
       // Η Εκτενής μετά τα απολυτίκια από το «Ελέησον ημάς, ο Θεός», χωρίς το «Είπωμεν πάντες» και το «Κύριε
       // παντοκράτορ» (με τις αποκρίσεις τους), όπως λέγεται στην ενορία (8/12/2026) και στις φυλλάδες.
       const blocks = p.bk === '09' ? withoutEktenisOpening(all) : all;
@@ -168,7 +172,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   const entr: Block[] = [];
   if (great) entr.push(r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ορθοί.', 'D'));
   entr.push(t(JOYFUL_LIGHT, 'X'));
-  if (dcs?.prokeimenon?.length) entr.push(...dcsBlocks(dcs.prokeimenon, 'Προκείμενον', 'Προκείμενον'));
+  if (dcs?.prokeimenon?.length) entr.push(...dcsBlocks(dailyProkeimenon(dcs.prokeimenon), 'Προκείμενον', 'Προκείμενον'));
   else {
     // Με έναν στίχο ο χορός ψάλλει το προκείμενο δύο φορές, ο στίχος και πάλι το προκείμενο· με δύο (όλες οι ημέρες)
     // μία φορά πριν από κάθε στίχο και στο τέλος (όπως στα φυλλάδια των ενοριών, π.χ. 24/11/2026).
@@ -304,8 +308,8 @@ function markLordIHaveCried(blocks: Block[], ctx: DayContext): Block[] {
 }
 
 /**
- * Το προκείμενο του καθημερινού Εσπερινού όπως ψάλλεται στην ενορία (8/12/2026): το προκείμενο δύο φορές, ο πρώτος
- * στίχος, και πάλι το προκείμενο (όχι και ο δεύτερος στίχος).
+ * Το προκείμενο του Εσπερινού (και του Μεγάλου) όπως ψάλλεται στην ενορία (8/12/2026, 9/12/2026): το προκείμενο δύο
+ * φορές, ο πρώτος στίχος, και πάλι το προκείμενο (όχι οι επόμενοι στίχοι).
  */
 function dailyProkeimenon(items: DcsItem[]): DcsItem[] {
   const first = items.findIndex((x) => x.kind === 'refrain');
