@@ -253,6 +253,13 @@ export const TIP_RULES: TipRule[] = [
     every: true,
     tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας, καλύτερα στο «την όντως Θεοτόκον».', source: and(STANDING_AKOL, KOUG_SYMBOLS, SIGN_OF_CROSS), mark: /την όντως Θεοτόκον/ },
   },
+  // Το «Άξιόν εστιν» μετά την θ΄ ωδή: ο σταυρός στο «την όντως Θεοτόκον», όπως στις «Την τιμιωτέραν» (8/12/2026).
+  {
+    service: 'matins',
+    starts: 'Άξιόν εστιν ως αληθώς',
+    every: true,
+    tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας, καλύτερα στο «την όντως Θεοτόκον».', source: and(STANDING_AKOL, KOUG_SYMBOLS, SIGN_OF_CROSS), mark: /την όντως Θεοτόκον/ },
+  },
   {
     service: 'matins',
     section: 'doxology',
