@@ -366,6 +366,7 @@ LITANY_END = {
 
 
 HEARD_GLORY_TO_GOD = ('Άνθη τερπνά, σήμερον πιστοί', 'Σαλπίσωμεν φαιδρώς')
+HEARD_SAINT_VERSE = ('Εκοίμισας, ηδονών',)
 
 
 def small_litany(end):
@@ -424,6 +425,17 @@ def items_of(o, ode):
         nxt = out[i + 1] if i + 1 < len(out) else None
         if x['kind'] == 'verse' and nxt and nxt.get('label') == 'Προεόρτιον' and nxt['text'].startswith(HEARD_GLORY_TO_GOD):
             x['text'] = 'Δόξα σοι, ο Θεός ημών, δόξα σοι.'
+    # Όπου ακούστηκε ο στίχος του Αγίου αντί για το «Δόξα» του τελευταίου κανόνα (ενορία, 8/12/2026: «Εκοίμισας»).
+    for i, x in enumerate(out):
+        nxt = out[i + 1] if i + 1 < len(out) else None
+        if x['kind'] == 'glory' and x.get('keep') and nxt and nxt.get('text', '').startswith(HEARD_SAINT_VERSE):
+            verse = next((y for y in reversed(out[:i]) if y['kind'] == 'verse'), None)
+            if verse:
+                out[i] = {'kind': 'verse', 'text': verse['text']}
+                # (Και τότε πριν από το θεοτοκίο «Υπεραγία Θεοτόκε», όχι «Και νυν»: «Εξέλαμψας».)
+                k = next((j for j in range(i + 1, len(out)) if out[j]['kind'] == 'bothnow'), None)
+                if k is not None:
+                    out[k] = {'kind': 'verse', 'text': 'Υπεραγία Θεοτόκε, σώσον ημάς.'}
     # Το «Δόξα» πριν από τροπάριο (όχι θεοτοκίο): ο στίχος του προηγούμενου τροπαρίου, και το «Δόξα… Και νυν…» μαζί πριν
     # από το θεοτοκίο (ενορία, 8/12/2026: «Ρώμην σοφέ», «Όσιε του Θεού…», «Αποβαλών»).
     for i, x in enumerate(out):
