@@ -1,0 +1,39 @@
+// Το αλληλουιάριο της Θείας Λειτουργίας με τους στίχους του, και ο στίχος του προκειμένου ολόκληρος, από τις φυλλάδες
+// (alleluia-fixes.json, βγαίνει με το scripts/dcs/alleluia.py). Το DCS έχει μόνο «Αλληλούϊα. Αλληλούϊα. Αλληλούϊα.»
+// μετά τον Απόστολο· εδώ γίνεται κάρτα όπως το προκείμενο: «Αλληλουιάριον. Ήχος …», το «Αλληλούϊα» και οι στίχοι.
+// Χρήση: node scripts/dcs/alleluia-fixes.cjs [--write]
+const fs = require('fs');
+const path = require('path');
+const { mono } = require('./mono.cjs');
+
+const WRITE = process.argv.includes('--write');
+const DCS = path.join(__dirname, '../../src/data/imported/dcs.json');
+const data = JSON.parse(fs.readFileSync(DCS, 'utf8'));
+const FIXES = JSON.parse(fs.readFileSync(path.join(__dirname, 'alleluia-fixes.json'), 'utf8'));
+const ALLELUIA = 'Αλληλούϊα. Αλληλούϊα. Αλληλούϊα.';
+
+let al = 0;
+let vs = 0;
+for (const [date, fix] of Object.entries(FIXES)) {
+  const rd = data.days[date]?.liturgy?.readings;
+  if (!rd) continue;
+  if (fix.verse) {
+    const v = rd.find((x) => x.kind === 'verse' && x.text === fix.verse.start);
+    if (v) (v.text = mono(fix.verse.text)), vs++;
+  }
+  if (fix.alleluia) {
+    const i = rd.findIndex((x) => x.kind === 'refrain' && x.text === ALLELUIA);
+    if (i < 0 || rd[i - 1]?.src === 'prokeimenon') continue; // (ήδη)
+    const tone = mono(`Ήχος ${fix.alleluia.tone}`).replace(/´/g, '΄');
+    rd.splice(
+      i,
+      1,
+      { kind: 'heading', text: `Αλληλουιάριον. ${tone}`, role: 'X', src: 'prokeimenon' },
+      { kind: 'refrain', text: ALLELUIA, role: 'X', src: 'liturgical.verses' },
+      ...fix.alleluia.verses.map((t) => ({ kind: 'verse', text: mono(t), src: 'liturgical.verses' })),
+    );
+    al++;
+  }
+}
+console.log(`Αλληλουιάρια: ${al}, στίχοι προκειμένων: ${vs}`);
+if (WRITE) fs.writeFileSync(DCS, JSON.stringify(data));
