@@ -240,9 +240,25 @@ export function buildLiturgy(ctx: DayContext): Service {
 
   // Οι ημέρες του DCS: τα μεταβλητά του DCS.
   applyDcsLiturgy(sections, ctx);
+  splitEisodikon(sections);
 
   if (f.main && f.main.rank !== 'simple') notes.unshift(`Θεία Λειτουργία της εορτής: ${shortName(f.main)}.`);
   return { id: 'liturgy', title: 'Θεία Λειτουργία', fixedBook: 'Ιερατικόν', sections, notes };
+}
+
+/**
+ * Το εισοδικό («Δεύτε προσκυνήσωμεν… Σώσον ημάς…, ψάλλοντάς σοι, Αλληλούϊα»): όπως στο βιβλίο, και μετά το «Σώσον
+ * ημάς…» άλλη μία φορά (ενορία, 8/12/2026).
+ */
+function splitEisodikon(sections: Section[]): void {
+  const ent = sections.find((x) => x.id === 'entrance');
+  if (!ent) return;
+  ent.blocks = ent.blocks.flatMap((b): Block[] => {
+    if (b.kind !== 'text') return [b];
+    const m = /^(Δεύτε προσκυνήσωμεν και προσπέσωμεν Χριστώ\. )(Σώσον ημάς,? Υιέ Θεού, .+?),? (ψάλλοντάς σοι,? Αλληλούϊα\.)$/.exec(b.text);
+    if (!m) return [b];
+    return [b, t(`${m[2]}, ${m[3]}`, 'X')];
+  });
 }
 
 /** Λειτουργία του Μ. Βασιλείου (κατά το DCS): οι λόγοι της Συστάσεως στη θέση των «Λάβετε, φάγετε…», «Πίετε…». */
