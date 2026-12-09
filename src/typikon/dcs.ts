@@ -180,7 +180,13 @@ export function applyDcsLiturgy(sections: Section[], ctx: DayContext): void {
   if (ent && (d.entrance?.length || d.eisodikon)) {
     const head = ent.blocks.slice(0, 2);
     const eis = d.eisodikon ? [t(d.eisodikon, 'X')] : ent.blocks.slice(2, 3);
-    const rest = d.entrance?.length ? dcsBlocks(d.entrance, 'Θεία Λειτουργία', 'Απολυτίκιον', churchApolytikion(ctx, 'liturgy')) : ent.blocks.slice(3);
+    // Καθημερινή με Άγιο: όχι το απολυτίκιο της Οκτωήχου (Ασωμάτων, Προδρόμου, Σταυρού, Αποστόλων) πριν από του Αγίου·
+    // μόνο του Αγίου, όπως και στο Γ΄ αντίφωνο (ενορία, 8/12/2026).
+    const octoechos = (x: DcsItem) => x.kind === 'hymn' && /^(Του Προδρόμου|Του Σταυρού|Των Ασωμάτων|Των Αποστόλων)$/.test(x.label ?? '');
+    // (Πέμπτη: Αποστόλων και Αγίου Νικολάου, της Οκτωήχου και τα δύο.)
+    const saint = (x: DcsItem) => x.kind === 'hymn' && /^(Απολυτίκιον\.? )?(Του|Της|Των) /.test(x.label ?? '') && !octoechos(x) && !/Νικολάου/.test(x.label ?? '');
+    const entrance = d.entrance?.some(saint) ? d.entrance.filter((x) => !octoechos(x)) : d.entrance;
+    const rest = entrance?.length ? dcsBlocks(entrance, 'Θεία Λειτουργία', 'Απολυτίκιον', churchApolytikion(ctx, 'liturgy')) : ent.blocks.slice(3);
     ent.blocks = [...head, ...eis, ...rest];
   }
   const ch = sec('communion-hymn');
