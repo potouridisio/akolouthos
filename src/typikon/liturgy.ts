@@ -25,7 +25,7 @@ import {
   trisagionBlocks,
 } from '../data/liturgy';
 import { CHRIST_IS_RISEN } from '../data/movable';
-import { DCS_DAYS } from '../data/imported';
+import { DCS_DAYS, type DcsItem } from '../data/imported';
 import { isoDate } from '../lib/route';
 import { addDays, asTone, toneName } from '../calendar';
 import { feastRef, ref, shortName, type DayContext } from './context';
@@ -52,6 +52,23 @@ function greatBlessing(ctx: DayContext): Block[] | null {
   const last = items.filter((x) => x.kind === 'hymn' && /^Εν Ιορδάνη βαπτιζομένου/.test(x.text ?? '')).at(-1);
   if (!last) return null;
   return dcsBlocks(items.slice(0, items.indexOf(last) + 1), 'Μέγας Αγιασμός', 'Τροπάριον', [], { ctx, service: 'liturgy' });
+}
+
+/**
+ * Γ΄ αντίφωνο καθημερινής με Άγιο: το DCS δίνει συχνά μόνο το απολυτίκιο της Οκτωήχου (Προδρόμου, Σταυρού…), ενώ
+ * λέγεται του Αγίου, με τον στίχο «Τοις αγίοις τοις εν τη γη αυτού…» (Ψαλμός 15· ενορία, 8/12/2026). Το απολυτίκιο
+ * όπως στο «Θεός Κύριος» του Όρθρου. Όπου το DCS έχει στίχους (εορτές), όπως είναι.
+ */
+function saintThirdAntiphon(dcs: DcsItem[], matins: { bk: string; items: DcsItem[] }[] | undefined): DcsItem[] {
+  if (dcs.some((x) => x.kind === 'verse')) return dcs;
+  const isSaint = (x: DcsItem) => x.kind === 'hymn' && /^Απολυτίκιον\.? (Του|Της|Των) /.test(x.label ?? '') && !/Προεόρτ|Θεοτοκίον/.test(x.label ?? '');
+  const verse: DcsItem = { kind: 'verse', role: 'St', text: 'Τοις αγίοις τοις εν τη γη αυτού εθαυμάστωσεν ο Κύριος.' };
+  const own = dcs.filter(isSaint);
+  if (own.length) return [verse, ...own];
+  // Της Οκτωήχου (Δευτέρα Ασωμάτων, Τρίτη Προδρόμου, Τετάρτη/Παρασκευή Σταυρού, Πέμπτη Αποστόλων): του Αγίου του Όρθρου.
+  if (!dcs.some((x) => /^(Του Προδρόμου|Του Σταυρού|Των Ασωμάτων|Των Αποστόλων)$/.test(x.label ?? ''))) return dcs;
+  const saints = (matins?.find((p) => p.bk === '02')?.items ?? []).filter(isSaint);
+  return saints.length ? [verse, ...saints] : dcs;
 }
 
 /** Οι τίτλοι της Εσπερινής Λειτουργίας ανά μέρος (όπως στις άλλες ακολουθίες), όχι αριθμημένοι. */
@@ -125,7 +142,8 @@ export function buildLiturgy(ctx: DayContext): Service {
   const dailyDcs = !!dcsAnt && /^(Αγαθόν το εξομολογείσθαι|Ευλόγει, η ψυχή μου)/.test(dcsAnt[0]?.find((x) => x.text)?.text ?? '');
   // (Το Γ΄ πάντα από το DCS: στίχοι και απολυτίκιο της ημέρας.)
   if (dcsAnt?.length === 3) {
-    const [d1, d2, d3] = dcsAnt.map((x) => dcsBlocks(x, 'Θεία Λειτουργία', 'Απολυτίκιον'));
+    const ant3 = dailyDcs ? saintThirdAntiphon(dcsAnt[2]!, dcsDay(ctx)?.matins?.full) : dcsAnt[2]!;
+    const [d1, d2, d3] = [dcsAnt[0]!, dcsAnt[1]!, ant3].map((x) => dcsBlocks(x, 'Θεία Λειτουργία', 'Απολυτίκιον'));
     const b1 = dailyDcs ? antiphonBlocks(a1, true) : d1!;
     const b2 = dailyDcs ? antiphonBlocks(a2, true, ONLY_BEGOTTEN) : d2!;
     sections.push({ id: 'antiphon-1', title: 'Αντίφωνον Α΄', blocks: [...b1, ...smallLitany(EKPH.dominion)] });
