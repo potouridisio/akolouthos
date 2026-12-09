@@ -171,6 +171,26 @@ function churchApolytikion(ctx: DayContext, service: 'vespers' | 'matins' | 'lit
   return apolytikiaBlocks(ctx, service).filter((b) => b.kind === 'var' && /του Ναού/.test(b.label));
 }
 
+/**
+ * Το προεόρτιο κοντάκιο των Χριστουγέννων («Η Παρθένος σήμερον, τον προαιώνιον Λόγον…») για ημέρα από την πρώτη που το
+ * δίνει το DCS στη Λειτουργία (μετά την 21η Νοεμβρίου) ώς τις 23 Δεκεμβρίου· αλλιώς τίποτα.
+ */
+function nativityForefeastKontakion(date: Date): DcsItem | undefined {
+  const y = date.getMonth() === 11 || date.getMonth() === 10 ? date.getFullYear() : -1;
+  if (y < 0) return undefined;
+  const from = `${y}-11-21`;
+  const to = `${y}-12-23`;
+  const iso = isoDate(date);
+  if (iso < from || iso > to) return undefined;
+  const isIt = (x: DcsItem) => x.kind === 'hymn' && /^Κοντάκιον/.test(x.label ?? '') && /^Η Παρθένος σήμερον,? τον προαιώνιον/.test(x.text ?? '');
+  // (Ημέρα προς ημέρα, όχι τα φορτωμένα κλειδιά: τα κείμενα φορτώνονται ανά μήνα.)
+  const days: string[] = [];
+  for (let d = new Date(y, 10, 21); isoDate(d) <= to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) days.push(isoDate(d));
+  const first = days.find((k) => DCS_DAYS[k]?.liturgy?.entrance?.some(isIt));
+  if (!first || iso < first) return undefined;
+  return DCS_DAYS[first]!.liturgy!.entrance!.find(isIt);
+}
+
 /** Λειτουργία: εισοδικό, απολυτίκια και κοντάκιο και κοινωνικό του DCS. */
 export function applyDcsLiturgy(sections: Section[], ctx: DayContext): void {
   const d = dcsDay(ctx)?.liturgy;
@@ -185,7 +205,13 @@ export function applyDcsLiturgy(sections: Section[], ctx: DayContext): void {
     const octoechos = (x: DcsItem) => x.kind === 'hymn' && /^(Του Προδρόμου|Του Σταυρού|Των Ασωμάτων|Των Αποστόλων)$/.test(x.label ?? '');
     // (Πέμπτη: Αποστόλων και Αγίου Νικολάου, της Οκτωήχου και τα δύο.)
     const saint = (x: DcsItem) => x.kind === 'hymn' && /^(Απολυτίκιον\.? )?(Του|Της|Των) /.test(x.label ?? '') && !octoechos(x) && !/Νικολάου/.test(x.label ?? '');
-    const entrance = d.entrance?.some(saint) ? d.entrance.filter((x) => !octoechos(x)) : d.entrance;
+    const entrance = (d.entrance?.some(saint) ? d.entrance.filter((x) => !octoechos(x)) : d.entrance)?.map((x) => {
+      // Προεόρτια των Χριστουγέννων: αντί για το κοντάκιο της Οκτωήχου το «Η Παρθένος σήμερον, τον προαιώνιον Λόγον», όπως
+      // το δίνει το DCS τις άλλες ημέρες της περιόδου (ενορία, 8/12/2026).
+      if (x.kind !== 'hymn' || !/^Κοντάκιον της Ημέρας/.test(x.label ?? '')) return x;
+      const forefeast = nativityForefeastKontakion(ctx.date);
+      return forefeast ? { ...forefeast } : x;
+    });
     const rest = entrance?.length ? dcsBlocks(entrance, 'Θεία Λειτουργία', 'Απολυτίκιον', churchApolytikion(ctx, 'liturgy')) : ent.blocks.slice(3);
     ent.blocks = [...head, ...eis, ...rest];
   }
