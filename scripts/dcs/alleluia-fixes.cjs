@@ -1,10 +1,13 @@
-// Το αλληλουιάριο της Θείας Λειτουργίας με τους στίχους του, και ο στίχος του προκειμένου ολόκληρος, από τις φυλλάδες
+// Το αλληλουιάριο της Θείας Λειτουργίας με τους στίχους του, και το προκείμενο με τον στίχο του ολόκληρα, από τις φυλλάδες
 // (alleluia-fixes.json, βγαίνει με το scripts/dcs/alleluia.py). Το DCS έχει μόνο «Αλληλούϊα. Αλληλούϊα. Αλληλούϊα.»
 // μετά τον Απόστολο· εδώ γίνεται κάρτα όπως το προκείμενο: «Αλληλουιάριον. Ήχος …», το «Αλληλούϊα» και οι στίχοι.
 // Χρήση: node scripts/dcs/alleluia-fixes.cjs [--write]
 const fs = require('fs');
 const path = require('path');
-const { mono } = require('./mono.cjs');
+const { mono: toMono } = require('./mono.cjs');
+
+/** Μονοτονικό, με την απόστροφο του DCS (᾽). */
+const mono = (s) => toMono(s).replace(/᾿/g, '᾽');
 
 const WRITE = process.argv.includes('--write');
 const DCS = path.join(__dirname, '../../src/data/imported/dcs.json');
@@ -14,9 +17,14 @@ const ALLELUIA = 'Αλληλούϊα. Αλληλούϊα. Αλληλούϊα.';
 
 let al = 0;
 let vs = 0;
+let rf = 0;
 for (const [date, fix] of Object.entries(FIXES)) {
   const rd = data.days[date]?.liturgy?.readings;
   if (!rd) continue;
+  if (fix.refrain) {
+    const v = rd.find((x) => x.kind === 'refrain' && x.text === fix.refrain.start);
+    if (v) (v.text = mono(fix.refrain.text)), rf++;
+  }
   if (fix.verse) {
     const v = rd.find((x) => x.kind === 'verse' && x.text === fix.verse.start);
     if (v) (v.text = mono(fix.verse.text)), vs++;
@@ -35,5 +43,5 @@ for (const [date, fix] of Object.entries(FIXES)) {
     al++;
   }
 }
-console.log(`Αλληλουιάρια: ${al}, στίχοι προκειμένων: ${vs}`);
+console.log(`Αλληλουιάρια: ${al}, στίχοι προκειμένων: ${vs}, προκείμενα: ${rf}`);
 if (WRITE) fs.writeFileSync(DCS, JSON.stringify(data));

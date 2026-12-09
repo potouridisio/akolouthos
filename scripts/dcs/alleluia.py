@@ -91,8 +91,10 @@ byDate = collections.defaultdict(collections.Counter)
 byKind = {True: collections.defaultdict(collections.Counter), False: collections.defaultdict(collections.Counter)}
 full = collections.defaultdict(collections.Counter)
 pverse = collections.defaultdict(collections.Counter)
+pref = collections.defaultdict(collections.Counter)
 for r in recs:
     for p in r['proks']:
+        pref[key(p['ref'])][clean(p['ref'])] += 1
         for v in p['verses'][:1]:
             pverse[key(p['ref'])][v] += 1
     if len(r['proks']) != 1 or len(r['als']) != 1:
@@ -117,6 +119,8 @@ def clear(c, strict):
 
 dcs = json.load(open(os.path.join(ROOT, 'src/data/imported/dcs.json'), encoding='utf-8'))
 out, stat = {}, collections.Counter()
+FIX = os.path.join(HERE, 'alleluia-fixes.json')
+prev = json.load(open(FIX, encoding='utf-8')) if os.path.exists(FIX) else {}
 for date, day in sorted(dcs['days'].items()):
     rd = (day.get('liturgy') or {}).get('readings') or []
     refs = [x for x in rd if x['kind'] == 'refrain' and 'Αλληλούϊα' not in x['text']]
@@ -137,14 +141,24 @@ for date, day in sorted(dcs['days'].items()):
             tc[t] += n
         fix['alleluia'] = dict(tone=tc.most_common(1)[0][0], verses=list(vc.most_common(1)[0][0]))
         stat['alleluia'] += 1
-    # Ο στίχος του προκειμένου: ολόκληρος, όπου το DCS έχει μόνο την αρχή του.
+    # Το προκείμενο και ο στίχος του: ολόκληρα, όπου το DCS έχει μόνο την αρχή τους (και οι φυλλάδες, οι περισσότερες,
+    # τα έχουν ολόκληρα).
+    def longer(text, counter):
+        w = words(text)
+        same = {v: n for v, n in counter.items() if words(v)[:len(w)] == w}
+        best = [(v, n) for v, n in sorted(same.items(), key=lambda kv: -kv[1]) if len(words(v)) > len(w)]
+        return best[0][0] if best and best[0][1] * 2 > sum(same.values()) else None
     pv = next((x for x in rd if x['kind'] == 'verse'), None)
-    if pv and pverse.get(pk):
-        w = words(pv['text'])
-        longer = [(v, n) for v, n in pverse[pk].most_common() if len(words(v)) > len(w) and words(v)[:len(w)] == w]
-        if longer and longer[0][1] * 2 > sum(n for v, n in pverse[pk].items() if words(v)[:len(w)] == w):
-            fix['verse'] = dict(start=pv['text'], text=longer[0][0])
-            stat['verse'] += 1
+    if pv and pverse.get(pk) and (v := longer(pv['text'], pverse[pk])):
+        fix['verse'] = dict(start=pv['text'], text=v)
+    if pref.get(pk) and (v := longer(refs[0]['text'], pref[pk])):
+        fix['refrain'] = dict(start=refs[0]['text'], text=v)
+    # (Όσα έχουν ήδη περάσει στο dcs.json δεν ξαναβγαίνουν: κρατιούνται από το προηγούμενο αρχείο.)
+    for k in ('verse', 'refrain'):
+        if k not in fix and k in prev.get(date, {}):
+            fix[k] = prev[date][k]
+        if k in fix:
+            stat[k] += 1
     if fix:
         out[date] = fix
 print(len(out), dict(stat))
