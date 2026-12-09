@@ -6,7 +6,7 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/compon
 import { Button as UIButton } from '@/components/ui/button';
 import { Modal } from './modal';
 import { Button, Card, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconClose } from './kit';
-import { ChurchSelect } from './church-picker';
+import { ChurchSelect, PatronSelect } from './church-picker';
 import { formatLong, startOfDay } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import type { Settings as S, Theme } from '../hooks/use-settings';
@@ -126,6 +126,22 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
             αλλάζει πια αυτόματα. */}
         <ChurchSelect id={fieldId} current={settings.church} onSelect={(c) => update({ church: c, churchAuto: false })} />
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
+        {/* Ναός με δύο Αγίους (π.χ. Αγίου Παντελεήμονος και Αγίου Χαραλάμπους): ο δεύτερος, από τις εορτές του Μηναίου. */}
+        {settings.church && (
+          <FieldLabel label="Δεύτερος Άγιος του ναού" className="mt-2">
+            {(id) => (
+              <>
+                <PatronSelect
+                  id={id}
+                  value={settings.church?.feastId2}
+                  exclude={settings.church?.feastId}
+                  onChange={(feastId2) => update({ church: { ...settings.church!, feastId2 }, churchAuto: false })}
+                />
+                <Hint>Για ναούς με δύο Αγίους: το απολυτίκιό του μετά του Ναού, και μνημόνευση στην απόλυση.</Hint>
+              </>
+            )}
+          </FieldLabel>
+        )}
         </>
         )}
       </Card>

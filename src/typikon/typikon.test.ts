@@ -153,6 +153,14 @@ describe('Απόλυσις', () => {
     expect(txt).toContain('Νικολάου');
     expect(txt).toContain('Χρυσοστόμου');
   });
+  it('Ναός με δύο Αγίους: απολυτίκια και απόλυση και για τον δεύτερο, μετά τον πρώτο', () => {
+    const church = { id: 'two', name: 'Ι.Ν. Αγίου Γεωργίου', feastId: '04-23-george', feastId2: '02-10-charalambos' };
+    const ctx = buildDay(ymd(2026, 12, 3), { church });
+    const labels = apolytikiaPicks(ctx, 'liturgy').map((p) => p.label);
+    expect(labels.indexOf('Απολυτίκιον του Ναού (β΄ Αγίου)')).toBeGreaterThan(labels.indexOf('Απολυτίκιον του Ναού'));
+    const txt = dismissalText(ctx, 'vespers');
+    expect(txt.indexOf('Χαραλάμπους')).toBeGreaterThan(txt.indexOf('Γεωργίου'));
+  });
   it('Χριστούγεννα: ειδική αρχή', () => {
     expect(dismissalText(buildDay(ymd(2026, 12, 25)), 'vespers').startsWith('Ο εν σπηλαίω γεννηθείς')).toBe(true);
   });

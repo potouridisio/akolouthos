@@ -51,9 +51,9 @@ function migrate(raw: Partial<Settings> & Record<string, unknown>): Partial<Sett
   const church = out.church as Settings['church'];
   if (church) {
     const id = (x: string | undefined) => (x ? (OLD_IDS[x] ?? x) : x);
-    // Χωρίς τον δεύτερο Άγιο του ναού και τους Αγίους των κοντινών μονών (δεν υπάρχουν πια).
-    const { feastId2: _f2, saints: _s, ...rest } = church as typeof church & { feastId2?: string; saints?: string[] };
-    out.church = { ...rest, id: id(church.id)!, feastId: id(church.feastId) };
+    // Χωρίς τους Αγίους των κοντινών μονών (δεν υπάρχουν πια).
+    const { saints: _s, ...rest } = church as typeof church & { saints?: string[] };
+    out.church = { ...rest, id: id(church.id)!, feastId: id(church.feastId), feastId2: id(church.feastId2) };
   }
   if (Array.isArray(out.collapsed))
     out.collapsed = (out.collapsed as string[]).map((c) => {

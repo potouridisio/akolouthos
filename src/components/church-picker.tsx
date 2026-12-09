@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { Check as PhCheck } from "@phosphor-icons/react";
 import { Modal } from "./modal";
 import { Button as UIButton } from "@/components/ui/button";
-import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button, Hint, IconChurch, IconClose, IconPin, IconSpinner, NOTE } from "./kit";
 import type { Church } from "../data/types";
-import { feastById, matchChurchFeast } from "../typikon/church";
+import { feastById, matchChurchFeast, patronFeasts } from "../typikon/church";
+import { dayMonth } from "../calendar";
 import { useGeolocation } from "../hooks/use-geolocation";
 import { fetchNearbyChurches, fetchNearestChurches, nameMatches, searchChurches } from "../lib/overpass";
 import { formatDistance } from "../lib/format";
@@ -262,5 +263,70 @@ export function ChurchPicker({ open = true, current, onSelect, onClose }: Props)
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
       </div>
     </Modal>
+  );
+}
+
+/**
+ * Δεύτερος Άγιος του ναού (ναοί με δύο Αγίους): επιλογή από τις εορτές του Μηναίου, με αναζήτηση χωρίς τόνους και
+ * καταλήξεις. Ίδιο πεδίο με τα άλλα: εικονίδιο, «Επιλογή …» όταν είναι κενό, Χ για καθαρισμό.
+ */
+export function PatronSelect({ id, value, exclude, onChange }: { id?: string; value?: string; exclude?: string; onChange: (feastId?: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const all = patronFeasts().filter(({ feast }) => feast.id !== exclude);
+  const current = all.find(({ feast }) => feast.id === value)?.feast ?? null;
+  const dateOf = (key: string) => dayMonth(new Date(2024, Number(key.slice(0, 2)) - 1, Number(key.slice(3, 5))));
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverAnchor asChild>
+        <div className="relative">
+          <PopoverTrigger asChild>
+            <Button id={id} role="combobox" aria-expanded={open} className={cn("w-full justify-start font-normal", current && "pr-12 has-[>svg]:pr-12")}>
+              <IconChurch className="text-muted-foreground" />
+              {current ? (
+                <span className="min-w-0 truncate">{current.name}</span>
+              ) : (
+                <span className="min-w-0 truncate text-muted-foreground">Επιλογή Αγίου</span>
+              )}
+            </Button>
+          </PopoverTrigger>
+          {current && (
+            <UIButton
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Καθαρισμός Αγίου"
+              onClick={() => onChange(undefined)}
+              className="absolute top-1 right-1 text-muted-foreground"
+            >
+              <IconClose />
+            </UIButton>
+          )}
+        </div>
+      </PopoverAnchor>
+      <PopoverContent className="w-(--radix-popover-trigger-width) p-0" align="start">
+        {/* (Φίλτρο χωρίς τόνους και καταλήξεις: «Αγίου Χαραλ» βρίσκει «Του αγίου ιερομάρτυρος Χαραλάμπους».) */}
+        <Command className="bg-transparent" filter={(v, search) => (nameMatches(v, search) ? 1 : 0)}>
+          <CommandInput aria-label="Αναζήτηση Αγίου" placeholder="Όνομα Αγίου" className="focus-visible:shadow-none" />
+          <CommandList className="max-h-80">
+            <CommandEmpty>Δε βρέθηκε Άγιος με αυτό το όνομα.</CommandEmpty>
+            {all.map(({ feast, key }) => (
+              <CommandItem
+                key={feast.id}
+                value={`${feast.name} ${dateOf(key)}`}
+                onSelect={() => {
+                  onChange(feast.id);
+                  setOpen(false);
+                }}
+                className="items-start gap-4 px-3 py-2"
+              >
+                <span className="min-w-0 flex-1 truncate font-medium">{feast.name}</span>
+                <span className={`flex-none leading-5 ${NOTE}`}>{dateOf(key)}</span>
+                <PhCheck className={cn("mt-0.5 size-4 text-brand", feast.id === value ? "opacity-100" : "opacity-0")} />
+              </CommandItem>
+            ))}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

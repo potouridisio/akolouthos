@@ -196,6 +196,8 @@ export interface Church {
   lon?: number;
   /** Αναγνωριστικό εορτής (Feast.id). */
   feastId?: string;
+  /** Δεύτερος Άγιος του ναού (ναοί με δύο Αγίους), Feast.id: απολυτίκιο μετά του Ναού και μνημόνευση στην απόλυση. */
+  feastId2?: string;
   custom?: boolean;
   /** Απόσταση σε μέτρα (μόνο για αποτελέσματα αναζήτησης). */
   distance?: number;

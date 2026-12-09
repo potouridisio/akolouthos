@@ -16,10 +16,26 @@ import { asTone, isGreatFeast, rankValue, RANK_ORDER, toneName } from '../calend
 import { feastRef, menaionRef, octoechosRef, ref, shortName, type DayContext } from './context';
 
 /** Απολυτίκιο/κοντάκιο μιας εορτής (από τις δικές μας εγγραφές). */
-function apolOf(f: Feast, _ctx: DayContext): Hymn {
-  return { ...(f.apolytikion ?? {}) };
+/**
+ * Το απολυτίκιο ή το κοντάκιο μιας εορτής χωρίς κείμενο στο Μηναίο μας (π.χ. ο δεύτερος Άγιος του ναού, άλλη ημέρα): από
+ * την ημέρα της εορτής στο DCS (Όρθρος: «Θεός Κύριος» και κοντάκιο μετά την γ΄ ωδή).
+ */
+function fromDcsDay(f: Feast, kind: 'apolytikion' | 'kontakion'): Hymn {
+  const mmdd = /^\d\d-\d\d/.exec(f.id)?.[0];
+  if (!mmdd) return {};
+  const day = Object.entries(DCS_DAYS).find(([iso]) => iso.slice(5) === mmdd)?.[1];
+  const parts = day?.matins?.full ?? [];
+  const pick =
+    kind === 'apolytikion'
+      ? parts.find((p) => p.bk === '02')?.items.find((x) => x.kind === 'hymn' && /^Απολυτίκιον/.test(x.label ?? '') && !/Προεόρτ|Θεοτοκίον/.test(x.label ?? ''))
+      : parts.flatMap((p) => p.items).find((x) => x.kind === 'hymn' && /^Κοντάκιον/.test(x.label ?? '') && !/Προεόρτ/.test(x.label ?? ''));
+  return pick?.text ? { text: pick.text } : {};
 }
-const kontOf = (f: Feast, _ctx: DayContext): Hymn => ({ ...(f.kontakion ?? {}) });
+
+function apolOf(f: Feast, _ctx: DayContext): Hymn {
+  return f.apolytikion?.text ? { ...f.apolytikion } : fromDcsDay(f, 'apolytikion');
+}
+const kontOf = (f: Feast, _ctx: DayContext): Hymn => (f.kontakion?.text ? { ...f.kontakion } : fromDcsDay(f, 'kontakion'));
 
 interface HymnPick {
   label: string;
@@ -157,6 +173,12 @@ export function apolytikiaPicks(ctx: DayContext, service: 'vespers' | 'matins' |
   const cf = service === 'liturgy' ? ctx.churchFeast : undefined;
   if (cf && cf !== f.main && cf !== f.saint && cf !== f.afterfeast?.feast && cf !== f.movable) {
     picks.push({ label: 'Απολυτίκιον του Ναού', hymn: apolOf(cf, ctx), ref: feastRef(cf, ctx, 'Απολυτίκιον'), source: 'church' });
+  }
+  // Ναός με δύο Αγίους: και του δεύτερου, μετά του πρώτου (όχι αν είναι ήδη Άγιος ή εορτή της ημέρας). (Ενορία, 8/12/2026:
+  // μετά του Αγίου Παντελεήμονος του Ναού, του Αγίου Νεκταρίου.)
+  const cf2 = service === 'liturgy' ? ctx.churchFeast2 : undefined;
+  if (cf2 && cf2 !== cf && cf2 !== f.main && cf2 !== f.saint && cf2 !== f.afterfeast?.feast && cf2 !== f.movable) {
+    picks.push({ label: 'Απολυτίκιον του Ναού (β΄ Αγίου)', hymn: apolOf(cf2, ctx), ref: feastRef(cf2, ctx, 'Απολυτίκιον'), source: 'church' });
   }
 
   if (picks.length === 0) {
@@ -348,6 +370,8 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
   if (cf?.genitive) {
     if (cf.genitive !== day?.genitive) parts.push(cf.genitive);
   } else parts.push('του αγίου (του ναού)');
+  const cf2 = ctx.churchFeast2;
+  if (cf2?.genitive && cf2.genitive !== day?.genitive && cf2.genitive !== cf?.genitive) parts.push(cf2.genitive);
   if (service === 'liturgy' && day?.genitive !== CHRYSOSTOM) parts.push(CHRYSOSTOM);
   let text = `${parts.join('· ')}· των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης, `;
   // Οι Άγιοι της ημέρας όπως στην απόλυση του DCS (για τις ημέρες που καλύπτει)· αλλιώς από τη δική μας βάση.
