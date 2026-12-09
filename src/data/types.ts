@@ -55,6 +55,8 @@ export interface RubricBlock {
   fold?: string;
   /** Οδηγία για τους πιστούς, πριν από την τυπική διάταξη. */
   tip?: Tip;
+  /** Σύνδεσμος προς άλλη ακολουθία της ίδιας ημέρας («Ακολουθεί η Θεία Λειτουργία»). */
+  goto?: ServiceId;
 }
 
 /** Μεταβλητό μέρος: εμφανίζεται σε χρυσό πλαίσιο, πάντα με παραπομπή. */
@@ -82,7 +84,7 @@ export interface VariableBlock {
  */
 export interface ChoiceBlock {
   kind: 'choice';
-  name: 'artoklasia';
+  name: 'artoklasia' | 'liturgy';
   options: { value: string; label: string }[];
   value: string;
   /** Η ετικέτα της επιλεγμένης καρτέλας (για αναζήτηση και έλεγχο· δεν φαίνεται ως κείμενο). */

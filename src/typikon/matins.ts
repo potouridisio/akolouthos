@@ -92,8 +92,14 @@ const BOWING_PRAYER =
   'Κύριε άγιε, ο εν υψηλοίς κατοικών και τα ταπεινά εφορών και τω παντεφόρω σου όμματι επιβλέπων επί πάσαν την κτίσιν, σοι εκλίναμεν τον αυχένα της ψυχής και του σώματος και δεόμεθά σου, άγιε αγίων· Έκτεινον την χείρά σου την αόρατον εξ αγίου κατοικητηρίου σου και ευλόγησον πάντας ημάς· και ει τι ημάρτομεν εκουσίως ή ακουσίως, ως αγαθός και φιλάνθρωπος Θεός συγχώρησον, δωρούμενος ημίν τα εγκόσμια και υπερκόσμια αγαθά σου.';
 const SECTION_ID: Record<string, string> = { '02': 'god-is-the-lord', '03': 'psalter-reading', '10': 'exaposteilaria', '11': 'lauds', '12': 'doxology' };
 
-export function buildMatins(ctx: DayContext): Service {
-  const full = dcsDay(ctx)?.matins?.full;
+export function buildMatins(ctx: DayContext, liturgyFollows?: boolean): Service {
+  const day = dcsDay(ctx);
+  const full = day?.matins?.full;
+  // Όταν ακολουθεί Θεία Λειτουργία, ο Όρθρος τελειώνει στο απολυτίκιο: χωρίς Εκτενή, «Σοφία», «Στερεώσαι» και απόλυση,
+  // κατευθείαν το «Ευλογημένη η βασιλεία» (ενορία, 8/12/2026). Καρτέλες μέσα στη ροή, όπως η Αρτοκλασία.
+  const withLiturgy = liturgyFollows ?? !!day?.liturgy;
+  const endPart = full ? full.findIndex((p) => p.items.some((x) => x.kind === 'dismissal')) : -1;
+  let ended = false;
   const notes: string[] = [];
   const withOrdinary = !full || full.some((p) => p.bk === '02');
   const sections: Section[] = withOrdinary ? ordinaryStart(ctx) : [];
@@ -115,6 +121,7 @@ export function buildMatins(ctx: DayContext): Service {
 
   const used = new Set<string>();
   full.forEach((p, i) => {
+    if (ended) return;
     // (Με τη δική μας αρχή: από το «Θεός Κύριος».)
     if (withOrdinary && (p.bk === 'start' || p.bk === '00' || p.bk === '01')) return;
     // Η στιχολογία του Ψαλτηρίου δεν διαβάζεται στις ενορίες (φυλλάδες: «[Τὸ Ψαλτήριον καὶ ὁ Ἄμωμος]»· έτσι και στην
@@ -137,7 +144,29 @@ export function buildMatins(ctx: DayContext): Service {
         ? [{ kind: 'say' as const, role: 'I', text: BOWING_PRAYER }, x]
         : [x],
     );
-    const blocks = dcsBlocks(withPrayer, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
+    const render = (xs: DcsItem[]) => dcsBlocks(xs, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
+    // Το τέλος του Όρθρου: από την Εκτενή (ή, χωρίς αυτήν, από το «Σοφία») και μετά.
+    const cut =
+      i === endPart
+        ? (() => {
+            const e = withPrayer.findIndex((x) => x.kind === 'ektenia');
+            const d = withPrayer.findIndex((x) => x.kind === 'dismissal');
+            if (e >= 0 && e < d) return e;
+            for (let k = d - 1; k > 0; k--) if (withPrayer[k]!.kind === 'say' && withPrayer[k]!.text === 'Σοφία.') return k;
+            return -1;
+          })()
+        : -1;
+    let blocks: Block[];
+    if (cut > 0) {
+      const options = [
+        { value: 'with', label: 'Με Θεία Λειτουργία' },
+        { value: 'without', label: 'Χωρίς Θεία Λειτουργία' },
+      ];
+      const pick = options[withLiturgy ? 0 : 1]!;
+      const choice: Block = { kind: 'choice', name: 'liturgy', options, value: pick.value, text: pick.label };
+      blocks = [...render(withPrayer.slice(0, cut)), choice, ...(withLiturgy ? [{ ...r('Ακολουθεί η Θεία Λειτουργία.'), goto: 'liturgy' as const }] : render(withPrayer.slice(cut)))];
+      ended = withLiturgy;
+    } else blocks = render(withPrayer);
     const known = SECTION_ID[p.bk];
     const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
     used.add(id);
