@@ -120,10 +120,16 @@ export function buildLiturgy(ctx: DayContext): Service {
   const [a1, a2, a3] = bright ? paschaAntiphons() : antiphons(ctx.isSunday);
   // Οι ημέρες του DCS: τα αντίφωνα της ημέρας όπως στο DCS (στίχοι, εφύμνια, απολυτίκια).
   const dcsAnt = dcsDay(ctx)?.liturgy?.antiphons;
+  // Τα καθημερινά αντίφωνα (και τα Τυπικά, «Ευλόγει, η ψυχή μου», που δίνει το DCS σε πολλές καθημερινές): όπως
+  // λέγονται στην ενορία (9/12/2026), από τα δικά μας, με τον ενδιάμεσο στίχο και το «Ταις πρεσβείαις των Αγίων σου».
+  const dailyDcs = !!dcsAnt && /^(Αγαθόν το εξομολογείσθαι|Ευλόγει, η ψυχή μου)/.test(dcsAnt[0]?.find((x) => x.text)?.text ?? '');
+  // (Το Γ΄ πάντα από το DCS: στίχοι και απολυτίκιο της ημέρας.)
   if (dcsAnt?.length === 3) {
     const [d1, d2, d3] = dcsAnt.map((x) => dcsBlocks(x, 'Θεία Λειτουργία', 'Απολυτίκιον'));
-    sections.push({ id: 'antiphon-1', title: 'Αντίφωνον Α΄', blocks: [...d1!, ...smallLitany(EKPH.dominion)] });
-    sections.push({ id: 'antiphon-2', title: 'Αντίφωνον Β΄ · Ο Μονογενής', blocks: [...d2!, ...smallLitany(EKPH.good)] });
+    const b1 = dailyDcs ? antiphonBlocks(a1, true) : d1!;
+    const b2 = dailyDcs ? antiphonBlocks(a2, true, ONLY_BEGOTTEN) : d2!;
+    sections.push({ id: 'antiphon-1', title: 'Αντίφωνον Α΄', blocks: [...b1, ...smallLitany(EKPH.dominion)] });
+    sections.push({ id: 'antiphon-2', title: 'Αντίφωνον Β΄ · Ο Μονογενής', blocks: [...b2, ...smallLitany(EKPH.good)] });
     sections.push({ id: 'antiphon-3', title: 'Αντίφωνον Γ΄', blocks: d3! });
   } else if (feastAntiphons) {
     sections.push({
