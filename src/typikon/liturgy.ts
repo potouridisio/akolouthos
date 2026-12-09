@@ -3,7 +3,6 @@ import { r, t, v } from '../data/build';
 import { EKPH, ferventLitany, greatLitany, smallLitany } from '../data/horologion';
 import {
   AFTER_IT_IS_TRULY_RIGHT,
-  PRE_COMMUNION_PRAYERS,
   ANAPHORA,
   BEFORE_APOSTLE,
   BEFORE_GOSPEL,
@@ -90,6 +89,19 @@ function vesperalTitle(bk: string, items: { text?: string }[]): string | undefin
   return titles[bk];
 }
 
+/**
+ * Οι ευχές πριν από τη Θεία Κοινωνία («Πιστεύω, Κύριε, και ομολογώ…», «Ιδού βαδίζω…» κ.λπ.) δεν ανήκουν στη ροή της
+ * ακολουθίας: τις λέει ιδιωτικά ο ιερέας πριν κοινωνήσει και όποιος κοινωνεί. Οι φυλλάδες περνούν από το κοινωνικό στο
+ * «Μετά φόβου Θεού…» χωρίς αυτές. Το DCS τις έχει στον αναγνώστη, μετά το «Εις άγιος».
+ */
+function withoutPreCommunionPrayers(items: DcsItem[]): DcsItem[] {
+  const i = items.findIndex((x) => /^Πιστεύω, Κύριε, και ομολογώ/.test(x.text ?? ''));
+  if (i < 0) return items;
+  let j = i;
+  while (j < items.length && items[j]!.kind === 'say' && items[j]!.role === 'An') j++;
+  return [...items.slice(0, i), ...items.slice(j)];
+}
+
 export function buildLiturgy(ctx: DayContext): Service {
   // Εσπερινή Λειτουργία (Παραμονές Χριστουγέννων και Φώτων, Μ. Πέμπτη, Μ. Σάββατο): ολόκληρη όπως στο DCS.
   const vesperal = dcsDay(ctx)?.liturgy?.full;
@@ -97,7 +109,7 @@ export function buildLiturgy(ctx: DayContext): Service {
     const sections: Section[] = vesperal.map((p, i) => ({
       id: `dcs-${p.bk}-${i}`,
       title: vesperalTitle(p.bk, p.items) ?? (i === 0 ? 'Εσπερινός' : `Εσπερινή Λειτουργία (${i + 1})`),
-      blocks: dcsBlocks(p.items, 'Θεία Λειτουργία', 'Τροπάριον', [], { ctx, service: 'liturgy' }),
+      blocks: dcsBlocks(withoutPreCommunionPrayers(p.items), 'Θεία Λειτουργία', 'Τροπάριον', [], { ctx, service: 'liturgy' }),
     }));
     return { id: 'liturgy', title: 'Εσπερινή Λειτουργία του Μεγάλου Βασιλείου', fixedBook: 'Ιερατικόν', sections, notes: [] };
   }
@@ -224,7 +236,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   sections.push({ id: 'anaphora', title: 'Η Αγία Αναφορά', blocks: [...withInstitution(ANAPHORA, dcsDay(ctx)?.liturgy?.institution), ...(dcsDay(ctx)?.liturgy?.axion?.length ? dcsBlocks(dcsDay(ctx)!.liturgy!.axion!, 'Θεία Λειτουργία', 'Ύμνος εις την Θεοτόκον') : [megalynarionBlock(ctx)])] });
 
   // 13. Πάτερ ημών, Κοινωνικό
-  sections.push({ id: 'communion-hymn', title: 'Η Κυριακή Προσευχή · Κοινωνικόν', blocks: [...AFTER_IT_IS_TRULY_RIGHT, r('Ευχαί προ της Θείας Κοινωνίας.'), ...PRE_COMMUNION_PRAYERS, communionHymnBlock(ctx)] });
+  sections.push({ id: 'communion-hymn', title: 'Η Κυριακή Προσευχή · Κοινωνικόν', blocks: [...AFTER_IT_IS_TRULY_RIGHT, communionHymnBlock(ctx)] });
 
   // 14. Θεία Κοινωνία
   sections.push({ id: 'communion', title: 'Μετάληψις · Ευχαριστία', blocks: [...COMMUNION, ...afterCommunion(paschal)] });

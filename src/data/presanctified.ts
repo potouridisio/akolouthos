@@ -4,7 +4,6 @@
 import type { Block } from './types';
 import { GLORY_OUR_HOPE, r, t } from './build';
 import { EKPH, BISHOP, smallLitany } from './horologion';
-import { PRE_COMMUNION_PRAYERS } from './liturgy';
 
 /** Έναρξις: «Ευλογημένη η βασιλεία» αντί του «Ευλογητός». */
 export const PRES_START: Block[] = [
@@ -214,8 +213,6 @@ export const PRES_COMMUNION: Block[] = [
   t('Πρόσχωμεν.', 'D'),
   t('Τα προηγιασμένα άγια τοις αγίοις.', 'I'),
   t('Εις άγιος, εις Κύριος, Ιησούς Χριστός, εις δόξαν Θεού Πατρός. Αμήν.', 'X'),
-  r('Ευχαί προ της Θείας Κοινωνίας.'),
-  ...PRE_COMMUNION_PRAYERS,
   r('Κοινωνικόν.'),
   t('Γεύσασθε και ίδετε ότι χρηστός ο Κύριος. Αλληλούϊα.', 'X'),
   t('Μετά φόβου Θεού, πίστεως και αγάπης προσέλθετε.', 'D'),
