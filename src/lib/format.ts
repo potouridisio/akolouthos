@@ -14,10 +14,11 @@ const PARTS: Record<string, string> = {
   '{PLACE_DAT}': 'τη πόλει (Μονή, Κώμη) ταύτη',
   '{PLACE_ACC}': 'την πόλιν (Μονήν, Κώμην) ταύτην',
   '{FOUNDED}': 'της αγίας Εκκλησίας ταύτης',
+  '{ARMED_FORCES}': ', και του κατά ξηράν, θάλασσαν και αέρα φιλοχρίστου ημών στρατού',
 };
 
 export function substitute(text: string): string {
-  return text.replace(/\{(?:BISHOP|PLACE_GEN|PLACE_DAT|PLACE_ACC|FOUNDED)\}/g, (m) => PARTS[m]!);
+  return text.replace(/\{(?:BISHOP|PLACE_GEN|PLACE_DAT|PLACE_ACC|FOUNDED|ARMED_FORCES)\}/g, (m) => PARTS[m]!);
 }
 
 /** Οι πρώτες λέξεις ενός κειμένου (για τη Λειτουργία ελέγχου). */
