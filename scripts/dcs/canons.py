@@ -367,6 +367,7 @@ LITANY_END = {
 
 HEARD_GLORY_TO_GOD = ('Άνθη τερπνά, σήμερον πιστοί', 'Σαλπίσωμεν φαιδρώς')
 HEARD_SAINT_VERSE = ('Εκοίμισας, ηδονών',)
+HEARD_LITANY_AFTER = ('Εξέλαμψας, εκ Παρθένου νεφέλης',)
 
 
 def small_litany(end):
@@ -455,6 +456,9 @@ def items_of(o, ode):
     # (Ό,τι δεν είναι τροπάριο στο τέλος, π.χ. στίχος χωρίς τροπάριο: όχι.)
     while out and out[-1]['kind'] not in ('hymn', 'say'):
         out.pop()
+    # Η μικρή συναπτή και μετά τη δ΄ ωδή όπου ακούστηκε (ενορία, 8/12/2026: μετά το «Εξέλαμψας»· η εκφώνηση προσωρινά της ϛ΄).
+    if o == 'δ' and any(x['kind'] == 'hymn' and x['text'].startswith(HEARD_LITANY_AFTER) for x in out):
+        out += small_litany(LITANY_END['ϛ'])
     # Η μικρή συναπτή μετά την γ΄ και την ϛ΄ ωδή και όταν το βιβλίο δεν γράφει καταβασία (πριν από το κάθισμα).
     if o in LITANY_END and out and not any(x['kind'] == 'say' for x in out):
         at = next((i for i, x in enumerate(out) if x['kind'] == 'heading' and x.get('text') == 'Κάθισμα'), len(out))
