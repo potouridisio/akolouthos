@@ -20,10 +20,13 @@ import { feastRef, menaionRef, octoechosRef, ref, shortName, type DayContext } f
  * Το απολυτίκιο ή το κοντάκιο μιας εορτής χωρίς κείμενο στο Μηναίο μας (π.χ. ο δεύτερος Άγιος του ναού, άλλη ημέρα): από
  * την ημέρα της εορτής στο DCS (Όρθρος: «Θεός Κύριος» και κοντάκιο μετά την γ΄ ωδή).
  */
-function fromDcsDay(f: Feast, kind: 'apolytikion' | 'kontakion'): Hymn {
+function fromDcsDay(f: Feast, kind: 'apolytikion' | 'kontakion', ctx: DayContext): Hymn {
   const mmdd = /^\d\d-\d\d/.exec(f.id)?.[0];
   if (!mmdd) return {};
-  const day = Object.entries(DCS_DAYS).find(([iso]) => iso.slice(5) === mmdd)?.[1];
+  // (Ζητείται η ίδια η ημέρα, όχι αναζήτηση στα φορτωμένα: τα κείμενα φορτώνονται ανά μήνα, και μόλις έρθει ο μήνας η
+  // εφαρμογή ξαναχτίζει. Το έτος της ημέρας και τα διπλανά, όποιο καλύπτει το DCS.)
+  const y = ctx.date.getFullYear();
+  const day = [y, y + 1, y - 1].map((yy) => DCS_DAYS[`${yy}-${mmdd}`]).find(Boolean);
   const parts = day?.matins?.full ?? [];
   const pick =
     kind === 'apolytikion'
@@ -32,10 +35,10 @@ function fromDcsDay(f: Feast, kind: 'apolytikion' | 'kontakion'): Hymn {
   return pick?.text ? { text: pick.text } : {};
 }
 
-function apolOf(f: Feast, _ctx: DayContext): Hymn {
-  return f.apolytikion?.text ? { ...f.apolytikion } : fromDcsDay(f, 'apolytikion');
+function apolOf(f: Feast, ctx: DayContext): Hymn {
+  return f.apolytikion?.text ? { ...f.apolytikion } : fromDcsDay(f, 'apolytikion', ctx);
 }
-const kontOf = (f: Feast, _ctx: DayContext): Hymn => (f.kontakion?.text ? { ...f.kontakion } : fromDcsDay(f, 'kontakion'));
+const kontOf = (f: Feast, ctx: DayContext): Hymn => (f.kontakion?.text ? { ...f.kontakion } : fromDcsDay(f, 'kontakion', ctx));
 
 interface HymnPick {
   label: string;
