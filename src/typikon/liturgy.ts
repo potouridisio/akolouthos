@@ -54,13 +54,32 @@ function greatBlessing(ctx: DayContext): Block[] | null {
   return dcsBlocks(items.slice(0, items.indexOf(last) + 1), 'Μέγας Αγιασμός', 'Τροπάριον', [], { ctx, service: 'liturgy' });
 }
 
+/** Οι τίτλοι της Εσπερινής Λειτουργίας ανά μέρος (όπως στις άλλες ακολουθίες), όχι αριθμημένοι. */
+function vesperalTitle(bk: string, items: { text?: string }[]): string | undefined {
+  const has = (re: RegExp) => items.some((x) => re.test(x.text ?? ''));
+  const last = items.at(-1)?.text ?? '';
+  const titles: Record<string, string> = {
+    start: 'Αρχή · Ο Προοιμιακός Ψαλμός · Τα Ειρηνικά',
+    '01': 'Κύριε εκέκραξα',
+    '02': 'Η Είσοδος · Φως Ιλαρόν',
+    '03': /^Όσοι εις Χριστόν/.test(last) ? 'Τα Αναγνώσματα · «Όσοι εις Χριστόν»' : 'Τα Αναγνώσματα · Ο Τρισάγιος Ύμνος',
+    '04': 'Προκείμενον · Απόστολος',
+    '05': 'Ευαγγέλιον',
+    '06': 'Η Είσοδος των Τιμίων Δώρων',
+    '07': 'Σύμβολο της Πίστεως · Η Αγία Αναφορά',
+    '08': 'Η Κυριακή Προσευχή · Μετάληψις',
+    '09': has(/^Φωνή Κυρίου επί των υδάτων/) ? 'Ο Μέγας Αγιασμός · Απόλυσις' : 'Ευχή Οπισθάμβωνος · Απόλυσις',
+  };
+  return titles[bk];
+}
+
 export function buildLiturgy(ctx: DayContext): Service {
   // Εσπερινή Λειτουργία (Παραμονές Χριστουγέννων και Φώτων, Μ. Πέμπτη, Μ. Σάββατο): ολόκληρη όπως στο DCS.
   const vesperal = dcsDay(ctx)?.liturgy?.full;
   if (vesperal?.length) {
     const sections: Section[] = vesperal.map((p, i) => ({
       id: `dcs-${p.bk}-${i}`,
-      title: i === 0 ? 'Εσπερινός' : `Εσπερινή Λειτουργία (${i + 1})`,
+      title: vesperalTitle(p.bk, p.items) ?? (i === 0 ? 'Εσπερινός' : `Εσπερινή Λειτουργία (${i + 1})`),
       blocks: dcsBlocks(p.items, 'Θεία Λειτουργία', 'Τροπάριον', [], { ctx, service: 'liturgy' }),
     }));
     return { id: 'liturgy', title: 'Εσπερινή Λειτουργία του Μεγάλου Βασιλείου', fixedBook: 'Ιερατικόν', sections, notes: [] };

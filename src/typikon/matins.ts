@@ -170,7 +170,12 @@ export function buildMatins(ctx: DayContext, liturgyFollows?: boolean): Service 
     const known = SECTION_ID[p.bk];
     const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
     used.add(id);
-    sections.push({ id, title: sectionTitle(items, p.bk), blocks: id === 'lauds' ? markLauds(blocks, ctx) : blocks });
+    const title = sectionTitle(ended ? withPrayer.slice(0, cut) : items, p.bk);
+    const done = id === 'lauds' ? markLauds(blocks, ctx) : blocks;
+    // Δύο συνεχόμενα κομμάτια με τον ίδιο τίτλο (π.χ. τα καθίσματα σε δύο σελίδες): μία ενότητα, ένα chip.
+    const prev = sections.at(-1);
+    if (prev && prev.title === title && !known) prev.blocks.push(...done);
+    else sections.push({ id, title, blocks: done });
   });
 
   return { id: 'matins', title: 'Όρθρος', fixedBook: 'Ωρολόγιον', sections, notes };
@@ -217,28 +222,51 @@ function markBrightLauds(blocks: Block[]): Block[] {
 /** Ο τίτλος μιας ενότητας του DCS από το περιεχόμενό της. */
 /** (bk: η θέση στον Όρθρο του DCS· «03»: τα καθίσματα μετά τη στιχολογία, που δεν διαβάζεται.) */
 function sectionTitle(items: DcsItem[], bk?: string): string {
-  const has = (re: RegExp) => items.some((x) => re.test(`${x.label ?? ''} ${x.kind === 'heading' || x.kind === 'say' || x.kind === 'refrain' ? (x.text ?? '') : ''}`));
-  const parts: string[] = [];
-  if (items.some((x) => x.kind === 'refrain' && /^Θεός Κύριος/.test(x.text ?? ''))) parts.push('Θεός Κύριος');
-  if (items.some((x) => x.kind === 'refrain' && /^Αλληλούϊα/.test(x.text ?? ''))) parts.push('Αλληλούϊα');
-  if (has(/Απολυτίκιον|Τριαδικ/) && !has(/Ωδή/)) parts.push('Απολυτίκια');
-  if (bk === '03' || has(/Κάθισμα [ΑΒΓ]΄/)) parts.push('Καθίσματα');
-  if (has(/Ευλογητάρια/)) parts.push('Ευλογητάρια');
-  if (has(/Υπακοή/)) parts.push('Υπακοή');
-  if (has(/Αντίφωνον/)) parts.push('Αναβαθμοί');
-  if (has(/Προκείμενον/)) parts.push('Προκείμενον');
-  if (has(/Ευαγγελίου το ανάγνωσμα/)) parts.push('Ευαγγέλιον');
-  if (has(/Ψαλμός 50/)) parts.push('Ψαλμός 50');
-  if (has(/Κοντάκιον/)) parts.push('Κοντάκιον');
-  if (items.some((x) => x.kind === 'read' && /^Τη .* (του αυτού μηνός|ημέρα)/.test(x.text ?? ''))) parts.push('Συναξάριον');
-  if (has(/Καταβασία/)) parts.push('Καταβασίαι');
-  else if (has(/Ωδή|Ειρμός/)) parts.push('Κανών');
-  if (has(/Μεγαλυνάριον|Την Θεοτόκον και μητέρα του φωτός/)) parts.push('Ωδή θ΄');
-  if (items.some((x) => /^Άγιος Κύριος ο Θεός ημών/.test(x.text ?? ''))) parts.push('Άγιος Κύριος ο Θεός ημών');
-  if (has(/Εξαποστειλάριον|Φωταγωγικόν/)) parts.push('Εξαποστειλάρια');
-  if (has(/Αίνοι/)) parts.push('Αίνοι');
-  if (has(/Δοξολογία/)) parts.push('Δοξολογία');
-  if (has(/Απόστιχα/)) parts.push('Απόστιχα');
-  if (items.some((x) => x.kind === 'dismissal')) parts.push('Απόλυσις');
-  return parts.length ? [...new Set(parts)].join(' · ') : 'Όρθρος';
+  // Τα μέρη με τη σειρά που εμφανίζονται στην ενότητα (όχι με σταθερή σειρά): π.χ. «Απόστιχα · Απολυτίκια».
+  const said = (x: DcsItem) => `${x.label ?? ''} ${x.kind === 'heading' || x.kind === 'say' || x.kind === 'refrain' ? (x.text ?? '') : ''}`;
+  const at = (re: RegExp) => items.findIndex((x) => re.test(said(x)));
+  const atText = (re: RegExp, kind?: DcsItem['kind']) => items.findIndex((x) => (!kind || x.kind === kind) && re.test(x.text ?? ''));
+  const parts: [number, string][] = [];
+  const add = (i: number, name: string) => {
+    if (i >= 0) parts.push([i, name]);
+  };
+  // Ο κανόνας: οι ωδές της ενότητας («Κανών · Ωδαί α΄–ς΄», «Ωδαί ζ΄–η΄», «Ωδή θ΄»), όχι σκέτο «Κανών» σε κάθε κομμάτι.
+  const odes = items.flatMap((x, i) => {
+    const m = /^Ωδή ([α-θςϛ])΄/.exec(x.label ?? '');
+    return m ? [{ i, n: m[1]!.replace('ϛ', 'ς') }] : [];
+  });
+  const uniq = [...new Set(odes.map((o) => o.n))];
+  // Μόνο ειρμοί (χωρίς τροπάρια): οι καταβασίες.
+  const onlyHeirmoi = uniq.length > 0 && items.every((x) => x.kind !== 'hymn' || /Καταβασία|Ειρμός/.test(x.label ?? ''));
+  if (onlyHeirmoi && uniq.length > 1) add(odes[0]!.i, 'Καταβασίαι');
+  else if (onlyHeirmoi && uniq[0] !== 'θ') add(odes[0]!.i, 'Καταβασία');
+  else if (uniq.length) {
+    const range = uniq.length === 1 ? `Ωδή ${uniq[0]}΄` : `Ωδαί ${uniq[0]}΄–${uniq.at(-1)}΄`;
+    add(odes[0]!.i, uniq[0] === 'α' ? `Κανών · ${range}` : range);
+  } else if (at(/Καταβασία|Ειρμός/) >= 0) add(at(/Καταβασία|Ειρμός/), 'Καταβασία');
+  else add(at(/Μεγαλυνάριον|Την Θεοτόκον και μητέρα του φωτός/), 'Τιμιωτέρα');
+  add(atText(/^Θεός Κύριος/, 'refrain'), 'Θεός Κύριος');
+  add(atText(/^Αλληλούϊα/, 'refrain'), 'Αλληλούϊα');
+  if (!uniq.length) add(at(/Απολυτίκιον|Τριαδικ/), 'Απολυτίκια');
+  add(bk === '03' ? 0 : at(/Κάθισμα [ΑΒΓ]΄/), 'Καθίσματα');
+  add(at(/Ευλογητάρια/), 'Ευλογητάρια');
+  add(at(/Υπακοή/), 'Υπακοή');
+  add(at(/Αντίφωνον/), 'Αναβαθμοί');
+  add(at(/Προκείμενον/), 'Προκείμενον');
+  add(at(/Ευαγγελίου το ανάγνωσμα/), 'Ευαγγέλιον');
+  add(at(/Ψαλμός 50/), 'Ψαλμός 50');
+  if (!uniq.length) add(at(/Κοντάκιον/), at(/Οίκος/) >= 0 ? 'Κοντάκιον · Οίκος' : 'Κοντάκιον');
+  add(items.findIndex((x) => x.kind === 'read' && /^Τη .* (του αυτού μηνός|ημέρα)/.test(x.text ?? '')), 'Συναξάριον');
+  add(atText(/^Άγιος Κύριος ο Θεός ημών/), 'Άγιος Κύριος ο Θεός ημών');
+  add(at(/Εξαποστειλάριον|Φωταγωγικόν/), 'Εξαποστειλάρια');
+  add(bk === '11' ? 0 : at(/Αίνοι|Ψαλμός 148/), 'Αίνοι');
+  add(at(/Δοξολογία/), 'Δοξολογία');
+  add(atText(/^Δόξα (εν υψίστοις Θεώ|σοι τω δείξαντι το φως)/), 'Δοξολογία');
+  add(at(/Απόστιχα/), 'Απόστιχα');
+  add(items.findIndex((x) => x.kind === 'dismissal'), 'Απόλυσις');
+  const names = [...new Set(parts.sort((a, b) => a[0] - b[0]).map((p) => p[1]))];
+  if (names.length) return names.join(' · ');
+  // Χωρίς γνωστή επικεφαλίδα: από το μέρος της ακολουθίας.
+  const BY_PART: Record<string, string> = { start: 'Αρχή του Όρθρου', '06': 'Συναξάριον', '10': 'Εξαποστειλάρια', '11': 'Αίνοι', '12': 'Δοξολογία' };
+  return BY_PART[bk ?? ''] ?? (bk?.startsWith('canon') ? 'Κανών' : 'Όρθρος');
 }

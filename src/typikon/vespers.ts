@@ -150,11 +150,12 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       used.add(id);
       // Η Είσοδος (όπου το DCS έχει το «Σοφία. Ορθοί.»): με την οδηγία, όπως στις ημέρες χωρίς DCS.
       const entrance = p.bk === '02' && isEntrance(p.items);
-      sections.push({
-        id,
-        title: vespersTitle(p.bk, p.items),
-        blocks: id === 'lord-i-have-cried' ? markLordIHaveCried(blocks, ctx) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks,
-      });
+      const title = vespersTitle(p.bk, p.items);
+      const done = id === 'lord-i-have-cried' ? markLordIHaveCried(blocks, ctx) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks;
+      // Δύο συνεχόμενα κομμάτια με τον ίδιο τίτλο (π.χ. τα απόστιχα της Διακαινησίμου): μία ενότητα, ένα chip.
+      const prev = sections.at(-1);
+      if (prev && prev.title === title && id.startsWith('dcs-')) prev.blocks.push(...done);
+      else sections.push({ id, title, blocks: done });
     });
     if (withEntrance) withArtoklasia(sections, artoklasia);
     return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes, ...choice };
@@ -345,6 +346,7 @@ function vespersTitle(bk: string, items: DcsItem[]): string {
   if (bk === 'lite') return 'Η Λιτή';
   if (bk === '05') return has(/Νυν απολύεις/) ? 'Απόστιχα · Νυν απολύεις' : 'Απόστιχα';
   if (bk === '09') return 'Τρισάγιον · Απολυτίκια · Απόλυσις';
+  if (has(/Ειρμός/)) return 'Κανών';
   return 'Εσπερινός';
 }
 
