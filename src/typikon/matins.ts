@@ -118,8 +118,14 @@ export function buildMatins(ctx: DayContext): Service {
     // ενορία, 8/12/2026): μετά τα απολυτίκια κατευθείαν η μικρή συναπτή.
     // Πριν από τον Ψαλμό 50 όχι το «Κύριε, ελέησον (3) – Δόξα· και νυν» του DCS: κατευθείαν ο ψαλμός (ενορία, 8/12/2026).
     const beforePs50 = (i: number) => p.items.slice(i + 1, i + 3).some((y) => y.kind === 'heading' && /^Ψαλμός 50/.test(y.text ?? ''));
+    // Οι Αίνοι χωρίς στιχηρά (καθημερινή): μετά τον Ψαλμό 150 όχι «Δόξα… Και νυν…», κατευθείαν το «Σοι δόξα πρέπει»
+    // (ενορία, 8/12/2026).
+    const laudsRead = p.bk === '11' && !p.items.some((x) => x.kind === 'hymn');
     const items = p.items.filter(
-      (x, i) => x.kind !== 'kathisma' && !(x.kind === 'read' && /^(Κύριε, ελέησον\. \(3\)|Δόξα· και νυν\.)$/.test(x.text ?? '') && beforePs50(i)),
+      (x, i) =>
+        x.kind !== 'kathisma' &&
+        !(x.kind === 'read' && /^(Κύριε, ελέησον\. \(3\)|Δόξα· και νυν\.)$/.test(x.text ?? '') && beforePs50(i)) &&
+        !(laudsRead && x.kind === 'read' && i === p.items.length - 1 && /^Δόξα Πατρί/.test(x.text ?? '')),
     );
     const blocks = dcsBlocks(items, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
     const known = SECTION_ID[p.bk];
