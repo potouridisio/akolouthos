@@ -144,6 +144,35 @@ for date, day in sorted(data['days'].items()):
         items.insert(k + 1, rep())
         changed['ephymnion'] += 1
 
+# 3. Εξαποστειλάρια με ετικέτα «Προεόρτια» που στο Μηναίο δεν είναι προεόρτια (π.χ. 8/12 «Πατάξας τον Αιγύπτιον… Πατάπιε»,
+#    σκέτο «Ἐξαποστειλάριον»): η ετικέτα του Αγίου της ημέρας, από το απολυτίκιο (π.χ. «Του Οσίου»).
+changed['exap-label'] = 0
+for date, day in sorted(data['days'].items()):
+    full = (day.get('matins') or {}).get('full')
+    path = os.path.join(ROOT, '.cache/azbyka', date[5:] + '.html')
+    if not full or not os.path.exists(path):
+        continue
+    toks = None
+    for p in full:
+        if p['bk'] != '10':
+            continue
+        for x in p['items']:
+            if x.get('kind') != 'hymn' or not (x.get('label') or '').startswith('Προεόρτ'):
+                continue
+            toks = toks or az_tokens(open(path, encoding='utf-8').read())
+            i = next((i for i, (k, t) in enumerate(toks) if k == 'b' and bare(mono(t))[:40] == bare(x['text'])[:40]), None)
+            if i is None:
+                continue
+            reds, j = [], i - 1
+            while j >= 0 and toks[j][0] == 'R':
+                reds.insert(0, toks[j][1])
+                j -= 1
+            if not reds or any('Προεόρτ' in r for r in reds):
+                continue
+            m = re.search(r'"label":\s?"Απολυτίκιον\.? ((?:Του|Της|Των) [^"]+)"', json.dumps(day, ensure_ascii=False))
+            x['label'] = m.group(1) if m else 'Του Αγίου'
+            changed['exap-label'] += 1
+
 print(changed)
 if '--write' in sys.argv:
     with open(DCS, 'w', encoding='utf-8') as f:
