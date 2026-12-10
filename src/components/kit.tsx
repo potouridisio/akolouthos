@@ -17,6 +17,7 @@ import {
   Lightbulb,
   Info,
   MapPin,
+  MagnifyingGlass,
   MoonStars,
   MusicNotes,
   SunDim,
@@ -52,6 +53,7 @@ const ph = (Icon: PhIcon) =>
 export const IconChurch = ph(Church);
 /** Μνημόνευση Αγίων (κοντινές μονές). */
 export const IconSettings = ph(Gear);
+export const IconSearch = ph(MagnifyingGlass);
 export const IconClose = ph(X);
 export const IconChevron = ph(CaretRight);
 export const IconChevronLeft = ph(CaretLeft);
