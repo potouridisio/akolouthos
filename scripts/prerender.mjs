@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 const SITE = 'https://akolouthos.gr';
 const DIST = 'dist';
-const { dayPage, servicePage, servicesOf, isoDate, todayServicePage, todayFastPage, preloadAllData } = await import(pathToFileURL('dist-ssr/prerender.js').href);
+const { dayPage, servicePage, servicesOf, isoDate, todayServicePage, todayFastPage, preloadAllData, calendarFile } = await import(pathToFileURL('dist-ssr/prerender.js').href);
 await preloadAllData();
 
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
@@ -89,6 +89,9 @@ writeFileSync(
   join(DIST, 'index.html'),
   template.replace(/<!--ssr-->[\s\S]*<!--\/ssr-->/, `<!--ssr--><main class="ssr">${intro}<h2>Σήμερα</h2><ul>${todayPages.map((p) => `<li><a href="${p.path}">${p.title.split(' · ')[0]}</a></li>`).join('')}</ul><h2>Οι επόμενες ημέρες</h2><ul>${upcoming}</ul></main><!--/ssr-->`),
 );
+
+// Το εορτολόγιο ως αρχείο ημερολογίου (συνδρομή από Google, Apple, Outlook): όλες οι ημέρες με πηγή.
+writeFileSync(join(DIST, 'eortologio.ics'), calendarFile(COVER_FROM, COVER_TO, SITE, new Date()));
 
 // Ημέρες εκτός διαστήματος (GitHub Pages → 404.html): η εφαρμογή διαβάζει τη διεύθυνση και δείχνει την ημέρα.
 writeFileSync(join(DIST, '404.html'), template.replace('<meta name="robots" content="index, follow, max-image-preview:large" />', '<meta name="robots" content="noindex" />'));

@@ -23,6 +23,7 @@ import { TipLine } from './components/tip-line';
 import { VariableBlock } from './components/variable-block';
 import { FastCalendar } from './components/fast-calendar';
 import { Footer } from './components/footer';
+import { CalendarExport } from './components/calendar-export';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
 import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSettings, IconSpinner, TapTip } from './components/kit';
@@ -46,6 +47,7 @@ const DIALOGS = {
   fast: { path: '/nisteia/', title: 'Νηστεία' },
   settings: { path: '/rythmiseis/', title: 'Ρυθμίσεις' },
   church: { path: '/naos/', title: 'Ναός' },
+  calendar: { path: '/imerologio/', title: 'Προσθήκη στο ημερολόγιο' },
 } as const;
 type Dialog = keyof typeof DIALOGS;
 const dialogAt = (path: string): Dialog | null => (Object.keys(DIALOGS) as Dialog[]).find((d) => DIALOGS[d].path === path) ?? null;
@@ -829,6 +831,7 @@ export default function App() {
         )}
         {/* Τα παράθυρα μένουν στη σελίδα (open), ώστε να παίζει η κίνηση και στο άνοιγμα και στο κλείσιμο. */}
         <FastCalendar open={dialog === 'fast'} now={liveNow} onClose={closeDialog} />
+        <CalendarExport open={dialog === 'calendar'} onClose={closeDialog} />
         {/* (Μέσα στην ίδια την εφαρμογή κινητού δε χρειάζεται.) */}
         <Settings
           open={dialog === 'settings'}
@@ -858,7 +861,7 @@ export default function App() {
             onClose={closeDialog}
           />
         </div>
-        <Footer onService={openToday} onPdf={() => void downloadPdf()} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} storeBadge={!isNative} />
+        <Footer onService={openToday} onPdf={() => void downloadPdf()} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} onCalendar={() => openDialog('calendar')} storeBadge={!isNative} />
       </div>
     </ScrollArea>
     </TooltipProvider>

@@ -7,6 +7,7 @@ import { addDays, eothinonName, fastFor, formatLong, formatLongGen, inRangeMMDD,
 import { buildDay, buildService, SERVICE_NAMES, servicesOn } from './typikon';
 import { isoDate, routePath, SERVICE_SLUGS } from './lib/route';
 import { substitute } from './lib/format';
+import { calendarIcs } from './lib/ics';
 
 export { isoDate, routePath };
 /** Όλα τα κομμάτια των βιβλίων, πριν από τις σελίδες. */
@@ -91,6 +92,28 @@ export function servicePage(date: Date, id: ServiceId): Page {
     `${memory ? `<p>${esc(memory)}</p>` : ''}${when ? `<p>${esc(when.trim().replace(/^\(|\)$/g, ''))}</p>` : ''}${nav(date, id)}</header>` +
     sections;
   return { path: routePath(date, id), title, description, body };
+}
+
+/** Οι ημέρες νηστείας στον τίτλο της εγγραφής του ημερολογίου (όχι η Τυρινή ούτε οι ελεύθερες ημέρες). */
+const FAST_DAYS = new Set(['strict', 'oil', 'fish']);
+
+/**
+ * Το εορτολόγιο ως αρχείο ημερολογίου («/eortologio.ics»): ανά ημέρα οι μνήμες (και «Νηστεία» στις ημέρες νηστείας),
+ * με τη νηστεία, τον ήχο και τον σύνδεσμο της ημέρας στην περιγραφή.
+ */
+export function calendarFile(from: Date, to: Date, site: string, stamp: Date): string {
+  const days = [];
+  for (let date = from; date <= to; date = addDays(date, 1)) {
+    const { fast, tone, memory } = dayFacts(date);
+    const url = site + routePath(date, null);
+    days.push({
+      date,
+      summary: `${truncate(memory, 90)}${FAST_DAYS.has(fast.level) ? ' · Νηστεία' : ''}`,
+      description: [memory, tone, `Νηστεία: ${fast.label}`, url].filter(Boolean).join('\n'),
+      url,
+    });
+  }
+  return calendarIcs(days, { name: 'Ακόλουθος · Εορτολόγιο', host: new URL(site).host, stamp });
 }
 
 export function dayPage(date: Date): Page {
