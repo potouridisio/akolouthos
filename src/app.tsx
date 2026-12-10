@@ -173,13 +173,10 @@ export default function App() {
   // Με ή χωρίς Αρτοκλασία (Μέγας Εσπερινός), όπως η παραλλαγή: μόνο για εκείνη την ακολουθία της ημέρας.
   const [artoPick, setArtoPick] = useState<{ key: string; value: boolean } | null>(null);
   const artoklasia = artoPick?.key === variantKey ? artoPick.value : undefined;
-  // Όρθρος: ακολουθεί Θεία Λειτουργία ή όχι (καρτέλες), όπως η Αρτοκλασία.
-  const [litPick, setLitPick] = useState<{ key: string; value: boolean } | null>(null);
-  const liturgyFollows = litPick?.key === variantKey ? litPick.value : undefined;
   const { ctx, service: built } = useMemo(
-    () => composeAt(serviceId, now, { church: settings.church, variant, artoklasia, liturgyFollows }),
+    () => composeAt(serviceId, now, { church: settings.church, variant, artoklasia }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer, variant, artoklasia, liturgyFollows],
+    [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer, variant, artoklasia],
   );
   // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το GOA Digital Chant Stand): καμία ακολουθία, μόνο ενημέρωση.
   const service = useMemo(() => {
@@ -572,7 +569,7 @@ export default function App() {
                 role="radio"
                 aria-checked={b.value === o.value}
                 data-state={b.value === o.value ? 'active' : 'inactive'}
-                onClick={() => (b.name === 'liturgy' ? setLitPick : setArtoPick)({ key: variantKey, value: o.value === 'with' })}
+                onClick={() => setArtoPick({ key: variantKey, value: o.value === 'with' })}
                 className={`h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
               >
                 {o.label}
@@ -583,22 +580,6 @@ export default function App() {
       );
     }
     const text = substitute(b.text);
-    // Σύνδεσμος προς την επόμενη ακολουθία της ημέρας (π.χ. τέλος Όρθρου: «Ακολουθεί η Θεία Λειτουργία»).
-    if (b.kind === 'rubric' && b.goto) {
-      const goto = b.goto;
-      return (
-        <li key={bi} data-book={service.fixedBook}>
-          <button
-            type="button"
-            onClick={() => selectService(goto)}
-            className={`my-2 flex w-full items-center justify-between gap-2 rounded-lg bg-paper-2 px-4 py-2 text-left text-sm font-medium italic text-rubric underline-offset-4 hover:underline ${MOTION} ${FOCUS}`}
-          >
-            {text}
-            <IconChevron className="flex-none" />
-          </button>
-        </li>
-      );
-    }
     return (
       <li key={bi} data-book={service.fixedBook}>
         {tip}
