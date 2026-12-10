@@ -31,7 +31,6 @@ import { ref, type DayContext } from './context';
 import { normalizeGreek } from './church';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
-import { paraklesisByTypikon } from './paraklesis';
 import { dcsBlocks, dcsDay } from './dcs';
 import { foldBeforeStichera, markPsalms } from './psalm-marks';
 import { DCS_DAYS, kathismaText, type DcsItem } from '../data/imported';
@@ -39,7 +38,7 @@ import { DCS_DAYS, kathismaText, type DcsItem } from '../data/imported';
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
 const LORD_I_HAVE_CRIED_TITLE = 'Κύριε εκέκραξα';
 
-export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklasia = true, paraklesisFollows?: boolean): Service {
+export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklasia = true): Service {
   const f = ctx.feasts;
   const isSatEve = ctx.isSunday;
   const evening = (ctx.weekday + 6) % 7; // 6 = Σάββατο εσπέρας
@@ -159,7 +158,6 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       else sections.push({ id, title, blocks: done });
     });
     if (withEntrance) withArtoklasia(sections, artoklasia);
-    withParaklesis(sections, paraklesisFollows ?? paraklesisByTypikon(addDays(ctx.date, -1)));
     return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes, ...choice };
   }
 
@@ -224,7 +222,6 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   });
 
   if (great && !lentenEnding) withArtoklasia(sections, artoklasia);
-  if (!lentenEnding) withParaklesis(sections, paraklesisFollows ?? paraklesisByTypikon(addDays(ctx.date, -1)));
   return { id: 'vespers', title: great ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
 }
 
@@ -287,32 +284,6 @@ function withArtoklasia(sections: Section[], on: boolean): void {
     s.blocks = [...s.blocks.slice(0, i), choice, ...ARTOKLASIA, ...tail];
     return;
   }
-}
-
-/**
- * Παράκληση μετά τον Εσπερινό: καρτέλες μετά το «Νυν απολύεις» («Με Παράκληση» / «Χωρίς Παράκληση»). Με Παράκληση ο
- * Εσπερινός σταματά εκεί και ακολουθεί η Παράκληση, όπου μετά το Τρισάγιο ψάλλεται το απολυτίκιο της ημέρας «ίνα
- * συμπληρωθή η ακολουθία του εσπερινού» (φυλλάδες της Παρακλήσεως)· η Εκτενής και η απόλυση είναι της Παρακλήσεως.
- * Προεπιλογή κατά το Τυπικό: στον Δεκαπενταύγουστο. Τον υπόλοιπο χρόνο κατά περίσταση.
- */
-function withParaklesis(sections: Section[], on: boolean): void {
-  const si = sections.findIndex((s) => s.blocks.some((b) => b.kind === 'text' && /^Νυν απολύεις/.test(b.text)));
-  if (si < 0) return;
-  const s = sections[si]!;
-  const k = s.blocks.findIndex((b) => b.kind === 'text' && /^Νυν απολύεις/.test(b.text));
-  const options = [
-    { value: 'with', label: 'Με Παράκληση' },
-    { value: 'without', label: 'Χωρίς Παράκληση' },
-  ];
-  const pick = options[on ? 0 : 1]!;
-  const choice: Block = { kind: 'choice', name: 'paraklesis', options, value: pick.value, text: pick.label };
-  if (!on) {
-    s.blocks = [...s.blocks.slice(0, k + 1), choice, ...s.blocks.slice(k + 1)];
-    return;
-  }
-  s.blocks = [...s.blocks.slice(0, k + 1), choice, { ...r('Ακολουθεί η Παράκλησις.'), goto: 'paraklesis' }];
-  if (s.id === 'apolytikia') s.title = 'Νυν απολύεις';
-  sections.splice(si + 1);
 }
 
 /** Οι επικεφαλίδες των ψαλμών του «Κύριε εκέκραξα», όπως στη Σύνοψη. */

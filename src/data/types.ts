@@ -84,7 +84,7 @@ export interface VariableBlock {
  */
 export interface ChoiceBlock {
   kind: 'choice';
-  name: 'artoklasia' | 'liturgy' | 'paraklesis';
+  name: 'artoklasia' | 'liturgy';
   options: { value: string; label: string }[];
   value: string;
   /** Η ετικέτα της επιλεγμένης καρτέλας (για αναζήτηση και έλεγχο· δεν φαίνεται ως κείμενο). */
