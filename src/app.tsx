@@ -23,9 +23,11 @@ import { TipLine } from './components/tip-line';
 import { VariableBlock } from './components/variable-block';
 import { FastCalendar } from './components/fast-calendar';
 import { Footer } from './components/footer';
+import { FindBar } from './components/find-bar';
+import { findMatches, firstFrom } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSettings, IconSpinner, TapTip } from './components/kit';
+import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconSpinner, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
 import { sameSpeaker } from './typikon/tips';
@@ -402,7 +404,7 @@ export default function App() {
   useEffect(() => {
     const clear = (e: MouseEvent) => {
       const t = e.target as Element | null;
-      if (!t?.closest?.('[data-part="piece"], [data-part="var-stanza"], [data-part="rubric"], [role="tooltip"]')) setHere(null);
+      if (!t?.closest?.('[data-part="piece"], [data-part="var-stanza"], [data-part="rubric"], [role="tooltip"], [role="search"]')) setHere(null);
     };
     document.addEventListener('click', clear);
     return () => document.removeEventListener('click', clear);
@@ -461,6 +463,50 @@ export default function App() {
     const top = el.getBoundingClientRect().top + (scroller.current?.scrollTop ?? 0) - window.innerHeight * READING_LINE;
     scrollPageTo(Math.max(0, top), smooth);
   }
+
+  // Εύρεση στην ακολουθία (γραμμή κάτω): τα σημεία της φράσης και το τρέχον. Σε νέα φράση (ή άλλη ακολουθία), το πρώτο
+  // από την ενότητα που διαβάζεται και μετά.
+  const [findOpen, setFindOpen] = useState(false);
+  const [findQuery, setFindQuery] = useState('');
+  const [findIndex, setFindIndex] = useState(0);
+  const findHits = useMemo(() => findMatches(service.sections, findQuery), [service, findQuery]);
+  useEffect(() => {
+    setFindIndex(firstFrom(findHits, Math.max(0, service.sections.findIndex((s) => s.id === nav.section))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [findHits]);
+  // Στο τρέχον σημείο: ανοίγει το κλειστό κομμάτι του (αν είναι σε τέτοιο), κυλά εκεί και το τονίζει («είμαι εδώ»).
+  const findHit = findOpen ? findHits[findIndex] : undefined;
+  useEffect(() => {
+    if (!findHit) return;
+    if (findHit.fold !== undefined) {
+      const key = `${service.id}-${isoDate(ctx.date)}-${findHit.si}-${findHit.fold}`;
+      if (!openFolds.has(key)) return setOpenFolds((s) => new Set(s).add(key));
+    }
+    const target = `${code}-${findHit.si + 1}.${findHit.bi + 1}${findHit.line !== undefined ? `#${findHit.line}` : ''}`;
+    scrollToEl(document.querySelector<HTMLElement>(`main [data-code="${target}"]`));
+    setHere(target);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [findHit, openFolds]);
+  // Ctrl+F / Cmd+F: η δική μας αναζήτηση (βρίσκει και ό,τι είναι σε κλειστό κομμάτι). Αν είναι ήδη ενεργή, το δεύτερο
+  // Ctrl+F ανοίγει την εύρεση του browser.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      // (Με ανοιχτό παράθυρο, π.χ. Ρυθμίσεις: του browser.)
+      // Το πλήκτρο F σε κάθε γλώσσα (με ελληνικά δίνει «φ»: μετρά το φυσικό πλήκτρο), όπως η εύρεση του browser. Σε
+      // λατινική διάταξη άλλη από την αγγλική (π.χ. Dvorak), το γράμμα F.
+      const key = e.key.toLowerCase();
+      const isF = key === 'f' || (!/^[a-z]$/.test(key) && e.code === 'KeyF');
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || !isF || dialogRef.current) return;
+      const bar = document.querySelector<HTMLInputElement>('[role="search"] input');
+      if (bar && document.activeElement === bar) return;
+      e.preventDefault();
+      if (bar) bar.focus();
+      else setFindOpen(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  const stepFind = (d: number) => setFindIndex((i) => (findHits.length ? (i + d + findHits.length) % findHits.length : 0));
 
 
   const lockTo = (sectionId: string | undefined) => {
@@ -803,13 +849,35 @@ export default function App() {
         {/* Ρυθμίσεις στην ανάγνωση: πλωτά κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα. */}
         <div
           ref={floating}
-          aria-hidden={!showFloatingSettings}
-          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
+          aria-hidden={!showFloatingSettings && !findOpen}
+          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings || findOpen ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
           {/* Ρυθμίσεις δεξιά: μόνο ό,τι χρειάζεται κανείς ενώ διαβάζει. (Το PDF είναι στη μπάρα και στο υποσέλιδο. Στην
               αρχή της ακολουθίας πηγαίνει το πρώτο chip της μπάρας.) */}
           <div className="mx-auto flex max-w-3xl items-end justify-end gap-2 px-4 pb-4">
+            {/* Εύρεση: η γραμμή στη θέση των κουμπιών (ορατή και αν κυλήσει κανείς ώς την αρχή). */}
+            {findOpen ? (
+              <FindBar
+                onQuery={setFindQuery}
+                index={findIndex}
+                count={findHits.length}
+                onPrev={() => stepFind(-1)}
+                onNext={() => stepFind(1)}
+                onClose={() => {
+                  setFindOpen(false);
+                  setFindQuery('');
+                }}
+              />
+            ) : (
             <div className="flex gap-2">
+              <Button
+                onClick={() => setFindOpen(true)}
+                tabIndex={showFloatingSettings ? 0 : -1}
+                className={`h-10 shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              >
+                <IconSearch />
+                <span>Αναζήτηση</span>
+              </Button>
               <Button
                 onClick={() => openDialog('settings')}
                 tabIndex={showFloatingSettings ? 0 : -1}
@@ -819,6 +887,7 @@ export default function App() {
                 <span>Ρυθμίσεις</span>
               </Button>
             </div>
+            )}
           </div>
         </div>
 

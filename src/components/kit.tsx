@@ -4,6 +4,8 @@ import {
   CalendarDots,
   CaretLeft,
   CaretRight,
+  CaretUp,
+  CaretDown,
   CircleNotch,
   Church,
   Cross,
@@ -15,6 +17,7 @@ import {
   Lightbulb,
   Info,
   MapPin,
+  MagnifyingGlass,
   MoonStars,
   MusicNotes,
   SunDim,
@@ -50,6 +53,9 @@ const ph = (Icon: PhIcon) =>
 export const IconChurch = ph(Church);
 /** Μνημόνευση Αγίων (κοντινές μονές). */
 export const IconSettings = ph(Gear);
+export const IconSearch = ph(MagnifyingGlass);
+export const IconFindPrev = ph(CaretUp);
+export const IconFindNext = ph(CaretDown);
 export const IconClose = ph(X);
 export const IconChevron = ph(CaretRight);
 export const IconChevronLeft = ph(CaretLeft);
@@ -118,10 +124,10 @@ export function useTapTip() {
 
 // (Tooltip με 700ms καθυστέρηση: σε ένα κανονικό κλικ δεν προλαβαίνει να ανοίξει, μόνο όταν σταθεί κανείς πάνω στο κουμπί.
 // Στην αφή καθόλου: το aria-label αρκεί.)
-export function IconButton({ className, tooltip, ...props }: ComponentProps<'button'> & { tooltip?: string }) {
+export function IconButton({ className, tooltip, size = 'icon', ...props }: ComponentProps<'button'> & { tooltip?: string; size?: 'icon' | 'icon-sm' }) {
   const tip = tooltip ?? props['aria-label'];
   const button = (
-    <UIButton type="button" variant="outline" size="icon" className={cn('flex-none bg-card disabled:opacity-100 disabled:text-muted-foreground/40', className)} {...props} />
+    <UIButton type="button" variant="outline" size={size} className={cn('flex-none bg-card disabled:opacity-100 disabled:text-muted-foreground/40', className)} {...props} />
   );
   if (!tip || COARSE) return button;
   return (
