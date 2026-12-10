@@ -168,8 +168,14 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     const x = PAGE.m + 28;
     const w = W - 28;
     const h = height(t, 'Inter', BODY, w);
-    ensure(Math.min(h, 80) + 8);
+    // Ο ήχος (π.χ. το «Δόξα» πριν από Δοξαστικό): ένδειξη πάνω από το κείμενο, όπως στην εφαρμογή.
+    const label = b.tone ? height(b.tone, 'Inter-Italic', 8.5, w) + 3 : 0;
+    ensure(Math.min(h, 80) + 8 + label);
     if (b.role && !continued) roleMark(b.role, PAGE.m, y);
+    if (b.tone) {
+      doc.font('Inter-Italic').fontSize(8.5).fillColor(C.brand).text(b.tone, x, y, { width: w });
+      y += label;
+    }
     // Η φράση της οδηγίας (π.χ. όπου κάνουμε το σταυρό) στο χρώμα της οδηγίας, όπως στην εφαρμογή.
     drawMarked(t, x, y, w, 'Inter', BODY, C.ink, b.tip?.mark, 'Inter-Bold');
     y += height(t, 'Inter', BODY, w);

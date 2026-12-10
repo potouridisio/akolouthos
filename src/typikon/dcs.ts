@@ -95,9 +95,22 @@ function card(items: DcsItem[], i: number, place: string, render?: DcsRenderCont
   return null;
 }
 
+/**
+ * Το «Δόξα» πριν από Δοξαστικό (και το «Και νυν» πριν από Θεοτοκίο) ψάλλεται αργά, στον ήχο του ύμνου που ακολουθεί:
+ * ο ήχος στη γραμμή του, όπως στις φυλλάδες
+ * («Δόξα. Ἦχος πλ. β´.»).
+ */
+function gloryTone(next: DcsItem | undefined): { tone?: string } {
+  return next?.kind === 'hymn' && next.tone ? { tone: `Ήχος ${next.tone}` } : {};
+}
+
+/** Στους κανόνες (ωδές) το «Δόξα… Και νυν…» πριν από το τροπάριο διαβάζεται μαζί του, όχι αργά στον ήχο του. */
+const isCanon = (items: DcsItem[]) => items.some((x) => /^Ωδή /.test(x.label ?? ''));
+
 export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string, church: Block[] = [], render?: DcsRenderContext): Block[] {
   const out: Block[] = [];
   let after: 'glory' | 'bothnow' | null = null;
+  const tone = isCanon(items) ? () => ({}) : gloryTone;
   // (Μετά το «Στερεώσαι» των ελληνικών ενοριών: και ο αναγνώστης μετά το «Δόξα σοι, ο Θεός, η ελπίς ημών».)
   let greekEnding = false;
   for (let i = 0; i < items.length; i++) {
@@ -147,9 +160,9 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
     else if (x.kind === 'heading') out.push(r(x.text ?? ''));
     else if (x.kind === 'read') out.push(t(x.text ?? '', 'An'));
     else if (x.kind === 'say') out.push(t(x.text ?? '', role(x)));
-    else if (x.kind === 'glory') (out.push(t(GLORY, 'X')), (after = 'glory'));
-    else if (x.kind === 'bothnow') (out.push(t(BOTH_NOW, 'X')), (after = 'bothnow'));
-    else if (x.kind === 'glorybothnow') (out.push(t(GLORY_BOTH_NOW, 'X')), (after = 'bothnow'));
+    else if (x.kind === 'glory') (out.push({ ...t(GLORY, 'X'), ...tone(items[i + 1]) }), (after = 'glory'));
+    else if (x.kind === 'bothnow') (out.push({ ...t(BOTH_NOW, 'X'), ...tone(items[i + 1]) }), (after = 'bothnow'));
+    else if (x.kind === 'glorybothnow') (out.push({ ...t(GLORY_BOTH_NOW, 'X'), ...tone(items[i + 1]) }), (after = 'bothnow'));
     else {
       const label = (x.label ?? (after === 'glory' ? 'Δοξαστικόν' : after === 'bothnow' ? 'Θεοτοκίον' : fallbackLabel)).replace(/\. /, ' · '); // (μόνο ο πρώτος διαχωρισμός: όχι οι συντομογραφίες, π.χ. «Αγ. Βαρβάρας»)
       out.push(

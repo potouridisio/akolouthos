@@ -37,7 +37,7 @@ function block(b: Block): string {
 
 function blockBody(b: Exclude<Block, { kind: 'rubric' | 'choice' }>): string {
   const role = b.role ? `<b>${ROLE_LABELS[b.role]}</b> ` : '';
-  if (b.kind === 'text') return `<p>${role}${para(b.text)}</p>`;
+  if (b.kind === 'text') return `<p>${role}${b.tone ? `<em>(${esc(b.tone)})</em> ` : ''}${para(b.text)}</p>`;
   const head = `<h3>${esc(b.label)}${b.tone ? ` · ${esc(b.tone)}` : ''}</h3>`;
   return `${head}${b.text ? `<p>${role}${para(b.text)}</p>` : `<p><em>${esc([b.ref.book, ...b.ref.path].filter(Boolean).join(' · '))}</em></p>`}`;
 }

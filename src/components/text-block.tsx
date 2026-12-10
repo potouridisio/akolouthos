@@ -77,6 +77,9 @@ export function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean
 
 const HERE = 'bg-here';
 
+/** Ένδειξη πάνω από το κείμενο (π.χ. ο ήχος του «Δόξα» πριν από Δοξαστικό). */
+const LABEL = 'text-xs font-medium italic text-rubric';
+
 /** Σταθερό κείμενο (με σήμα ρόλου, σαν γραμμή διαλόγου) ή τυπική διάταξη. */
 export function TextBlock({ block, code, here, checkMode, text, onTap, continued = false, first = false }: Props) {
   if (block.kind === 'rubric') {
@@ -139,6 +142,8 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
       {/* text-wrap: pretty: χωρίς μοναχικές λέξεις στην τελευταία γραμμή. */}
       <p className="m-0 min-w-0 flex-1 text-pretty">
         {checkMode && <CodeTag code={code} />}
+        {/* Ο ήχος (π.χ. το «Δόξα» πριν από Δοξαστικό): ένδειξη στην αρχή του κειμένου, όπως ήταν το «Μυστικώς». */}
+        {block.tone && <span className={`mb-1 block ${LABEL}`}>{block.tone}</span>}
         <Marked text={text} mark={block.tip?.mark} />
       </p>
     </div>
