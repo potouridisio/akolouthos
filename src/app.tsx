@@ -23,12 +23,13 @@ import { TipLine } from './components/tip-line';
 import { VariableBlock } from './components/variable-block';
 import { FastCalendar } from './components/fast-calendar';
 import { Footer } from './components/footer';
-import { FindBar } from './components/find-bar';
-import { findMatches, firstFrom } from './lib/find';
+import { FindDialog } from './components/find-dialog';
+import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconSpinner, TapTip } from './components/kit';
+import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
+import { Kbd, KbdGroup } from './components/ui/kbd';
 import { Separator } from './components/ui/separator';
 import { sameSpeaker } from './typikon/tips';
 import { TooltipProvider } from './components/ui/tooltip';
@@ -48,6 +49,7 @@ const DIALOGS = {
   fast: { path: '/nisteia/', title: 'Νηστεία' },
   settings: { path: '/rythmiseis/', title: 'Ρυθμίσεις' },
   church: { path: '/naos/', title: 'Ναός' },
+  search: { path: '/anazitisi/', title: 'Αναζήτηση' },
 } as const;
 type Dialog = keyof typeof DIALOGS;
 const dialogAt = (path: string): Dialog | null => (Object.keys(DIALOGS) as Dialog[]).find((d) => DIALOGS[d].path === path) ?? null;
@@ -189,8 +191,8 @@ export default function App() {
         sections: [
           {
             id: 'no-source',
-            title: 'Χωρίς πηγή για αυτή την ημέρα',
-            blocks: [r('Οι ακολουθίες δίνονται μόνο για τις ημέρες 1 Νοεμβρίου 2026 – 30 Ιουνίου 2027, για τις οποίες έχουμε πηγή (GOA Digital Chant Stand).')],
+            title: 'Δεν υπάρχουν ακόμη κείμενα για αυτή την ημέρα',
+            blocks: [r('Οι ακολουθίες είναι διαθέσιμες για τις ημέρες 1 Νοεμβρίου 2026 – 30 Ιουνίου 2027.')],
           },
         ],
       };
@@ -404,7 +406,7 @@ export default function App() {
   useEffect(() => {
     const clear = (e: MouseEvent) => {
       const t = e.target as Element | null;
-      if (!t?.closest?.('[data-part="piece"], [data-part="var-stanza"], [data-part="rubric"], [role="tooltip"], [role="search"]')) setHere(null);
+      if (!t?.closest?.('[data-part="piece"], [data-part="var-stanza"], [data-part="rubric"], [role="tooltip"], [role="dialog"]')) setHere(null);
     };
     document.addEventListener('click', clear);
     return () => document.removeEventListener('click', clear);
@@ -464,49 +466,36 @@ export default function App() {
     scrollPageTo(Math.max(0, top), smooth);
   }
 
-  // Εύρεση στην ακολουθία (γραμμή κάτω): τα σημεία της φράσης και το τρέχον. Σε νέα φράση (ή άλλη ακολουθία), το πρώτο
-  // από την ενότητα που διαβάζεται και μετά.
-  const [findOpen, setFindOpen] = useState(false);
-  const [findQuery, setFindQuery] = useState('');
-  const [findIndex, setFindIndex] = useState(0);
-  const findHits = useMemo(() => findMatches(service.sections, findQuery), [service, findQuery]);
+  // Αναζήτηση στην ακολουθία (παράθυρο): το σημείο που επιλέχθηκε. Ανοίγει το κλειστό κομμάτι του (αν είναι σε τέτοιο),
+  // κυλά εκεί και το τονίζει («είμαι εδώ»).
+  const [findTarget, setFindTarget] = useState<FindMatch | null>(null);
   useEffect(() => {
-    setFindIndex(firstFrom(findHits, Math.max(0, service.sections.findIndex((s) => s.id === nav.section))));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [findHits]);
-  // Στο τρέχον σημείο: ανοίγει το κλειστό κομμάτι του (αν είναι σε τέτοιο), κυλά εκεί και το τονίζει («είμαι εδώ»).
-  const findHit = findOpen ? findHits[findIndex] : undefined;
-  useEffect(() => {
-    if (!findHit) return;
-    if (findHit.fold !== undefined) {
-      const key = `${service.id}-${isoDate(ctx.date)}-${findHit.si}-${findHit.fold}`;
+    if (!findTarget) return;
+    if (findTarget.fold !== undefined) {
+      const key = `${service.id}-${isoDate(ctx.date)}-${findTarget.si}-${findTarget.fold}`;
       if (!openFolds.has(key)) return setOpenFolds((s) => new Set(s).add(key));
     }
-    const target = `${code}-${findHit.si + 1}.${findHit.bi + 1}${findHit.line !== undefined ? `#${findHit.line}` : ''}`;
+    const target = `${code}-${findTarget.si + 1}.${findTarget.bi + 1}${findTarget.line !== undefined ? `#${findTarget.line}` : ''}`;
     scrollToEl(document.querySelector<HTMLElement>(`main [data-code="${target}"]`));
     setHere(target);
+    setFindTarget(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [findHit, openFolds]);
-  // Ctrl+F / Cmd+F: η δική μας αναζήτηση (βρίσκει και ό,τι είναι σε κλειστό κομμάτι). Αν είναι ήδη ενεργή, το δεύτερο
-  // Ctrl+F ανοίγει την εύρεση του browser.
+  }, [findTarget, openFolds]);
+  // Ctrl+F / Cmd+F: η αναζήτηση της ακολουθίας (βρίσκει και ό,τι είναι σε κλειστό κομμάτι). Με ανοιχτό παράθυρο (και
+  // της ίδιας της αναζήτησης: δεύτερο Ctrl+F), η εύρεση του browser.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // (Με ανοιχτό παράθυρο, π.χ. Ρυθμίσεις: του browser.)
       // Το πλήκτρο F σε κάθε γλώσσα (με ελληνικά δίνει «φ»: μετρά το φυσικό πλήκτρο), όπως η εύρεση του browser. Σε
       // λατινική διάταξη άλλη από την αγγλική (π.χ. Dvorak), το γράμμα F.
       const key = e.key.toLowerCase();
       const isF = key === 'f' || (!/^[a-z]$/.test(key) && e.code === 'KeyF');
       if (!(e.ctrlKey || e.metaKey) || e.altKey || !isF || dialogRef.current) return;
-      const bar = document.querySelector<HTMLInputElement>('[role="search"] input');
-      if (bar && document.activeElement === bar) return;
       e.preventDefault();
-      if (bar) bar.focus();
-      else setFindOpen(true);
+      openDialog('search');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
-  const stepFind = (d: number) => setFindIndex((i) => (findHits.length ? (i + d + findHits.length) % findHits.length : 0));
+  }, [openDialog]);
 
 
   const lockTo = (sectionId: string | undefined) => {
@@ -529,7 +518,7 @@ export default function App() {
   const onTapBlock = async (blockCode: string, text: string) => {
     if (settings.checkMode) {
       const ok = await copyText(`${blockCode} «${firstWords(text)}»`);
-      showToast(ok ? `Αντιγράφηκε: ${blockCode}` : 'Η αντιγραφή απέτυχε');
+      showToast(ok ? `Αντιγράφηκε: ${blockCode}` : 'Δεν ήταν δυνατή η αντιγραφή');
       return;
     }
     setHere((h) => (h === blockCode ? null : blockCode));
@@ -695,7 +684,7 @@ export default function App() {
                   // (σήμερα το απόγευμα). Αλλιώς μόνο πότε τελούνται.
                   service.id === 'vespers' || service.id === 'compline'
                     ? ctx.date.getTime() !== heroDate.getTime()
-                      ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι' αυτό η μνήμη διαφέρει από την κεφαλίδα.`
+                      ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι’ αυτό η μνήμη διαφέρει από την κεφαλίδα.`
                       : `${servedOnText(service.id, ctx.date)}.`
                     : undefined
                 }
@@ -764,7 +753,7 @@ export default function App() {
                       // (σήμερα το απόγευμα). Αλλιώς μόνο πότε τελούνται.
                       service.id === 'vespers' || service.id === 'compline'
                         ? ctx.date.getTime() !== heroDate.getTime()
-                          ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι' αυτό η μνήμη διαφέρει από την κεφαλίδα.`
+                          ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι’ αυτό η μνήμη διαφέρει από την κεφαλίδα.`
                           : `${servedOnText(service.id, ctx.date)}.`
                         : undefined
                     }
@@ -846,48 +835,40 @@ export default function App() {
         </main>
 
 
-        {/* Ρυθμίσεις στην ανάγνωση: πλωτά κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα. */}
+        {/* Πλωτά κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα: αναζήτηση αριστερά, ρυθμίσεις δεξιά (μόνο ό,τι χρειάζεται κανείς
+            ενώ διαβάζει· το PDF είναι στη μπάρα και στο υποσέλιδο). */}
         <div
           ref={floating}
-          aria-hidden={!showFloatingSettings && !findOpen}
-          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings || findOpen ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
+          aria-hidden={!showFloatingSettings}
+          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
-          {/* Ρυθμίσεις δεξιά: μόνο ό,τι χρειάζεται κανείς ενώ διαβάζει. (Το PDF είναι στη μπάρα και στο υποσέλιδο. Στην
-              αρχή της ακολουθίας πηγαίνει το πρώτο chip της μπάρας.) */}
-          <div className="mx-auto flex max-w-3xl items-end justify-end gap-2 px-4 pb-4">
-            {/* Εύρεση: η γραμμή στη θέση των κουμπιών (ορατή και αν κυλήσει κανείς ώς την αρχή). */}
-            {findOpen ? (
-              <FindBar
-                onQuery={setFindQuery}
-                index={findIndex}
-                count={findHits.length}
-                onPrev={() => stepFind(-1)}
-                onNext={() => stepFind(1)}
-                onClose={() => {
-                  setFindOpen(false);
-                  setFindQuery('');
-                }}
-              />
-            ) : (
-            <div className="flex gap-2">
-              <Button
-                onClick={() => setFindOpen(true)}
-                tabIndex={showFloatingSettings ? 0 : -1}
-                className={`h-10 shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-              >
-                <IconSearch />
-                <span>Αναζήτηση</span>
-              </Button>
-              <Button
-                onClick={() => openDialog('settings')}
-                tabIndex={showFloatingSettings ? 0 : -1}
-                className={`h-10 shadow-lg dark:bg-card dark:hover:bg-accent ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-              >
-                <IconSettings />
-                <span>Ρυθμίσεις</span>
-              </Button>
-            </div>
-            )}
+          <div className="mx-auto flex max-w-3xl items-end justify-between gap-2 px-4 pb-4">
+            <Button
+              onClick={() => openDialog('search')}
+              aria-keyshortcuts="Control+F Meta+F"
+              tabIndex={showFloatingSettings ? 0 : -1}
+              className={`h-10 shadow-lg dark:bg-card dark:hover:bg-accent max-sm:size-10 max-sm:px-0! ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+            >
+              {/* Στο κινητό μόνο το εικονίδιο (40×40, όπως τα IconButton)· το κείμενο μένει για τους αναγνώστες οθόνης. */}
+              <IconSearch />
+              <span className="max-sm:sr-only">Αναζήτηση</span>
+              {/* Η συντόμευση (μόνο με πληκτρολόγιο, όχι στην αφή ούτε σε στενή οθόνη): Kbd/KbdGroup του shadcn. */}
+              {!COARSE && (
+                <KbdGroup className="ml-1 max-sm:hidden">
+                  <Kbd>{IS_MAC ? '⌘' : 'Ctrl'}</Kbd>
+                  <span>+</span>
+                  <Kbd>F</Kbd>
+                </KbdGroup>
+              )}
+            </Button>
+            <Button
+              onClick={() => openDialog('settings')}
+              tabIndex={showFloatingSettings ? 0 : -1}
+              className={`h-10 shadow-lg dark:bg-card dark:hover:bg-accent max-sm:size-10 max-sm:px-0! ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+            >
+              <IconSettings />
+              <span className="max-sm:sr-only">Ρυθμίσεις</span>
+            </Button>
           </div>
         </div>
 
@@ -898,6 +879,15 @@ export default function App() {
         )}
         {/* Τα παράθυρα μένουν στη σελίδα (open), ώστε να παίζει η κίνηση και στο άνοιγμα και στο κλείσιμο. */}
         <FastCalendar open={dialog === 'fast'} now={liveNow} onClose={closeDialog} />
+        <FindDialog
+          open={dialog === 'search'}
+          sections={service.sections}
+          onClose={closeDialog}
+          onSelect={(m) => {
+            closeDialog();
+            setFindTarget(m);
+          }}
+        />
         {/* (Μέσα στην ίδια την εφαρμογή κινητού δε χρειάζεται.) */}
         <Settings
           open={dialog === 'settings'}

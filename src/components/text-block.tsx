@@ -20,7 +20,7 @@ interface Props {
 
 /** Ποιος λέει τι: κυκλικό σήμα με χρώμα ανά ρόλο (σαν συνομιλία). */
 const SPEAKER: Record<Role, { letter: string; name: string; hint: string; cls: string }> = {
-  I: { letter: 'Ι', name: 'Ιερεύς', hint: 'Το λέει ο ιερέας.', cls: 'bg-brand text-byz-ink' },
+  I: { letter: 'Ι', name: 'Ιερέας', hint: 'Το λέει ο ιερέας.', cls: 'bg-brand text-byz-ink' },
   D: { letter: 'Δ', name: 'Διάκονος', hint: 'Το λέει ο διάκονος ή, όπου δεν υπάρχει, ο ιερέας.', cls: 'bg-role-d text-card' },
   X: { letter: 'Χ', name: 'Χορός', hint: 'Το ψάλλουν οι ψάλτες (ο χορός).', cls: 'bg-ink text-card' },
   An: { letter: 'Α', name: 'Αναγνώστης', hint: 'Το διαβάζει ο αναγνώστης.', cls: 'bg-ink-soft text-card' },

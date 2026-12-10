@@ -60,7 +60,7 @@ export function Footer({ onService, onFast, onChurch, onSettings, onPdf, storeBa
             <Logo className="size-8" />
             Ακόλουθος
           </p>
-          <p className={`mt-4 max-w-xs ${NOTE} text-sm leading-6`}>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στον ναό, με οδηγίες για τους πιστούς, και σε PDF. Λειτουργεί και χωρίς σύνδεση.</p>
+          <p className={`mt-4 max-w-xs ${NOTE} text-sm leading-6`}>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στο ναό, με οδηγίες για τους πιστούς, και σε PDF. Λειτουργεί και χωρίς σύνδεση.</p>
           {/* Σήματα καταστημάτων (όχι μέσα στην ίδια την εφαρμογή κινητού). */}
           {storeBadge && (
             <div className="mt-4">
@@ -82,7 +82,6 @@ export function Footer({ onService, onFast, onChurch, onSettings, onPdf, storeBa
           <h2 className={`mb-4 ${SECTION_TITLE}`}>Εφαρμογή</h2>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             <FooterLink onClick={onPdf}>Λήψη σε PDF</FooterLink>
-            <FooterLink onClick={onFast}>Ημερολόγιο νηστείας</FooterLink>
             <FooterLink onClick={onChurch}>Ναός</FooterLink>
             <FooterLink onClick={onSettings}>Ρυθμίσεις</FooterLink>
           </ul>

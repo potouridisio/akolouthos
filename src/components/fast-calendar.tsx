@@ -3,7 +3,7 @@ import { Modal } from './modal';
 import { COARSE, FOCUS, IconButton, IconChevron, IconChevronLeft, useTapTip } from './kit';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { fastFor, formatLong, startOfDay, type FastLevel } from '../calendar';
+import { fastFor, formatLong, LEVEL_TEXT, startOfDay, type FastLevel } from '../calendar';
 
 const MONTHS = ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'];
 const WEEK = ['Δε', 'Τρ', 'Τε', 'Πε', 'Πα', 'Σα', 'Κυ'];
@@ -12,11 +12,11 @@ const NONE = 'border bg-card text-ink';
 
 /** Χρώμα ανά βαθμό νηστείας: μία κλίμακα του πετρόλ, πιο σκούρο όσο αυστηρότερη η νηστεία. */
 const LEVEL: Record<FastLevel, { cls: string; legend: string } | null> = {
-  strict: { cls: 'bg-fast-strict text-fast-ink-strong', legend: 'Αυστηρή νηστεία' },
-  oil: { cls: 'bg-fast-oil text-fast-ink-strong', legend: 'Λάδι και κρασί' },
-  fish: { cls: 'bg-fast-fish text-ink', legend: 'Ψάρι' },
-  dairy: { cls: 'bg-fast-dairy text-ink', legend: 'Τυροφάγος' },
-  free: { cls: 'bg-fast-free text-ink', legend: 'Κατάλυση εις πάντα' },
+  strict: { cls: 'bg-fast-strict text-fast-ink-strong', legend: LEVEL_TEXT.strict },
+  oil: { cls: 'bg-fast-oil text-fast-ink-strong', legend: LEVEL_TEXT.oil },
+  fish: { cls: 'bg-fast-fish text-ink', legend: LEVEL_TEXT.fish },
+  dairy: { cls: 'bg-fast-dairy text-ink', legend: LEVEL_TEXT.dairy },
+  free: { cls: 'bg-fast-free text-ink', legend: LEVEL_TEXT.free },
   none: null,
 };
 

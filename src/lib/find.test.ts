@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Block } from '../data/types';
-import { findKey, findMatches, firstFrom } from './find';
+import { findKey, findMatches, findSnippet } from './find';
 
 const t = (text: string, fold?: string): Block => ({ kind: 'text', text, fold });
 const v = (text: string): Block => ({ kind: 'var', label: 'Απολυτίκιο', ref: { book: 'Μηναίον' }, text } as Block);
@@ -17,15 +17,25 @@ describe('findMatches', () => {
     { blocks: [v('Δι᾽ ἐγκρατείας τῶν παθῶν\nΤὸ θεῖον Θεοῦ')] },
   ];
   it('ταιριάζει φράση χωρίς τόνους, με στροφή και κλειστό κομμάτι', () => {
-    expect(findMatches(sections, 'δι εγκρατειας')).toEqual([{ si: 1, bi: 0, line: 0 }]);
-    expect(findMatches(sections, 'θεου')).toEqual([{ si: 1, bi: 0, line: 1 }]);
-    expect(findMatches(sections, 'υπομενουσι')).toEqual([{ si: 0, bi: 2, fold: 1 }]);
-    expect(findMatches(sections, 'θεοσ')).toEqual([{ si: 0, bi: 0 }]);
+    expect(findMatches(sections, 'δι εγκρατειας')).toEqual([{ si: 1, bi: 0, line: 0, text: 'Δι᾽ ἐγκρατείας τῶν παθῶν' }]);
+    expect(findMatches(sections, 'θεου').map((m) => m.line)).toEqual([1]);
+    expect(findMatches(sections, 'υπομενουσι')).toEqual([{ si: 0, bi: 2, fold: 1, text: 'Στίχος β΄. Ἐμὲ ὑπομενοῦσι' }]);
+    expect(findMatches(sections, 'θεοσ').map((m) => [m.si, m.bi])).toEqual([[0, 0]]);
     expect(findMatches(sections, 'ε')).toEqual([]);
   });
-  it('το πρώτο από την ενότητα που διαβάζεται', () => {
-    const m = findMatches(sections, 'θε');
-    expect(firstFrom(m, 1)).toBe(m.findIndex((x) => x.si === 1));
-    expect(firstFrom(m, 5)).toBe(0);
+});
+
+describe('findSnippet', () => {
+  it('τονίζει ακριβώς τη φράση στο αρχικό κείμενο', () => {
+    const parts = findSnippet('Δι᾽ ἐγκρατείας τῶν παθῶν, τὰς πυριφλέκτους', 'δι εγκρατειας');
+    expect(parts.filter((p) => p.mark).map((p) => p.text)).toEqual(['Δι᾽ ἐγκρατείας']);
+    expect(parts.map((p) => p.text).join('')).toBe('Δι᾽ ἐγκρατείας τῶν παθῶν, τὰς πυριφλέκτους');
+  });
+  it('απόσπασμα από αρχή λέξης σε μεγάλο κείμενο', () => {
+    const text = `${'λόγος '.repeat(30)}Χριστὲ ὁ Θεός`;
+    const parts = findSnippet(text, 'χριστε');
+    expect(parts[0]!.text).toBe('…');
+    expect(parts[1]!.text.startsWith('λόγος')).toBe(true);
+    expect(parts.find((p) => p.mark)!.text).toBe('Χριστὲ');
   });
 });

@@ -98,6 +98,8 @@ export function Button({ className, ...props }: Omit<ComponentProps<typeof UIBut
  */
 /** Οθόνη αφής (κινητό, tablet): χωρίς hover, ένα tooltip κουμπιού θα άνοιγε μαζί με την ενέργειά του. */
 export const COARSE = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
+/** Mac/iPhone/iPad: οι συντομεύσεις με ⌘ αντί για Ctrl. */
+export const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /**
  * Tooltip που ανοίγει με πάτημα (μόνο στην αφή: στον υπολογιστή ανοίγουν με hover). Ένα τη φορά: όταν ανοίγει ένα,

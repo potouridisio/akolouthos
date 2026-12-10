@@ -4,7 +4,7 @@ import { Modal } from "./modal";
 import { Button as UIButton } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Button, Hint, IconChurch, IconClose, IconPin, IconSpinner, NOTE } from "./kit";
+import { Button, FieldLabel, Hint, IconChurch, IconClose, IconPin, IconSpinner, NOTE } from "./kit";
 import type { Church } from "../data/types";
 import { feastById, matchChurchFeast, patronFeasts } from "../typikon/church";
 import { dayMonth } from "../calendar";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 
 function feastLabel(c: Church): string {
   const f = feastById(c.feastId) ?? matchChurchFeast(c.name);
-  return f ? f.name.split(" · ")[0]! : "Εορτή άγνωστη";
+  return f ? f.name.split(" · ")[0]! : "Άγνωστη εορτή";
 }
 
 /** Από πόσους χαρακτήρες ξεκινά η αναζήτηση σε όλη την Ελλάδα, και μετά από πόση παύση στην πληκτρολόγηση. */
@@ -76,7 +76,7 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
       });
       setWidened(true);
     } catch {
-      setNearError("Η αναζήτηση σε μεγαλύτερη απόσταση δεν είναι διαθέσιμη αυτή τη στιγμή.");
+      setNearError("Δεν ήταν δυνατή η αναζήτηση σε μεγαλύτερη απόσταση.");
     } finally {
       setWidening(false);
     }
@@ -176,7 +176,7 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
                 ) : (
                   status(
                     searchError
-                      ? "Η αναζήτηση δεν είναι διαθέσιμη αυτή τη στιγμή."
+                      ? "Δεν ήταν δυνατή η αναζήτηση."
                       : near.length
                         ? "Δε βρέθηκαν άλλοι ναοί."
                         : "Δε βρέθηκαν ναοί με αυτό το όνομα.",
@@ -252,8 +252,12 @@ interface Props {
 export function ChurchPicker({ open = true, current, onSelect, onClose }: Props) {
   return (
     <Modal open={open} title="Ναός" onClose={onClose} size="narrow">
-      <div className="flex flex-col gap-2">
+      {/* Ετικέτα συνδεδεμένη με το πεδίο, όπως σε όλα τα πεδία των παραθύρων. */}
+      <FieldLabel label="Ναός">
+        {(id) => (
+      <>
         <ChurchSelect
+          id={id}
           current={current}
           onSelect={(c) => {
             onSelect(c);
@@ -261,7 +265,9 @@ export function ChurchPicker({ open = true, current, onSelect, onClose }: Props)
           }}
         />
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
-      </div>
+      </>
+        )}
+      </FieldLabel>
     </Modal>
   );
 }

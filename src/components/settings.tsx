@@ -5,7 +5,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button as UIButton } from '@/components/ui/button';
 import { Modal } from './modal';
-import { Button, Card, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconClose } from './kit';
+import { Button, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconClose } from './kit';
 import { ChurchSelect, PatronSelect } from './church-picker';
 import { formatLong, startOfDay } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
@@ -16,7 +16,7 @@ const TAB =
   'h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand';
 /** Περιεχόμενο καρτέλας: με το δικό του ύψος (η σύντομη «Ανάγνωση» δεν κρατά το ύψος του «Περιεχομένου» ούτε κυλά).
     Μένει στη σελίδα (forceMount) και κρύβεται όταν δεν είναι ενεργό. */
-const PANEL = 'flex flex-col gap-4 outline-none data-[state=inactive]:hidden';
+const PANEL = 'flex flex-col gap-6 outline-none data-[state=inactive]:hidden';
 
 /** Μεγέθη γραμμάτων (%): όσα επιτρέπει η εφαρμογή (85–150). */
 const FONT_SIZES = [85, 90, 95, 100, 105, 110, 120, 130, 140, 150];
@@ -55,7 +55,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
           περιεχομένου και βγαίνει από την οθόνη. */}
       <div className="grid grid-cols-[minmax(0,1fr)]">
       <Tabs.Content value="general" forceMount className={PANEL}>
-      <Card title="Ημερομηνία" className="">
+      <FieldLabel label="Ημερομηνία">
         {(fieldId) => (
         <>
         {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
@@ -79,7 +79,7 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
                   type="button"
                   variant="ghost"
                   size="icon-sm"
-                  aria-label="Καθαρισμός ημέρας"
+                  aria-label="Καθαρισμός ημερομηνίας"
                   onClick={onToday}
                   className="absolute top-1 right-1 text-muted-foreground"
                 >
@@ -112,23 +112,26 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         </Popover>
         <Hint>
           {pinned
-            ? 'Δείχνει την επιλεγμένη ημέρα. Αν την καθαρίσεις, ακολουθεί τη σημερινή.'
+            ? 'Δείχνει την επιλεγμένη ημέρα. Αν την καθαρίσετε, ακολουθεί τη σημερινή.'
             : 'Ακολουθεί τη σημερινή ημέρα και ώρα.'}
         </Hint>
         </>
         )}
-      </Card>
+      </FieldLabel>
 
-      <Card title="Ναός" className="">
+      <FieldLabel label="Ναός">
         {(fieldId) => (
         <>
         {/* Αναζήτηση με όνομα ή κοντινοί ναοί: το ίδιο στοιχείο με το παράθυρο «Ναός». Επιλογή με το χέρι: ο ναός δεν
             αλλάζει πια αυτόματα. */}
         <ChurchSelect id={fieldId} current={settings.church} onSelect={(c) => update({ church: c, churchAuto: false })} />
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
+        </>
+        )}
+      </FieldLabel>
         {/* Ναός με δύο Αγίους (π.χ. Αγίου Παντελεήμονος και Αγίου Χαραλάμπους): ο δεύτερος, από τις εορτές του Μηναίου. */}
         {settings.church && (
-          <FieldLabel label="Δεύτερος Άγιος του ναού" className="mt-2">
+          <FieldLabel label="Δεύτερος Άγιος του Ναού">
             {(id) => (
               <>
                 <PatronSelect
@@ -142,16 +145,11 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
             )}
           </FieldLabel>
         )}
-        </>
-        )}
-      </Card>
 
 
       </Tabs.Content>
 
       <Tabs.Content value="reading" forceMount className={PANEL}>
-      <Card title="Εμφάνιση" className="">
-        <div className="flex flex-col gap-4">
         <FieldLabel label="Θέμα">
             {(id) => (
               <>
@@ -181,8 +179,6 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
               </>
             )}
           </FieldLabel>
-        </div>
-      </Card>
       </Tabs.Content>
       </div>
       </Tabs.Root>

@@ -91,7 +91,7 @@ export function lineTip(line: string): Tip | null {
 /** Υπότιτλος που είναι «Δόξα Πατρί» (ολόκληρο ή συντομευμένο «Δόξα…»), όχι «Δόξα σοι…». */
 export const isDoxaHeading = (h: string) => loose(/^Δόξα(…| Πατρί)/).test(h.trim());
 
-/** Κυριακή ή περίοδος του Πεντηκοσταρίου (από το Πάσχα ώς την Πεντηκοστή): όχι γονυκλισία (κανών κ΄). */
+/** Κυριακή ή περίοδος του Πεντηκοσταρίου (από το Πάσχα ως την Πεντηκοστή): όχι γονυκλισία (κανών κ΄). */
 const noKneeling = (ctx: DayContext) => ctx.isSunday || (ctx.offset >= 0 && ctx.offset <= 49);
 
 /** Οι κανόνες ανά ακολουθία. */
@@ -135,7 +135,7 @@ export const TIP_RULES: TipRule[] = [
     service: 'liturgy',
     starts: 'Οι τα Χερουβείμ',
     tip: {
-      text: 'Όρθιοι ώς το τέλος της Μεγάλης Εισόδου. Κάνουμε το σταυρό μας καθώς περνούν τα Τίμια Δώρα. Δε γονατίζουμε: τα Δώρα δεν έχουν ακόμη καθαγιαστεί.',
+      text: 'Όρθιοι ως το τέλος της Μεγάλης Εισόδου. Κάνουμε το σταυρό μας καθώς περνούν τα Τίμια Δώρα. Δε γονατίζουμε: τα Δώρα δεν έχουν ακόμη καθαγιαστεί.',
       source: and(STANDING, SIGN_OF_CROSS, PSARIANOS),
     },
   },
@@ -168,7 +168,7 @@ export const TIP_RULES: TipRule[] = [
   {
     service: 'liturgy',
     starts: 'Και καταξίωσον ημάς, Δέσποτα',
-    tip: { text: 'Όρθιοι για το «Πάτερ ημών», ώς το «Τα Άγια τοις αγίοις».', source: STANDING },
+    tip: { text: 'Όρθιοι για το «Πάτερ ημών», ως το «Τα Άγια τοις αγίοις».', source: STANDING },
   },
   {
     service: 'liturgy',
@@ -178,7 +178,7 @@ export const TIP_RULES: TipRule[] = [
   {
     service: 'liturgy',
     starts: 'Μετά φόβου Θεού',
-    tip: { text: 'Όρθιοι ώς την απόλυση. Όσοι κοινωνούν κάνουν το σταυρό τους πριν και μετά τη Θεία Κοινωνία.', source: and(STANDING, SIGN_OF_CROSS) },
+    tip: { text: 'Όρθιοι ως την απόλυση. Όσοι κοινωνούν κάνουν το σταυρό τους πριν και μετά τη Θεία Κοινωνία.', source: and(STANDING, SIGN_OF_CROSS) },
   },
   {
     service: 'liturgy',
@@ -191,13 +191,13 @@ export const TIP_RULES: TipRule[] = [
   {
     service: 'vespers',
     starts: 'Ευλογητός ο Θεός ημών',
-    tip: { text: 'Όρθιοι ώς το τέλος του Προοιμιακού. Στην αρχή κάνουμε το σταυρό μας.', source: and(STANDING_AKOL, SIGN_OF_CROSS), mark: M_START },
+    tip: { text: 'Όρθιοι ως το τέλος του Προοιμιακού. Στην αρχή κάνουμε το σταυρό μας.', source: and(STANDING_AKOL, SIGN_OF_CROSS), mark: M_START },
   },
   {
     service: 'vespers',
     starts: 'Κύριε, εκέκραξα προς σε',
     tip: {
-      text: 'Όρθιοι ώς το τέλος του θυμιάματος. Όταν μας θυμιάζει ο ιερέας, σκύβουμε το κεφάλι αντί για σταυρό.',
+      text: 'Όρθιοι ως το τέλος του θυμιάματος. Όταν μας θυμιάζει ο ιερέας, σκύβουμε το κεφάλι αντί για σταυρό.',
       source: and(STANDING_AKOL, KOUG_SYMBOLS, SIGN_OF_CROSS),
     },
   },
@@ -215,26 +215,26 @@ export const TIP_RULES: TipRule[] = [
   {
     service: 'vespers',
     starts: 'Νυν απολύεις τον δούλόν σου',
-    tip: { text: 'Όρθιοι ώς το τέλος του Εσπερινού. Κάνουμε το σταυρό μας.', source: and(STANDING_AKOL, SIGN_OF_CROSS), mark: /Νυν απολύεις/ },
+    tip: { text: 'Όρθιοι ως το τέλος του Εσπερινού. Κάνουμε το σταυρό μας.', source: and(STANDING_AKOL, SIGN_OF_CROSS), mark: /Νυν απολύεις/ },
   },
 
   // ── Αρτοκλασία (κλειστή, στο τέλος του Μεγάλου Εσπερινού) ──
   {
     service: 'vespers',
     starts: 'Ο ιερεύς θυμιάζει κύκλω της τραπέζης',
-    tip: { text: 'Όρθιοι ώς το τέλος. Όταν ο ιερέας θυμιάζει τους άρτους και εμάς, σκύβουμε το κεφάλι αντί για σταυρό.', source: and(STANDING_AKOL, KOUG_SYMBOLS, DIAKONIA_BOW) },
+    tip: { text: 'Όρθιοι ως το τέλος. Όταν ο ιερέας θυμιάζει τους άρτους και εμάς, σκύβουμε το κεφάλι αντί για σταυρό.', source: and(STANDING_AKOL, KOUG_SYMBOLS, DIAKONIA_BOW) },
   },
 
   // ── Όρθρος: στάση ──
   {
     service: 'matins',
     starts: 'Ευλογητός ο Θεός ημών',
-    tip: { text: 'Όρθιοι ώς το τέλος του Εξάψαλμου. Στην αρχή κάνουμε το σταυρό μας.', source: and(STANDING_AKOL, KOUG_SYMBOLS, SIGN_OF_CROSS), mark: M_START },
+    tip: { text: 'Όρθιοι ως το τέλος του Εξάψαλμου. Στην αρχή κάνουμε το σταυρό μας.', source: and(STANDING_AKOL, KOUG_SYMBOLS, SIGN_OF_CROSS), mark: M_START },
   },
   {
     service: 'matins',
     starts: 'Θεός Κύριος, και επέφανεν ημίν',
-    tip: { text: 'Όρθιοι ώς το τέλος των απολυτικίων.', source: STANDING_AKOL },
+    tip: { text: 'Όρθιοι ως το τέλος των απολυτικίων.', source: STANDING_AKOL },
   },
   {
     service: 'matins',
@@ -265,7 +265,7 @@ export const TIP_RULES: TipRule[] = [
     service: 'matins',
     section: 'doxology',
     starts: 'Δόξα σοι τω δείξαντι το φως',
-    tip: { text: 'Όρθιοι από τη Δοξολογία ώς το τέλος του Όρθρου.', source: STANDING_AKOL },
+    tip: { text: 'Όρθιοι από τη Δοξολογία ως το τέλος του Όρθρου.', source: STANDING_AKOL },
   },
   {
     service: 'matins',

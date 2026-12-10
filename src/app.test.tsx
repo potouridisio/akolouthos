@@ -86,7 +86,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: '2026-11-29T18:00' }));
     const { container } = render(<App />);
     const fast = container.querySelector('[data-part="fast"]')!.textContent ?? '';
-    expect(fast).toContain('Κατάλυση ιχθύος');
+    expect(fast).toContain('Ψάρι, λάδι και κρασί');
     expect(fast).toContain('Νηστεία των Χριστουγέννων');
   });
 
@@ -99,7 +99,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
       return s;
     };
     expect(fastOn('2027-03-17T07:00')).toContain('Μεγάλη Τεσσαρακοστή');
-    expect(fastOn('2026-12-28T07:00')).toContain('Κατάλυση εις πάντα');
+    expect(fastOn('2026-12-28T07:00')).toContain('Επιτρέπονται όλα');
     expect(fastOn('2026-10-08T07:00')).toContain('Χωρίς νηστεία');
     expect(fastOn('2026-08-10T07:00')).toContain('Θεοτόκου');
   });
