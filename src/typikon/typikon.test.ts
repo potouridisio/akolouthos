@@ -337,6 +337,9 @@ describe('Μεγάλες Ώρες (όπως στο DCS)', () => {
     expect(servicesOn(ymd(2026, 12, 24))).toContain('hours');
     expect(servicesOn(ymd(2026, 12, 23))).not.toContain('hours');
   });
+  it('Μ. Παρασκευή: δεν τελείται Θεία Λειτουργία', () => {
+    expect(buildService('liturgy', buildDay(ymd(2027, 4, 30))).sections.map((x) => x.id)).toEqual(['no-liturgy']);
+  });
 });
 
 describe('ρόλοι από τις πηγές', () => {

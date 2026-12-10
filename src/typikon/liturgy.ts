@@ -126,10 +126,14 @@ export function buildLiturgy(ctx: DayContext): Service {
   // της Τυρινής: δεν τελείται Θεία Λειτουργία (όπως στο DCS, όπου εκείνες τις ημέρες δεν υπάρχει Λειτουργία).
   const holyWeekPresanctified = ctx.offset >= -6 && ctx.offset <= -4;
   const cheesefareWedFri = ctx.offset === -53 || ctx.offset === -51;
-  const lentWeekday = (ctx.period === 'lent' && ctx.weekday >= 1 && ctx.weekday <= 5 && !f.main) || holyWeekPresanctified || cheesefareWedFri;
+  // Μεγάλη Παρασκευή: ημέρα αλειτούργητη (ούτε Προηγιασμένη).
+  const holyFriday = ctx.offset === -2;
+  const lentWeekday = (ctx.period === 'lent' && ctx.weekday >= 1 && ctx.weekday <= 5 && !f.main) || holyWeekPresanctified || cheesefareWedFri || holyFriday;
   if (lentWeekday) {
     const presanctified = holyWeekPresanctified || ctx.weekday === 3 || ctx.weekday === 5;
-    const text = cheesefareWedFri
+    const text = holyFriday
+      ? 'Τη Μεγάλη Παρασκευή δεν τελείται Θεία Λειτουργία.'
+      : cheesefareWedFri
       ? 'Τετάρτη και Παρασκευή της Τυρινής δεν τελείται Θεία Λειτουργία. Στις Ώρες αναγινώσκονται τα αναγνώσματα της Προφητείας.'
       : presanctified
         ? 'Σήμερα δεν τελείται Θεία Λειτουργία. Τελείται η Λειτουργία των Προηγιασμένων, μαζί με τον Εσπερινό (στην καρτέλα του Εσπερινού).'
