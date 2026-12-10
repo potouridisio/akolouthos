@@ -168,17 +168,27 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     const x = PAGE.m + 28;
     const w = W - 28;
     const h = height(t, 'Inter', BODY, w);
-    // Ο ήχος (π.χ. το «Δόξα» πριν από Δοξαστικό): ένδειξη πάνω από το κείμενο, όπως στην εφαρμογή.
-    const label = b.tone ? height(b.tone, 'Inter-Italic', 8.5, w) + 3 : 0;
-    ensure(Math.min(h, 80) + 8 + label);
+    ensure(Math.min(h, 80) + 8);
     if (b.role && !continued) roleMark(b.role, PAGE.m, y);
+    let extra = 0;
+    // Ο ήχος (π.χ. το «Δόξα» πριν από Δοξαστικό): στο πλάι του κειμένου, όπως στην εφαρμογή (στην τελευταία του σειρά).
     if (b.tone) {
-      doc.font('Inter-Italic').fontSize(8.5).fillColor(C.brand).text(b.tone, x, y, { width: w });
-      y += label;
+      doc.font('Inter').fontSize(BODY);
+      const lines = Math.max(1, Math.round(h / height('Α', 'Inter', BODY, w)));
+      const words = t.split(' ');
+      let line = '';
+      for (const word of words) line = doc.widthOfString(`${line} ${word}`.trim()) > w ? word : `${line} ${word}`.trim();
+      const lineH = height('Α', 'Inter', BODY, w);
+      let lx = x + doc.widthOfString(line) + 8;
+      let ly = y + (lines - 1) * lineH + 1.5;
+      doc.font('Inter-Italic').fontSize(8.5);
+      // (Αν δε χωρά δίπλα στην τελευταία σειρά: από κάτω.)
+      if (lx + doc.widthOfString(b.tone) > x + w) (lx = x), (ly += lineH), (extra = lineH);
+      doc.fillColor(C.brand).text(b.tone, lx, ly, { lineBreak: false });
     }
     // Η φράση της οδηγίας (π.χ. όπου κάνουμε το σταυρό) στο χρώμα της οδηγίας, όπως στην εφαρμογή.
     drawMarked(t, x, y, w, 'Inter', BODY, C.ink, b.tip?.mark, 'Inter-Bold');
-    y += height(t, 'Inter', BODY, w);
+    y += height(t, 'Inter', BODY, w) + extra;
     y += 7;
   };
 
