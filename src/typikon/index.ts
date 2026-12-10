@@ -10,7 +10,6 @@ import { isoDate } from '../lib/route';
 import { buildLiturgy } from './liturgy';
 import { buildCompline } from './compline';
 import { buildParaklesis, type ParaklesisKind } from './paraklesis';
-import { buildAgiasmos, buildTrisagion } from './euchologion';
 import { inRangeMMDD } from '../calendar';
 import { applyTips } from './tips';
 import { applyRoles } from './roles';
@@ -19,7 +18,7 @@ export * from './context';
 export * from './hymns';
 export * from './church';
 
-export const SERVICE_ORDER: ServiceId[] = ['matins', 'hours', 'liturgy', 'vespers', 'compline', 'paraklesis', 'trisagion', 'agiasmos'];
+export const SERVICE_ORDER: ServiceId[] = ['matins', 'hours', 'liturgy', 'vespers', 'compline', 'paraklesis'];
 
 /** Οι ακολουθίες μιας ημέρας: οι Μεγάλες Ώρες μόνο όπου τις έχει το DCS (Μ. Παρασκευή, Παραμονές). */
 export function servicesOn(date: Date): ServiceId[] {
@@ -33,8 +32,6 @@ export const SERVICE_NAMES: Record<ServiceId, string> = {
   vespers: 'Εσπερινός',
   compline: 'Απόδειπνο',
   paraklesis: 'Παράκληση',
-  trisagion: 'Τρισάγιο',
-  agiasmos: 'Αγιασμός',
 };
 
 /** Κωδικός για τη «Λειτουργία ελέγχου». */
@@ -45,8 +42,6 @@ export const SERVICE_CODES: Record<ServiceId, string> = {
   vespers: 'ΕΣΠ',
   compline: 'ΑΠΟ',
   paraklesis: 'ΠΑΡ',
-  trisagion: 'ΤΡΙ',
-  agiasmos: 'ΑΓΙ',
 };
 
 /**
@@ -133,10 +128,6 @@ function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): 
       return buildCompline(ctx);
     case 'paraklesis':
       return buildParaklesis(ctx, opts.paraklesis);
-    case 'trisagion':
-      return buildTrisagion(ctx);
-    case 'agiasmos':
-      return buildAgiasmos();
   }
 }
 

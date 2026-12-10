@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ComponentType } from 'react';
 import { Card } from '@/components/ui/card';
-import { BADGE, Button, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconMusic, IconSearch, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
+import { BADGE, Button, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
 
 import { dayMonth, eothinonName, fastFor, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
@@ -26,8 +26,6 @@ interface Props {
   churchSearching?: boolean;
   /** Ανοίγει τις ρυθμίσεις. */
   onSettings?: () => void;
-  /** Ανοίγει την αναζήτηση στα κείμενα. */
-  onSearch?: () => void;
 }
 
 /** Ένα στοιχείο της ημέρας: εικονίδιο, μικρή ετικέτα και τιμή (κουμπί όταν ανοίγει κάτι). */
@@ -73,7 +71,7 @@ function Fact({ icon: Icon, caption, children, onClick, part, busy = false }: { 
  * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία, περίοδος, ναός) και οι ακολουθίες της ως πλακίδια.
  * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
  */
-export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onFast, onChurch, churchSearching = false, onSettings, onSearch }: Props) {
+export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onFast, onChurch, churchSearching = false, onSettings }: Props) {
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const fastToday = fastFor(startOfDay(now));
   const [fastPeriod, fastLevel] = fastToday.label.includes(' · ') ? fastToday.label.split(' · ') : [null, fastToday.label];
@@ -86,19 +84,11 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
             <Logo className="size-9" />
             Ακόλουθος
           </p>
-          {/* Δεξιά: αναζήτηση και ρυθμίσεις. */}
-          <div className="flex items-center gap-2">
-            {onSearch && (
-              <IconButton onClick={onSearch} aria-label="Αναζήτηση">
-                <IconSearch />
-              </IconButton>
-            )}
-            {onSettings && (
-              <IconButton onClick={onSettings} aria-label="Ρυθμίσεις">
-                <IconSettings />
-              </IconButton>
-            )}
-          </div>
+          {onSettings && (
+            <IconButton onClick={onSettings} aria-label="Ρυθμίσεις">
+              <IconSettings />
+            </IconButton>
+          )}
         </div>
       </div>
 

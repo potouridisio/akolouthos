@@ -7,7 +7,6 @@ import { addDays, eothinonName, fastFor, formatLong, formatLongGen, inRangeMMDD,
 import { buildDay, buildService, SERVICE_NAMES, servicesOn } from './typikon';
 import { isoDate, routePath, SERVICE_SLUGS } from './lib/route';
 import { substitute } from './lib/format';
-import { calendarIcs } from './lib/ics';
 
 export { isoDate, routePath };
 /** Όλα τα κομμάτια των βιβλίων, πριν από τις σελίδες. */
@@ -23,12 +22,9 @@ export interface Page {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const para = (s: string) => esc(substitute(s)).replace(/\n/g, '<br>');
 
-/**
- * Οι ακολουθίες που έχουν σελίδα την ημέρα αυτή (η Παράκληση μόνο τον Δεκαπενταύγουστο). Όχι όσες τελούνται κατά
- * περίσταση και είναι ίδιες κάθε ημέρα (Τρισάγιο, Αγιασμός).
- */
+/** Οι ακολουθίες που έχουν σελίδα την ημέρα αυτή (η Παράκληση μόνο τον Δεκαπενταύγουστο). */
 export function servicesOf(date: Date): ServiceId[] {
-  return servicesOn(date).filter((id) => id !== 'trisagion' && id !== 'agiasmos' && (id !== 'paraklesis' || inRangeMMDD(date, '08-01', '08-13')));
+  return servicesOn(date).filter((id) => id !== 'paraklesis' || inRangeMMDD(date, '08-01', '08-13'));
 }
 
 function block(b: Block): string {
@@ -92,28 +88,6 @@ export function servicePage(date: Date, id: ServiceId): Page {
     `${memory ? `<p>${esc(memory)}</p>` : ''}${when ? `<p>${esc(when.trim().replace(/^\(|\)$/g, ''))}</p>` : ''}${nav(date, id)}</header>` +
     sections;
   return { path: routePath(date, id), title, description, body };
-}
-
-/** Οι ημέρες νηστείας στον τίτλο της εγγραφής του ημερολογίου (όχι η Τυρινή ούτε οι ελεύθερες ημέρες). */
-const FAST_DAYS = new Set(['strict', 'oil', 'fish']);
-
-/**
- * Το εορτολόγιο ως αρχείο ημερολογίου («/eortologio.ics»): ανά ημέρα οι μνήμες (και «Νηστεία» στις ημέρες νηστείας),
- * με τη νηστεία, τον ήχο και τον σύνδεσμο της ημέρας στην περιγραφή.
- */
-export function calendarFile(from: Date, to: Date, site: string, stamp: Date): string {
-  const days = [];
-  for (let date = from; date <= to; date = addDays(date, 1)) {
-    const { fast, tone, memory } = dayFacts(date);
-    const url = site + routePath(date, null);
-    days.push({
-      date,
-      summary: `${truncate(memory, 90)}${FAST_DAYS.has(fast.level) ? ' · Νηστεία' : ''}`,
-      description: [memory, tone, `Νηστεία: ${fast.label}`, url].filter(Boolean).join('\n'),
-      url,
-    });
-  }
-  return calendarIcs(days, { name: 'Ακόλουθος · Εορτολόγιο', host: new URL(site).host, stamp });
 }
 
 export function dayPage(date: Date): Page {

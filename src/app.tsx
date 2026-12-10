@@ -23,8 +23,6 @@ import { TipLine } from './components/tip-line';
 import { VariableBlock } from './components/variable-block';
 import { FastCalendar } from './components/fast-calendar';
 import { Footer } from './components/footer';
-import { CalendarExport } from './components/calendar-export';
-import { letters, Search } from './components/search';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
 import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSettings, IconSpinner, TapTip } from './components/kit';
@@ -48,8 +46,6 @@ const DIALOGS = {
   fast: { path: '/nisteia/', title: 'Νηστεία' },
   settings: { path: '/rythmiseis/', title: 'Ρυθμίσεις' },
   church: { path: '/naos/', title: 'Ναός' },
-  calendar: { path: '/imerologio/', title: 'Προσθήκη στο ημερολόγιο' },
-  search: { path: '/anazitisi/', title: 'Αναζήτηση' },
 } as const;
 type Dialog = keyof typeof DIALOGS;
 const dialogAt = (path: string): Dialog | null => (Object.keys(DIALOGS) as Dialog[]).find((d) => DIALOGS[d].path === path) ?? null;
@@ -466,28 +462,6 @@ export default function App() {
     scrollPageTo(Math.max(0, top), smooth);
   }
 
-  // Από την αναζήτηση: μόλις φανεί η ακολουθία (και φορτωθούν τα κείμενά της), στο κείμενο που επιλέχθηκε, επισημασμένο
-  // για λίγο. (Αν είναι σε κλειστό κομμάτι ή δε βρεθεί, η ακολουθία μένει στην αρχή της.)
-  const [findText, setFindText] = useState<string | null>(null);
-  useEffect(() => {
-    if (!findText) return;
-    let tries = 0;
-    const timer = window.setInterval(() => {
-      const els = document.querySelectorAll<HTMLElement>('main [data-part="piece"], main [data-part="var-stanza"], main [data-part="var-text"]');
-      const el = [...els].find((e) => letters(e.textContent ?? '').includes(findText));
-      if (el || ++tries > 30) {
-        window.clearInterval(timer);
-        setFindText(null);
-      }
-      if (!el) return;
-      scrollToEl(el, false);
-      el.classList.add('bg-here');
-      window.setTimeout(() => el.classList.remove('bg-here'), 2500);
-    }, 200);
-    return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [findText]);
-
 
   const lockTo = (sectionId: string | undefined) => {
     if (!sectionId) return;
@@ -641,7 +615,6 @@ export default function App() {
           onChurch={() => openDialog('church')}
           churchSearching={churchSearching}
           onSettings={() => openDialog('settings')}
-          onSearch={() => openDialog('search')}
           tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} available={servicesOn(route?.date ?? liturgicalDate('matins', liveNow))} />}
         />
 
@@ -856,18 +829,6 @@ export default function App() {
         )}
         {/* Τα παράθυρα μένουν στη σελίδα (open), ώστε να παίζει η κίνηση και στο άνοιγμα και στο κλείσιμο. */}
         <FastCalendar open={dialog === 'fast'} now={liveNow} onClose={closeDialog} />
-        <CalendarExport open={dialog === 'calendar'} onClose={closeDialog} />
-        <Search
-          open={dialog === 'search'}
-          now={liveNow}
-          onClose={closeDialog}
-          onSelect={(hit, entry) => {
-            navigate({ date: new Date(`${hit.date}T00:00`), service: hit.service });
-            closeDialog();
-            // (Λίγα γράμματα από την αρχή του κειμένου: αρκούν για να βρεθεί, και ταιριάζουν και σε μοιρασμένους στίχους.)
-            setFindText(letters(entry.text).slice(0, 40));
-          }}
-        />
         {/* (Μέσα στην ίδια την εφαρμογή κινητού δε χρειάζεται.) */}
         <Settings
           open={dialog === 'settings'}
@@ -897,7 +858,7 @@ export default function App() {
             onClose={closeDialog}
           />
         </div>
-        <Footer onService={openToday} onPdf={() => void downloadPdf()} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} onCalendar={() => openDialog('calendar')} storeBadge={!isNative} />
+        <Footer onService={openToday} onPdf={() => void downloadPdf()} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} storeBadge={!isNative} />
       </div>
     </ScrollArea>
     </TooltipProvider>

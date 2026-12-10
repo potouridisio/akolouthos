@@ -11,8 +11,6 @@ export const SERVICE_SLUGS: Record<ServiceId, string> = {
   vespers: 'esperinos',
   compline: 'apodeipno',
   paraklesis: 'paraklisi',
-  trisagion: 'trisagio',
-  agiasmos: 'agiasmos',
 };
 
 /** Εσπερινός και Απόδειπνο τελούνται την παραμονή της λειτουργικής τους ημέρας. */
@@ -75,10 +73,6 @@ export function routeMoment(date: Date, service: ServiceId): Date {
       return at(-1, 21);
     case 'paraklesis':
       return at(0, 19);
-    case 'trisagion':
-      return at(0, 11);
-    case 'agiasmos':
-      return at(0, 9);
   }
 }
 
