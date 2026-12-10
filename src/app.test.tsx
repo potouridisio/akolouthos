@@ -38,7 +38,8 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
       localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: dt }));
       const { container, getAllByRole } = render(<App />);
       const tabs = getAllByRole('tab');
-      expect(tabs).toHaveLength(5);
+      // Οι πέντε της ημέρας και Τρισάγιο, Αγιασμός.
+      expect(tabs).toHaveLength(7);
       for (const tab of tabs) {
         await act(async () => {
           fireEvent.click(tab);

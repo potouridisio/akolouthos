@@ -337,6 +337,33 @@ describe('Μεγάλες Ώρες (όπως στο DCS)', () => {
     expect(servicesOn(ymd(2026, 12, 24))).toContain('hours');
     expect(servicesOn(ymd(2026, 12, 23))).not.toContain('hours');
   });
+  it('Τρισάγιο: Τρισάγιο, τροπάρια, δέηση, «Αιωνία η μνήμη»· τη Διακαινήσιμο με το «Χριστός ανέστη»', () => {
+    const s = buildService('trisagion', buildDay(ymd(2026, 12, 13)));
+    expect(s.sections.map((x) => x.id)).toEqual(['start', 'troparia', 'litany', 'dismissal']);
+    const texts = s.sections.flatMap((x) => x.blocks).map((b) => (b.kind === 'text' ? b.text : ''));
+    expect(texts.some((x) => /^Μετά πνευμάτων δικαίων/.test(x))).toBe(true);
+    expect(texts.some((x) => /^Αιωνία η μνήμη/.test(x))).toBe(true);
+    const bright = buildService('trisagion', buildDay(ymd(2027, 5, 4)));
+    expect(bright.sections.map((x) => x.id)).toEqual(['start', 'litany', 'dismissal']);
+    expect(bright.sections[0]!.blocks.some((b) => b.kind === 'text' && /^Χριστός ανέστη/.test(b.text))).toBe(true);
+  });
+  it('Αγιασμός: η αρχή όπως στην Παράκληση, ο κανόνας κατ᾽ αλφάβητον, ο αγιασμός των υδάτων', () => {
+    const s = buildService('agiasmos', buildDay(ymd(2027, 1, 1)));
+    expect(s.sections.map((x) => x.title)).toEqual([
+      'Ψαλμός 142',
+      'Θεός Κύριος · Τροπάρια',
+      'Ψαλμός 50',
+      'Τροπάρια κατ᾽ αλφάβητον',
+      'Τροπάρια · Τρισάγιον',
+      'Απόστολος · Ευαγγέλιον',
+      'Τα Ειρηνικά · Ευχαί',
+      'Ο αγιασμός των υδάτων',
+      'Εκτενής · Απόλυσις',
+    ]);
+    const canon = s.sections[3]!.blocks.filter((b) => b.kind === 'text' && b.role === 'X');
+    expect(canon.length).toBeGreaterThan(30);
+    expect(servicesOn(ymd(2027, 1, 1))).toEqual(expect.arrayContaining(['trisagion', 'agiasmos']));
+  });
   it('Μ. Παρασκευή: δεν τελείται Θεία Λειτουργία', () => {
     expect(buildService('liturgy', buildDay(ymd(2027, 4, 30))).sections.map((x) => x.id)).toEqual(['no-liturgy']);
   });

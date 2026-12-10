@@ -5,6 +5,8 @@ import {
   CaretLeft,
   CaretRight,
   CircleNotch,
+  Drop,
+  Grains,
   Church,
   Cross,
   FilePdf,
@@ -78,6 +80,10 @@ export const IconCompline = ph(MoonStars);
 /** Παράκληση: φλόγα του κεριού. */
 export const IconParaklesis = ph(Flame);
 export const IconHours = ph(Clock);
+/** Τρισάγιο · Μνημόσυνο (τα κόλλυβα). */
+export const IconTrisagion = ph(Grains);
+/** Αγιασμός (το ύδωρ). */
+export const IconAgiasmos = ph(Drop);
 
 // ───────────── Κουμπιά ─────────────
 

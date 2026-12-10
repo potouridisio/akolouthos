@@ -22,9 +22,12 @@ export interface Page {
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const para = (s: string) => esc(substitute(s)).replace(/\n/g, '<br>');
 
-/** Οι ακολουθίες που έχουν σελίδα την ημέρα αυτή (η Παράκληση μόνο τον Δεκαπενταύγουστο). */
+/**
+ * Οι ακολουθίες που έχουν σελίδα την ημέρα αυτή (η Παράκληση μόνο τον Δεκαπενταύγουστο). Όχι όσες τελούνται κατά
+ * περίσταση και είναι ίδιες κάθε ημέρα (Τρισάγιο, Αγιασμός).
+ */
 export function servicesOf(date: Date): ServiceId[] {
-  return servicesOn(date).filter((id) => id !== 'paraklesis' || inRangeMMDD(date, '08-01', '08-13'));
+  return servicesOn(date).filter((id) => id !== 'trisagion' && id !== 'agiasmos' && (id !== 'paraklesis' || inRangeMMDD(date, '08-01', '08-13')));
 }
 
 function block(b: Block): string {

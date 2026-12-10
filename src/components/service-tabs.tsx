@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type JSX } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
-import { Chip, FOCUS, HEADING, IconCompline, IconHours, IconLiturgy, IconMatins, IconParaklesis, IconVespers, MOTION, SELECTED } from './kit';
+import { Chip, FOCUS, HEADING, IconCompline, IconHours, IconLiturgy, IconMatins, IconParaklesis, IconTrisagion, IconAgiasmos, IconVespers, MOTION, SELECTED } from './kit';
 import { ScrollArea } from './ui/scroll-area';
 
 interface Props {
@@ -21,6 +21,8 @@ const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
   vespers: IconVespers,
   compline: IconCompline,
   paraklesis: IconParaklesis,
+  trisagion: IconTrisagion,
+  agiasmos: IconAgiasmos,
 };
 
 /** Ένα πλακίδιο ακολουθίας: εικονίδιο, όνομα, και «Τώρα» για αυτή που τελείται. */
