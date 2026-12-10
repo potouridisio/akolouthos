@@ -32,6 +32,15 @@ function noParaklesis(date: Date): boolean {
   return date.getMonth() === 7 && date.getDate() <= 13 && (date.getDay() === 6 || date.getDate() === 5);
 }
 
+/**
+ * Ψάλλεται Παράκληση μετά τον Εσπερινό του απογεύματος αυτού κατά το Τυπικό: στον Δεκαπενταύγουστο (1–13/8), εκτός
+ * από το Σάββατο εσπέρας και την παραμονή της Μεταμορφώσεως. Τον υπόλοιπο χρόνο «εν πάση περιστάσει» (φυλλάδες): κατά
+ * περίσταση.
+ */
+export function paraklesisByTypikon(date: Date): boolean {
+  return inRangeMMDD(date, '08-01', '08-13') && !noParaklesis(date);
+}
+
 /** Παρακλητικός Κανών (Μικρός ή Μέγας), όπως στο DCS (Ωρολόγιον). Η απόλυση συντίθεται κατά την ημέρα. */
 export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = paraklesisKind(ctx.date)): Service {
   const notes: string[] = [];

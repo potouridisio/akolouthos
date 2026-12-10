@@ -81,6 +81,8 @@ export interface ServiceOptions extends BuildOptions {
   artoklasia?: boolean;
   /** Όρθρος: ακολουθεί Θεία Λειτουργία ή όχι (αλλιώς η προεπιλογή: ναι, όταν η ημέρα έχει Λειτουργία). */
   liturgyFollows?: boolean;
+  /** Εσπερινός: ακολουθεί Παράκληση ή όχι (αλλιώς η προεπιλογή κατά το Τυπικό: στον Δεκαπενταύγουστο). */
+  paraklesisFollows?: boolean;
 }
 
 export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOptions = {}): Service {
@@ -119,7 +121,7 @@ function unifyRepeats(service: Service): Service {
 function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): Service {
   switch (id) {
     case 'vespers':
-      return buildVespers(ctx, opts.variant, opts.artoklasia);
+      return buildVespers(ctx, opts.variant, opts.artoklasia, opts.paraklesisFollows);
     case 'matins':
       return buildMatins(ctx, opts.liturgyFollows);
     case 'hours':

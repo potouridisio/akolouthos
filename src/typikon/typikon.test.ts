@@ -468,12 +468,12 @@ describe('μυστικές ευχές', () => {
     const vespers = (d: number, artoklasia?: boolean) => buildService('vespers', buildDay(ymd(2026, 12, d)), { artoklasia });
     const texts = (sv: ReturnType<typeof vespers>) => sv.sections.flatMap((s) => s.blocks);
     // Με αρτοκλασία (προεπιλογή): μετά την Ευλογία κατευθείαν το «Στερεώσαι», χωρίς το «Σοφία».
-    const choice = (sv: ReturnType<typeof vespers>) => texts(sv).find((x) => x.kind === 'choice');
+    const choice = (sv: ReturnType<typeof vespers>) => texts(sv).find((x) => x.kind === 'choice' && x.name === 'artoklasia');
     const withA = vespers(6);
     expect(choice(withA)).toMatchObject({ value: 'with', text: 'Με αρτοκλασία' });
     const a = texts(withA);
     // Οι καρτέλες ακριβώς πριν από την Αρτοκλασία.
-    expect(a[a.findIndex((x) => x.kind === 'choice') + 1]!.text).toMatch(/^Ο ιερεύς θυμιάζει/);
+    expect(a[a.findIndex((x) => x.kind === 'choice' && x.name === 'artoklasia') + 1]!.text).toMatch(/^Ο ιερεύς θυμιάζει/);
     const i = a.findIndex((x) => x.kind === 'rubric' && /^Ο ιερεύς θυμιάζει/.test(x.text));
     expect(i).toBeGreaterThan(0);
     expect(a.slice(i).some((x) => x.kind === 'text' && /^Πλούσιοι επτώχευσαν/.test(x.text))).toBe(true);
@@ -486,9 +486,16 @@ describe('μυστικές ευχές', () => {
     const withoutA = vespers(6, false);
     expect(choice(withoutA)).toMatchObject({ value: 'without', text: 'Χωρίς αρτοκλασία' });
     const b = texts(withoutA);
-    expect(b[b.findIndex((x) => x.kind === 'choice') + 1]!.text).toBe('Σοφία.');
+    expect(b[b.findIndex((x) => x.kind === 'choice' && x.name === 'artoklasia') + 1]!.text).toBe('Σοφία.');
     expect(b.some((x) => x.kind === 'rubric' && /θυμιάζει/.test(x.text))).toBe(false);
     expect(b.some((x) => x.kind === 'text' && x.text === 'Σοφία.')).toBe(true);
+    // Παράκληση: εκτός Δεκαπενταυγούστου προεπιλογή χωρίς· με Παράκληση ο Εσπερινός σταματά μετά το «Νυν απολύεις».
+    const par = (on?: boolean) => texts(buildService('vespers', buildDay(ymd(2026, 12, 10)), { paraklesisFollows: on }));
+    expect(par().find((x) => x.kind === 'choice' && x.name === 'paraklesis')).toMatchObject({ value: 'without' });
+    const p = par(true);
+    const pc = p.findIndex((x) => x.kind === 'choice' && x.name === 'paraklesis');
+    expect(p[pc - 1]!.kind === 'text' && p[pc - 1]!.text).toMatch(/^Νυν απολύεις/);
+    expect(p.slice(pc + 1)).toMatchObject([{ kind: 'rubric', goto: 'paraklesis' }]);
     // Καθημερινή: χωρίς επιλογή και χωρίς Αρτοκλασία.
     expect(choice(vespers(7))).toBeUndefined();
     expect(texts(vespers(7)).some((x) => x.kind === 'rubric' && /θυμιάζει/.test(x.text))).toBe(false);

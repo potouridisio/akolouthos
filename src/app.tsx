@@ -176,10 +176,13 @@ export default function App() {
   // Όρθρος: ακολουθεί Θεία Λειτουργία ή όχι (καρτέλες), όπως η Αρτοκλασία.
   const [litPick, setLitPick] = useState<{ key: string; value: boolean } | null>(null);
   const liturgyFollows = litPick?.key === variantKey ? litPick.value : undefined;
+  // Εσπερινός: ακολουθεί Παράκληση ή όχι (καρτέλες).
+  const [parPick, setParPick] = useState<{ key: string; value: boolean } | null>(null);
+  const paraklesisFollows = parPick?.key === variantKey ? parPick.value : undefined;
   const { ctx, service: built } = useMemo(
-    () => composeAt(serviceId, now, { church: settings.church, variant, artoklasia, liturgyFollows }),
+    () => composeAt(serviceId, now, { church: settings.church, variant, artoklasia, liturgyFollows, paraklesisFollows }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer, variant, artoklasia, liturgyFollows],
+    [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer, variant, artoklasia, liturgyFollows, paraklesisFollows],
   );
   // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το GOA Digital Chant Stand): καμία ακολουθία, μόνο ενημέρωση.
   const service = useMemo(() => {
@@ -572,7 +575,7 @@ export default function App() {
                 role="radio"
                 aria-checked={b.value === o.value}
                 data-state={b.value === o.value ? 'active' : 'inactive'}
-                onClick={() => (b.name === 'liturgy' ? setLitPick : setArtoPick)({ key: variantKey, value: o.value === 'with' })}
+                onClick={() => (b.name === 'liturgy' ? setLitPick : b.name === 'paraklesis' ? setParPick : setArtoPick)({ key: variantKey, value: o.value === 'with' })}
                 className={`h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
               >
                 {o.label}
