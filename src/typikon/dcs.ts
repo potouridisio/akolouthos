@@ -170,7 +170,8 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
         // (Χωρίς βιβλίο όταν δεν το γράφει το DCS: όχι εικασία.)
         v(label, ref(x.book ?? '', place), x.text, {
           ...(x.tone ? { tone: `Ήχος ${x.tone}` } : {}),
-          ...(x.melody ? { note: x.melody } : {}),
+          // Το προσόμοιο: ο ύμνος στη μελωδία του οποίου ψάλλεται (με εξήγηση, όχι σκέτη η αρχή του).
+          ...(x.melody ? { note: `Ψάλλεται όπως το «${x.melody}»` } : {}),
           // Ύμνος: ο ρόλος του DCS, αλλιώς ψάλλεται (χορός).
           role: role(x) ?? 'X',
         }),
