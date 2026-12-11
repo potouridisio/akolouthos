@@ -41,6 +41,7 @@ import { PASCHAL_COMPLINE, PASCHAL_COMPLINE_END } from '../data/paschal-compline
 import { dcsBlocks, dcsDay } from './dcs';
 import { ref, type DayContext } from './context';
 import { dismissalBlocks, dismissalText, kontakionBlock } from './hymns';
+import { loose, looseStarts } from '../lib/greek';
 
 export function buildCompline(ctx: DayContext): Service {
   const notes: string[] = [];
@@ -73,8 +74,8 @@ export function buildCompline(ctx: DayContext): Service {
         blocks: [
           v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, 'compline'), { role: 'I' }),
           ...SC_PRAYERS,
-          t('Δι᾽ ευχών των αγίων πατέρων ημών, Κύριε Ιησού Χριστέ, ο Θεός ημών, ελέησον και σώσον ημάς.', 'I'),
-          t('Αμήν.', 'X'),
+          t('Δι᾽ εὐχῶν τῶν ἁγίων πατέρων ἡμῶν, Κύριε Ἰησοῦ Χριστέ, ὁ Θεὸς ἡμῶν, ἐλέησον καὶ σῶσον ἡμᾶς.', 'I'),
+          t('Ἀμήν.', 'X'),
         ],
       },
     ];
@@ -107,12 +108,12 @@ export function buildCompline(ctx: DayContext): Service {
       id: 'start',
       title: 'Αρχή',
       blocks: [
-        t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
-        t('Αμήν.', 'An'),
+        t('Εὐλογητὸς ὁ Θεὸς ἡμῶν πάντοτε, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων.', 'I'),
+        t('Ἀμήν.', 'An'),
         // Όπως στη Σύνοψη: «Δόξα σοι ο Θεός ημών» και «Βασιλεύ ουράνιε»· όχι από το Πάσχα ώς την Πεντηκοστή.
-        ...(ctx.offset >= 0 && ctx.offset <= 49 ? [] : [t('Δόξα σοι ο Θεός ημών, δόξα σοι.', 'I'), t(HEAVENLY_KING, 'I')]),
+        ...(ctx.offset >= 0 && ctx.offset <= 49 ? [] : [t('Δόξα σοι ὁ Θεὸς ἡμῶν, δόξα σοι.', 'I'), t(HEAVENLY_KING, 'I')]),
         ...trisagionPrayers(),
-        t('Κύριε, ελέησον. (ιβ΄)', 'An'),
+        t('Κύριε, ἐλέησον. (ιβ΄)', 'An'),
         t(GLORY_BOTH_NOW, 'An'),
         ...COME_LET_US_WORSHIP.map((s) => t(s, 'An')),
       ],
@@ -142,18 +143,18 @@ export function buildCompline(ctx: DayContext): Service {
     {
       id: 'at-all-times',
       title: 'Ο εν παντί καιρώ',
-      blocks: [t('Κύριε, ελέησον. (μ΄)', 'An'), t(AT_ALL_TIMES, 'An')],
+      blocks: [t('Κύριε, ἐλέησον. (μ΄)', 'An'), t(AT_ALL_TIMES, 'An')],
     },
     {
       id: 'telos',
       title: 'Ευχαί · Απόλυσις',
       blocks: [
-        t('Κύριε, ελέησον. (τρις)', 'An'),
+        t('Κύριε, ἐλέησον. (τρίς)', 'An'),
         t(GLORY_BOTH_NOW, 'An'),
         t(MORE_HONORABLE_READ, 'An'),
-        t('Εν ονόματι Κυρίου ευλόγησον, πάτερ.', 'An'),
+        t('Ἐν ὀνόματι Κυρίου εὐλόγησον, πάτερ.', 'An'),
         t(MAY_GOD_BE_GRACIOUS, 'I'),
-        t('Αμήν.', 'An'),
+        t('Ἀμήν.', 'An'),
         r('Ευχή εις την Υπεραγίαν Θεοτόκον'),
         t(SPOTLESS, 'An'),
         r('Ευχή εις τον Κύριον Ιησούν Χριστόν'),
@@ -162,7 +163,7 @@ export function buildCompline(ctx: DayContext): Service {
         t(MY_HOPE, 'An'),
         t(ALL_MY_HOPE, 'An'),
         t(GLORY_OUR_HOPE, 'I'),
-        t(`${GLORY_BOTH_NOW} Κύριε, ελέησον. (τρις) Πάτερ άγιε, ευλόγησον.`, 'An'),
+        t(`${GLORY_BOTH_NOW} Κύριε, ἐλέησον. (τρίς) Πάτερ ἅγιε, εὐλόγησον.`, 'An'),
         ...dismissalBlocks(ctx, 'compline'),
       ],
     },
@@ -172,7 +173,7 @@ export function buildCompline(ctx: DayContext): Service {
 
 /** Σαρακοστή (κατά το DCS): η Ευχή του Αγίου Εφραίμ με το Τρισάγιο, πριν από το «Κύριε, ελέησον (ιβ΄)», όπως στο Μέγα. */
 function withEphrem(end: Block[], ephrem?: boolean): Block[] {
-  const twelve = (b: Block) => b.kind === 'text' && b.text.startsWith('Κύριε, ελέησον. (ιβ΄)');
+  const twelve = (b: Block) => b.kind === 'text' && looseStarts(b.text, 'Κύριε, ελέησον. (ιβ΄)');
   const i = end.findIndex(twelve);
   if (!ephrem || i < 0) return end;
   return [...end.slice(0, i), ...GC_EPHREM.slice(0, GC_EPHREM.findIndex(twelve)), ...end.slice(i)];
@@ -185,7 +186,7 @@ function gospel(items?: DcsItem[]): Section[] {
 
 /** Χωρίς τα «Επί σοι χαίρει», «Άγιε Άγγελε» και «Θεοτόκε Παρθένε» (τις ημέρες που δεν τα έχει το DCS). */
 function withoutGuardian(end: Block[]): Block[] {
-  const at = (re: RegExp) => end.findIndex((b) => b.kind === 'text' && re.test(b.text));
+  const at = (re: RegExp) => end.findIndex((b) => b.kind === 'text' && loose(re).test(b.text));
   const from = at(/^Επί σοι χαίρει/);
   const to = at(/^Θεοτόκε Παρθένε, χαίρε/);
   return from >= 0 && to > from ? [...end.slice(0, from), ...end.slice(to + 1)] : end;

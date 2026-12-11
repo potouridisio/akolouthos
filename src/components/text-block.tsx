@@ -4,6 +4,7 @@ import { Marked } from './marked';
 import { DOXA_MARK, isDoxaHeading, splitDoxaHeading } from '../typikon/tips';
 import { COARSE, FOCUS, MOTION, placeTip, SUBHEADING, TIP_CLASS, TIP_SIDE, useTapTip } from './kit';
 import { useRef, useState } from 'react';
+import { loose } from '../lib/greek';
 
 interface Props {
   block: TB | RubricBlock;
@@ -84,7 +85,7 @@ const LABEL = 'text-xs font-medium italic text-rubric';
 export function TextBlock({ block, code, here, checkMode, text, onTap, continued = false, first = false }: Props) {
   if (block.kind === 'rubric') {
     // Σύντομη επικεφαλίδα χωρίς τελεία («Ψαλμός 39», «Ωδή α΄»): υπότιτλος, όχι οδηγία.
-    const heading = text.length <= 40 && !/[.·;!…]$/.test(text.trim());
+    const heading = text.length <= 40 && !loose(/[.·;!…]$/).test(text.trim());
     if (heading) {
       return (
         // Τίτλος (όχι κείμενο που λέγεται): δεν παίρνει το «είμαι εδώ».

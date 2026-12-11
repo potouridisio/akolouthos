@@ -69,3 +69,20 @@ export function loose(re: RegExp): RegExp {
   if (!r) cache.set(key, (r = new RegExp(looseSource(re.source), re.flags.includes('u') ? re.flags : `${re.flags}u`)));
   return r;
 }
+
+/** Το κείμενο ως κυριολεκτική έκφραση (χωρίς ειδικούς χαρακτήρες). */
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+
+const literal = (s: string, start: boolean, end: boolean) => loose(new RegExp(`${start ? '^' : ''}${escapeRe(s)}${end ? '$' : ''}`, 'u'));
+
+/** Αρχίζει το κείμενο με αυτή τη φράση (με ή χωρίς τόνους και πνεύματα); */
+export const looseStarts = (text: string | undefined, prefix: string) => literal(prefix, true, false).test(text ?? '');
+
+/** Ίδιο κείμενο (με ή χωρίς τόνους και πνεύματα); */
+export const looseEquals = (text: string | undefined, other: string) => literal(other, true, true).test(text ?? '');
+
+/** Περιέχει το κείμενο αυτή τη φράση (με ή χωρίς τόνους και πνεύματα); */
+export const looseIncludes = (text: string | undefined, part: string) => literal(part, false, false).test(text ?? '');
+
+/** Το κείμενο χωρίς τόνους, πνεύματα, υπογεγραμμένες και διαλυτικά (π.χ. για σύγκριση στα tests). */
+export const unaccented = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');

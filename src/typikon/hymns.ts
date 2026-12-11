@@ -1,4 +1,4 @@
-import { DISMISSAL_SAINTS } from '../data/dcs-days';
+import { DISMISSAL_MEMORY, DISMISSAL_SAINTS } from '../data/dcs-days';
 import { DCS_DAYS } from '../data/imported';
 import { isoDate } from '../lib/route';
 import type { Block, Feast, Hymn, Ref, VariableBlock } from '../data/types';
@@ -14,6 +14,7 @@ import {
 } from '../data/common';
 import { asTone, isGreatFeast, rankValue, RANK_ORDER, toneName } from '../calendar';
 import { feastRef, menaionRef, octoechosRef, ref, shortName, type DayContext } from './context';
+import { loose, looseEquals, looseStarts, unaccented } from '../lib/greek';
 
 /** Απολυτίκιο/κοντάκιο μιας εορτής (από τις δικές μας εγγραφές). */
 /**
@@ -121,7 +122,7 @@ export function apolytikiaPicks(ctx: DayContext, service: 'vespers' | 'matins' |
       label: 'Απολυτίκιον προεόρτιον των Χριστουγέννων',
       hymn: {
         tone: 4,
-        text: 'Απεγράφετο ποτέ συν τω πρεσβύτη Ιωσήφ, ως εκ σπέρματος Δαυΐδ, εν Βηθλεέμ η Μαριάμ, κυοφορούσα την ασπόρον κυοφορίαν. Επέστη δε καιρός ο της γεννήσεως, και τόπος ην ουδείς τω καταλύματι· αλλ᾽ ως τερπνόν παλάτιον το Σπήλαιον τη Βασιλίδι εδείκνυτο. Χριστός γεννάται, την πριν πεσούσαν αναστήσων εικόνα.',
+        text: 'Ἀπεγράφετό ποτε σὺν τῷ πρεσβύτῃ Ἰωσήφ, ὡς ἐκ σπέρματος Δαυΐδ, ἐν Βηθλεὲμ ἡ Μαριάμ, κυοφοροῦσα τὴν ἄσπορον κυοφορίαν. Ἐπέστη δὲ καιρὸς ὁ τῆς γεννήσεως, καὶ τόπος ἦν οὐδεὶς τῷ καταλύματι· ἀλλ᾽ ὡς τερπνὸν παλάτιον τὸ Σπήλαιον τῇ Βασιλίδι ἐδείκνυτο. Χριστὸς γεννᾶται, τὴν πρὶν πεσοῦσαν ἀναστήσων εἰκόνα.',
       },
       ref: menaionRef(ctx, 'Απολυτίκιον προεόρτιον'),
       source: 'forefeast',
@@ -253,7 +254,7 @@ export function apolytikiaBlocks(ctx: DayContext, service: 'vespers' | 'matins' 
   // Χωρίς επιλεγμένο ναό: η θέση του απολυτικίου του Ναού, με επιλογή ναού (εκεί λέγεται τελευταίο).
   if (service === 'liturgy' && !ctx.church && !alone) hymns.push(v('Απολυτίκιον του Ναού', ref('Μηναίον', 'Εορτή του Ναού', 'Απολυτίκιον'), undefined, { needsChurch: true }));
   if (alone) {
-    out.push(...hymns, t('(τρις)', 'X'));
+    out.push(...hymns, t('(τρίς)', 'X'));
     return out;
   }
   if (service === 'liturgy') return [...out, ...hymns];
@@ -306,7 +307,7 @@ export function kontakionPick(ctx: DayContext): HymnPick {
       label: 'Κοντάκιον προεόρτιον των Χριστουγέννων',
       hymn: {
         tone: 3,
-        text: 'Η Παρθένος σήμερον, τον προαιώνιον Λόγον, εν Σπηλαίω έρχεται, αποτεκείν απορρήτως. Χόρευε, η οικουμένη ακουτισθείσα, δόξασον, μετά Αγγέλων και των Ποιμένων, βουληθέντα εποφθήναι, Παιδίον νέον, τον προ αιώνων Θεόν.',
+        text: 'Ἡ Παρθένος σήμερον, τὸν προαιώνιον Λόγον, ἐν Σπηλαίῳ ἔρχεται, ἀποτεκεῖν ἀποῤῥήτως. Χόρευε, ἡ οἰκουμένη ἀκουτισθεῖσα, δόξασον, μετὰ Ἀγγέλων καὶ τῶν Ποιμένων, βουληθέντα ἐποφθῆναι, Παιδίον νέον, τὸν πρὸ αἰώνων Θεόν.',
       },
       ref: menaionRef(ctx, 'Κοντάκιον προεόρτιον'),
       source: 'forefeast',
@@ -336,15 +337,17 @@ export function kontakionBlock(ctx: DayContext): VariableBlock {
 // ───────────── Απόλυση ─────────────
 
 function relativePronoun(genitive: string): string {
-  if (genitive.startsWith('των ') || / και (του|της|των) /.test(genitive)) return 'ων';
-  if (genitive.startsWith('της ')) return 'ης';
-  return 'ου';
+  if (looseStarts(genitive, 'των ') || loose(/ και (του|της|των) /).test(genitive)) return 'ὧν';
+  if (looseStarts(genitive, 'της ')) return 'ἧς';
+  return 'οὗ';
 }
 
 /** Τίτλοι (όχι ονόματα) στη γενική των Αγίων. */
-const TITLES = new Set(['Αγίου', 'Αγίων', 'Αγίας', 'Οσίου', 'Οσίων', 'Οσίας', 'Πατρός', 'Μάρτυρος', 'Μαρτύρων', 'Μεγαλομάρτυρος', 'Ιερομάρτυρος', 'Οσιομάρτυρος', 'Προφήτου', 'Αποστόλου', 'Αρχιεπισκόπου', 'Επισκόπου', 'Πατριάρχου', 'Θεοτόκου', 'Υπεραγίας']);
+const TITLES = new Set(['Αγιου', 'Αγιων', 'Αγιας', 'Οσιου', 'Οσιων', 'Οσιας', 'Πατρος', 'Μαρτυρος', 'Μαρτυρων', 'Μεγαλομαρτυρος', 'Ιερομαρτυρος', 'Οσιομαρτυρος', 'Προφητου', 'Αποστολου', 'Αρχιεπισκοπου', 'Επισκοπου', 'Πατριαρχου', 'Θεοτοκου', 'Υπεραγιας']);
 
-const CHRYSOSTOM = 'του εν αγίοις πατρός ημών Ιωάννου, Αρχιεπισκόπου Κωνσταντινουπόλεως, του Χρυσοστόμου';
+const RISEN = 'Ὁ ἀναστὰς ἐκ νεκρῶν, Χριστὸς ὁ ἀληθινὸς Θεὸς ἡμῶν';
+const CHRIST = 'Χριστὸς ὁ ἀληθινὸς Θεὸς ἡμῶν';
+const CHRYSOSTOM = 'τοῦ ἐν ἁγίοις πατρὸς ἡμῶν Ἰωάννου, Ἀρχιεπισκόπου Κωνσταντινουπόλεως, τοῦ Χρυσοστόμου';
 
 /** Δυναμική απόλυση· `festalStart`: η αρχή της εορτής, όπου τη δίνει η πηγή (π.χ. «Ο εν σπηλαίω γεννηθείς…»). */
 export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | 'liturgy' | 'compline', festalStart?: string): string {
@@ -354,55 +357,53 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
     festalStart ??
     f.main?.dismissalStart ??
     f.afterfeast?.feast.dismissalStart ??
-    (ctx.isSunday || easterPeriod ? 'Ο αναστάς εκ νεκρών, Χριστός ο αληθινός Θεός ημών' : 'Χριστός ο αληθινός Θεός ημών');
+    (ctx.isSunday || easterPeriod ? RISEN : CHRIST);
   // Απόδειπνο: χωρίς τα ειδικά των εορτών· «Ο αναστάς» μόνο το Σάββατο εσπέρας και την παραμονή του Σαββάτου του
   // Λαζάρου (όπως στο DCS).
   if (service === 'compline') {
-    start = ctx.isSunday || ctx.offset === -8 ? 'Ο αναστάς εκ νεκρών, Χριστός ο αληθινός Θεός ημών' : 'Χριστός ο αληθινός Θεός ημών';
+    start = ctx.isSunday || ctx.offset === -8 ? RISEN : CHRIST;
   }
 
   // Κείμενο και στίξη όπως στο GOA Digital Chant Stand (dcs.goarch.org).
   const head =
-    `${start}, ταις πρεσβείαις της παναχράντου και παναμώμου αγίας αυτού Μητρός, δυνάμει του τιμίου και ζωοποιού Σταυρού, ` +
-    'προστασίαις των τιμίων επουρανίων δυνάμεων ασωμάτων, ικεσίαις του τιμίου, ενδόξου, προφήτου, προδρόμου και βαπτιστού Ιωάννου, ' +
-    'των αγίων ενδόξων και πανευφήμων αποστόλων, των αγίων ενδόξων και καλλινίκων μαρτύρων';
-  const parts = [head, 'των οσίων και θεοφόρων πατέρων ημών'];
+    `${start}, ταῖς πρεσβείαις τῆς παναχράντου καὶ παναμώμου ἁγίας αὐτοῦ Μητρός, δυνάμει τοῦ τιμίου καὶ ζωοποιοῦ Σταυροῦ, ` +
+    'προστασίαις τῶν τιμίων ἐπουρανίων δυνάμεων ἀσωμάτων, ἱκεσίαις τοῦ τιμίου, ἐνδόξου, προφήτου, προδρόμου καὶ βαπτιστοῦ Ἰωάννου, ' +
+    'τῶν ἁγίων ἐνδόξων καὶ πανευφήμων ἀποστόλων, τῶν ἁγίων ἐνδόξων καὶ καλλινίκων μαρτύρων';
+  const parts = [head, 'τῶν ὁσίων καὶ θεοφόρων πατέρων ἡμῶν'];
   const day = [f.saint, f.movable, f.special].find((x) => x && x.genitive) ?? null;
   const cf = ctx.churchFeast;
   // Ο Άγιος του Ναού (από τις ρυθμίσεις)· χωρίς Ναό, ή με Ναό που δεν αναγνωρίζεται, όπως στα βιβλία: «του αγίου (του ναού)».
   if (cf?.genitive) {
     if (cf.genitive !== day?.genitive) parts.push(cf.genitive);
-  } else parts.push('του αγίου (του ναού)');
+  } else parts.push('τοῦ ἁγίου (τοῦ ναοῦ)');
   const cf2 = ctx.churchFeast2;
   if (cf2?.genitive && cf2.genitive !== day?.genitive && cf2.genitive !== cf?.genitive) parts.push(cf2.genitive);
-  if (service === 'liturgy' && day?.genitive !== CHRYSOSTOM) parts.push(CHRYSOSTOM);
-  let text = `${parts.join('· ')}· των αγίων και δικαίων θεοπατόρων Ιωακείμ και Άννης, `;
+  if (service === 'liturgy' && !looseEquals(day?.genitive, CHRYSOSTOM)) parts.push(CHRYSOSTOM);
+  let text = `${parts.join('· ')}· τῶν ἁγίων καὶ δικαίων θεοπατόρων Ἰωακεὶμ καὶ Ἄννης, `;
   // Οι Άγιοι της ημέρας όπως στην απόλυση του DCS (για τις ημέρες που καλύπτει)· αλλιώς από τη δική μας βάση.
   // Όπου το DCS δεν ονομάζει Άγιο, «του αγίου (της ημέρας), ου και την μνήμην επιτελούμεν» (users.uoa.gr/~nektar/fyllades):
   // από τη δική μας βάση ή από τη μνήμη της ημέρας στο DCS («Μνήμη του Οσίου…», ήδη σε γενική).
   const dcsSaints = DISMISSAL_SAINTS[isoDate(ctx.date)];
-  const memory = /^Μνήμη (του|της|των) /.test(DCS_DAYS[isoDate(ctx.date)]?.memory ?? '')
-    ? DCS_DAYS[isoDate(ctx.date)]!.memory!.replace(/^Μνήμη /, '').replace(/[.\s]+$/, '')
-    : undefined;
+  const memory = DISMISSAL_MEMORY[isoDate(ctx.date)];
   // (Και οι δύο, όταν είναι άλλοι Άγιοι: π.χ. 17/12 ο Προφήτης Δανιήλ και οι τρεις Παίδες του DCS και ο Άγιος Διονύσιος.)
-  const names = (s: string) => (s.match(/\p{Lu}\p{L}{3,}/gu) ?? []).filter((w) => !TITLES.has(w));
-  const other = !!memory && !!day?.genitive && !names(day.genitive).some((w) => memory.includes(w));
-  const saints = other ? `${memory}, και ${day!.genitive}` : (day?.genitive ?? memory);
+  const names = (s: string) => (unaccented(s).match(/\p{Lu}\p{L}{3,}/gu) ?? []).filter((w) => !TITLES.has(w));
+  const other = !!memory && !!day?.genitive && !names(day.genitive).some((w) => unaccented(memory).includes(w));
+  const saints = other ? `${memory}, καὶ ${day!.genitive}` : (day?.genitive ?? memory);
   if (dcsSaints) text += dcsSaints;
-  else if (saints) text += `${saints}, ${relativePronoun(saints)} και την μνήμην επιτελούμεν· `;
-  return `${text}και πάντων των αγίων, ελεήσαι και σώσαι ημάς, ως αγαθός και φιλάνθρωπος και ελεήμων Θεός.`;
+  else if (saints) text += `${saints}, ${relativePronoun(saints)} καὶ τὴν μνήμην ἐπιτελοῦμεν· `;
+  return `${text}καὶ πάντων τῶν ἁγίων, ἐλεήσαι καὶ σώσαι ἡμᾶς, ὡς ἀγαθὸς καὶ φιλάνθρωπος καὶ ἐλεήμων Θεός.`;
 }
 
 export function dismissalBlocks(ctx: DayContext, service: 'vespers' | 'matins' | 'liturgy' | 'compline'): Block[] {
   const out: Block[] = [
     v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, service), { role: 'I' }),
     // Όπως στο DCS: στη Λειτουργία ο χορός «Τον ευλογούντα και αγιάζοντα ημάς…».
-    ...(service === 'liturgy' ? [t('Τον ευλογούντα και αγιάζοντα ημάς, Κύριε, φύλαττε εις πολλά έτη.', 'X')] : []),
-    t('Δι᾽ ευχών των αγίων πατέρων ημών, Κύριε Ιησού Χριστέ, ο Θεός ημών, ελέησον και σώσον ημάς.', 'I'),
-    t('Αμήν.', 'X'),
+    ...(service === 'liturgy' ? [t('Τὸν εὐλογοῦντα καὶ ἁγιάζοντα ἡμᾶς, Κύριε, φύλαττε εἰς πολλὰ ἔτη.', 'X')] : []),
+    t('Δι᾽ εὐχῶν τῶν ἁγίων πατέρων ἡμῶν, Κύριε Ἰησοῦ Χριστέ, ὁ Θεὸς ἡμῶν, ἐλέησον καὶ σῶσον ἡμᾶς.', 'I'),
+    t('Ἀμήν.', 'X'),
   ];
   if (ctx.offset >= 0 && ctx.offset <= 38) {
-    out.push(t('Χριστός ανέστη!', 'I'), t('Αληθώς ανέστη! (τρις)', 'L'));
+    out.push(t('Χριστὸς ἀνέστη!', 'I'), t('Ἀληθῶς ἀνέστη! (τρίς)', 'L'));
   }
   return out;
 }

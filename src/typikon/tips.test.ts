@@ -3,6 +3,7 @@ import type { Service } from '../data/types';
 import { buildDay } from './context';
 import { applyTips, norm, TIP_RULES, type TipRule } from './tips';
 import { buildService } from './index';
+import { looseStarts } from '../lib/greek';
 
 const svc = (): Service => ({
   id: 'liturgy',
@@ -64,7 +65,7 @@ describe('Οδηγίες για τους πιστούς', () => {
       s.sections
         .filter((sec) => (id ? sec.id === id : sec.id !== 'six-psalms'))
         .flatMap((sec) => sec.blocks)
-        .filter((b) => b.kind === 'text' && b.text.startsWith('Δόξα Πατρί και Υιώ'));
+        .filter((b) => b.kind === 'text' && looseStarts(b.text, 'Δόξα Πατρί και Υιώ'));
     expect(doxa().length).toBeGreaterThan(3);
     expect(doxa().every((b) => b.tip?.text === 'Κάνουμε το σταυρό μας.')).toBe(true);
     expect(doxa('six-psalms').some((b) => b.tip)).toBe(false);
@@ -74,7 +75,7 @@ describe('Οδηγίες για τους πιστούς', () => {
     const kneel = (d: Date) =>
       buildService('liturgy', buildDay(d))
         .sections.flatMap((s) => s.blocks)
-        .find((b) => b.tip && b.kind === 'text' && b.text.startsWith('Τα σα εκ των σων'))!.tip!.text;
+        .find((b) => b.tip && b.kind === 'text' && looseStarts(b.text, 'Τα σα εκ των σων'))!.tip!.text;
     expect(kneel(new Date(2026, 11, 6))).toContain('Κυριακή: δε γονατίζουμε');
     expect(kneel(new Date(2027, 4, 5))).toContain('Πεντηκοσταρίου'); // Τετάρτη μετά το Πάσχα 2027 (2 Μαΐου)
     expect(kneel(new Date(2026, 11, 2))).not.toContain('δεν γονατίζουμε');

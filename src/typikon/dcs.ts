@@ -9,6 +9,7 @@ import { apolytikiaBlocks, dismissalText } from './hymns';
 import { endingBeforeDismissal, ferventLitany, greatLitany, VESPERS_GREEK_ENDING } from '../data/horologion';
 import { kathismaText } from '../data/imported';
 import { greekNumeral } from '../calendar';
+import { loose, looseEquals } from '../lib/greek';
 
 export function dcsDay(ctx: DayContext): DcsDay | undefined {
   return DCS_DAYS[isoDate(ctx.date)];
@@ -121,7 +122,7 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
       continue;
     }
     const x = items[i]!;
-    if (greekEnding && x.kind === 'say' && x.text === GLORY_OUR_HOPE) {
+    if (greekEnding && x.kind === 'say' && looseEquals(x.text, GLORY_OUR_HOPE)) {
       // Όπως στην ενορία (8/12/2026): πρώτα ο αναγνώστης («Δόξα… Πάτερ άγιε, ευλόγησον»), μετά ο ιερέας και η απόλυση.
       out.push(...VESPERS_GREEK_ENDING.reader, t(x.text!, role(x)));
       greekEnding = false;
@@ -135,15 +136,15 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
     } else if (x.kind === 'ektenia') out.push(...ferventLitany(render?.service === 'vespers' ? 'An' : 'X', render?.service === 'vespers'));
     else if (x.kind === 'greatLitany') out.push(...greatLitany());
     else if (x.kind === 'stereosai') {
-      const s = endingBeforeDismissal().find((b) => b.kind === 'text' && /Στερεώσαι/.test(b.text));
-      if (s?.kind === 'text') out.push(t(s.text.replace(/^Αμήν\. /, ''), role(x)));
+      const s = endingBeforeDismissal().find((b) => b.kind === 'text' && loose(/Στερεώσαι/).test(b.text));
+      if (s?.kind === 'text') out.push(t(s.text.replace(loose(/^Αμήν\. /), ''), role(x)));
       // Εσπερινός, στις ελληνικές ενορίες (Ωρολόγιον), μετά το «Αμήν»: «Υπεραγία Θεοτόκε, σώσον ημάς» και «Την τιμιωτέραν». Το DCS
       // (GOA) περνά κατευθείαν στο «Δόξα σοι, ο Θεός, η ελπίς ημών».
       const amen = items[i + 1];
-      if (render?.service === 'vespers' && amen?.kind === 'say' && amen.text === 'Αμήν.' && !/^Υπεραγία Θεοτόκε/.test(items[i + 2]?.text ?? '')) {
+      if (render?.service === 'vespers' && amen?.kind === 'say' && looseEquals(amen.text, 'Αμήν.') && !loose(/^Υπεραγία Θεοτόκε/).test(items[i + 2]?.text ?? '')) {
         // (Όπου το DCS έχει ήδη την «Τιμιωτέρα» μετά το «Αμήν», π.χ. στη Σαρακοστή: μόνο το «Υπεραγία Θεοτόκε».)
-        const honorable = /^Την τιμιωτέραν/.test(items[i + 2]?.text ?? '');
-        out.push(t(amen.text, role(amen)), ...VESPERS_GREEK_ENDING.theotokos.filter((b) => !(honorable && b.kind === 'text' && /^Την τιμιωτέραν/.test(b.text))));
+        const honorable = loose(/^Την τιμιωτέραν/).test(items[i + 2]?.text ?? '');
+        out.push(t(amen.text ?? '', role(amen)), ...VESPERS_GREEK_ENDING.theotokos.filter((b) => !(honorable && b.kind === 'text' && loose(/^Την τιμιωτέραν/).test(b.text))));
         i++;
         greekEnding = true;
       }
@@ -151,7 +152,7 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
       // (Χωρίς σύνθεση από την εφαρμογή: η απόλυση όπως στο DCS.)
       // Η Εσπερινή Λειτουργία (Παραμονές Χριστουγέννων και Φώτων, Μ. Πέμπτη, Μ. Σάββατο) ανήκει στην εορτή: η αρχή της
       // απόλυσης όπως στο DCS και στα Δίπτυχα («Ο εν σπηλαίω γεννηθείς…»), όχι της ημέρας.
-      const festal = render?.service === 'liturgy' ? x.text?.match(/^(Ο .+?), Χριστός ο αληθινός Θεός ημών/)?.[0] : undefined;
+      const festal = render?.service === 'liturgy' ? x.text?.match(loose(/^(Ο .+?), Χριστός ο αληθινός Θεός ημών/))?.[0] : undefined;
       if (render) out.push(v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(render.ctx, render.service, festal), x.role ? { role: role(x) } : {}));
       else if (x.text) out.push(t(x.text, role(x)));
     }
@@ -195,7 +196,7 @@ function nativityForefeastKontakion(date: Date): DcsItem | undefined {
   const to = `${y}-12-23`;
   const iso = isoDate(date);
   if (iso < from || iso > to) return undefined;
-  const isIt = (x: DcsItem) => x.kind === 'hymn' && /^Κοντάκιον/.test(x.label ?? '') && /^Η Παρθένος σήμερον,? τον προαιώνιον/.test(x.text ?? '');
+  const isIt = (x: DcsItem) => x.kind === 'hymn' && /^Κοντάκιον/.test(x.label ?? '') && loose(/^Η Παρθένος σήμερον,? τον προαιώνιον/).test(x.text ?? '');
   // (Ημέρα προς ημέρα, όχι τα φορτωμένα κλειδιά: τα κείμενα φορτώνονται ανά μήνα.)
   const days: string[] = [];
   for (let d = new Date(y, 10, 21); isoDate(d) <= to; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) days.push(isoDate(d));

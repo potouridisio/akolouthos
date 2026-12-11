@@ -4,6 +4,7 @@ import { buildDay, buildService } from '../../typikon';
 import { addDays, ymd } from '../../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../../lib/coverage';
 import { isoDate } from '../../lib/route';
+import { loose } from '../../lib/greek';
 
 const allText = (id: 'vespers' | 'matins' | 'liturgy', d: Date) => JSON.stringify(buildService(id, buildDay(d)));
 const firstHymn = (items?: DcsItem[]) => items?.find((x) => x.kind === 'hymn')?.text;
@@ -20,14 +21,14 @@ describe('GOA Digital Chant Stand: κάλυψη', () => {
 describe('Κείμενα του DCS στις ακολουθίες', () => {
   it('Σάββατο εσπέρας (ήχος α΄): τα αναστάσιμα και το Δογματικό', () => {
     const txt = allText('vespers', ymd(2026, 11, 29));
-    expect(txt).toContain('Κυκλώσατε λαοί Σιών');
-    expect(txt).toContain('Την παγκόσμιον δόξαν');
+    expect(txt).toMatch(loose(/Κυκλώσατε λαοί Σιών/));
+    expect(txt).toMatch(loose(/Την παγκόσμιον δόξαν/));
   });
 
   it('Κυριακή Όρθρος: Εωθινό Ευαγγέλιο και το δοξαστικό των Αίνων', () => {
     const txt = allText('matins', ymd(2026, 11, 29));
-    expect(txt).toContain('Τη μιά των σαββάτων');
-    expect(txt).toContain('Όρθρος ην βαθύς, και αι γυναίκες ήλθον');
+    expect(txt).toMatch(loose(/Τη μιά των σαββάτων/));
+    expect(txt).toMatch(loose(/Όρθρος ην βαθύς, και αι γυναίκες ήλθον/));
   });
 
   it('κάθε εβδομάδα: τα στιχηρά του Εσπερινού, ο πρώτος ύμνος του Όρθρου και ο Απόστολος της ημέρας', () => {
@@ -44,7 +45,7 @@ describe('Κείμενα του DCS στις ακολουθίες', () => {
   });
 
   it('Μηναίο: απολυτίκιο του Αγίου Ανδρέα', () => {
-    expect(allText('vespers', ymd(2026, 11, 30))).toContain('Ως των Αποστόλων Πρωτόκλητος');
+    expect(allText('vespers', ymd(2026, 11, 30))).toMatch(loose(/Ως των Αποστόλων Πρωτόκλητος/));
   });
 });
 
@@ -53,7 +54,8 @@ describe('Ψαλτήριο (GOA)', () => {
     expect(kathismaText('Κάθισμα ιζ΄')!.split('\n').length).toBeGreaterThanOrEqual(176);
     for (const k of ['α', 'ε', 'ι', 'ιε', 'κ']) expect(kathismaText(`Κάθισμα ${k}΄`)).toBeTruthy();
   });
-  it('μονοτονικό: χωρίς πνεύματα και περισπωμένες', () => {
-    expect(kathismaText('Κάθισμα α΄')!.normalize('NFD')).not.toMatch(/[̓̔͂ͅ]/);
+  it('πολυτονικό: με πνεύματα και περισπωμένες (όπως όλα τα λειτουργικά κείμενα)', () => {
+    expect(kathismaText('Κάθισμα α΄')!.normalize('NFD')).toMatch(/[̓̔]/);
+    expect(kathismaText('Κάθισμα α΄')!.normalize('NFD')).toMatch(/͂/);
   });
 });

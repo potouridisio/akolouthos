@@ -2,6 +2,7 @@
 // πρώτο στίχο που ακολουθείται από στιχηρό, και οι στίχοι που λείπουν ανάμεσα σε δύο στίχους του ψαλμού.
 import type { Block } from '../data/types';
 import { r, t } from '../data/build';
+import { loose } from '../lib/greek';
 
 /** Το κλειδί σύγκρισης ενός στίχου: τα πρώτα γράμματα, χωρίς τόνους και στίξη. */
 const key = (s: string) =>
@@ -52,7 +53,7 @@ export function markPsalms(blocks: Block[], { heads, verses, noFill, versesFrom 
   let started = false;
   let marked = blocks.some((b) => b.kind === 'rubric' && b.text === 'Στίχοι');
   const head = (text: string) => {
-    const h = heads.find(([re]) => re.test(text))?.[1];
+    const h = heads.find(([re]) => loose(re).test(text))?.[1];
     const prev = out.at(-1);
     if (h && !(prev?.kind === 'rubric' && prev.text === h)) out.push(r(h));
   };
@@ -69,7 +70,7 @@ export function markPsalms(blocks: Block[], { heads, verses, noFill, versesFrom 
           }
         if (j > last) last = j;
       }
-      if (heads[0]?.[0].test(b.text)) started = true;
+      if (heads[0] && loose(heads[0][0]).test(b.text)) started = true;
       head(b.text);
       if (!marked && b.role === 'St' && blocks[i + 1]?.kind === 'var') {
         out.push(r('Στίχοι'));

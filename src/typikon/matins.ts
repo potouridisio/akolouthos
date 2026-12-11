@@ -29,6 +29,7 @@ import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { dcsBlocks, dcsDay } from './dcs';
 import { markPsalms, versesFold } from './psalm-marks';
+import { loose, looseEquals } from '../lib/greek';
 
 function sixPsalms(): Block[] {
   return [
@@ -40,7 +41,7 @@ function sixPsalms(): Block[] {
     r('Ψαλμός 62'),
     ...PSALM_62.map((s) => t(s, 'An')),
     t(ALLELUIA_GLORY, 'An'),
-    t('Κύριε, ελέησον. (τρις)', 'An'),
+    t('Κύριε, ἐλέησον. (τρίς)', 'An'),
     t(GLORY_BOTH_NOW, 'An'),
     r('Ψαλμός 87'),
     ...PSALM_87.map((s) => t(s, 'An')),
@@ -50,7 +51,7 @@ function sixPsalms(): Block[] {
     ...PSALM_142_SIX_PSALMS.map((s) => t(s, 'An')),
     t(ALLELUIA_GLORY, 'An'),
     // Όπως στη Σύνοψη.
-    t('Η ελπίς ημών, Κύριε, δόξα σοι.', 'An'),
+    t('Ἡ ἐλπὶς ἡμῶν, Κύριε, δόξα σοι.', 'An'),
   ];
 }
 
@@ -64,9 +65,9 @@ function ordinaryStart(ctx: DayContext): Section[] {
       id: 'start',
       title: 'Αρχή του Όρθρου',
       blocks: [
-        t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
-        t('Αμήν.', 'An'),
-        t('Δόξα σοι, ο Θεός ημών, δόξα σοι.', 'I'),
+        t('Εὐλογητὸς ὁ Θεὸς ἡμῶν πάντοτε, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων.', 'I'),
+        t('Ἀμήν.', 'An'),
+        t('Δόξα σοι, ὁ Θεὸς ἡμῶν, δόξα σοι.', 'I'),
         ...(ctx.offset >= 0 && ctx.offset <= 49 ? [] : [t(HEAVENLY_KING, 'An')]),
         ...trisagionPrayers(),
       ],
@@ -80,7 +81,7 @@ function ordinaryStart(ctx: DayContext): Section[] {
         (b) => ({ ...b, fold: 'Ψαλμοί 19 και 20' }),
       ),
     },
-    { id: 'troparia', title: 'Τροπάρια · Η Εκτενής', blocks: [...MATINS_TROPARIA, ...smallFerventLitany(), t(GLORY_TO_THE_HOLY, 'I'), t('Αμήν.', 'An')] },
+    { id: 'troparia', title: 'Τροπάρια · Η Εκτενής', blocks: [...MATINS_TROPARIA, ...smallFerventLitany(), t(GLORY_TO_THE_HOLY, 'I'), t('Ἀμήν.', 'An')] },
     { id: 'six-psalms', title: 'Εξάψαλμος', blocks: sixPsalms() },
     { id: 'peace-litany', title: 'Τα Ειρηνικά', blocks: greatLitany() },
   ];
@@ -89,7 +90,7 @@ function ordinaryStart(ctx: DayContext): Section[] {
 /** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του DCS (για τις παραπομπές της εφαρμογής). */
 /** Η ευχή της κεφαλοκλισίας του Όρθρου (μυστική, του ιερέα). */
 const BOWING_PRAYER =
-  'Κύριε άγιε, ο εν υψηλοίς κατοικών και τα ταπεινά εφορών και τω παντεφόρω σου όμματι επιβλέπων επί πάσαν την κτίσιν, σοι εκλίναμεν τον αυχένα της ψυχής και του σώματος και δεόμεθά σου, άγιε αγίων· Έκτεινον την χείρά σου την αόρατον εξ αγίου κατοικητηρίου σου και ευλόγησον πάντας ημάς· και ει τι ημάρτομεν εκουσίως ή ακουσίως, ως αγαθός και φιλάνθρωπος Θεός συγχώρησον, δωρούμενος ημίν τα εγκόσμια και υπερκόσμια αγαθά σου.';
+  'Κύριε ἅγιε, ὁ ἐν ὑψηλοῖς κατοικῶν καὶ τὰ ταπεινὰ ἐφορῶν καὶ τῷ παντεφόρῳ σου ὄμματι ἐπιβλέπων ἐπὶ πᾶσαν τὴν κτίσιν, σοὶ ἐκλίναμεν τὸν αὐχένα τῆς ψυχῆς καὶ τοῦ σώματος καὶ δεόμεθά σου, ἅγιε ἁγίων· Ἔκτεινον τὴν χεῖρά σου τὴν ἀόρατον ἐξ ἁγίου κατοικητηρίου σου καὶ εὐλόγησον πάντας ἡμᾶς· καὶ εἴ τι ἡμάρτομεν ἑκουσίως ἢ ἀκουσίως, ὡς ἀγαθὸς καὶ φιλάνθρωπος Θεὸς συγχώρησον, δωρούμενος ἡμῖν τὰ ἐγκόσμια καὶ ὑπερκόσμια ἀγαθά σου.';
 const SECTION_ID: Record<string, string> = { '02': 'god-is-the-lord', '03': 'psalter-reading', '10': 'exaposteilaria', '11': 'lauds', '12': 'doxology' };
 
 export function buildMatins(ctx: DayContext): Service {
@@ -128,13 +129,13 @@ export function buildMatins(ctx: DayContext): Service {
     const items = p.items.filter(
       (x, i) =>
         x.kind !== 'kathisma' &&
-        !(x.kind === 'read' && /^(Κύριε, ελέησον\. \(3\)|Δόξα· και νυν\.)$/.test(x.text ?? '') && beforePs50(i)) &&
-        !(laudsRead && x.kind === 'read' && i === p.items.length - 1 && /^Δόξα Πατρί/.test(x.text ?? '')),
+        !(x.kind === 'read' && loose(/^(Κύριε, ελέησον\. \(3\)|Δόξα· και νυν\.)$/).test(x.text ?? '') && beforePs50(i)) &&
+        !(laudsRead && x.kind === 'read' && i === p.items.length - 1 && loose(/^Δόξα Πατρί/).test(x.text ?? '')),
     );
     // Η ευχή της κεφαλοκλισίας πριν από το «Σον γαρ εστι το ελεείν» (όπως στον Εσπερινό το «Κύριε ο Θεός ημών, ο κλίνας
     // ουρανούς»· κείμενο από τις φυλλάδες· ενορία, 8/12/2026).
     const withPrayer = items.flatMap((x, i) =>
-      x.kind === 'say' && /^Σον γαρ εστι το ελεείν/.test(x.text ?? '') && items[i - 1]?.text === 'Σοι, Κύριε.'
+      x.kind === 'say' && loose(/^Σον γαρ εστι το ελεείν/).test(x.text ?? '') && looseEquals(items[i - 1]?.text, 'Σοι, Κύριε.')
         ? [{ kind: 'say' as const, role: 'I', text: BOWING_PRAYER }, x]
         : [x],
     );
@@ -196,8 +197,8 @@ function markBrightLauds(blocks: Block[]): Block[] {
 function sectionTitle(items: DcsItem[], bk?: string): string {
   // Τα μέρη με τη σειρά που εμφανίζονται στην ενότητα (όχι με σταθερή σειρά): π.χ. «Απόστιχα · Απολυτίκια».
   const said = (x: DcsItem) => `${x.label ?? ''} ${x.kind === 'heading' || x.kind === 'say' || x.kind === 'refrain' ? (x.text ?? '') : ''}`;
-  const at = (re: RegExp) => items.findIndex((x) => re.test(said(x)));
-  const atText = (re: RegExp, kind?: DcsItem['kind']) => items.findIndex((x) => (!kind || x.kind === kind) && re.test(x.text ?? ''));
+  const at = (re: RegExp) => items.findIndex((x) => loose(re).test(said(x)));
+  const atText = (re: RegExp, kind?: DcsItem['kind']) => items.findIndex((x) => (!kind || x.kind === kind) && loose(re).test(x.text ?? ''));
   const parts: [number, string][] = [];
   const add = (i: number, name: string) => {
     if (i >= 0) parts.push([i, name]);
@@ -228,7 +229,7 @@ function sectionTitle(items: DcsItem[], bk?: string): string {
   add(at(/Ευαγγελίου το ανάγνωσμα/), 'Ευαγγέλιον');
   add(at(/Ψαλμός 50/), 'Ψαλμός 50');
   if (!uniq.length) add(at(/Κοντάκιον/), at(/Οίκος/) >= 0 ? 'Κοντάκιον · Οίκος' : 'Κοντάκιον');
-  add(items.findIndex((x) => x.kind === 'read' && /^Τη .* (του αυτού μηνός|ημέρα)/.test(x.text ?? '')), 'Συναξάριον');
+  add(items.findIndex((x) => x.kind === 'read' && loose(/^Τη .* (του αυτού μηνός|ημέρα)/).test(x.text ?? '')), 'Συναξάριον');
   add(atText(/^Άγιος Κύριος ο Θεός ημών/), 'Άγιος Κύριος ο Θεός ημών');
   add(at(/Εξαποστειλάριον|Φωταγωγικόν/), 'Εξαποστειλάρια');
   add(bk === '11' ? 0 : at(/Αίνοι|Ψαλμός 148/), 'Αίνοι');

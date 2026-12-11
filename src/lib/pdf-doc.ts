@@ -194,7 +194,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
 
   const rubric = (b: Extract<Block, { kind: 'rubric' }>, first = false) => {
     const t = sub(b.text);
-    const heading = t.length <= 40 && !/[.·;!…]$/.test(t.trim());
+    const heading = t.length <= 40 && !loose(/[.·;!…]$/).test(t.trim());
     if (heading) {
       ensure(60);
       // Υπότιτλος (όπως στην εφαρμογή): μικρά κεφαλαία σε petrol, χωρίς γραμμή. Κενό από το προηγούμενο κείμενο.

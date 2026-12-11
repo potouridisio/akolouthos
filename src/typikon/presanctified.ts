@@ -50,7 +50,7 @@ export function buildPresanctified(ctx: DayContext, built: Section[], notes: str
   sections.push({
     id: 'entrance',
     title: 'Η Είσοδος',
-    blocks: [r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ορθοί.', 'D'), t(JOYFUL_LIGHT, 'An')],
+    blocks: [r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ὀρθοί.', 'D'), t(JOYFUL_LIGHT, 'An')],
   });
 
   // Αναγνώσματα: προκείμενο πριν από κάθε ανάγνωσμα· πριν από το τελευταίο το «Φως Χριστού φαίνει πάσι».

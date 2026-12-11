@@ -34,9 +34,10 @@ import { buildPresanctified } from './presanctified';
 import { dcsBlocks, dcsDay } from './dcs';
 import { foldBeforeStichera, markPsalms } from './psalm-marks';
 import { DCS_DAYS, kathismaText, type DcsItem } from '../data/imported';
+import { loose, looseEquals, looseStarts } from '../lib/greek';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
-const LORD_I_HAVE_CRIED_TITLE = 'Κύριε εκέκραξα';
+const LORD_I_HAVE_CRIED_TITLE = 'Κύριε ἐκέκραξα';
 
 export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklasia = true): Service {
   const f = ctx.feasts;
@@ -59,8 +60,8 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   // στίχους του Πάσχα και τα Ειρηνικά, χωρίς Προοιμιακό και Κάθισμα. Ώς την Απόδοση: «Χριστός ανέστη» (τρις) αντί του
   // «Δεύτε προσκυνήσωμεν».
   const dcsStart = dcs?.full?.find((p) => p.bk === 'start')?.items ?? [];
-  const paschalStart = dcsStart.length > 0 && !dcsStart.some((x) => x.kind === 'heading' && /Ψαλμός 103/.test(x.text ?? ''));
-  const risen = dcsStart.filter((x) => x.kind === 'hymn' && /^Χριστός ανέστη/.test(x.text ?? '')).map((x) => x.text!);
+  const paschalStart = dcsStart.length > 0 && !dcsStart.some((x) => x.kind === 'heading' && loose(/Ψαλμός 103/).test(x.text ?? ''));
+  const risen = dcsStart.filter((x) => x.kind === 'hymn' && loose(/^Χριστός ανέστη/).test(x.text ?? '')).map((x) => x.text!);
   if (paschalStart) {
     sections.push({ id: 'start', title: 'Αρχή · Χριστός ανέστη · Ειρηνικά', blocks: dcsBlocks(dcsStart, 'Εσπερινός', 'Χριστός ανέστη') });
   } else {
@@ -68,17 +69,17 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       id: 'start',
       title: 'Αρχή του Εσπερινού',
       blocks: [
-        t('Ευλογητός ο Θεός ημών πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
-        t('Αμήν.', 'X'),
+        t('Εὐλογητὸς ὁ Θεὸς ἡμῶν πάντοτε, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων.', 'I'),
+        t('Ἀμήν.', 'X'),
         // Η συνήθης αρχή, όπως λέγεται στις ενορίες (8/12/2026): «Δόξα σοι, ο Θεός ημών», «Βασιλεύ ουράνιε» (όχι από το
         // Πάσχα ως την Πεντηκοστή), το Τρισάγιον ώς το «Ότι σου εστιν», «Κύριε, ελέησον» (12), «Δόξα… Και νυν…».
         ...(risen.length === 3
           ? risen.map((s, i) => t(s, i === 0 ? 'I' : 'X'))
           : [
-              t('Δόξα σοι, ο Θεός ημών, δόξα σοι.', 'I'),
+              t('Δόξα σοι, ὁ Θεὸς ἡμῶν, δόξα σοι.', 'I'),
               ...(ctx.offset >= 0 && ctx.offset <= 49 ? [] : [t(HEAVENLY_KING, 'An')]),
               ...trisagionPrayers(),
-              t('Κύριε, ελέησον. (12)', 'An'),
+              t('Κύριε, ἐλέησον. (12)', 'An'),
               t(GLORY_BOTH_NOW, 'An'),
               ...COME_LET_US_WORSHIP.map((s) => t(s, 'An')),
             ]),
@@ -139,7 +140,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
             : p.items;
       // «Πληρώσωμεν την εσπερινήν δέησιν» (ενορία, 9/12/2026)· το DCS γράφει σκέτο «την δέησιν».
       const evening = items.map((x) =>
-        x.text === 'Πληρώσωμεν την δέησιν ημών τω Κυρίω.' ? { ...x, text: 'Πληρώσωμεν την εσπερινήν δέησιν ημών τω Κυρίω.' } : x,
+        looseEquals(x.text, 'Πληρώσωμεν την δέησιν ημών τω Κυρίω.') ? { ...x, text: 'Πληρώσωμεν τὴν ἑσπερινὴν δέησιν ἡμῶν τῷ Κυρίῳ.' } : x,
       );
       const all = dcsBlocks(evening, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
       // Η Εκτενής μετά τα απολυτίκια από το «Ελέησον ημάς, ο Θεός», χωρίς το «Είπωμεν πάντες» και το «Κύριε
@@ -171,14 +172,14 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
 
   // 5. Είσοδος, Φως ιλαρόν, Προκείμενο (και το Ευαγγέλιο, όπου το έχει το DCS)
   const entr: Block[] = [];
-  if (great) entr.push(r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ορθοί.', 'D'));
+  if (great) entr.push(r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ὀρθοί.', 'D'));
   entr.push(t(JOYFUL_LIGHT, 'X'));
   if (dcs?.prokeimenon?.length) entr.push(...dcsBlocks(dailyProkeimenon(dcs.prokeimenon), 'Προκείμενον', 'Προκείμενον'));
   else {
     // Με έναν στίχο ο χορός ψάλλει το προκείμενο δύο φορές, ο στίχος και πάλι το προκείμενο· με δύο (όλες οι ημέρες)
     // μία φορά πριν από κάθε στίχο και στο τέλος (όπως στα φυλλάδια των ενοριών, π.χ. 24/11/2026).
     const pk = VESPERS_PROKEIMENA[evening]!;
-    entr.push(t('Εσπέρας προκείμενον.', 'D'), r(`Προκείμενον. ${toneName(asTone(pk.tone))}.`), t(pk.text, 'X'));
+    entr.push(t('Ἑσπέρας προκείμενον.', 'D'), r(`Προκείμενον. ${toneName(asTone(pk.tone))}.`), t(pk.text, 'X'));
     if (pk.verses.length === 1) entr.push(t(pk.text, 'X'));
     for (const verse of pk.verses) entr.push(t(verse, 'St'), t(pk.text, 'X'));
   }
@@ -231,28 +232,28 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
  * ψάλλει ο χορός, όπως στο ψαλτικό του Εσπερινού της 8/12/2026 (Ι.Ν. Αγίου Γεωργίου Κουλούρας Βέροιας). Πηγή: «Αρτοκλασία», Λειτουργικά Κείμενα
  * (leitoyrgikakeimena.blogspot.com/2015/11/blog-post_84.html). Η Σύνοψις δεν την έχει.
  */
-const RICH_BECAME_POOR = 'Πλούσιοι επτώχευσαν και επείνασαν· οι δε εκζητούντες τον Κύριον ουκ ελαττωθήσονται παντός αγαθού.';
+const RICH_BECAME_POOR = 'Πλούσιοι ἐπτώχευσαν καὶ ἐπείνασαν· οἱ δὲ ἐκζητοῦντες τὸν Κύριον οὐκ ἐλαττωθήσονται παντὸς ἀγαθοῦ.';
 const ARTOKLASIA: Block[] = [
   r('Ο ιερεύς θυμιάζει κύκλω της τραπέζης με τους άρτους, και ο χορός ψάλλει:'),
-  t('Θεοτόκε Παρθένε, χαίρε κεχαριτωμένη Μαρία, ο Κύριος μετά σου. Ευλογημένη συ εν γυναιξί, και ευλογημένος ο καρπός της κοιλίας σου, ότι Σωτήρα έτεκες των ψυχών ημών.', 'X'),
-  t('Του Κυρίου δεηθώμεν.', 'D'),
-  t('Κύριε, ελέησον.', 'X'),
+  t('Θεοτόκε Παρθένε, χαῖρε κεχαριτωμένη Μαρία, ὁ Κύριος μετὰ σοῦ. Εὐλογημένη σὺ ἐν γυναιξί, καὶ εὐλογημένος ὁ καρπὸς τῆς κοιλίας σου, ὅτι Σωτῆρα ἔτεκες τῶν ψυχῶν ἡμῶν.', 'X'),
+  t('Τοῦ Κυρίου δεηθῶμεν.', 'D'),
+  t('Κύριε, ἐλέησον.', 'X'),
   t(
-    'Κύριε Ιησού Χριστέ, ο Θεός ημών, ο ευλογήσας τους πέντε άρτους εν τη ερήμω, και εξ αυτών πεντακισχιλίους άνδρας χορτάσας, αυτός ευλόγησον και τους άρτους τούτους, τον σίτον, τον οίνον και το έλαιον, και πλήθυνον αυτά εν τη αγία Εκκλησία, {PLACE_DAT}, εν τοις οίκοις των εορταζόντων και εις τον κόσμον σου άπαντα· και τους εξ αυτών μεταλαμβάνοντας πιστούς δούλους σου αγίασον.',
+    'Κύριε Ἰησοῦ Χριστέ, ὁ Θεὸς ἡμῶν, ὁ εὐλογήσας τοὺς πέντε ἄρτους ἐν τῇ ἐρήμῳ, καὶ ἐξ αὐτῶν πεντακισχιλίους ἄνδρας χορτάσας, αὐτὸς εὐλόγησον καὶ τοὺς ἄρτους τούτους, τὸν σῖτον, τὸν οἶνον καὶ τὸ ἔλαιον, καὶ πλήθυνον αὐτὰ ἐν τῇ ἁγίᾳ Ἐκκλησίᾳ, {PLACE_DAT}, ἐν τοῖς οἴκοις τῶν ἑορταζόντων καὶ εἰς τὸν κόσμον σου ἅπαντα· καὶ τοὺς ἐξ αὐτῶν μεταλαμβάνοντας πιστοὺς δούλους σου ἁγίασον.',
     'I',
   ),
   t(
-    'Ότι συ ει ο ευλογών και αγιάζων τα σύμπαντα, Χριστέ ο Θεός ημών, και σοι την δόξαν αναπέμπομεν, συν τω ανάρχω σου Πατρί και τω παναγίω και αγαθώ και ζωοποιώ σου Πνεύματι, νυν και αεί και εις τους αιώνας των αιώνων.',
+    'Ὅτι σὺ εἶ ὁ εὐλογῶν καὶ ἁγιάζων τὰ σύμπαντα, Χριστὲ ὁ Θεὸς ἡμῶν, καὶ σοὶ τὴν δόξαν ἀναπέμπομεν, σὺν τῷ ἀνάρχῳ σου Πατρὶ καὶ τῷ παναγίῳ καὶ ἀγαθῷ καὶ ζωοποιῷ σου Πνεύματι, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων.',
     'I',
   ),
-  t('Αμήν.', 'X'),
+  t('Ἀμήν.', 'X'),
   r('Ο ιερεύς υψώνει έναν από τους άρτους και σχηματίζει με αυτόν σταυρό, και ο χορός ψάλλει:'),
-  t(`${RICH_BECAME_POOR} (τρις)`, 'X'),
-  t('Είη το όνομα Κυρίου ευλογημένον από του νυν και έως του αιώνος. (τρις)', 'X'),
-  t('Του Κυρίου δεηθώμεν.', 'D'),
-  t('Κύριε, ελέησον.', 'X'),
-  t('Ευλογία Κυρίου και έλεος αυτού έλθοι εφ᾽ υμάς, τη αυτού θεία χάριτι και φιλανθρωπία, πάντοτε, νυν και αεί και εις τους αιώνας των αιώνων.', 'I'),
-  t('Αμήν.', 'X'),
+  t(`${RICH_BECAME_POOR} (τρίς)`, 'X'),
+  t('Εἴη τὸ ὄνομα Κυρίου εὐλογημένον ἀπὸ τοῦ νῦν καὶ ἕως τοῦ αἰῶνος. (τρίς)', 'X'),
+  t('Τοῦ Κυρίου δεηθῶμεν.', 'D'),
+  t('Κύριε, ἐλέησον.', 'X'),
+  t('Εὐλογία Κυρίου καὶ ἔλεος αὐτοῦ ἔλθοι ἐφ᾽ ὑμᾶς, τῇ αὐτοῦ θείᾳ χάριτι καὶ φιλανθρωπίᾳ, πάντοτε, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων.', 'I'),
+  t('Ἀμήν.', 'X'),
 ];
 
 /**
@@ -263,8 +264,8 @@ const ARTOKLASIA: Block[] = [
 function withArtoklasia(sections: Section[], on: boolean): void {
   for (const s of sections) {
     if (s.id !== 'apolytikia' && s.id !== 'dismissal') continue;
-    const i = s.blocks.findIndex((b) => b.kind === 'text' && b.role === 'D' && b.text === 'Σοφία.');
-    const j = s.blocks.findIndex((b, k) => k > i && b.kind === 'text' && /^Ο ων ευλογητός/.test(b.text));
+    const i = s.blocks.findIndex((b) => b.kind === 'text' && b.role === 'D' && looseEquals(b.text, 'Σοφία.'));
+    const j = s.blocks.findIndex((b, k) => k > i && b.kind === 'text' && loose(/^Ο ων ευλογητός/).test(b.text));
     if (i < 0 || j < 0) continue;
     const options = [
       { value: 'with', label: 'Με αρτοκλασία' },
@@ -279,8 +280,8 @@ function withArtoklasia(sections: Section[], on: boolean): void {
     // Μετά το «Ο ων ευλογητός» το «Αμήν» (χωριστά ή στην αρχή του «Στερεώσαι»): μετά την Αρτοκλασία όχι.
     const next = s.blocks[j + 1];
     const tail = s.blocks.slice(j + 1);
-    if (next?.kind === 'text' && next.text === 'Αμήν.') tail.shift();
-    else if (next?.kind === 'text' && /^Αμήν\. Στερεώσαι/.test(next.text)) tail[0] = { ...next, text: next.text.replace(/^Αμήν\. /, '') };
+    if (next?.kind === 'text' && looseEquals(next.text, 'Αμήν.')) tail.shift();
+    else if (next?.kind === 'text' && loose(/^Αμήν\. Στερεώσαι/).test(next.text)) tail[0] = { ...next, text: next.text.replace(loose(/^Αμήν\. /), '') };
     s.blocks = [...s.blocks.slice(0, i), choice, ...ARTOKLASIA, ...tail];
     return;
   }
@@ -302,7 +303,7 @@ function markLordIHaveCried(blocks: Block[], ctx: DayContext): Block[] {
     verses: [...PSALM_140_141, ...LORD_I_HAVE_CRIED_VERSES],
     noFill: bright,
     // Οι στίχοι ψάλλονται από το «Ρύσαί με» (όπως στην ενορία, 8/12/2026), όσα κι αν είναι τα στιχηρά.
-    versesFrom: PSALM_140_141.find((v) => v.startsWith('Ρύσαί με'))!,
+    versesFrom: PSALM_140_141.find((v) => looseStarts(v, 'Ρύσαί με'))!,
   });
   // Οι στίχοι πριν από τα στιχηρά κλειστοί (ανοίγουν με ένα πάτημα).
   return bright ? marked : foldBeforeStichera(marked);
@@ -325,7 +326,7 @@ function dailyProkeimenon(items: DcsItem[]): DcsItem[] {
 /** Χωρίς τις δύο πρώτες δεήσεις της Εκτενούς («Είπωμεν πάντες», «Κύριε παντοκράτορ») και τις αποκρίσεις τους. */
 function withoutEktenisOpening(blocks: Block[]): Block[] {
   return blocks.filter((b, i) => {
-    const opening = (x: Block | undefined) => x?.kind === 'text' && x.role === 'D' && /^(Είπωμεν πάντες|Κύριε παντοκράτορ)/.test(x.text);
+    const opening = (x: Block | undefined) => x?.kind === 'text' && x.role === 'D' && loose(/^(Είπωμεν πάντες|Κύριε παντοκράτορ)/).test(x.text);
     return !opening(b) && !(opening(blocks[i - 1]) && b.kind === 'text' && b.role === 'X');
   });
 }
@@ -334,11 +335,11 @@ function withoutEktenisOpening(blocks: Block[]): Block[] {
 const VESPERS_SECTION: Record<string, string> = { '01': 'lord-i-have-cried', '02': 'entrance', '03': 'readings', '04': 'fervent-litany', '05': 'aposticha', '09': 'apolytikia', lite: 'lite' };
 
 /** Η ενότητα του DCS έχει Είσοδο («Σοφία. Ορθοί.»). */
-const isEntrance = (items: DcsItem[]) => items.some((x) => x.kind === 'say' && /^Σοφία\. Ορθοί/.test(x.text ?? ''));
+const isEntrance = (items: DcsItem[]) => items.some((x) => x.kind === 'say' && loose(/^Σοφία\. Ορθοί/).test(x.text ?? ''));
 
 /** Ο τίτλος μιας ενότητας του Εσπερινού του DCS. */
 function vespersTitle(bk: string, items: DcsItem[]): string {
-  const has = (re: RegExp) => items.some((x) => re.test(`${x.label ?? ''} ${x.text ?? ''}`));
+  const has = (re: RegExp) => items.some((x) => loose(re).test(`${x.label ?? ''} ${x.text ?? ''}`));
   if (bk === '01') return LORD_I_HAVE_CRIED_TITLE;
   if (bk === '02') return isEntrance(items) ? 'Η Είσοδος · Φως Ιλαρόν' : 'Φως Ιλαρόν';
   if (bk === '03') return has(/το ανάγνωσμα/) ? 'Προκείμενον · Αναγνώσματα' : 'Προκείμενον';
