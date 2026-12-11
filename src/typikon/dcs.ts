@@ -10,6 +10,7 @@ import { endingBeforeDismissal, ferventLitany, greatLitany, VESPERS_GREEK_ENDING
 import { kathismaText } from '../data/imported';
 import { greekNumeral } from '../calendar';
 import { loose, looseEquals } from '../lib/greek';
+import { psalmVerses } from './psalm-verses';
 
 export function dcsDay(ctx: DayContext): DcsDay | undefined {
   return DCS_DAYS[isoDate(ctx.date)];
@@ -159,7 +160,8 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
     else if (x.kind === 'verse') out.push(t(x.text ?? '', 'St'));
     else if (x.kind === 'refrain') out.push(t(x.text ?? '', role(x) ?? 'X')); // (Επωδός: ψάλλεται.)
     else if (x.kind === 'heading') out.push(r(x.text ?? ''));
-    else if (x.kind === 'read') out.push(t(x.text ?? '', 'An'));
+    // (Ψαλμός σε ένα κείμενο: στίχο προς στίχο, όπως στο Ωρολόγιο.)
+    else if (x.kind === 'read') out.push(...psalmVerses(items[i - 1]?.kind === 'heading' ? items[i - 1]!.text : undefined, x.text ?? '').map((v) => t(v, 'An')));
     else if (x.kind === 'say') out.push(t(x.text ?? '', role(x)));
     else if (x.kind === 'glory') (out.push({ ...t(GLORY, 'X'), ...tone(items[i + 1]) }), (after = 'glory'));
     else if (x.kind === 'bothnow') (out.push({ ...t(BOTH_NOW, 'X'), ...tone(items[i + 1]) }), (after = 'bothnow'));
