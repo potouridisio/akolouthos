@@ -171,7 +171,8 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
         v(label, ref(x.book ?? '', place), x.text, {
           ...(x.tone ? { tone: `Ήχος ${x.tone}` } : {}),
           // Το προσόμοιο: ο ύμνος στη μελωδία του οποίου ψάλλεται (με εξήγηση, όχι σκέτη η αρχή του).
-          ...(x.melody ? { note: `Ψάλλεται όπως το «${x.melody}»` } : {}),
+          // (Όχι στα ιδιόμελα: έχουν δική τους μελωδία. Η πηγή κάπου τους δίνει κατά λάθος προσόμοιο, π.χ. 30/5/2027.)
+          ...(x.melody && !/Ιδιόμελ/.test(label) ? { note: `Ψάλλεται όπως το «${x.melody}»` } : {}),
           // Ύμνος: ο ρόλος του DCS, αλλιώς ψάλλεται (χορός).
           role: role(x) ?? 'X',
         }),
