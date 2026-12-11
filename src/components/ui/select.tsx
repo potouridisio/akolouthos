@@ -1,7 +1,8 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Check as CheckIcon, CaretDown as ChevronDownIcon, CaretUp as ChevronUpIcon } from "@phosphor-icons/react"
-import { Select as SelectPrimitive } from "radix-ui"
+import { ScrollArea as ScrollAreaPrimitive, Select as SelectPrimitive } from "radix-ui"
+import { ScrollBar } from "@/components/ui/scroll-area"
 
 function Select({
   ...props
@@ -59,7 +60,7 @@ function SelectContent({
       <SelectPrimitive.Content
         data-slot="select-content"
         className={cn(
-          "relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-lg border bg-popover text-popover-foreground shadow-md data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          "relative z-50 flex max-h-(--radix-select-content-available-height) min-w-[8rem] flex-col origin-(--radix-select-content-transform-origin) overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-md data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
           position === "popper" &&
             "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
           className
@@ -68,17 +69,22 @@ function SelectContent({
         align={align}
         {...props}
       >
-        <SelectScrollUpButton />
-        <SelectPrimitive.Viewport
-          className={cn(
-            "p-1",
-            position === "popper" &&
-              "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)] scroll-my-1"
-          )}
-        >
-          {children}
-        </SelectPrimitive.Viewport>
-        <SelectScrollDownButton />
+        {/* Κύλιση με το ScrollArea της εφαρμογής (η ίδια λωρίδα με τις λίστες ναών και Αγίων), όχι με τα βελάκια του
+            Select. */}
+        <ScrollAreaPrimitive.Root type="auto" className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+          <SelectPrimitive.Viewport asChild>
+            <ScrollAreaPrimitive.Viewport
+              data-slot="scroll-area-viewport"
+              className={cn(
+                "min-h-0 flex-1 p-1 [&>div]:block!",
+                position === "popper" && "w-full min-w-[var(--radix-select-trigger-width)] scroll-my-1"
+              )}
+            >
+              {children}
+            </ScrollAreaPrimitive.Viewport>
+          </SelectPrimitive.Viewport>
+          <ScrollBar />
+        </ScrollAreaPrimitive.Root>
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   )
