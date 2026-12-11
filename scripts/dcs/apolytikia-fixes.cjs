@@ -22,13 +22,15 @@ for (const f of FIXES) {
     items.forEach((x, i) => {
       // (Και όπου έχει ήδη εφαρμοστεί: για να αλλάζει το θεοτοκίο.)
       if (x?.kind !== 'hymn' || !((x.text ?? '').startsWith(f.from) || (x.text ?? '').startsWith(text.slice(0, 30)))) return;
-      Object.assign(x, { text, tone: f.tone, ...(f.melody ? { melody: f.melody } : {}) });
+      Object.assign(x, { text, tone: f.tone, ...(f.melody ? { melody: f.melody } : {}), ...(f.book ? { book: f.book } : {}) });
+      // (Η ετικέτα μόνο όπου δεν είναι η πρώτη «Απολυτίκιον. …»: π.χ. «Του Προδρόμου» → «Των Αγίων».)
+      if (f.setLabel && !/^(Απολυτίκιον|Το αυτό)/.test(x.label ?? '')) x.label = f.setLabel;
       n++;
       // («Δόξα… Και νυν…» μαζί, ή χωριστά στον Όρθρο: «Δόξα· Το αυτό· Και νυν· Θεοτοκίον».)
       const sep = items[i + 1]?.kind;
       const next = ['glorybothnow', 'bothnow'].includes(sep) ? items[i + 2] : undefined;
-      // (Στον Όρθρο το «Δόξα· Και νυν» μαζί είναι μόνο στο τέλος· στο «Θεὸς Κύριος» είναι χωριστά.)
-      const end = svc === 'matins' && sep === 'glorybothnow';
+      // (Στον Όρθρο: το τέλος είναι κάθε σημείο εκτός από το «Θεὸς Κύριος».)
+      const end = svc === 'matins' && !items.some((y) => y?.kind === 'refrain' && /^Θε[οὸ]ς Κύριος/.test(y.text ?? ''));
       if (next?.kind === 'hymn' && /Θεοτοκίον/.test(next.label ?? '')) Object.assign(next, { text: end ? theoEnd : theo, tone: f.tone });
     });
   };
