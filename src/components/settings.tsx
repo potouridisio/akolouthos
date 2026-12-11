@@ -9,7 +9,11 @@ import { Button, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconClose } from
 import { ChurchSelect, PatronSelect } from './church-picker';
 import { formatLong, startOfDay } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
+import { feastById } from '../typikon/church';
 import type { Settings as S, Theme } from '../hooks/use-settings';
+
+/** Αναγνωριστικό του «ναού» που ορίζεται μόνο από την εορτή του. */
+const FEAST_CHURCH = 'feast:';
 
 /** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
 const TAB =
@@ -39,6 +43,8 @@ interface Props {
 
 export function Settings({ open = true, settings, update, day, pinned, today, onPickDate, onToday, onClose }: Props) {
   const [pickDate, setPickDate] = useState(false);
+  /** Ο «ναός» είναι μόνο η εορτή του (από το πεδίο «Εορτή του Ναού»). */
+  const feastOnly = !!settings.church?.id.startsWith(FEAST_CHURCH);
   return (
     <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
       {/* Δύο καρτέλες: «Περιεχόμενο» (ημέρα, ναός, επίσκοπος) και «Ανάγνωση» (εμφάνιση), η καθεμιά με το ύψος της. */}
@@ -124,11 +130,33 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
         <>
         {/* Αναζήτηση με όνομα ή κοντινοί ναοί: το ίδιο στοιχείο με το παράθυρο «Ναός». Επιλογή με το χέρι: ο ναός δεν
             αλλάζει πια αυτόματα. */}
-        <ChurchSelect id={fieldId} current={settings.church} onSelect={(c) => update({ church: c, churchAuto: false })} />
+        <ChurchSelect id={fieldId} current={feastOnly ? null : settings.church} onSelect={(c) => update({ church: c, churchAuto: false })} />
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
         </>
         )}
       </FieldLabel>
+        {/* Ναός που δεν υπάρχει στη λίστα: μόνο η εορτή του (η ίδια λίστα Αγίων με τον «Δεύτερο Άγιο»). Γίνεται ναός με
+            το όνομα της εορτής, για το απολυτίκιο, το κοντάκιο και τη μνημόνευση στην απόλυση. */}
+        {(!settings.church || feastOnly) && (
+          <FieldLabel label="Εορτή του Ναού">
+            {(id) => (
+              <>
+                <PatronSelect
+                  id={id}
+                  value={feastOnly ? settings.church?.feastId : undefined}
+                  onChange={(feastId) => {
+                    const feast = feastById(feastId);
+                    update({
+                      church: feast ? { id: `${FEAST_CHURCH}${feast.id}`, name: feast.name, feastId: feast.id, custom: true } : null,
+                      churchAuto: false,
+                    });
+                  }}
+                />
+                <Hint>Αν ο ναός σας δεν είναι στη λίστα, διαλέξτε τον Άγιο ή την εορτή του.</Hint>
+              </>
+            )}
+          </FieldLabel>
+        )}
         {/* Ναός με δύο Αγίους (π.χ. Αγίου Παντελεήμονος και Αγίου Χαραλάμπους): ο δεύτερος, από τις εορτές του Μηναίου. */}
         {settings.church && (
           <FieldLabel label="Δεύτερος Άγιος του Ναού">
