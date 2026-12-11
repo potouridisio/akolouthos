@@ -4,7 +4,7 @@
 import type { Block, ServiceId } from './data/types';
 import { ROLE_LABELS } from './data/types';
 import { addDays, eothinonName, fastFor, formatLong, formatLongGen, inRangeMMDD, toneName } from './calendar';
-import { buildDay, buildService, SERVICE_NAMES, servicesOn } from './typikon';
+import { buildDay, buildService, SERVICE_NAMES, servicesOn, splitParts } from './typikon';
 import { isoDate, routePath, SERVICE_SLUGS } from './lib/route';
 import { substitute } from './lib/format';
 
@@ -67,7 +67,7 @@ function dayFacts(date: Date) {
 
 export function servicePage(date: Date, id: ServiceId): Page {
   const { ctx, memory } = dayFacts(date);
-  const service = buildService(id, ctx);
+  const service = splitParts(buildService(id, ctx));
   const name = SERVICE_NAMES[id];
   const day = formatLong(date);
   const evening = id === 'vespers' || id === 'compline';

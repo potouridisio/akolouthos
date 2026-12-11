@@ -13,10 +13,12 @@ import { buildParaklesis, type ParaklesisKind } from './paraklesis';
 import { inRangeMMDD } from '../calendar';
 import { applyTips } from './tips';
 import { applyRoles } from './roles';
+import { splitParts } from './split';
 
 export * from './context';
 export * from './hymns';
 export * from './church';
+export { splitParts } from './split';
 
 export const SERVICE_ORDER: ServiceId[] = ['matins', 'hours', 'liturgy', 'vespers', 'compline', 'paraklesis'];
 
@@ -134,5 +136,6 @@ function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): 
 /** Σύνθεση ακολουθίας για συγκεκριμένη στιγμή. */
 export function composeAt(id: ServiceId, now: Date, opts: ServiceOptions = {}): { ctx: DayContext; service: Service } {
   const ctx = buildDay(liturgicalDate(id, now), opts);
-  return { ctx, service: buildService(id, ctx, opts) };
+  // Για την εμφάνιση (εφαρμογή, PDF): ένα chip και ένας τίτλος ανά μέρος.
+  return { ctx, service: splitParts(buildService(id, ctx, opts)) };
 }
