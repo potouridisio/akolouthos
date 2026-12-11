@@ -6,6 +6,7 @@
  */
 
 import { months as DCS_MONTHS } from 'virtual:dcs/index';
+import { GLORY_BOTH_NOW } from '../build';
 
 type Loader = () => Promise<{ default: unknown }>;
 
@@ -121,7 +122,7 @@ const KATHISMA_NUM: Record<string, number> = {
 };
 
 /**
- * Το κείμενο ενός καθίσματος («Κάθισμα ζ΄»), με επικεφαλίδα ανά ψαλμό και το «Δόξα… Και νυν…» στο τέλος
+ * Το κείμενο ενός καθίσματος («Κάθισμα ζ΄»), με επικεφαλίδα ανά ψαλμό και το «Δόξα Πατρί… Και νυν…» στο τέλος
  * κάθε στάσης· στη μορφή «[[ετικέτα]] κείμενο» που δείχνει το μεταβλητό μπλοκ.
  */
 export function kathismaText(name: string | number, stasesCount?: number): string | undefined {
@@ -133,7 +134,8 @@ export function kathismaText(name: string | number, stasesCount?: number): strin
     for (const p of stasis) {
       lines.push(`[[Ψαλμός ${p.psalm}]] ${p.verses[0] ?? ''}`, ...p.verses.slice(1));
     }
-    lines.push('[[Δόξα… Και νυν…]] Αλληλούϊα. Αλληλούϊα. Αλληλούϊα. Δόξα σοι, ο Θεός. (τρις)');
+    // (Ολόκληρο, όπως παντού: όχι «Δόξα… Και νυν…».)
+    lines.push(`${GLORY_BOTH_NOW} Ἀλληλούϊα. Ἀλληλούϊα. Ἀλληλούϊα. Δόξα σοι ὁ Θεός. (3)`);
   }
   return lines.join('\n');
 }

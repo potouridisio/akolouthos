@@ -109,7 +109,22 @@ function gloryTone(next: DcsItem | undefined): { tone?: string } {
 /** Στους κανόνες (ωδές) το «Δόξα… Και νυν…» πριν από το τροπάριο διαβάζεται μαζί του, όχι αργά στον ήχο του. */
 const isCanon = (items: DcsItem[]) => items.some((x) => /^Ωδή /.test(x.label ?? ''));
 
-export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string, church: Block[] = [], render?: DcsRenderContext): Block[] {
+/** «Ύμνος» που είναι μόνο η συντομογραφία «Δόξα...» / «Καὶ νῦν...» (π.χ. σε κανόνες του Μηναίου): το «Δόξα» / «Και νυν». */
+function abbreviatedGlory(x: DcsItem): DcsItem['kind'] | null {
+  if (x.kind !== 'hymn' || !x.text) return null;
+  const m = /^(Δόξα\s*(?:\.\.\.|…)\s*)?(Κα[ὶι] ν[ῦυ]ν\s*(?:\.\.\.|…)\s*)?$/.exec(x.text.trim());
+  if (!m || (!m[1] && !m[2])) return null;
+  return m[1] && m[2] ? 'glorybothnow' : m[1] ? 'glory' : 'bothnow';
+}
+
+/** Η ετικέτα «Δόξα… Και νυν…» (συντομογραφία, με το «Δόξα Πατρί… Και νυν…» ήδη ολόκληρο από πάνω): το είδος του ύμνου. */
+const ABBR_GLORY_LABEL = /^Δόξα(…|\.\.\.)\s*Και νυν(…|\.\.\.)$/;
+
+export function dcsBlocks(rawItems: DcsItem[], place: string, fallbackLabel: string, church: Block[] = [], render?: DcsRenderContext): Block[] {
+  const items = rawItems.map((x) => {
+    const k = abbreviatedGlory(x);
+    return k ? { kind: k } : x;
+  });
   const out: Block[] = [];
   let after: 'glory' | 'bothnow' | null = null;
   const tone = isCanon(items) ? () => ({}) : gloryTone;
@@ -167,7 +182,12 @@ export function dcsBlocks(items: DcsItem[], place: string, fallbackLabel: string
     else if (x.kind === 'bothnow') (out.push({ ...t(BOTH_NOW, 'X'), ...tone(items[i + 1]) }), (after = 'bothnow'));
     else if (x.kind === 'glorybothnow') (out.push({ ...t(GLORY_BOTH_NOW, 'X'), ...tone(items[i + 1]) }), (after = 'bothnow'));
     else {
-      const label = (x.label ?? (after === 'glory' ? 'Δοξαστικόν' : after === 'bothnow' ? 'Θεοτοκίον' : fallbackLabel)).replace(/\. /, ' · '); // (μόνο ο πρώτος διαχωρισμός: όχι οι συντομογραφίες, π.χ. «Αγ. Βαρβάρας»)
+      // («Δόξα… Και νυν…» ως ετικέτα: στους Αναβαθμούς το αντίφωνο που κλείνει, αλλού Δοξαστικόν.)
+      const prevVar = [...out].reverse().find((b) => b.kind === 'var');
+      const own = x.label && ABBR_GLORY_LABEL.test(x.label)
+        ? (prevVar?.kind === 'var' && /^Αντίφωνον/.test(prevVar.label) ? prevVar.label.replace(/ · Ήχος.*$/, '') : 'Δοξαστικόν')
+        : x.label;
+      const label = (own ?? (after === 'glory' ? 'Δοξαστικόν' : after === 'bothnow' ? 'Θεοτοκίον' : fallbackLabel)).replace(/\. /, ' · '); // (μόνο ο πρώτος διαχωρισμός: όχι οι συντομογραφίες, π.χ. «Αγ. Βαρβάρας»)
       out.push(
         // (Χωρίς βιβλίο όταν δεν το γράφει το DCS: όχι εικασία.)
         v(label, ref(x.book ?? '', place), x.text, {
