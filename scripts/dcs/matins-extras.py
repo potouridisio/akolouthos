@@ -95,8 +95,13 @@ def ephymnion(kontakion, oikos):
     words = a[len(a) - n:]
     # (Από την αρχή της φράσης: μετά από το τελευταίο «·» ή «.» πριν από την κοινή κατάληξη, αν είναι μέσα της.)
     lead = a[len(a) - n - 1] if len(a) > n else ''
-    if lead and not re.search(r'[·.;:]$', lead):
-        cut = next((i + 1 for i in range(len(words) - 1, -1, -1) if re.search(r'[·.;:]$', words[i]) and i < len(words) - 1), None)
+    # (Και μετά από κόμμα: «…Κύριος, ὁ παρασχών σοι τὸν ἄφθαρτον στέφανον», 10/12.)
+    if lead and not re.search(r'[·.;:,]$', lead):
+        cut = None
+        for mark in (r'[·.;:]$', r',$'):
+            cut = next((i + 1 for i in range(len(words) - 1, -1, -1) if re.search(mark, words[i]) and i < len(words) - 1), None)
+            if cut is not None:
+                break
         if cut is None:
             return None
         words = words[cut:]
@@ -125,7 +130,7 @@ for date, day in sorted(data['days'].items()):
             line = items[i]['text']
             best = max(az, key=lambda m: difflib.SequenceMatcher(None, bare(mono(m[0])), bare(line)).ratio())
             if best[1] and difflib.SequenceMatcher(None, bare(mono(best[0])), bare(line)).ratio() >= 0.6:
-                items[i + 1:i + 1] = [{'kind': 'read', 'text': mono(v), 'src': 'sy.me', 'stichoi': True} for v in best[1]]
+                items[i + 1:i + 1] = [{'kind': 'read', 'text': v, 'src': 'sy.me', 'stichoi': True} for v in best[1]]
                 changed['stichoi'] += 1
     # 2. Το εφύμνιο μετά το Κοντάκιο και τον Οίκο.
     for p in full:
