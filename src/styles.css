@@ -328,3 +328,9 @@
     break-after: avoid;
   }
 }
+
+/* Οι στίχοι των ψαλμών (σήμα «Σ»): πιο διακριτικοί από τα τροπάρια και τον ψαλμό. */
+[data-role='St'] > :last-child {
+  color: var(--ink-soft);
+  font-size: 0.9375em;
+}

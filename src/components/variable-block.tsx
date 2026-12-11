@@ -89,6 +89,7 @@ export function VariableBlock({
               <div
                 data-part="var-stanza"
                 data-code={`${code}#${i}`}
+                data-role={sp.role}
                 onClick={
                   onTapLine
                     ? (e) => {

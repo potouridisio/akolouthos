@@ -137,7 +137,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
   }
   const sp = block.role ? SPEAKER[block.role] : null;
   return (
-    <div data-part="piece" data-code={code} onClick={onTap} className={`-mx-2 flex gap-4 rounded-lg px-2 py-2 ${MOTION} ${here ? HERE : ''}`}>
+    <div data-part="piece" data-code={code} data-role={block.role} onClick={onTap} className={`-mx-2 flex gap-4 rounded-lg px-2 py-2 ${MOTION} ${here ? HERE : ''}`}>
       {/* Σε συνέχεια του ίδιου ομιλητή το σήμα εννοείται. Φαίνεται όταν η γραμμή είναι τονισμένη («είμαι εδώ»). */}
       {block.role && sp ? <RoleBadge role={block.role} faded={continued && !here} /> : <span className="w-6 flex-none" aria-hidden="true" />}
       {/* text-wrap: pretty: χωρίς μοναχικές λέξεις στην τελευταία γραμμή. */}
