@@ -93,7 +93,7 @@ export function FindDialog({
           {groups.map((g) => (
             <CommandGroup key={g.si} heading={sections[g.si]?.title}>
               {g.items.map(({ m, i }) => (
-                <CommandItem key={i} value={String(i)} onSelect={() => onSelect(m)} className="block rounded-lg px-3 py-2 leading-snug">
+                <CommandItem key={i} value={String(i)} onSelect={() => onSelect(m)} className="block px-3 py-2 leading-snug">
                   {findSnippet(m.text, query).map((p, j) =>
                     p.mark ? (
                       <mark key={j} className="bg-transparent font-semibold text-ink">

@@ -315,6 +315,8 @@ export function PatronSelect({ id, value, exclude, onChange }: { id?: string; va
           <CommandInput aria-label="Αναζήτηση Αγίου" placeholder="Όνομα Αγίου" className="focus-visible:shadow-none" />
           <CommandList className="max-h-80">
             <CommandEmpty>Δε βρέθηκε Άγιος με αυτό το όνομα.</CommandEmpty>
+            {/* Σε CommandGroup όπως οι άλλες λίστες: το ίδιο κενό γύρω από το επιλεγμένο. */}
+            <CommandGroup>
             {all.map(({ feast, key }) => (
               <CommandItem
                 key={feast.id}
@@ -330,6 +332,7 @@ export function PatronSelect({ id, value, exclude, onChange }: { id?: string; va
                 <PhCheck className={cn("mt-0.5 size-4 text-brand", feast.id === value ? "opacity-100" : "opacity-0")} />
               </CommandItem>
             ))}
+            </CommandGroup>
           </CommandList>
         </Command>
       </PopoverContent>
