@@ -1,4 +1,4 @@
-import type { Block, Section, Service } from '../data/types';
+import type { Block, SaintCategory, Section, Service } from '../data/types';
 import { r, t, v } from '../data/build';
 import { EKPH, ferventLitany, greatLitany, smallLitany } from '../data/horologion';
 import {
@@ -38,7 +38,7 @@ import {
   megalynarionBlock,
   trisagionKind,
 } from './hymns';
-import { loose, looseStarts } from '../lib/greek';
+import { loose, looseStarts, unaccented } from '../lib/greek';
 
 /**
  * Ο Μέγας Αγιασμός των Θεοφανείων: όπως στο DCS της Παραμονής (μετά την Εσπερινή Λειτουργία), ώς το απολυτίκιο
@@ -59,16 +59,51 @@ function greatBlessing(ctx: DayContext): Block[] | null {
  * λέγεται του Αγίου, με τον στίχο «Τοις αγίοις τοις εν τη γη αυτού…» (Ψαλμός 15· ενορία, 8/12/2026). Το απολυτίκιο
  * όπως στο «Θεός Κύριος» του Όρθρου. Όπου το DCS έχει στίχους (εορτές), όπως είναι.
  */
-function saintThirdAntiphon(dcs: DcsItem[], matins: { bk: string; items: DcsItem[] }[] | undefined): DcsItem[] {
+// Οι στίχοι του Γ΄ αντιφώνου με Άγιο, κατά την τάξη του (φυλλάδες users.uoa.gr/~nektar, «Ἀντίφωνον Γ΄ (Ἐκλογή)»: π.χ.
+// 11/11 μάρτυρες, 4/12 Αγία Βαρβάρα, 6/12 ιεράρχες, 5/12 όσιοι, 1/7 Ανάργυροι). Για τις άλλες τάξεις ο ένας στίχος
+// «Τοῖς ἁγίοις…».
+const THAUMASTOS = 'Θαυμαστὸς ὁ Θεὸς ἐν τοῖς ἁγίοις αὐτοῦ.';
+const TOIS_AGIOIS = 'Τοῖς ἁγίοις τοῖς ἐν τῇ γῇ αὐτοῦ ἐθαυμάστωσεν ὁ Κύριος, πάντα τὰ θελήματα αὐτοῦ ἐν αὐτοῖς.';
+const TIMIOS = 'Τίμιος ἐναντίον Κυρίου ὁ θάνατος τῶν ὁσίων αὐτοῦ.';
+const MAKARIOS = 'Μακάριος ἀνὴρ ὁ φοβούμενος τὸν Κύριον, ἐν ταῖς ἐντολαῖς αὐτοῦ θελήσει σφόδρα.';
+const THIRD_VERSES: Partial<Record<SaintCategory, string[]>> = {
+  martyr: [THAUMASTOS, TOIS_AGIOIS, 'Προωρώμην τὸν Κύριον ἐνώπιόν μου διαπαντός, ὅτι ἐκ δεξιῶν μού ἐστιν, ἵνα μὴ σαλευθῶ.'],
+  'female-martyr': [THAUMASTOS, TOIS_AGIOIS, 'Ἐν ἐκκλησίαις εὐλογεῖτε τὸν Θεόν, Κύριον ἐκ πηγῶν Ἰσραήλ.'],
+  hierarch: [TIMIOS, MAKARIOS, 'Οἱ ἱερεῖς σου, Κύριε, ἐνδύσονται δικαιοσύνην, καὶ οἱ ὅσιοί σου ἀγαλλιάσονται.'],
+  monastic: [TIMIOS, MAKARIOS, 'Τί ἀνταποδώσωμεν τῷ Κυρίῳ περὶ πάντων, ὧν ἀνταπέδωκεν ἡμῖν;'],
+  unmercenary: [THAUMASTOS, TOIS_AGIOIS, 'Ἰδοὺ δὴ τί καλὸν ἢ τί τερπνόν, ἀλλ᾽ ἢ τὸ κατοικεῖν ἀδελφοὺς ἅμα.'],
+};
+
+/** Η τάξη του Αγίου από την ετικέτα του απολυτικίου («Του Μάρτυρος», «Του Οσίου»…), όταν δεν την ξέρει η βάση μας. */
+function labelCategory(label: string): SaintCategory | undefined {
+  const l = unaccented(label);
+  if (/Αναργυρ/.test(l)) return 'unmercenary';
+  if (/Της .*(Μαρτυρος|Βαρβαρας)/.test(l)) return 'female-martyr';
+  if (/Μαρτυρ/.test(l)) return 'martyr';
+  if (/Ιεραρχ/.test(l)) return 'hierarch';
+  if (/Οσι(ου|ων|ας)/.test(l)) return 'monastic';
+  return undefined;
+}
+
+function saintThirdAntiphon(
+  dcs: DcsItem[],
+  matins: { bk: string; items: DcsItem[] }[] | undefined,
+  category: SaintCategory | undefined,
+): DcsItem[] {
   if (dcs.some((x) => x.kind === 'verse')) return dcs;
   const isSaint = (x: DcsItem) => x.kind === 'hymn' && /^Απολυτίκιον\.? (Του|Της|Των) /.test(x.label ?? '') && !/Προεόρτ|Θεοτοκίον/.test(x.label ?? '');
-  const verse: DcsItem = { kind: 'verse', role: 'St', text: 'Τοῖς ἁγίοις τοῖς ἐν τῇ γῇ αὐτοῦ ἐθαυμάστωσεν ὁ Κύριος.' };
+  const withVerses = (own: DcsItem[]): DcsItem[] => {
+    const verses = THIRD_VERSES[category ?? labelCategory(own[0]?.label ?? '') ?? 'other'];
+    if (!verses) return [{ kind: 'verse', role: 'St', text: TOIS_AGIOIS.replace(/, πάντα .*/, '.') }, ...own];
+    // (Μετά από κάθε στίχο το απολυτίκιο, όπως στις φυλλάδες.)
+    return verses.flatMap((text) => [{ kind: 'verse', role: 'St', text } as DcsItem, ...own]);
+  };
   const own = dcs.filter(isSaint);
-  if (own.length) return [verse, ...own];
+  if (own.length) return withVerses(own);
   // Της Οκτωήχου (Δευτέρα Ασωμάτων, Τρίτη Προδρόμου, Τετάρτη/Παρασκευή Σταυρού, Πέμπτη Αποστόλων): του Αγίου του Όρθρου.
   if (!dcs.some((x) => /^(Του Προδρόμου|Του Σταυρού|Των Ασωμάτων|Των Αποστόλων)$/.test(x.label ?? ''))) return dcs;
   const saints = (matins?.find((p) => p.bk === '02')?.items ?? []).filter(isSaint);
-  return saints.length ? [verse, ...saints] : dcs;
+  return saints.length ? withVerses(saints) : dcs;
 }
 
 /** Οι τίτλοι της Εσπερινής Λειτουργίας ανά μέρος (όπως στις άλλες ακολουθίες), όχι αριθμημένοι. */
@@ -159,7 +194,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   const dailyDcs = !!dcsAnt && loose(/^(Αγαθόν το εξομολογείσθαι|Ευλόγει, η ψυχή μου)/).test(dcsAnt[0]?.find((x) => x.text)?.text ?? '');
   // (Το Γ΄ πάντα από το DCS: στίχοι και απολυτίκιο της ημέρας.)
   if (dcsAnt?.length === 3) {
-    const ant3 = dailyDcs ? saintThirdAntiphon(dcsAnt[2]!, dcsDay(ctx)?.matins?.full) : dcsAnt[2]!;
+    const ant3 = dailyDcs ? saintThirdAntiphon(dcsAnt[2]!, dcsDay(ctx)?.matins?.full, ctx.feasts.saint?.category) : dcsAnt[2]!;
     const [d1, d2, d3] = [dcsAnt[0]!, dcsAnt[1]!, ant3].map((x) => dcsBlocks(x, 'Θεία Λειτουργία', 'Απολυτίκιον'));
     const b1 = dailyDcs ? antiphonBlocks(a1, true) : d1!;
     const b2 = dailyDcs ? antiphonBlocks(a2, true, ONLY_BEGOTTEN) : d2!;
