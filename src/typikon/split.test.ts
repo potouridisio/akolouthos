@@ -14,7 +14,10 @@ describe('ένα chip ανά μέρος', () => {
   });
 
   it('δε χάνει ούτε αλλάζει σειρά κειμένων, και τα αναγνωριστικά μένουν μοναδικά', () => {
-    expect(split.sections.flatMap((s) => s.blocks)).toEqual(vespers.sections.flatMap((s) => s.blocks));
+    // (Μόνο χωρίς τον υπότιτλο που επαναλαμβάνει τον τίτλο της ενότητας.)
+    const titles = new Set(split.sections.map((s) => s.title));
+    const own = (b: (typeof vespers.sections)[number]['blocks'][number]) => !(b.kind === 'rubric' && titles.has(b.text.trim()));
+    expect(split.sections.flatMap((s) => s.blocks).filter(own)).toEqual(vespers.sections.flatMap((s) => s.blocks).filter(own));
     expect(new Set(split.sections.map((s) => s.id)).size).toBe(split.sections.length);
     expect(split.sections.find((s) => s.title === 'Απολυτίκια')!.blocks[0]!.kind).toBe('var');
   });

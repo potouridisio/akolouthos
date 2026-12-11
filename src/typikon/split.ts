@@ -103,7 +103,13 @@ function splitSection(s: Section): Section[] {
   }));
 }
 
+/** Χωρίς υπότιτλο ίδιο με τον τίτλο της ενότητας στην αρχή της («Ψαλμός 50» δύο φορές). */
+function withoutRepeatedTitle(s: Section): Section {
+  const first = s.blocks[0];
+  return first?.kind === 'rubric' && first.text.trim() === s.title ?{ ...s, blocks: s.blocks.slice(1) } : s;
+}
+
 /** Η ακολουθία με μία ενότητα ανά μέρος. */
 export function splitParts(service: Service): Service {
-  return { ...service, sections: service.sections.flatMap(splitSection) };
+  return { ...service, sections: service.sections.flatMap(splitSection).map(withoutRepeatedTitle) };
 }
