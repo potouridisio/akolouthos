@@ -202,7 +202,7 @@ def full_heirmos(incipit):
     return max(best)[1] if best else None
 
 
-def octoechos_items(o, canons, tone):
+def octoechos_items(o, canons, tone, skip=()):
     out = []
     for n, (_, _, odes) in enumerate(canons):
         for kind, label, verse, text in odes.get(o, []):
@@ -215,10 +215,88 @@ def octoechos_items(o, canons, tone):
                         out.append({'kind': 'heading', 'text': f'Ωδή {ODE_NAME[o]}. Ο Ειρμός: «{text}…»'})
                 continue
             # (Τροπάριο με κομμένη αρχή στην πηγή, π.χ. «ίων οἱ Ἀθλοφόροι…»: όχι, δεν συμπληρώνουμε κείμενο.)
-            if kind != 'troparion' or not text[:1].isupper():
+            if kind != 'troparion' or not text[:1].isupper() or label in skip:
                 continue
             out.append({'kind': 'verse', 'text': verse})
             out.append({'kind': 'hymn', 'label': label, 'tone': tone, 'text': text, 'book': BOOK, 'role': 'X'})
+    return out
+
+
+SAINT = 'Ἅγιε τοῦ Θεοῦ, πρέσβευε ὑπὲρ ἡμῶν.'
+TONE_OF = {'α': 'α΄', 'β': 'β΄', 'γ': 'γ΄', 'δ': 'δ΄', 'πλ. α': 'πλ. α΄', 'πλ. β': 'πλ. β΄', 'βαρύς': 'βαρύς', 'πλ. δ': 'πλ. δ΄'}
+
+
+def menaion_odes(mmdd, canon_rx):
+    """Ένας κανόνας του Μηναίου (azbyka, .cache/azbyka/ΜΜ-ΗΗ.html): ({ωδή: [(είδος, κείμενο)]}, ήχος)·
+    είδος: heirmos, trop, triad (μετά το «Δόξα»), theo."""
+    toks = tokens(open(os.path.join(ROOT, '.cache/azbyka', mmdd + '.html'), encoding='utf-8').read())
+    odes, on, ode, kind, tone = collections.defaultdict(list), False, None, None, ''
+    for k, x in toks:
+        if k == 'R':
+            if re.search(r'Ἐξαποστειλάρ|Εἰς τοὺς Αἴνους', x):
+                break
+            if re.search(r'Κανὼν|Κανών', x):
+                on = bool(re.search(canon_rx, x))
+            elif re.search(r'Κάθισμα|Κοντάκιον|Οἶκος|Συναξάρ|Καταβασ', x):
+                on = False
+            m = re.search(r"ᾨδὴ ([α-θςϛ])", x)
+            if m:
+                ode, kind = m.group(1).replace('ς', 'ϛ'), None
+            t = re.search(r"Ἦχος (πλ\. [α-δ]|βαρύς|[α-δ])", x)
+            if on and t and not tone:
+                tone = TONE_OF[t.group(1)]
+            if re.match(r'Ὁ Εἱρμ', x):
+                kind = 'heirmos' if on and ode and not odes[ode] else 'skip'
+            elif re.search(r'Θεοτοκίον', x):
+                kind = 'theo'
+            elif re.search(r'Τριαδικ', x):
+                kind = 'triad'
+            continue
+        if not on or not ode:
+            continue
+        if x.startswith('Δόξα'):
+            kind = 'triad'
+            continue
+        if x.startswith('Καὶ νῦν'):
+            continue
+        if kind != 'skip':
+            odes[ode].append((kind or 'trop', clean(x)))
+        kind = None
+    return odes, tone
+
+
+def moved_saint(d):
+    """ΤΜΕ, 20ή Δεκεμβρίου §2–3 (Δίπτυχα 2026, 19/12): όταν η 20/12 είναι Κυριακή, η ακολουθία του Αγίου Ιγνατίου
+    προψάλλεται το Σάββατο 19/12· από τον κανόνα του «τὰ 3 πρῶτα τροπάρια καὶ εὐθὺς τὸ θεοτοκίον»."""
+    if (d.month, d.day) == (12, 19) and D.date(d.year, 12, 20).weekday() == 6:
+        return menaion_odes('12-20', r'τοῦ Ἁγίου')
+    return None
+
+
+def moved_items(o, moved):
+    odes, tone = moved
+    v = odes.get(o, [])
+    out = []
+    for kind, text in [e for e in v if e[0] == 'trop'][:3] + [e for e in v if e[0] == 'theo'][:1]:
+        out.append({'kind': 'verse', 'text': THEOTOKOS if kind == 'theo' else SAINT})
+        out.append({'kind': 'hymn', 'label': 'Θεοτοκίον' if kind == 'theo' else 'Του Αγίου', 'tone': tone, 'text': text, 'book': 'Μηναίον', 'role': 'X'})
+    return out
+
+
+def last_canon_items(o, odes, tone):
+    """Οι ωδές του τελευταίου κανόνα (του Μηναίου): «Δόξα» πριν από το τελευταίο τροπάριο (στην η΄ το «Εὐλογοῦμεν»)
+    και «Καὶ νῦν» πριν από το θεοτοκίο, όπως στο canons.py."""
+    v = [e for e in odes.get(o, []) if e[0] in ('trop', 'theo')]
+    out = []
+    last = max((i for i, e in enumerate(v) if e[0] == 'trop'), default=-1)
+    for i, (kind, text) in enumerate(v):
+        if kind == 'theo':
+            out.append({'kind': 'bothnow'})
+        elif i == last:
+            out.append({'kind': 'verse', 'text': 'Εὐλογοῦμεν Πατέρα, Υἱὸν καὶ Ἅγιον Πνεῦμα, τὸν Κύριον· ὑμνοῦμεν καὶ ὑπερυψοῦμεν αὐτὸν εἰς τοὺς αἰῶνας.'} if o == 'η' else {'kind': 'glory'})
+        else:
+            out.append({'kind': 'verse', 'text': SAINT})
+        out.append({'kind': 'hymn', 'label': 'Θεοτοκίον' if kind == 'theo' else 'Του Αγίου', 'tone': tone, 'text': text, 'book': 'Μηναίον', 'role': 'X'})
     return out
 
 
@@ -278,12 +356,32 @@ if __name__ == '__main__':
             skipped['χωρίς ωδή α΄/γ΄'] += 1
             continue
         menaion = max(1, sum(x.get('label') == 'Θεοτοκίον' for x in c1[a:g]))
+        moved = moved_saint(d)
+        if moved:
+            menaion += 1
         oct_ = BOOKS[tone].get(d.weekday())
         if not oct_ or len(oct_) < 2:
             skipped['χωρίς Παρακλητική'] += 1
             continue
-        canons = oct_[:2] if menaion == 1 else [next((c for c in oct_ if c[0] == 'Νεκρώσιμον'), oct_[1]) if d.weekday() == 5 else oct_[0]]
+        # Με δύο κανόνες του Μηναίου ο πρώτος της Παρακλητικής· το Σάββατο ο μαρτυρικός «ἄνευ τοῦ νεκρωσίμου
+        # τροπαρίου» (Δίπτυχα 2026, 19/12).
+        canons = oct_[:2] if menaion == 1 else [next((c for c in oct_ if c[0] == 'Μαρτυρικόν'), oct_[0]) if d.weekday() == 5 else oct_[0]]
+        skip = ('Νεκρώσιμον',) if d.weekday() == 5 and menaion > 1 else ()
         tname = TONE_NAMES[tone - 1]
+        # Οι ωδές ζ΄–η΄ που λείπουν (19/12/2026: χωρίς το «Αἰνοῦμεν»): από το Μηναίο, μετά το Συναξάριο.
+        if 'canon-2' not in blocks and '07' not in blocks and '06' in blocks:
+            mo, mt = menaion_odes(date[5:], r'.')
+            if mo.get('ζ') and mo.get('η'):
+                heirmos = next((t for k, t in mo['η'] if k == 'heirmos'), None)
+                items = []
+                for o in 'ζη':
+                    items += [{'kind': 'hymn', 'label': f'Ωδή {ODE_NAME[o]}. Ο Ειρμός', 'tone': mt, 'text': next(t for k, t in mo[o] if k == 'heirmos'), 'book': 'Μηναίον', 'role': 'X'}]
+                    items += last_canon_items(o, mo, mt)
+                i6 = full.index(blocks['06'])
+                full[i6 + 1:i6 + 1] = [{'bk': 'canon-2', 'items': items}, {'bk': '07', 'items': [
+                    {'kind': 'verse', 'text': 'Αἰνοῦμεν, εὐλογοῦμεν καὶ προσκυνοῦμεν τὸν Κύριον.'},
+                    {'kind': 'hymn', 'label': f'Ωδή η΄. Ο Ειρμός. Ήχος {mt}', 'text': heirmos, 'book': 'Μηναίον', 'role': 'X'}]}]
+                blocks = {p.get('bk'): p for p in full}
         n = 0
         for bk, odes in (('canon-1', 'αγδεϛ'), ('canon-2', 'ζη'), ('09', 'θ')):
             p = blocks.get(bk)
@@ -293,7 +391,7 @@ if __name__ == '__main__':
                 i = ode_anchor(p['items'], o)
                 if i is None:
                     continue
-                new = octoechos_items(o, canons, tname)
+                new = octoechos_items(o, canons, tname, skip) + (moved_items(o, moved) if moved else [])
                 if not new:
                     continue
                 # Ο ειρμός του Μηναίου δεν λέγεται (ο πρώτος κανόνας με τον ειρμό του, οι άλλοι χωρίς).
