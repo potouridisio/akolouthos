@@ -90,9 +90,8 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
       return (
         // Τίτλος (όχι κείμενο που λέγεται): δεν παίρνει το «είμαι εδώ».
         <>
-        {/* Υπότιτλος: 32px από το προηγούμενο κείμενο (8 του κομματιού + 24), 16 από τον τίτλο της ενότητας. 16 ώς το κείμενο. */}
-        <p data-part="rubric" data-code={code} className={`mb-2 ${first ? 'mt-2' : 'mt-6'} leading-6 ${SUBHEADING}`}>
-
+        {/* Υπότιτλος: 48px από το προηγούμενο κείμενο (8 του κομματιού + 40), για να ξεχωρίζουν τα μέρη· 16 από τον τίτλο της ενότητας. 16 ώς το κείμενο. */}
+        <p data-part="rubric" data-code={code} className={`mb-2 ${first ? 'mt-2' : 'mt-10'} block leading-6 ${SUBHEADING}`}>
           {checkMode && <CodeTag code={code} />}
           {text}
         </p>
@@ -104,7 +103,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
     if (isDoxaHeading(text)) {
       const split = splitDoxaHeading(text);
       return (
-        <div data-part="rubric" data-code={code} className={`mb-2 ${first ? 'mt-2' : 'mt-6'}`}>
+        <div data-part="rubric" data-code={code} className={`mb-2 ${first ? 'mt-2' : 'mt-10'}`}>
           {checkMode && <CodeTag code={code} />}
           {split ? (
             <>

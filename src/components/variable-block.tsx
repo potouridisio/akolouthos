@@ -114,7 +114,7 @@ export function VariableBlock({
                       const head = labelled[1] ?? '';
                       const split = splitDoxaHeading(head);
                       return (
-                        <div className={`mb-2 ${i > 0 ? "mt-6" : "mt-4"}`}>
+                        <div className={`mb-2 ${i > 0 ? "mt-10" : "mt-4"}`}>
                           {isDoxaHeading(head) && <TipLine tip={DOXA_TIP} className="mb-4 mt-0" />}
                           {split ? (
                             <>

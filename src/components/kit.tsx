@@ -221,7 +221,7 @@ export function Choice<T extends string>({
 export const DIALOG_TITLE = 'font-display text-lg font-semibold';
 export const HEADING = 'font-display text-lg font-bold';
 /** Υπότιτλος μέσα στο κείμενο μιας ενότητας (π.χ. «Ψαλμός 46»): μικρότερος από τον τίτλο της ενότητας. */
-export const SUBHEADING = 'font-display text-sm font-semibold uppercase tracking-wide text-brand';
+export const SUBHEADING = 'font-display text-base font-bold text-brand';
 export const SECTION_TITLE = 'font-display text-sm font-semibold text-ink';
 export const LABEL = 'font-display text-sm font-medium text-ink-soft';
 export const VALUE = 'text-sm font-semibold text-ink';

@@ -99,13 +99,11 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       else doc.text(p, o);
     });
   };
-  /** Υπότιτλος: μικρά κεφαλαία (χωρίς τόνους, όπως γράφονται τα ελληνικά κεφαλαία) σε petrol, αραιό διάστιχο. */
-  const upper = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLocaleUpperCase('el').normalize('NFC');
-  const SUB = { font: 'Manrope', size: 8.5, spacing: 0.8 };
-  const subtitleH = (t: string, width: number) =>
-    doc.font(SUB.font).fontSize(SUB.size).heightOfString(upper(t), { width, lineGap: 2, characterSpacing: SUB.spacing });
+  /** Υπότιτλος (π.χ. «Ψαλμός 50»): πεζά, έντονα, σε petrol, όπως στην εφαρμογή. */
+  const SUB = { font: 'Manrope', size: 10.5 };
+  const subtitleH = (t: string, width: number) => doc.font(SUB.font).fontSize(SUB.size).heightOfString(t, { width, lineGap: 2 });
   const subtitle = (t: string, x: number, top: number, width: number) =>
-    doc.font(SUB.font).fontSize(SUB.size).fillColor(C.brand).text(upper(t), x, top, { width, lineGap: 2, characterSpacing: SUB.spacing });
+    doc.font(SUB.font).fontSize(SUB.size).fillColor(C.brand).text(t, x, top, { width, lineGap: 2 });
   /** Ετικέτα σε στρογγυλεμένο πλαίσιο (BADGE): επιστρέφει το πλάτος. */
   const badge = (text: string, x: number, top: number, fill: string, color: string, size = 8) => {
     doc.font('Inter-Bold').fontSize(size);
@@ -197,8 +195,8 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     const heading = t.length <= 40 && !loose(/[.·;!…]$/).test(t.trim());
     if (heading) {
       ensure(60);
-      // Υπότιτλος (όπως στην εφαρμογή): μικρά κεφαλαία σε petrol, χωρίς γραμμή. Κενό από το προηγούμενο κείμενο.
-      y += first ? 4 : 16;
+      // Υπότιτλος (όπως στην εφαρμογή): πεζά έντονα σε petrol, χωρίς γραμμή. Μεγάλο κενό από το προηγούμενο κείμενο.
+      y += first ? 4 : 26;
       subtitle(t, PAGE.m, y, W);
       y += subtitleH(t, W) + 6;
       return;
@@ -209,7 +207,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       const said = split ? split.said : t;
       const title = split?.title ?? '';
       ensure(40);
-      y += first ? 4 : 16;
+      y += first ? 4 : 26;
       drawMarked(said, PAGE.m, y, W, 'Inter', BODY, C.ink, DOXA_MARK, 'Inter-Bold');
       y += height(said, 'Inter', BODY, W) + (title ? 8 : 6);
       if (title) {
@@ -334,10 +332,10 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
           const title = split ? split.title : head;
           const titleH = title ? subtitleH(title, iw) : 0;
           items.push({
-            h: (i > 0 ? 14 : 2) + tipH + saidH + titleH + 4,
+            h: (i > 0 ? 22 : 2) + tipH + saidH + titleH + 4,
             draw: (top) => {
               let t = top;
-              t += i > 0 ? 14 : 2;
+              t += i > 0 ? 22 : 2;
               if (tl) {
                 tl.draw(t + 4);
                 t += tipH;
