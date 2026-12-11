@@ -341,6 +341,11 @@ if __name__ == '__main__':
         if not bare(dox).startswith('σοιδοξαπρεπει'):
             skipped['Μεγάλη Δοξολογία'] += 1
             continue
+        # (Ή όταν το ίδιο το Μηναίο γράφει «Μεγάλη Δοξολογία», π.χ. 17/12 με τον Άγιο Διονύσιο και τρεις κανόνες.)
+        page = os.path.join(ROOT, '.cache/azbyka', date[5:] + '.html')
+        if os.path.exists(page) and any(k == 'R' and re.search(r'Μεγάλη Δοξολογία|Δοξολογία μεγάλη', x) for k, x in tokens(open(page, encoding='utf-8').read())):
+            skipped['Μεγάλη Δοξολογία (Μηναίο)'] += 1
+            continue
         if not any(re.match(r'(Του|Της|Των) ', l or '') for l in canon_labels):
             skipped['όχι κανόνας Αγίου'] += 1
             continue
