@@ -1,7 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   BookOpen,
-  Cake,
   CalendarDots,
   CaretLeft,
   CaretRight,
@@ -67,7 +66,6 @@ export const IconCalendar = ph(CalendarDots);
 export const IconToday = ph(ArrowCounterClockwise);
 export const IconMusic = ph(MusicNotes);
 export const IconFast = ph(ForkKnife);
-export const IconNameDay = ph(Cake);
 export const IconInfo = ph(Info);
 export const IconPdf = ph(FilePdf);
 export const IconSpinner = ph(CircleNotch);
