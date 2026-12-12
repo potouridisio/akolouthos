@@ -4,3 +4,4 @@ export * from './tone';
 export * from './periods';
 export * from './feasts';
 export * from './fasting';
+export * from './namedays';

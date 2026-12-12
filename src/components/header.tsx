@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import type { ComponentType } from 'react';
 import { Card } from '@/components/ui/card';
-import { BADGE, Button, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
+import { BADGE, Button, FOCUS, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconMusic, IconNameDay, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
 
-import { dayMonth, eothinonName, fastFor, startOfDay, toneName, weekdayName } from '../calendar';
+import { dayMonth, eothinonName, fastFor, nameDaysOn, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
 import type { Service } from '../data/types';
 
@@ -26,6 +26,8 @@ interface Props {
   churchSearching?: boolean;
   /** Ανοίγει τις ρυθμίσεις. */
   onSettings?: () => void;
+  /** Ανοίγει τις ονομαστικές εορτές. */
+  onNameDays?: () => void;
 }
 
 /** Ένα στοιχείο της ημέρας: εικονίδιο, μικρή ετικέτα και τιμή (κουμπί όταν ανοίγει κάτι). */
@@ -71,10 +73,12 @@ function Fact({ icon: Icon, caption, children, onClick, part, busy = false }: { 
  * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία, περίοδος, ναός) και οι ακολουθίες της ως πλακίδια.
  * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
  */
-export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onFast, onChurch, churchSearching = false, onSettings }: Props) {
+export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onFast, onChurch, churchSearching = false, onSettings, onNameDays }: Props) {
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const fastToday = fastFor(startOfDay(now));
   const [fastPeriod, fastLevel] = fastToday.label.includes(' · ') ? fastToday.label.split(' · ') : [null, fastToday.label];
+  // Οι ονομαστικές εορτές της ημέρας του τίτλου (πολιτική ημέρα, όπως η νηστεία).
+  const celebrating = nameDaysOn(now).flatMap((e) => e.names);
   return (
     <header data-part="header" className="print:hidden">
       {/* Γραμμή εφαρμογής σε όλο το πλάτος: λογότυπο και ρυθμίσεις (κυλά μαζί με τη σελίδα). */}
@@ -103,6 +107,22 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
             <span className="text-brand">{weekdayName(now)}</span> <span className="whitespace-nowrap">{dayMonth(now)}</span>
           </h1>
           {ctx.commemorations.length > 0 && <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>}
+          {/* Ποιοι γιορτάζουν: μία γραμμή κάτω από τις μνήμες, που ανοίγει τις Γιορτές. (Καμία, όταν δε γιορτάζει κάποιο
+              συνηθισμένο όνομα.) */}
+          {celebrating.length > 0 && onNameDays && (
+            <button
+              type="button"
+              data-part="namedays"
+              onClick={onNameDays}
+              className={`group mt-2 flex max-w-full items-center gap-2 rounded-lg text-left text-base leading-snug text-ink-soft ${FOCUS}`}
+            >
+              <IconNameDay className="text-brand" />
+              <span className="min-w-0 truncate">
+                Γιορτάζουν: <span className={`font-medium text-ink group-hover:text-brand ${MOTION}`}>{celebrating.join(', ')}</span>
+              </span>
+              <IconChevron className={`text-ink-soft group-hover:text-brand ${MOTION}`} />
+            </button>
+          )}
         </div>
         {testMode && <span className={`mt-2 flex-none ${BADGE}`}>δοκιμή</span>}
         {/* Άλλη ημέρα από τη σημερινή: δεξιά του τίτλου «Σήμερα» (χωρίς νέα γραμμή που αλλάζει τη διάταξη). */}

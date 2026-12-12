@@ -24,6 +24,7 @@ import { VariableBlock } from './components/variable-block';
 import { FastCalendar } from './components/fast-calendar';
 import { Footer } from './components/footer';
 import { FindDialog } from './components/find-dialog';
+import { NameDaysDialog } from './components/namedays-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
@@ -50,6 +51,7 @@ const DIALOGS = {
   settings: { path: '/rythmiseis/', title: 'Ρυθμίσεις' },
   church: { path: '/naos/', title: 'Ναός' },
   search: { path: '/anazitisi/', title: 'Αναζήτηση' },
+  namedays: { path: '/giortes/', title: 'Γιορτές' },
 } as const;
 type Dialog = keyof typeof DIALOGS;
 const dialogAt = (path: string): Dialog | null => (Object.keys(DIALOGS) as Dialog[]).find((d) => DIALOGS[d].path === path) ?? null;
@@ -650,6 +652,7 @@ export default function App() {
           onChurch={() => openDialog('church')}
           churchSearching={churchSearching}
           onSettings={() => openDialog('settings')}
+          onNameDays={() => openDialog('namedays')}
           tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} available={servicesOn(route?.date ?? liturgicalDate('matins', liveNow))} />}
         />
 
@@ -879,6 +882,7 @@ export default function App() {
         )}
         {/* Τα παράθυρα μένουν στη σελίδα (open), ώστε να παίζει η κίνηση και στο άνοιγμα και στο κλείσιμο. */}
         <FastCalendar open={dialog === 'fast'} now={liveNow} onClose={closeDialog} />
+        <NameDaysDialog open={dialog === 'namedays'} day={heroDate} today={startOfDay(liveNow)} onClose={closeDialog} />
         <FindDialog
           open={dialog === 'search'}
           sections={service.sections}
