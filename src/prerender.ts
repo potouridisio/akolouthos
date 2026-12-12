@@ -75,7 +75,7 @@ export function servicePage(date: Date, id: ServiceId): Page {
   const apol = service.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && /^Απολυτίκιον/.test(b.label) && b.text);
   const title = `${name} · ${day}${memory ? ` · ${truncate(memory, 70)}` : ''}`;
   const description = truncate(
-    `${name} ${day}${when}: τα κείμενα της ακολουθίας, όπως ψάλλονται στον ναό, με οδηγίες για τους πιστούς, και σε PDF.${memory ? ` ${memory}.` : ''}${
+    `${name} ${day}${when}: τα πολυτονικά κείμενα της ακολουθίας, όπως ψάλλονται στον ναό, με οδηγίες για τους πιστούς, και σε PDF.${memory ? ` ${memory}.` : ''}${
       apol && apol.kind === 'var' ? ` ${apol.label}: ${apol.text}` : ''
     }`,
     300,
@@ -100,7 +100,7 @@ export function dayPage(date: Date): Page {
     .slice(0, 6);
   const title = `${day}${memory ? ` · ${truncate(memory, 80)}` : ''} · Εορτολόγιο, ακολουθίες, νηστεία`;
   const description = truncate(
-    `${day}: ${memory ? `${memory}. ` : ''}${tone ? `${tone}. ` : ''}Νηστεία: ${fast.label}. Τα κείμενα του Εσπερινού, του Όρθρου και της Θείας Λειτουργίας.`,
+    `${day}: ${memory ? `${memory}. ` : ''}${tone ? `${tone}. ` : ''}Νηστεία: ${fast.label}. Τα κείμενα του Όρθρου, της Θείας Λειτουργίας, του Εσπερινού και του Αποδείπνου.`,
     300,
   );
   const facts = [
