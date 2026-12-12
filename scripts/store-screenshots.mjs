@@ -57,8 +57,8 @@ try {
     await evaluate(`localStorage.setItem('analogion.settings.v1', ${JSON.stringify(JSON.stringify(settings(s.theme)))})`);
     await send('Page.navigate', { url: `${BASE}${s.path}` });
     await sleep(3000);
-    // Όπως στην εφαρμογή Android: χωρίς γραμμή κύλισης.
-    await evaluate(`{ const st = document.createElement('style'); st.textContent = 'html, * { scrollbar-width: none !important } ::-webkit-scrollbar { display: none !important }'; document.head.append(st); }`);
+    // Όπως στην εφαρμογή Android: χωρίς γραμμή κύλισης (ούτε του browser ούτε της ScrollArea).
+    await evaluate(`{ const st = document.createElement('style'); st.textContent = 'html, * { scrollbar-width: none !important } ::-webkit-scrollbar { display: none !important } [data-slot=scroll-area-scrollbar] { display: none !important }'; document.head.append(st); }`);
     if (s.section) {
       // Στην ενότητα (κάτω από τη μπάρα της ακολουθίας).
       await evaluate(`document.querySelector('[data-section="${s.section}"]')?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -230);`);
