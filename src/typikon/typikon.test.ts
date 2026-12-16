@@ -4,6 +4,7 @@ import { addDays, orthodoxPascha, ymd } from '../calendar';
 import { CHURCHES } from '../data/churches';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import { loose, looseEquals, looseStarts, unaccented } from '../lib/greek';
+import { splitParts } from './split';
 import {
   SERVICE_ORDER,
   apolytikiaPicks,
@@ -562,17 +563,33 @@ describe('Πανηγυρική ακολουθία', () => {
     // Χωρίς πανηγυρική: καμία επιλογή.
     expect(buildService('vespers', buildDay(ymd(2026, 12, 10))).variants).toBeUndefined();
   });
-  it('16/12: επιλογή απολυτικίου Αγγαίου (προεπιλογή) ή Μοδέστου· όλα τα άλλα ίδια', () => {
-    const men = buildService('vespers', buildDay(ymd(2026, 12, 16)));
-    const mod = buildService('vespers', buildDay(ymd(2026, 12, 16)), { variant: 'panegyric' });
-    expect(men.variants?.map((v) => v.label)).toEqual(['Προφήτου Αγγαίου', 'Αγίου Μοδέστου']);
-    expect(men.variant).toBe('menaion');
-    const [a, b] = [texts(men), texts(mod)];
-    expect(b).toHaveLength(a.length);
-    const changed = b.filter((t, i) => t !== a[i]);
-    expect(changed).toHaveLength(2);
-    expect(changed[0]).toMatch(loose(/^Θείων έργων σου/));
-    expect(changed[1]).toMatch(loose(/^Ράβδον δυνάμεως/));
+  it.each([
+    [2026, 12, 16, ['Προφήτου Αγγαίου', 'Αγίου Μοδέστου'], /^Θείων έργων σου/, /^Ράβδον δυνάμεως/, true, 'Άγιος Μόδεστος'],
+    [2027, 2, 19, ['Της ημέρας', 'Αγίας Φιλοθέης'], /^Αθηναίων η πόλις/, /^Χαίρε,? πύλη Κυρίου/, true, 'Αγία Φιλοθέη'],
+    [2027, 5, 27, ['Της ημέρας', 'Με Άγιο Ιωάννη'], /^Εκ γης ο καλέσας σε/, /^Το απ. αιώνος απόκρυφον/, false, 'Όσιος Ιωάννης ο Ρώσος'],
+    [2027, 6, 11, ['Των Αποστόλων', 'Με Άγιο Λουκά'], /^Ιατρόν και ποιμένα/, /^Ανελήφθης εν δόξη/, false, 'Άγιος Λουκάς ο Ιατρός'],
+  ] as const)('%i-%i-%i: επιλογή %j μόνο στα απολυτίκια', (y, m, d, labels, hymn, last, replaces, name) => {
+    const day = ymd(y, m, d);
+    const build = (o: Parameters<typeof buildService>[2], b?: Parameters<typeof buildDay>[1]) => splitParts(buildService('vespers', buildDay(day, b), o));
+    const [men, sec] = [build({}), build({ variant: 'panegyric' })];
+    // Όχι πάνω στην ακολουθία: καρτέλες στην αρχή της ενότητας των απολυτικίων, χωρίς σημείωση.
+    expect(men.variants).toBeUndefined();
+    expect(sec.notes).toEqual(men.notes);
+    const part = (sv: typeof men) => sv.sections.find((s) => s.title === 'Απολυτίκια')!.blocks;
+    expect(part(men)[0]).toMatchObject({ kind: 'choice', name: 'apolytikion', value: 'menaion', options: labels.map((label) => ({ label })) });
+    expect(part(sec)[0]).toMatchObject({ kind: 'choice', value: 'panegyric' });
+    const hymns = (sv: typeof men) => part(sv).flatMap((b) => (b.kind === 'var' ? [b.text!] : []));
+    const [a, b] = [hymns(men), hymns(sec)];
+    expect(a).toHaveLength(2);
+    expect(b).toHaveLength(replaces ? 2 : 3);
+    if (!replaces) expect(b[0]).toBe(a[0]);
+    expect(b.at(-2)).toMatch(loose(hymn));
+    expect(b.at(-1)).toMatch(loose(last));
+    // Όλα τα άλλα ίδια.
+    const rest = (sv: typeof men) => sv.sections.filter((s) => s.title !== 'Απολυτίκια');
+    expect(rest(sec)).toEqual(rest(men));
+    // Στον Ναό του Αγίου προεπιλεγμένος.
+    expect(part(build({}, { church: { ...nikolaos, name } }))[0]).toMatchObject({ value: 'panegyric' });
   });
   it('17/12: του Μηναίου με Προφήτη, Παίδες και Άγιο· η πανηγυρική μόνο του Αγίου', () => {
     const men = texts(buildService('vespers', buildDay(ymd(2026, 12, 17))));

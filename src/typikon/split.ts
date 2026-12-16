@@ -52,6 +52,9 @@ function heads(b: Block): string[] {
   return [b.text];
 }
 
+/** Καρτέλες επιλογής απολυτικίου: ανήκουν στα απολυτίκια που ακολουθούν. */
+const isApolytikionChoice = (b: Block | undefined) => b?.kind === 'choice' && b.name === 'apolytikion';
+
 /** Σύντομη προτροπή του διακόνου πριν από το μέρος («Σοφία.», «Πρόσχωμεν.»): ανήκει στο μέρος που ακολουθεί. */
 const isCue = (b: Block | undefined) => b?.kind === 'text' && b.role === 'D' && b.text.length <= 20 && loose(/^(Σοφία|Πρόσχωμεν)/).test(b.text);
 
@@ -70,7 +73,7 @@ function start(blocks: Block[], name: string, from: number, first: boolean): num
   else if (re) at = blocks.findIndex((b, i) => after(i) && heads(b).some((h) => loose(re).test(h.trim())));
   if (at < 0) return -1;
   // Μαζί με το μέρος: η προτροπή πριν από αυτό («Σοφία.», «Πρόσχωμεν.») και ο ήχος του («Ήχος πλ. β΄.»).
-  const lead = (b: Block | undefined) => (name !== 'Απόλυσις' && isCue(b)) || (b?.kind === 'rubric' && loose(/^Ήχος /).test(b.text));
+  const lead = (b: Block | undefined) => (name !== 'Απόλυσις' && isCue(b)) || isApolytikionChoice(b) || (b?.kind === 'rubric' && loose(/^Ήχος /).test(b.text));
   while (at - 1 > from && lead(blocks[at - 1])) at--;
   return at;
 }

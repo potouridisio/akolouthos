@@ -101,12 +101,15 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   const pan = dcs?.panegyric;
   const chosen: ServiceVariant | undefined = pan ? (variant ?? (isPatronChurch(ctx, pan) ? 'panegyric' : 'menaion')) : undefined;
   const choice = pan
-    ? { variants: [{ value: 'menaion' as const, label: pan.labels?.menaion ?? 'Του Μηναίου' }, { value: 'panegyric' as const, label: pan.labels?.panegyric ?? 'Πανηγυρική' }], variant: chosen }
+    ? { variants: [{ value: 'menaion' as const, label: 'Του Μηναίου' }, { value: 'panegyric' as const, label: 'Πανηγυρική' }], variant: chosen }
     : {};
 
   // Οι ημέρες του DCS: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο DCS, σε ενότητες ανά σελιδοδείκτη.
   const full = chosen === 'panegyric' ? pan!.full : dcs?.full;
   if (chosen === 'panegyric') notes.push(pan!.title);
+  // Δεύτερος Άγιος της ημέρας: επιλογή μόνο στα απολυτίκια, με καρτέλες πριν από αυτά (προεπιλεγμένος στον Ναό του).
+  const apolytikion = dcs?.apolytikionChoice;
+  const second = !!apolytikion && (variant ? variant === 'panegyric' : isPatronChurch(ctx, apolytikion));
   const fromDcs = !!full?.some((p) => p.bk === '01') && !dcsDay(ctx)?.presanctified;
   // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
   // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
@@ -139,13 +142,14 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
             ? dailyProkeimenon(p.items)
             : p.items;
       // «Πληρώσωμεν την εσπερινήν δέησιν» (ενορία, 9/12/2026)· το DCS γράφει σκέτο «την δέησιν».
-      const evening = items.map((x) =>
+      const evening = (p.bk === '09' && second ? withApolytikia(items, apolytikion!.items) : items).map((x) =>
         looseEquals(x.text, 'Πληρώσωμεν την δέησιν ημών τω Κυρίω.') ? { ...x, text: 'Πληρώσωμεν τὴν ἑσπερινὴν δέησιν ἡμῶν τῷ Κυρίῳ.' } : x,
       );
       const all = dcsBlocks(evening, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
       // Η Εκτενής μετά τα απολυτίκια από το «Ελέησον ημάς, ο Θεός», χωρίς το «Είπωμεν πάντες» και το «Κύριε
       // παντοκράτορ» (με τις αποκρίσεις τους), όπως λέγεται στην ενορία (8/12/2026) και στις φυλλάδες.
       const blocks = p.bk === '09' ? withoutEktenisOpening(all) : all;
+      if (p.bk === '09' && apolytikion) addApolytikionChoice(blocks, apolytikion.labels, second);
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
       used.add(id);
@@ -209,8 +213,9 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   const apol = lentenEnding
     ? [r('Απολυτίκια. Ήχος πλ. α΄.'), ...LENTEN_VESPERS_TROPARIA]
     : dcs?.apolytikia?.length
-      ? dcsBlocks(dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον')
+      ? dcsBlocks(second ? apolytikion!.items : dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον')
       : apolytikiaBlocks(ctx, 'vespers');
+  if (apolytikion) addApolytikionChoice(apol, apolytikion.labels, second);
   sections.push({ id: 'apolytikia', title: 'Νυν απολύεις · Απολυτίκια', blocks: [t(SONG_OF_SIMEON, 'I'), ...trisagionPrayers(), ...apol] });
 
   // 10. Απόλυση
@@ -321,6 +326,22 @@ function dailyProkeimenon(items: DcsItem[]): DcsItem[] {
   while (end < items.length && (items[end]!.kind === 'refrain' || items[end]!.kind === 'verse')) end++;
   const refrain = items[first]!;
   return [...items.slice(0, first), refrain, { ...refrain }, items[verse]!, { ...refrain }, ...items.slice(end)];
+}
+
+/** Οι καρτέλες της επιλογής απολυτικίου, ακριβώς πριν από το πρώτο απολυτίκιο. */
+function addApolytikionChoice(blocks: Block[], labels: [string, string], second: boolean): void {
+  const options = [
+    { value: 'menaion', label: labels[0] },
+    { value: 'panegyric', label: labels[1] },
+  ];
+  const pick = options[second ? 1 : 0]!;
+  blocks.splice(blocks.findIndex((b) => b.kind === 'var'), 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
+}
+
+/** Άλλα απολυτίκια στη θέση της ημέρας (από τον πρώτο ώς τον τελευταίο ύμνο). */
+function withApolytikia(items: DcsItem[], hymns: DcsItem[]): DcsItem[] {
+  const last = items.map((x) => x.kind).lastIndexOf('hymn');
+  return [...items.slice(0, items.findIndex((x) => x.kind === 'hymn')), ...hymns, ...items.slice(last + 1)];
 }
 
 /** Χωρίς τις δύο πρώτες δεήσεις της Εκτενούς («Είπωμεν πάντες», «Κύριε παντοκράτορ») και τις αποκρίσεις τους. */

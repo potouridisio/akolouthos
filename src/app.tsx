@@ -604,7 +604,11 @@ export default function App() {
                 role="radio"
                 aria-checked={b.value === o.value}
                 data-state={b.value === o.value ? 'active' : 'inactive'}
-                onClick={() => setArtoPick({ key: variantKey, value: o.value === 'with' })}
+                onClick={() =>
+                  b.name === 'apolytikion'
+                    ? setVariantPick({ key: variantKey, value: o.value as ServiceVariant })
+                    : setArtoPick({ key: variantKey, value: o.value === 'with' })
+                }
                 className={`h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
               >
                 {o.label}
