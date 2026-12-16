@@ -139,7 +139,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
         p.bk === '09' && before
           ? p.items.filter((x) => x.kind !== 'ektenia')
           : p.bk === '03'
-            ? dailyProkeimenon(p.items)
+            ? dailyProkeimenon(p.items, isSatEve)
             : p.items;
       // «Πληρώσωμεν την εσπερινήν δέησιν» (ενορία, 9/12/2026)· το DCS γράφει σκέτο «την δέησιν».
       const evening = (p.bk === '09' && second ? withApolytikia(items, apolytikion!.items) : items).map((x) =>
@@ -178,7 +178,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   const entr: Block[] = [];
   if (great) entr.push(r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ὀρθοί.', 'D'));
   entr.push(t(JOYFUL_LIGHT, 'X'));
-  if (dcs?.prokeimenon?.length) entr.push(...dcsBlocks(dailyProkeimenon(dcs.prokeimenon), 'Προκείμενον', 'Προκείμενον'));
+  if (dcs?.prokeimenon?.length) entr.push(...dcsBlocks(dailyProkeimenon(dcs.prokeimenon, isSatEve), 'Προκείμενον', 'Προκείμενον'));
   else {
     // Με έναν στίχο ο χορός ψάλλει το προκείμενο δύο φορές, ο στίχος και πάλι το προκείμενο· με δύο (όλες οι ημέρες)
     // μία φορά πριν από κάθε στίχο και στο τέλος (όπως στα φυλλάδια των ενοριών, π.χ. 24/11/2026).
@@ -315,13 +315,17 @@ function markLordIHaveCried(blocks: Block[], ctx: DayContext): Block[] {
 }
 
 /**
- * Το προκείμενο του Εσπερινού (και του Μεγάλου) όπως ψάλλεται στην ενορία (8/12/2026, 9/12/2026): το προκείμενο δύο
- * φορές, ο πρώτος στίχος, και πάλι το προκείμενο (όχι οι επόμενοι στίχοι).
+ * Το προκείμενο της ημέρας (και σε Μέγα Εσπερινό καθημερινής): τρεις φορές με έναν στίχο («ψάλλουν εναλλάξ εκ τρίτου…
+ * μετά του στίχου αυτού», Δίπτυχα §7), δηλαδή δύο φορές, ο πρώτος στίχος, και πάλι (ενορία, 8, 9 και 14/12/2026).
+ * Με όλους τους στίχους, και το προκείμενο μετά από καθέναν: το Σάββατο εσπέρας (φυλλάδες· ενορία, 12/12/2026) και τα
+ * μεγάλα προκείμενα («μετά των στίχων αυτού», Δίπτυχα).
  */
-function dailyProkeimenon(items: DcsItem[]): DcsItem[] {
+function dailyProkeimenon(items: DcsItem[], saturdayEvening: boolean): DcsItem[] {
   const first = items.findIndex((x) => x.kind === 'refrain');
   const verse = items.findIndex((x, i) => i > first && x.kind === 'verse');
   if (first < 0 || verse < 0) return items;
+  const great = !VESPERS_PROKEIMENA.some((p) => looseEquals(p.text, items[first]!.text ?? '')) && items.slice(verse + 1).some((x) => x.kind === 'verse');
+  if (saturdayEvening || great) return items;
   let end = verse + 1;
   while (end < items.length && (items[end]!.kind === 'refrain' || items[end]!.kind === 'verse')) end++;
   const refrain = items[first]!;

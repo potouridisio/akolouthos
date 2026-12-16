@@ -461,6 +461,14 @@ describe('μυστικές ευχές', () => {
     expect(unaccented(v.find((t) => looseStarts(t, 'Ιδού δη ευλογείτε τον Κύριον')) ?? '')).toBe(
       unaccented('Ιδού δη ευλογείτε τον Κύριον, πάντες οι δούλοι Κυρίου. (2)\nΣτίχ. Οι εστώτες εν οίκω Κυρίου, εν αυλαίς οίκου Θεού ημών.\nΙδού δη ευλογείτε τον Κύριον, πάντες οι δούλοι Κυρίου.'),
     );
+    // Στίχοι: Σάββατο εσπέρας και μεγάλα προκείμενα όλοι, κάθε άλλη ημέρα ένας (και σε Μέγα Εσπερινό, π.χ. 12/12).
+    const verses = (y: number, m: number, d: number) => {
+      const p = buildService('vespers', buildDay(ymd(y, m, d))).sections.flatMap((x) => x.blocks).find((b) => b.kind === 'var' && loose(/^Προκείμενον/).test(b.label));
+      return (p?.text?.match(/^Στίχ\. /gmu) ?? []).length;
+    };
+    expect([verses(2026, 12, 13), verses(2026, 12, 20), verses(2027, 6, 6)]).toEqual([2, 2, 2]);
+    expect([verses(2026, 12, 12), verses(2026, 12, 15), verses(2026, 12, 14)]).toEqual([1, 1, 1]);
+    expect([verses(2026, 12, 26), verses(2027, 1, 7), verses(2027, 3, 15), verses(2027, 3, 22), verses(2027, 6, 11), verses(2027, 6, 21)]).toEqual([3, 3, 2, 3, 3, 3]);
     // Κυριακή εσπέρας: καμία ενότητα «Κάθισμα» μόνο για να πει ότι δε στιχολογείται.
     expect(buildService('vespers', buildDay(ymd(2026, 12, 7))).sections.some((s) => s.id === 'kathisma')).toBe(false);
     // Η Ευχή του Αγίου Εφραίμ: η οδηγία των 12 μετανοιών ανάμεσα στα δύο «Ναι, Κύριε βασιλεύ».
