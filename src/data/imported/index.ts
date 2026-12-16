@@ -164,7 +164,7 @@ export interface DcsDay {
      * Η πανηγυρική ακολουθία (όπου πανηγυρίζει ο Άγιος), δίπλα στην ακολουθία του Μηναίου: προεπιλεγμένη στον Ναό του
      * Αγίου (feastId του Ναού, ή keywords: ομάδες ριζών που υπάρχουν όλες στο όνομά του). Βλ. scripts/dcs/panegyric.cjs.
      */
-    panegyric?: { title: string; feastId?: string; keywords?: string[][]; full: { bk: string; items: DcsItem[] }[] };
+    panegyric?: { title: string; labels?: { menaion: string; panegyric: string }; feastId?: string; keywords?: string[][]; full: { bk: string; items: DcsItem[] }[] };
     lordIHaveCried?: DcsItem[]; prokeimenon?: DcsItem[]; aposticha?: DcsItem[]; apolytikia?: DcsItem[]; readings?: DcsItem[] };
   matins?: {
     /** Ολόκληρος ο Όρθρος του DCS, ανά σελιδοδείκτη (με σημάδια για όσα συνθέτει η εφαρμογή). */

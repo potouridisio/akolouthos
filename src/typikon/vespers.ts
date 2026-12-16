@@ -101,7 +101,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   const pan = dcs?.panegyric;
   const chosen: ServiceVariant | undefined = pan ? (variant ?? (isPatronChurch(ctx, pan) ? 'panegyric' : 'menaion')) : undefined;
   const choice = pan
-    ? { variants: [{ value: 'menaion' as const, label: 'Του Μηναίου' }, { value: 'panegyric' as const, label: 'Πανηγυρική' }], variant: chosen }
+    ? { variants: [{ value: 'menaion' as const, label: pan.labels?.menaion ?? 'Του Μηναίου' }, { value: 'panegyric' as const, label: pan.labels?.panegyric ?? 'Πανηγυρική' }], variant: chosen }
     : {};
 
   // Οι ημέρες του DCS: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο DCS, σε ενότητες ανά σελιδοδείκτη.

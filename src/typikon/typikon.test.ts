@@ -562,6 +562,18 @@ describe('Πανηγυρική ακολουθία', () => {
     // Χωρίς πανηγυρική: καμία επιλογή.
     expect(buildService('vespers', buildDay(ymd(2026, 12, 10))).variants).toBeUndefined();
   });
+  it('16/12: επιλογή απολυτικίου Αγγαίου (προεπιλογή) ή Μοδέστου· όλα τα άλλα ίδια', () => {
+    const men = buildService('vespers', buildDay(ymd(2026, 12, 16)));
+    const mod = buildService('vespers', buildDay(ymd(2026, 12, 16)), { variant: 'panegyric' });
+    expect(men.variants?.map((v) => v.label)).toEqual(['Προφήτου Αγγαίου', 'Αγίου Μοδέστου']);
+    expect(men.variant).toBe('menaion');
+    const [a, b] = [texts(men), texts(mod)];
+    expect(b).toHaveLength(a.length);
+    const changed = b.filter((t, i) => t !== a[i]);
+    expect(changed).toHaveLength(2);
+    expect(changed[0]).toMatch(loose(/^Θείων έργων σου/));
+    expect(changed[1]).toMatch(loose(/^Ράβδον δυνάμεως/));
+  });
   it('17/12: του Μηναίου με Προφήτη, Παίδες και Άγιο· η πανηγυρική μόνο του Αγίου', () => {
     const men = texts(buildService('vespers', buildDay(ymd(2026, 12, 17))));
     expect(men.some((t) => loose(/^Μεγάλα τα της πίστεως/).test(t))).toBe(true);
