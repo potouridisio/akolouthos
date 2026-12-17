@@ -1,5 +1,6 @@
 // Διευθύνσεις ανά ημέρα και ακολουθία: «/2026-11-09/» και «/2026-11-09/orthros/».
-// Η ημερομηνία είναι η ΛΕΙΤΟΥΡΓΙΚΗ ημέρα (ο Εσπερινός της 9/11 τελείται το εσπέρας της 8/11).
+// Η ημερομηνία της διεύθυνσης είναι η ημέρα που ΤΕΛΕΙΤΑΙ η ακολουθία («/2026-11-27/esperinos/»: το βράδυ της 27/11, και
+// ας ανήκει λειτουργικά στις 28/11). Το Route.date μέσα στην εφαρμογή μένει η λειτουργική ημέρα.
 import type { ServiceId } from '../data/types';
 import { isCovered } from './coverage';
 
@@ -20,7 +21,7 @@ const shift = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.
 /** Η ημέρα που τελείται η ακολουθία της διεύθυνσης (ο Εσπερινός της 11/12 τελείται στις 10/12): αυτή δείχνει η κεφαλίδα. */
 export const servedDay = (r: Route): Date => (EVENING(r.service) ? shift(r.date, -1) : r.date);
 
-/** Η διεύθυνση της ακολουθίας που τελείται την ημέρα day (Εσπερινός 10/12 → «/2026-12-11/esperinos/»). */
+/** Η ακολουθία που τελείται την ημέρα day (Εσπερινός 10/12 → λειτουργική ημέρα 11/12, διεύθυνση «/2026-12-10/esperinos/»). */
 export const routeOn = (day: Date, service: ServiceId): Route => ({ date: EVENING(service) ? shift(day, 1) : day, service });
 
 const BY_SLUG = Object.fromEntries(Object.entries(SERVICE_SLUGS).map(([id, slug]) => [slug, id as ServiceId]));
@@ -42,16 +43,19 @@ export function isoDate(d: Date): string {
 export function parseRoute(pathname: string): Route | null {
   const m = /^\/(\d{4})-(\d{2})-(\d{2})(?:\/([a-z]+))?\/?$/.exec(pathname);
   if (!m) return null;
-  const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  if (isoDate(date) !== `${m[1]}-${m[2]}-${m[3]}`) return null;
+  const day = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (isoDate(day) !== `${m[1]}-${m[2]}-${m[3]}`) return null;
+  if (m[4] && !BY_SLUG[m[4]]) return null;
+  const service = m[4] ? BY_SLUG[m[4]]! : null;
+  const date = service ? routeOn(day, service).date : day;
   // Ημέρα χωρίς πηγή: η εφαρμογή πηγαίνει στη σημερινή.
   if (!isCovered(date)) return null;
-  if (m[4] && !BY_SLUG[m[4]]) return null;
-  return { date, service: m[4] ? BY_SLUG[m[4]]! : null };
+  return { date, service };
 }
 
+/** Η διεύθυνση της ακολουθίας της λειτουργικής ημέρας date, με την ημέρα που τελείται. */
 export function routePath(date: Date, service: ServiceId | null): string {
-  return `/${isoDate(date)}/${service ? `${SERVICE_SLUGS[service]}/` : ''}`;
+  return `/${isoDate(servedDay({ date, service }))}/${service ? `${SERVICE_SLUGS[service]}/` : ''}`;
 }
 
 /**

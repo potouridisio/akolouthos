@@ -152,7 +152,7 @@ export default function App() {
     document.title = dialog
       ? `${DIALOGS[dialog].title} | Ακόλουθος`
       : route
-        ? `${SERVICE_NAMES[serviceId]} · ${formatLong(route.date)} | Ακόλουθος`
+        ? `${SERVICE_NAMES[serviceId]} · ${formatLong(servedDay(route))} | Ακόλουθος`
         : 'Ακόλουθος · Όρθρος, Θεία Λειτουργία, Εσπερινός και νηστεία σήμερα';
   }, [route, serviceId, dialog]);
 
@@ -212,7 +212,7 @@ export default function App() {
     setPdfBusy(true);
     try {
       const { downloadServicePdf } = await import('./lib/pdf');
-      const saved = await downloadServicePdf({ service, day: formatLong(ctx.date), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations });
+      const saved = await downloadServicePdf({ service, day: formatLong(servedDay({ date: ctx.date, service: service.id })), servedOn: servedOnText(service.id, ctx.date), commemorations: ctx.commemorations });
       if (saved === 'downloads') showToast('Το PDF αποθηκεύτηκε στις Λήψεις');
     } catch {
       showToast('Δεν ήταν δυνατή η δημιουργία του PDF');
@@ -803,7 +803,7 @@ export default function App() {
           <div className="mb-6 hidden print:block">
             <h1 className="font-display text-2xl font-bold">{service.title}</h1>
             <p className="text-sm">
-              {formatLong(ctx.date)}
+              {formatLong(servedDay({ date: ctx.date, service: service.id }))}
               {ctx.commemorations.length > 0 && ` · ${ctx.commemorations.join(' · ')}`}
             </p>
           </div>

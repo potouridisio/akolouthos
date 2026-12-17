@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 const SITE = 'https://akolouthos.gr';
 const DIST = 'dist';
-const { dayPage, servicePage, servicesOf, isoDate, todayServicePage, todayFastPage, preloadAllData } = await import(pathToFileURL('dist-ssr/prerender.js').href);
+const { dayPage, servicePage, servicesOf, servedOn, isoDate, todayServicePage, todayFastPage, preloadAllData } = await import(pathToFileURL('dist-ssr/prerender.js').href);
 await preloadAllData();
 
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
@@ -82,7 +82,7 @@ const upcoming = Array.from({ length: 8 }, (_, i) => {
   const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
   if (date < COVER_FROM || date > COVER_TO) return '';
   const p = dayPage(date);
-  const links = servicesOf(date).map((id) => servicePage(date, id)).map((s) => `<a href="${s.path}">${s.title.split(' · ')[0]}</a>`);
+  const links = servedOn(date).map((s) => `<a href="${s.path}">${s.name}</a>`);
   return `<li><a href="${p.path}">${p.title.split(' · Εορτολόγιο')[0]}</a><br>${links.join(' · ')}</li>`;
 }).join('');
 writeFileSync(

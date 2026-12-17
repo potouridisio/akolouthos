@@ -5,7 +5,8 @@ import type { Block, ServiceId } from './data/types';
 import { ROLE_LABELS } from './data/types';
 import { addDays, eothinonName, fastFor, formatLong, formatLongGen, inRangeMMDD, toneName } from './calendar';
 import { buildDay, buildService, SERVICE_NAMES, servicesOn, splitParts } from './typikon';
-import { isoDate, routePath, SERVICE_SLUGS } from './lib/route';
+import { isCovered } from './lib/coverage';
+import { isoDate, routeOn, routePath, servedDay, SERVICE_SLUGS } from './lib/route';
 import { substitute } from './lib/format';
 
 export { isoDate, routePath };
@@ -44,17 +45,24 @@ function blockBody(b: Exclude<Block, { kind: 'rubric' | 'choice' }>): string {
 
 const truncate = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…`);
 
+/** Οι ακολουθίες που τελούνται την ημέρα day (ο Εσπερινός και το Απόδειπνο το βράδυ της), με τη διεύθυνσή τους. */
+export function servedOn(day: Date): { id: ServiceId; name: string; path: string }[] {
+  return servicesOf(day)
+    .map((id) => ({ id, at: routeOn(day, id) }))
+    .filter(({ at }) => isCovered(at.date))
+    .map(({ id, at }) => ({ id, name: SERVICE_NAMES[id], path: routePath(at.date, id) }));
+}
+
 function nav(date: Date, active: ServiceId | null): string {
-  const links = servicesOf(date).map((id) =>
-    id === active ? `<b>${SERVICE_NAMES[id]}</b>` : `<a href="${routePath(date, id)}">${SERVICE_NAMES[id]}</a>`,
-  );
-  const day = active ? `<a href="${routePath(date, null)}">Η ημέρα</a>` : '<b>Η ημέρα</b>';
+  const served = servedDay({ date, service: active });
+  const links = servedOn(served).map(({ id, path }) => (id === active ? `<b>${SERVICE_NAMES[id]}</b>` : `<a href="${path}">${SERVICE_NAMES[id]}</a>`));
+  const day = active ? `<a href="${routePath(served, null)}">Η ημέρα</a>` : '<b>Η ημέρα</b>';
   const prev = addDays(date, -1);
   const next = addDays(date, 1);
   return (
     `<nav aria-label="Ακολουθίες">${[day, ...links].join(' · ')}</nav>` +
-    `<nav aria-label="Ημέρες"><a href="${routePath(prev, active)}" rel="prev">← ${esc(formatLong(prev))}</a> · ` +
-    `<a href="${routePath(next, active)}" rel="next">${esc(formatLong(next))} →</a> · <a href="/">Σήμερα</a></nav>`
+    `<nav aria-label="Ημέρες"><a href="${routePath(prev, active)}" rel="prev">← ${esc(formatLong(addDays(served, -1)))}</a> · ` +
+    `<a href="${routePath(next, active)}" rel="next">${esc(formatLong(addDays(served, 1)))} →</a> · <a href="/">Σήμερα</a></nav>`
   );
 }
 
@@ -69,9 +77,10 @@ export function servicePage(date: Date, id: ServiceId): Page {
   const { ctx, memory } = dayFacts(date);
   const service = splitParts(buildService(id, ctx));
   const name = SERVICE_NAMES[id];
-  const day = formatLong(date);
+  // Η ημέρα που τελείται (ο Εσπερινός το βράδυ της παραμονής), όπως η διεύθυνση.
+  const day = formatLong(servedDay({ date, service: id }));
   const evening = id === 'vespers' || id === 'compline';
-  const when = evening ? ` (τελείται το εσπέρας ${formatLongGen(addDays(date, -1))})` : '';
+  const when = evening ? ` (λειτουργικά ${formatLongGen(date)})` : '';
   const apol = service.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && /^Απολυτίκιον/.test(b.label) && b.text);
   const title = `${name} · ${day}${memory ? ` · ${truncate(memory, 70)}` : ''}`;
   const description = truncate(
@@ -155,11 +164,11 @@ export function todayServicePage(today: Date, id: ServiceId): Page {
   // σελίδας της ημερομηνίας (το Google δεν ευρετηρίαζε τα αντίγραφα: «Crawled - currently not indexed»).
   const next = Array.from({ length: 14 }, (_, i) => addDays(date, i + 1))
     .filter((d) => servicesOf(d).includes(id))
-    .map((d) => `<li><a href="${routePath(d, id)}">${esc(name)} · ${esc(formatLong(d))}</a></li>`)
+    .map((d) => `<li><a href="${routePath(d, id)}">${esc(name)} · ${esc(formatLong(servedDay({ date: d, service: id })))}</a></li>`)
     .join('');
   const intro =
     `<section><p>${esc(ABOUT[id] ?? '')}</p>` +
-    `<p><a href="${routePath(date, id)}">${esc(name)} · ${esc(formatLong(date))}</a> (μόνιμη σελίδα της ημέρας)</p>` +
+    `<p><a href="${routePath(date, id)}">${esc(name)} · ${esc(day)}</a> (μόνιμη σελίδα της ημέρας)</p>` +
     `${next ? `<h2>${esc(name)} τις επόμενες ημέρες</h2><ul>${next}</ul>` : ''}</section>`;
   const body = p.body.replace(/<h1>[\s\S]*?<\/h1>/, `<h1>${esc(name)} σήμερα · ${esc(day)}</h1>`).replace('</header>', `</header>${intro}`);
   return { path: todayPath(id), title, description, body };
