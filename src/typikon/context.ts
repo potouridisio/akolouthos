@@ -46,6 +46,8 @@ export interface DayContext {
   festal: boolean;
   /** Ονόματα των μνημών για την κεφαλίδα. */
   commemorations: string[];
+  /** Απολυτίκια του Μηναίου σε Όρθρο και Λειτουργία, αντί για το δικό του του Αγίου (επιλογή του χρήστη). */
+  menaionApolytikia?: boolean;
 }
 
 export interface BuildOptions {

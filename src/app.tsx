@@ -596,7 +596,7 @@ export default function App() {
       return (
         <li key={bi}>
           {tip}
-          <div role="radiogroup" aria-label={b.options.map((o) => o.label).join(' / ')} className="mb-2 mt-6 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1 print:hidden">
+          <div role="radiogroup" aria-label={b.options.map((o) => o.label).join(' / ')} className={`mb-2 mt-6 grid gap-1 rounded-lg border bg-card p-1 print:hidden ${b.options.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
             {b.options.map((o) => (
               <button
                 key={o.value}
@@ -609,7 +609,7 @@ export default function App() {
                     ? setVariantPick({ key: variantKey, value: o.value as ServiceVariant })
                     : setArtoPick({ key: variantKey, value: o.value === 'with' })
                 }
-                className={`h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
+                className={`min-h-8 cursor-pointer rounded-md px-1 text-sm font-medium leading-tight text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
               >
                 {o.label}
               </button>

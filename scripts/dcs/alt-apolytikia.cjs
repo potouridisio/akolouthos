@@ -18,6 +18,9 @@ const data = JSON.parse(fs.readFileSync(DCS, 'utf8'));
 /** Τα απολυτίκια μιας ημέρας: από τον πρώτο ώς τον τελευταίο ύμνο, με τα «Δόξα» και «Και νυν» ανάμεσα. */
 function hymnsOf(date) {
   const items = data.days[date].vespers.full.find((p) => p.bk === '09').items;
+  // (Μετά το own-apolytikia.cjs: τα απολυτίκια του Μηναίου.)
+  const common = data.days[date].vespers.apolytikionChoice?.common;
+  if (common) return common.items;
   const last = items.map((x) => x.kind).lastIndexOf('hymn');
   return items.slice(items.findIndex((x) => x.kind === 'hymn'), last + 1);
 }
@@ -89,7 +92,8 @@ for (const a of ALTS) {
   const items = a.replace ? [hymn, sep, a.last] : [first, { kind: 'glory' }, hymn, { kind: 'bothnow' }, a.last];
   const v = data.days[a.date].vespers;
   delete v.panegyric;
-  v.apolytikionChoice = { labels: a.labels, keywords: a.keywords, items };
+  const { common } = v.apolytikionChoice ?? {};
+  v.apolytikionChoice = { labels: a.labels, keywords: a.keywords, items, ...(common && { common }) };
   console.log(a.date, a.labels.join(' / '));
   for (const x of items) console.log('  ', x.kind === 'hymn' ? `${x.label} · ${x.tone} · ${x.text}` : x.kind);
 }

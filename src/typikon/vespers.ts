@@ -110,7 +110,8 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   // Επιλογή μόνο στα απολυτίκια, με καρτέλες πριν από αυτά: ο δεύτερος Άγιος της ημέρας (προεπιλεγμένος στον Ναό του), ή
   // το δικό του απολυτίκιο του Αγίου αντί του κοινού του Μηναίου (preferred: παντού προεπιλεγμένο, όπως στις ενορίες).
   const apolytikion = dcs?.apolytikionChoice;
-  const second = !!apolytikion && (variant ? variant === 'panegyric' : apolytikion.preferred || isPatronChurch(ctx, apolytikion));
+  const tab: ServiceVariant = variant ?? (apolytikion && (apolytikion.preferred || isPatronChurch(ctx, apolytikion)) ? 'panegyric' : 'menaion');
+  const picked = tab === 'panegyric' ? apolytikion?.items : tab === 'common' ? apolytikion?.common?.items : undefined;
   const fromDcs = !!full?.some((p) => p.bk === '01') && !dcsDay(ctx)?.presanctified;
   // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
   // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
@@ -143,14 +144,14 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
             ? dailyProkeimenon(p.items, isSatEve)
             : p.items;
       // «Πληρώσωμεν την εσπερινήν δέησιν» (ενορία, 9/12/2026)· το DCS γράφει σκέτο «την δέησιν».
-      const evening = (p.bk === '09' && second ? withApolytikia(items, apolytikion!.items) : items).map((x) =>
+      const evening = (p.bk === '09' && picked ? withApolytikia(items, picked) : items).map((x) =>
         looseEquals(x.text, 'Πληρώσωμεν την δέησιν ημών τω Κυρίω.') ? { ...x, text: 'Πληρώσωμεν τὴν ἑσπερινὴν δέησιν ἡμῶν τῷ Κυρίῳ.' } : x,
       );
       const all = dcsBlocks(evening, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
       // Η Εκτενής μετά τα απολυτίκια από το «Ελέησον ημάς, ο Θεός», χωρίς το «Είπωμεν πάντες» και το «Κύριε
       // παντοκράτορ» (με τις αποκρίσεις τους), όπως λέγεται στην ενορία (8/12/2026) και στις φυλλάδες.
       const blocks = p.bk === '09' ? withoutEktenisOpening(all) : all;
-      if (p.bk === '09' && apolytikion) addApolytikionChoice(blocks, apolytikion, second);
+      if (p.bk === '09' && apolytikion) addApolytikionChoice(blocks, apolytikion, tab);
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
       used.add(id);
@@ -214,9 +215,9 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   const apol = lentenEnding
     ? [r('Απολυτίκια. Ήχος πλ. α΄.'), ...LENTEN_VESPERS_TROPARIA]
     : dcs?.apolytikia?.length
-      ? dcsBlocks(second ? apolytikion!.items : dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον')
+      ? dcsBlocks(picked ?? dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον')
       : apolytikiaBlocks(ctx, 'vespers');
-  if (apolytikion) addApolytikionChoice(apol, apolytikion, second);
+  if (apolytikion) addApolytikionChoice(apol, apolytikion, tab);
   sections.push({ id: 'apolytikia', title: 'Νυν απολύεις · Απολυτίκια', blocks: [t(SONG_OF_SIMEON, 'I'), ...trisagionPrayers(), ...apol] });
 
   // 10. Απόλυση
@@ -334,12 +335,13 @@ function dailyProkeimenon(items: DcsItem[], saturdayEvening: boolean): DcsItem[]
 }
 
 /** Οι καρτέλες της επιλογής απολυτικίου, ακριβώς πριν από το πρώτο απολυτίκιο. */
-function addApolytikionChoice(blocks: Block[], { labels, preferred }: { labels: [string, string]; preferred?: boolean }, second: boolean): void {
+function addApolytikionChoice(blocks: Block[], { labels, preferred, common }: { labels: [string, string]; preferred?: boolean; common?: { label: string } }, tab: ServiceVariant): void {
   const options = [
     { value: 'menaion', label: labels[0] },
     { value: 'panegyric', label: labels[1] },
   ];
-  const pick = options[second ? 1 : 0]!;
+  if (common) options.push({ value: 'common', label: common.label });
+  const pick = options.find((o) => o.value === tab) ?? options[0]!;
   // Πρώτη καρτέλα η προεπιλογή.
   if (preferred) options.reverse();
   blocks.splice(blocks.findIndex((b) => b.kind === 'var'), 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });

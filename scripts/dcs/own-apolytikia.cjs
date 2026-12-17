@@ -2,8 +2,9 @@
 // λέγεται της ημέρας): όπως ψάλλεται στις ενορίες (Πατάπιος, Μηνάς και Καλλικέλαδος, Στέφανος ο Νέος και Ειρήναρχος).
 // Κείμενα στο own-apolytikia.json, το καθένα σε δύο ελληνικές πηγές (source).
 //  - Εσπερινός: προεπιλογή το δικό του· του Μηναίου (ή της ημέρας) μένει στη δεύτερη καρτέλα (apolytikionChoice, preferred).
-//    Όπου η δεύτερη καρτέλα είναι ήδη άλλου Αγίου (16/12, 19/2, 11/6: alt-apolytikia.cjs), αλλάζει το απολυτίκιο επί τόπου.
+//    Όπου η δεύτερη καρτέλα είναι ήδη άλλου Αγίου (16/12, 19/2, 11/6: alt-apolytikia.cjs), του Μηναίου σε τρίτη (common).
 //  - Όρθρος («Θεὸς Κύριος», τέλος) και Λειτουργία: στη θέση του κοινού. Όπου λέγεται της ημέρας, στη Λειτουργία μετά από αυτό.
+//    Του Μηναίου μένει στη δεύτερη καρτέλα (menaionApolytikia).
 //  - Το θεοτοκίο στον ήχο του τελευταίου απολυτικίου: ίδια θέση και ημέρα του πίνακα της Οκτωήχου (theotokia.json).
 // Δεν πειράζονται: όσα έχουν δικό τους στο Μηναίο (και οι Στυλίτες: 11/12 ψάλθηκε αυτό), Κυριακές του Τριωδίου.
 // Μετά το alt-apolytikia.cjs. Χρήση: node scripts/dcs/own-apolytikia.cjs [--write]
@@ -53,7 +54,7 @@ function swap(day, items, service) {
     if (h) {
       count++;
       tone = h.tone;
-      return toHymn(h, x.label);
+      return toHymn(h, x.label === 'Το αυτό' ? x.label : (h.setLabel ?? x.label));
     }
     if (isHymn(x)) {
       if (isTheotokion(x) && count) return retone(day.date, x, tone, service);
@@ -101,17 +102,25 @@ for (const day of OWN) {
     if (!n && !/Λειτουργία|τέλος/.test(what)) throw new Error(`${date} ${what}: δεν βρέθηκε`);
   };
 
+  // Ό,τι είχε αλλάξει προηγούμενη εκτέλεση, πάλι όπως στο Μηναίο.
+  const before = d.menaionApolytikia;
+  for (const m of before?.matins ?? []) d.matins.full[m.part].items.splice(m.at, m.count, ...m.items);
+  if (before?.liturgy.antiphon3) d.liturgy.antiphons[2] = before.liturgy.antiphon3;
+  if (before?.liturgy.entrance) d.liturgy.entrance = before.liturgy.entrance;
+  const menaion = structuredClone({ matins: d.matins?.full ?? [], liturgy: d.liturgy ?? {} });
+
   // Εσπερινός
   const part = full(d.vespers, '09')[0];
   const [a, b] = [part.items.findIndex(isHymn), part.items.map(isHymn).lastIndexOf(true) + 1];
-  const base = part.items.slice(a, b);
+  const other = d.vespers.apolytikionChoice;
+  const base = other?.common?.items ?? part.items.slice(a, b);
   const r = weekday ? { items: only(day, base, false, 'Εσπερινός'), count: 1 } : swap(day, base, 'Εσπερινός');
   check(r.count, 'Εσπερινός');
-  const other = d.vespers.apolytikionChoice;
   if (other && !other.preferred) {
     part.items.splice(a, b - a, ...r.items);
     other.items = swap(day, other.items, 'Εσπερινός').items;
     if (day.labels) other.labels = day.labels;
+    other.common = { label: weekday ? 'Της ημέρας' : 'Του Μηναίου', items: base };
   } else {
     d.vespers.apolytikionChoice = { labels: [weekday ? 'Της ημέρας' : 'Του Μηναίου', tab], keywords: [], items: r.items, preferred: true };
   }
@@ -152,6 +161,27 @@ for (const day of OWN) {
     }
   }
   check(count, 'Λειτουργία');
+
+  // Του Μηναίου, για τις καρτέλες του Όρθρου και της Λειτουργίας: μόνο όσα διαφέρουν.
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  const patches = menaion.matins.flatMap((p, i) => {
+    const [own, old] = [d.matins.full[i].items, p.items];
+    if (same(own, old)) return [];
+    let at = 0;
+    while (same(own[at], old[at])) at++;
+    let tail = 0;
+    while (tail < Math.min(own.length, old.length) - at && same(own.at(-1 - tail), old.at(-1 - tail))) tail++;
+    return [{ part: i, at, count: own.length - tail - at, items: old.slice(at, old.length - tail) }];
+  });
+  const { antiphons: oldAntiphons, entrance: oldEntrance } = menaion.liturgy;
+  d.menaionApolytikia = {
+    labels: [weekday ? 'Της ημέρας' : 'Του Μηναίου', tab],
+    matins: patches,
+    liturgy: {
+      ...(same(oldAntiphons?.[2], d.liturgy?.antiphons?.[2]) ? {} : { antiphon3: oldAntiphons[2] }),
+      ...(same(oldEntrance, d.liturgy?.entrance) ? {} : { entrance: oldEntrance }),
+    },
+  };
   console.log(date, log.join(' '), '·', r.items.map((x) => (isHymn(x) ? `${x.label} (${x.tone})` : x.kind)).join(' / '));
 }
 if (process.argv.includes('--write')) fs.writeFileSync(DCS, JSON.stringify(data));

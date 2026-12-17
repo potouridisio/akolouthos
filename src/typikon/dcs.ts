@@ -13,7 +13,51 @@ import { loose, looseEquals } from '../lib/greek';
 import { psalmVerses } from './psalm-verses';
 
 export function dcsDay(ctx: DayContext): DcsDay | undefined {
-  return DCS_DAYS[isoDate(ctx.date)];
+  const day = DCS_DAYS[isoDate(ctx.date)];
+  return day && ctx.menaionApolytikia ? withMenaionApolytikia(day) : day;
+}
+
+/** Η ημέρα με τα απολυτίκια του Μηναίου (ή της ημέρας) στον Όρθρο και τη Λειτουργία. */
+function withMenaionApolytikia(day: DcsDay): DcsDay {
+  const own = day.menaionApolytikia;
+  if (!own) return day;
+  const full = day.matins?.full?.map((p, i) => {
+    const patch = own.matins.find((m) => m.part === i);
+    return patch ? { ...p, items: [...p.items.slice(0, patch.at), ...patch.items, ...p.items.slice(patch.at + patch.count)] } : p;
+  });
+  const { antiphon3, entrance } = own.liturgy;
+  return {
+    ...day,
+    matins: { ...day.matins, full },
+    liturgy: day.liturgy && {
+      ...day.liturgy,
+      ...(antiphon3 && { antiphons: day.liturgy.antiphons?.map((x, i) => (i === 2 ? antiphon3 : x)) }),
+      ...(entrance && { entrance }),
+    },
+  };
+}
+
+/**
+ * Οι καρτέλες «του Αγίου / του Μηναίου» στον Όρθρο και τη Λειτουργία: πριν από τα απολυτίκια κάθε ενότητας που αλλάζει.
+ * changed: η ίδια ακολουθία με την άλλη επιλογή.
+ */
+export function addMenaionChoice(sections: Section[], changed: Section[], labels: [string, string], menaion: boolean): void {
+  const options = [
+    { value: 'panegyric', label: labels[1] },
+    { value: 'menaion', label: labels[0] },
+  ];
+  const pick = options[menaion ? 1 : 0]!;
+  const said = (b: Block | undefined) => (b && b.kind !== 'choice' ? `${b.kind === 'var' ? b.label : ''}|${b.text ?? ''}` : '');
+  // Μαζί με το πρώτο απολυτίκιο που αλλάζει: όσα ψάλλονται πριν από αυτό (αναστάσιμο, «Δόξα») και οι στίχοι του Αντιφώνου.
+  const sung = (b: Block | undefined) =>
+    (b?.kind === 'var' && !loose(/^Θεός Κύριος/).test(b.label)) || (b?.kind === 'text' && (b.role === 'St' || loose(/^(Δόξα Πατρί|Και νυν)/).test(b.text)));
+  sections.forEach((s, i) => {
+    const other = changed[i]?.blocks ?? [];
+    let at = s.blocks.findIndex((b, k) => said(b) !== said(other[k]));
+    if (at < 0) return;
+    while (sung(s.blocks[at - 1])) at--;
+    s.blocks.splice(at, 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
+  });
 }
 
 /** Τα στοιχεία του DCS ως μπλοκ. `place`: η θέση στην ακολουθία (για την παραπομπή και την προεπιλεγμένη ετικέτα). */

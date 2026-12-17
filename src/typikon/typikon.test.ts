@@ -574,11 +574,11 @@ describe('Πανηγυρική ακολουθία', () => {
     expect(buildService('vespers', buildDay(ymd(2026, 12, 10))).variants).toBeUndefined();
   });
   it.each([
-    [2026, 12, 16, ['Προφήτου Αγγαίου', 'Αγίου Μοδέστου'], /^Θείων έργων σου/, /^Ράβδον δυνάμεως/, true, 'Άγιος Μόδεστος'],
-    [2027, 2, 19, ['Αποστόλου Αρχίππου', 'Αγίας Φιλοθέης'], /^Αθηναίων η πόλις/, /^Χαίρε,? πύλη Κυρίου/, true, 'Αγία Φιλοθέη'],
-    [2027, 5, 27, ['Της ημέρας', 'Με Άγιο Ιωάννη'], /^Εκ γης ο καλέσας σε/, /^Το απ. αιώνος απόκρυφον/, false, 'Όσιος Ιωάννης ο Ρώσος'],
-    [2027, 6, 11, ['Των Αποστόλων', 'Με Άγιο Λουκά'], /^Ιατρόν και ποιμένα/, /^Ανελήφθης εν δόξη/, false, 'Άγιος Λουκάς ο Ιατρός'],
-  ] as const)('%i-%i-%i: επιλογή %j μόνο στα απολυτίκια', (y, m, d, labels, hymn, last, replaces, name) => {
+    [2026, 12, 16, ['Προφήτου Αγγαίου', 'Αγίου Μοδέστου'], /^Θείων έργων σου/, /^Ράβδον δυνάμεως/, true, 'Άγιος Μόδεστος', 'Του Μηναίου'],
+    [2027, 2, 19, ['Αποστόλου Αρχίππου', 'Αγίας Φιλοθέης'], /^Αθηναίων η πόλις/, /^Χαίρε,? πύλη Κυρίου/, true, 'Αγία Φιλοθέη', 'Της ημέρας'],
+    [2027, 5, 27, ['Της ημέρας', 'Με Άγιο Ιωάννη'], /^Εκ γης ο καλέσας σε/, /^Το απ. αιώνος απόκρυφον/, false, 'Όσιος Ιωάννης ο Ρώσος', undefined],
+    [2027, 6, 11, ['Των Αποστόλων', 'Με Άγιο Λουκά'], /^Ιατρόν και ποιμένα/, /^Ανελήφθης εν δόξη/, false, 'Άγιος Λουκάς ο Ιατρός', 'Του Μηναίου'],
+  ] as const)('%i-%i-%i: επιλογή %j μόνο στα απολυτίκια', (y, m, d, labels, hymn, last, replaces, name, third) => {
     const day = ymd(y, m, d);
     const build = (o: Parameters<typeof buildService>[2], b?: Parameters<typeof buildDay>[1]) => splitParts(buildService('vespers', buildDay(day, b), o));
     const [men, sec] = [build({}), build({ variant: 'panegyric' })];
@@ -586,9 +586,14 @@ describe('Πανηγυρική ακολουθία', () => {
     expect(men.variants).toBeUndefined();
     expect(sec.notes).toEqual(men.notes);
     const part = (sv: typeof men) => sv.sections.find((s) => s.title === 'Απολυτίκια')!.blocks;
-    expect(part(men)[0]).toMatchObject({ kind: 'choice', name: 'apolytikion', value: 'menaion', options: labels.map((label) => ({ label })) });
-    expect(part(sec)[0]).toMatchObject({ kind: 'choice', value: 'panegyric' });
     const hymns = (sv: typeof men) => part(sv).flatMap((b) => (b.kind === 'var' ? [b.text!] : []));
+    expect(part(men)[0]).toMatchObject({ kind: 'choice', name: 'apolytikion', value: 'menaion', options: [...labels, ...(third ? [third] : [])].map((label) => ({ label })) });
+    if (third) {
+      const common = build({ variant: 'common' });
+      expect(part(common)[0]).toMatchObject({ value: 'common', text: third });
+      expect(hymns(common)[0]).toMatch(/^(Τοῦ Προφήτου σου|Σῶσον, Κύριε|Ἀπόστολοι Ἅγιοι)/);
+    }
+    expect(part(sec)[0]).toMatchObject({ kind: 'choice', value: 'panegyric' });
     const [a, b] = [hymns(men), hymns(sec)];
     expect(a).toHaveLength(2);
     expect(b).toHaveLength(replaces ? 2 : 3);
@@ -617,6 +622,25 @@ describe('Πανηγυρική ακολουθία', () => {
     expect(b[2]).toBe(a[2]);
     const rest = (sv: ReturnType<typeof build>) => sv.sections.filter((s) => s.title !== 'Απολυτίκια');
     expect(rest(own)).toEqual(rest(men));
+  });
+  it('του Μηναίου και στον Όρθρο και τη Λειτουργία: καρτέλες όπου αλλάζει το απολυτίκιο, τα άλλα ίδια', () => {
+    for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) {
+      if (!DCS_DAYS[isoDate(date)]?.menaionApolytikia) continue;
+      for (const id of ['matins', 'liturgy'] as const) {
+        const [own, men] = [buildDay(date), buildDay(date)].map((ctx, i) => splitParts(buildService(id, ctx, i ? { variant: 'menaion' } : {})));
+        const at = own!.sections.flatMap((s, i) => (s.blocks.some((b) => b.kind === 'choice') ? [i] : []));
+        expect([date, id, at.length > 0]).toEqual([date, id, true]);
+        own!.sections.forEach((s, i) => {
+          const other = men!.sections[i]!;
+          if (!at.includes(i)) return expect([date, id, other]).toEqual([date, id, s]);
+          expect([date, s.title, s.title.includes('Απολυτίκι') || s.title === 'Αντίφωνον Γ΄']).toEqual([date, s.title, true]);
+          // Στην αρχή της ενότητας, πριν από τα απολυτίκια.
+          expect([date, id, s.title, s.blocks[0]]).toMatchObject([date, id, s.title, { kind: 'choice', value: 'panegyric' }]);
+          expect(other.blocks[0]).toMatchObject({ kind: 'choice', value: 'menaion' });
+          expect(other.blocks.slice(1)).not.toEqual(s.blocks.slice(1));
+        });
+      }
+    }
   });
   it('το δικό του απολυτίκιο παντού: Εσπερινός, Όρθρος, Λειτουργία· θεοτοκίο στον ήχο του', () => {
     const days: { date: Date; data: DcsDay }[] = [];

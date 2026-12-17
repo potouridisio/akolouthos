@@ -14,6 +14,7 @@ import { inRangeMMDD } from '../calendar';
 import { applyTips } from './tips';
 import { applyRoles } from './roles';
 import { splitParts } from './split';
+import { addMenaionChoice, dcsDay } from './dcs';
 
 export * from './context';
 export * from './hymns';
@@ -116,16 +117,29 @@ function unifyRepeats(service: Service): Service {
   };
 }
 
+/** Όρθρος, Λειτουργία: το δικό του απολυτίκιο του Αγίου, ή με επιλογή του Μηναίου (καρτέλες πριν από τα απολυτίκια). */
+function withMenaionChoice(ctx: DayContext, variant: ServiceVariant | undefined, build: (ctx: DayContext) => Service): Service {
+  const labels = dcsDay(ctx)?.menaionApolytikia?.labels;
+  if (!labels) return build(ctx);
+  const menaion = variant === 'menaion';
+  const [own, other] = [build(ctx), build({ ...ctx, menaionApolytikia: true })];
+  // Ίδιοι τίτλοι και στις δύο (οι ετικέτες της ημέρας, π.χ. «Των Αποστόλων», δε λένε «Απολυτίκιον»).
+  other.sections.forEach((s, i) => (s.title = own.sections[i]?.title ?? s.title));
+  const [service, changed] = menaion ? [other, own] : [own, other];
+  addMenaionChoice(service.sections, changed.sections, labels, menaion);
+  return service;
+}
+
 function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): Service {
   switch (id) {
     case 'vespers':
       return buildVespers(ctx, opts.variant, opts.artoklasia);
     case 'matins':
-      return buildMatins(ctx);
+      return withMenaionChoice(ctx, opts.variant, buildMatins);
     case 'hours':
       return buildRoyalHours(ctx);
     case 'liturgy':
-      return buildLiturgy(ctx);
+      return withMenaionChoice(ctx, opts.variant, buildLiturgy);
     case 'compline':
       return buildCompline(ctx);
     case 'paraklesis':
