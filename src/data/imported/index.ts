@@ -165,8 +165,11 @@ export interface DcsDay {
      * Αγίου (feastId του Ναού, ή keywords: ομάδες ριζών που υπάρχουν όλες στο όνομά του). Βλ. scripts/dcs/panegyric.cjs.
      */
     panegyric?: { title: string; feastId?: string; keywords?: string[][]; full: { bk: string; items: DcsItem[] }[] };
-    /** Επιλογή μόνο στα απολυτίκια (δεύτερος Άγιος της ημέρας): ετικέτες [της ημέρας, του Αγίου] και τα απολυτίκιά του. Βλ. scripts/dcs/alt-apolytikia. */
-    apolytikionChoice?: { labels: [string, string]; keywords: string[][]; items: DcsItem[] };
+    /**
+     * Επιλογή μόνο στα απολυτίκια: ετικέτες [της ημέρας, του Αγίου] και τα απολυτίκια του Αγίου. Δεύτερος Άγιος της ημέρας
+     * (scripts/dcs/alt-apolytikia), ή δικό του απολυτίκιο αντί κοινού (preferred: προεπιλογή, scripts/dcs/own-apolytikia).
+     */
+    apolytikionChoice?: { labels: [string, string]; keywords: string[][]; items: DcsItem[]; preferred?: boolean };
     lordIHaveCried?: DcsItem[]; prokeimenon?: DcsItem[]; aposticha?: DcsItem[]; apolytikia?: DcsItem[]; readings?: DcsItem[] };
   matins?: {
     /** Ολόκληρος ο Όρθρος του DCS, ανά σελιδοδείκτη (με σημάδια για όσα συνθέτει η εφαρμογή). */

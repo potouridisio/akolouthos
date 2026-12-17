@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { Block, Service, ServiceId } from '../data/types';
 import { addDays, orthodoxPascha, ymd } from '../calendar';
 import { CHURCHES } from '../data/churches';
+import { DCS_DAYS, type DcsDay } from '../data/imported';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import { loose, looseEquals, looseStarts, unaccented } from '../lib/greek';
+import { isoDate } from '../lib/route';
 import { splitParts } from './split';
 import {
   SERVICE_ORDER,
@@ -85,11 +87,11 @@ describe('Σειρά απολυτικίων', () => {
   });
 
 
-  it('Δύο Άγιοι: και τα δύο απολυτίκια, θεοτοκίο των απολυτικίων στον ήχο του τελευταίου (4 Δεκ., melodos.com)', () => {
+  it('Δύο Άγιοι: και τα δύο απολυτίκια, θεοτοκίο των απολυτικίων στον ήχο του τελευταίου (4 Δεκ., του Μηναίου: melodos.com)', () => {
     const ctx = buildDay(ymd(2026, 12, 4));
     const picks = apolytikiaPicks(ctx, 'vespers');
     expect(picks.map((p) => unaccented(p.hymn.text ?? '').slice(0, 12))).toEqual(['Βαρβάραν την', 'Ορθοδοξίας ο'].map(unaccented));
-    const blocks = buildService('vespers', ctx).sections.find((s) => s.id === 'apolytikia')!.blocks;
+    const blocks = buildService('vespers', ctx, { variant: 'menaion' }).sections.find((s) => s.id === 'apolytikia')!.blocks;
     const th = blocks.find((b) => b.kind === 'var' && b.label.startsWith('Θεοτοκίον'));
     expect(th && th.kind === 'var' && th.text).toMatch(loose(/Ο δι᾽ ημάς γεννηθείς/));
   });
@@ -503,7 +505,7 @@ describe('μυστικές ευχές', () => {
     expect(b.some((x) => x.kind === 'rubric' && loose(/θυμιάζει/).test(x.text))).toBe(false);
     expect(b.some((x) => x.kind === 'text' && looseEquals(x.text, 'Σοφία.'))).toBe(true);
     // Καθημερινή: χωρίς επιλογή και χωρίς Αρτοκλασία.
-    expect(choice(vespers(7))).toBeUndefined();
+    expect(choice(vespers(10))).toBeUndefined();
     expect(texts(vespers(7)).some((x) => x.kind === 'rubric' && loose(/θυμιάζει/).test(x.text))).toBe(false);
   });
 
@@ -573,7 +575,7 @@ describe('Πανηγυρική ακολουθία', () => {
   });
   it.each([
     [2026, 12, 16, ['Προφήτου Αγγαίου', 'Αγίου Μοδέστου'], /^Θείων έργων σου/, /^Ράβδον δυνάμεως/, true, 'Άγιος Μόδεστος'],
-    [2027, 2, 19, ['Της ημέρας', 'Αγίας Φιλοθέης'], /^Αθηναίων η πόλις/, /^Χαίρε,? πύλη Κυρίου/, true, 'Αγία Φιλοθέη'],
+    [2027, 2, 19, ['Αποστόλου Αρχίππου', 'Αγίας Φιλοθέης'], /^Αθηναίων η πόλις/, /^Χαίρε,? πύλη Κυρίου/, true, 'Αγία Φιλοθέη'],
     [2027, 5, 27, ['Της ημέρας', 'Με Άγιο Ιωάννη'], /^Εκ γης ο καλέσας σε/, /^Το απ. αιώνος απόκρυφον/, false, 'Όσιος Ιωάννης ο Ρώσος'],
     [2027, 6, 11, ['Των Αποστόλων', 'Με Άγιο Λουκά'], /^Ιατρόν και ποιμένα/, /^Ανελήφθης εν δόξη/, false, 'Άγιος Λουκάς ο Ιατρός'],
   ] as const)('%i-%i-%i: επιλογή %j μόνο στα απολυτίκια', (y, m, d, labels, hymn, last, replaces, name) => {
@@ -599,13 +601,14 @@ describe('Πανηγυρική ακολουθία', () => {
     // Στον Ναό του Αγίου προεπιλεγμένος.
     expect(part(build({}, { church: { ...nikolaos, name } }))[0]).toMatchObject({ value: 'panegyric' });
   });
-  it('28/11: επιλογή έτερων απολυτικίων για τον Όσιο Στέφανο και τον Άγιο Ειρήναρχο, με το ίδιο θεοτοκίο', () => {
+  it('Εσπερινός της 27/11 (Στέφανος ο Νέος, Ειρήναρχος): πρώτα τα δικά τους, του Μηναίου στη δεύτερη καρτέλα', () => {
     const build = (o: Parameters<typeof buildService>[2]) => splitParts(buildService('vespers', buildDay(ymd(2026, 11, 28)), o));
     const part = (sv: ReturnType<typeof build>) => sv.sections.find((s) => s.title === 'Απολυτίκια')!.blocks;
     const hymns = (sv: ReturnType<typeof build>) => part(sv).flatMap((b) => (b.kind === 'var' ? [b.text!] : []));
-    const [men, alt] = [build({}), build({ variant: 'panegyric' })];
-    expect(part(men)[0]).toMatchObject({ kind: 'choice', value: 'menaion', options: [{ label: 'Του Μηναίου' }, { label: 'Έτερα απολυτίκια' }] });
-    const [a, b] = [hymns(men), hymns(alt)];
+    const [own, men] = [build({}), build({ variant: 'menaion' })];
+    expect(part(own)[0]).toMatchObject({ kind: 'choice', value: 'panegyric', options: [{ label: 'Των Αγίων' }, { label: 'Του Μηναίου' }] });
+    expect(part(men)[0]).toMatchObject({ kind: 'choice', value: 'menaion' });
+    const [a, b] = [hymns(men), hymns(own)];
     expect(a).toHaveLength(3);
     expect(b).toHaveLength(3);
     expect(a[0]).toMatch(loose(/^Ασκητικώς προγυμνασθείς/));
@@ -613,7 +616,25 @@ describe('Πανηγυρική ακολουθία', () => {
     expect(b[1]).toMatch(loose(/^Ειρήνης τον πρύτανιν/));
     expect(b[2]).toBe(a[2]);
     const rest = (sv: ReturnType<typeof build>) => sv.sections.filter((s) => s.title !== 'Απολυτίκια');
-    expect(rest(alt)).toEqual(rest(men));
+    expect(rest(own)).toEqual(rest(men));
+  });
+  it('το δικό του απολυτίκιο παντού: Εσπερινός, Όρθρος, Λειτουργία· θεοτοκίο στον ήχο του', () => {
+    const days: { date: Date; data: DcsDay }[] = [];
+    for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) {
+      const data = DCS_DAYS[isoDate(date)];
+      if (data?.vespers?.apolytikionChoice?.preferred) days.push({ date, data });
+    }
+    expect(days.length).toBeGreaterThan(60);
+    const common = /^(Ο Μάρτυς σου Κύριε, εν τη|Οι Μάρτυρές σου Κύριε, εν τη|Ταις των δακρύων σου ροαίς|Η αμνάς σου|Και τρόπων|Ο Θεός των πατέρων|Του Προφήτου σου)/;
+    for (const { date, data } of days) {
+      const items = data.vespers!.apolytikionChoice!.items.filter((x) => x.kind === 'hymn');
+      const last = items.at(-1)!;
+      if (last.label === 'Θεοτοκίον') expect([date, last.tone]).toEqual([date, items.at(-2)!.tone]);
+      for (const id of ['vespers', 'matins', 'liturgy'] as const) {
+        const sung = buildService(id, buildDay(date)).sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'var' && !/Κάθισμα|Μαρτυρικ/.test(b.label) ? [b.text ?? ''] : []));
+        expect([date, id, sung.filter((t) => loose(common).test(t)).map((t) => t.slice(0, 30))]).toEqual([date, id, []]);
+      }
+    }
   });
   it('17/12: του Μηναίου με Προφήτη, Παίδες και Άγιο· η πανηγυρική μόνο του Αγίου', () => {
     const men = texts(buildService('vespers', buildDay(ymd(2026, 12, 17))));

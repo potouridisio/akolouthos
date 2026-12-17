@@ -1,0 +1,157 @@
+// Το δικό του απολυτίκιο του Αγίου, όπου το Μηναίο δίνει κοινό («Ὁ Μάρτυς σου Κύριε», «Ταῖς τῶν δακρύων») ή τίποτα (και
+// λέγεται της ημέρας): όπως ψάλλεται στις ενορίες (Πατάπιος, Μηνάς και Καλλικέλαδος, Στέφανος ο Νέος και Ειρήναρχος).
+// Κείμενα στο own-apolytikia.json, το καθένα σε δύο ελληνικές πηγές (source).
+//  - Εσπερινός: προεπιλογή το δικό του· του Μηναίου (ή της ημέρας) μένει στη δεύτερη καρτέλα (apolytikionChoice, preferred).
+//    Όπου η δεύτερη καρτέλα είναι ήδη άλλου Αγίου (16/12, 19/2, 11/6: alt-apolytikia.cjs), αλλάζει το απολυτίκιο επί τόπου.
+//  - Όρθρος («Θεὸς Κύριος», τέλος) και Λειτουργία: στη θέση του κοινού. Όπου λέγεται της ημέρας, στη Λειτουργία μετά από αυτό.
+//  - Το θεοτοκίο στον ήχο του τελευταίου απολυτικίου: ίδια θέση και ημέρα του πίνακα της Οκτωήχου (theotokia.json).
+// Δεν πειράζονται: όσα έχουν δικό τους στο Μηναίο (και οι Στυλίτες: 11/12 ψάλθηκε αυτό), Κυριακές του Τριωδίου.
+// Μετά το alt-apolytikia.cjs. Χρήση: node scripts/dcs/own-apolytikia.cjs [--write]
+const fs = require('fs');
+const path = require('path');
+
+const DCS = path.join(__dirname, '../../src/data/imported/dcs.json');
+const data = JSON.parse(fs.readFileSync(DCS, 'utf8'));
+const OWN = JSON.parse(fs.readFileSync(path.join(__dirname, 'own-apolytikia.json'), 'utf8'));
+/** «G|ήχος|ημέρα» (Εσπερινός, «Θεὸς Κύριος») και «E|ήχος|ημέρα» (τέλος του Όρθρου)· M T W R F, A: Σάββατο και Κυριακή. */
+const THEOTOKIA = JSON.parse(fs.readFileSync(path.join(__dirname, 'theotokia.json'), 'utf8'));
+
+const key = (s) => s.normalize('NFD').replace(/[^\p{L}]/gu, '').toLowerCase().replace(/ς/g, 'σ');
+const isTheotokion = (x) => /^Θεοτοκίον/.test(x?.label ?? '');
+const isHymn = (x) => x?.kind === 'hymn';
+const full = (svc, bk) => (svc?.full ?? []).filter((p) => p.bk === bk);
+
+/** Τα θεοτοκία όπως είναι ήδη γραμμένα στην εφαρμογή (ίδιο κείμενο παντού). */
+const written = new Map();
+for (const d of Object.values(data.days))
+  for (const p of [...full(d.vespers, '09'), ...full(d.matins, '02'), ...full(d.matins, '12')])
+    for (const x of p.items) if (isHymn(x) && isTheotokion(x)) written.set(key(x.text).slice(0, 60), x);
+
+/** Το θεοτοκίο του νέου ήχου, στην ίδια θέση του πίνακα με το τωρινό. */
+function retone(date, theotokion, tone, service) {
+  if (theotokion.tone === tone) return theotokion;
+  const day = 'AMTWRFA'[new Date(`${date}T00:00Z`).getUTCDay()];
+  const now = Object.keys(THEOTOKIA).filter((k) => key(THEOTOKIA[k]).slice(0, 40) === key(theotokion.text).slice(0, 40));
+  // (Το Σαββατιάτικο λέγεται και σε εορτάσιμες μέσα στην εβδομάδα: μένει στην ίδια θέση.)
+  const slot = now.some((k) => k.endsWith(`|${day}`)) ? day : now.some((k) => k.endsWith('|A')) ? 'A' : day;
+  if (!now.length) console.log(`  ${date} ${service}: εκτός πίνακα, της ημέρας · ${theotokion.text.slice(0, 60)}`);
+  const text = THEOTOKIA[`${service === 'τέλος' ? 'E' : 'G'}|${tone}|${slot}`];
+  if (!text) throw new Error(`${date} ${service}: θεοτοκίο ${theotokion.tone} → ${tone}: ${theotokion.text}`);
+  const same = written.get(key(text).slice(0, 60));
+  return { kind: 'hymn', text: same?.text ?? text, label: 'Θεοτοκίον', tone, ...(same?.melody ? { melody: same.melody } : {}), book: 'Οκτώηχος', role: 'X' };
+}
+
+const toHymn = (h, label) => ({ kind: 'hymn', text: h.text, label, tone: h.tone, melody: h.melody, role: 'X' });
+const matches = (x, h) => isHymn(x) && ((h.from && x.text.startsWith(h.from)) || x.text === h.text);
+
+/** Τα ίδια στοιχεία με τα δικά τους απολυτίκια, και το θεοτοκίο στον ήχο του τελευταίου. count: πόσα άλλαξαν. */
+function swap(day, items, service) {
+  let count = 0;
+  let tone;
+  const out = items.map((x) => {
+    const h = day.hymns.find((own) => matches(x, own));
+    if (h) {
+      count++;
+      tone = h.tone;
+      return toHymn(h, x.label);
+    }
+    if (isHymn(x)) {
+      if (isTheotokion(x) && count) return retone(day.date, x, tone, service);
+      tone = x.tone;
+    }
+    return x;
+  });
+  return { items: out, count };
+}
+
+/** Απολυτίκια της ημέρας (εβδομάδας) → μόνο του Αγίου, με το θεοτοκίο τους. twice: «Δόξα· Το αυτό· Και νυν» (Όρθρος). */
+function only(day, items, twice, service) {
+  const h = day.hymns[0];
+  const theotokion = retone(day.date, items.at(-1), h.tone, service);
+  const first = toHymn(h, `Απολυτίκιον. ${h.label}`);
+  return twice
+    ? [first, { kind: 'glory' }, toHymn(h, 'Το αυτό'), { kind: 'bothnow' }, theotokion]
+    : [first, { kind: 'glorybothnow' }, theotokion];
+}
+
+/** Το κομμάτι των απολυτικίων: από το πρώτο ώς το θεοτοκίο. */
+function range(items, from = 0) {
+  const start = items.findIndex((x, i) => i >= from && isHymn(x));
+  let end = start;
+  while (end < items.length && !isTheotokion(items[end])) end++;
+  if (start < 0 || end >= items.length) throw new Error('απολυτίκια');
+  return [start, end + 1];
+}
+
+/** Η αρχή των απολυτικίων στο τέλος του Όρθρου: μετά τον τελευταίο ύμνο των αποστίχων (θεοτοκίο) έρχεται αμέσως ύμνος. */
+function endOfMatins(items) {
+  const last = items.map(isHymn).lastIndexOf(true);
+  let i = last;
+  while (i > 0 && (isHymn(items[i - 1]) ? !isHymn(items[i]) : /^(glory|bothnow|glorybothnow)$/.test(items[i - 1].kind))) i--;
+  return i;
+}
+
+for (const day of OWN) {
+  const { date, tab } = day;
+  const d = data.days[date];
+  const weekday = !day.hymns[0].from;
+  const log = [];
+  const check = (n, what) => {
+    log.push(`${what}:${n}`);
+    if (!n && !/Λειτουργία|τέλος/.test(what)) throw new Error(`${date} ${what}: δεν βρέθηκε`);
+  };
+
+  // Εσπερινός
+  const part = full(d.vespers, '09')[0];
+  const [a, b] = [part.items.findIndex(isHymn), part.items.map(isHymn).lastIndexOf(true) + 1];
+  const base = part.items.slice(a, b);
+  const r = weekday ? { items: only(day, base, false, 'Εσπερινός'), count: 1 } : swap(day, base, 'Εσπερινός');
+  check(r.count, 'Εσπερινός');
+  const other = d.vespers.apolytikionChoice;
+  if (other && !other.preferred) {
+    part.items.splice(a, b - a, ...r.items);
+    other.items = swap(day, other.items, 'Εσπερινός').items;
+    if (day.labels) other.labels = day.labels;
+  } else {
+    d.vespers.apolytikionChoice = { labels: [weekday ? 'Της ημέρας' : 'Του Μηναίου', tab], keywords: [], items: r.items, preferred: true };
+  }
+
+  // Όρθρος
+  for (const [bk, what] of [['02', 'Θεὸς Κύριος'], ['12', 'τέλος']]) {
+    let count = 0;
+    for (const p of full(d.matins, bk)) {
+      if (weekday) {
+        const [s, e] = range(p.items, bk === '02' ? 0 : endOfMatins(p.items));
+        p.items.splice(s, e - s, ...only(day, p.items.slice(s, e), bk === '02', what));
+        count++;
+      } else {
+        const m = swap(day, p.items, what);
+        p.items = m.items;
+        count += m.count;
+      }
+    }
+    check(count, what);
+  }
+
+  // Λειτουργία
+  let count = 0;
+  const { antiphons, entrance } = d.liturgy ?? {};
+  for (const list of [antiphons?.[2]?.items ?? antiphons?.[2], entrance]) {
+    if (!Array.isArray(list)) continue;
+    const at = list.findIndex((x) => x.kind === 'church');
+    if (weekday && list === entrance && !list.some((x) => matches(x, day.hymns[0]) || day.hymns.some((h) => h.replaces && x.text?.startsWith(h.replaces)))) {
+      list.splice(at, 0, toHymn(day.hymns[0], day.hymns[0].label));
+      count++;
+    } else {
+      list.forEach((x, i) => {
+        const h = day.hymns.find((own) => matches(x, own) || (own.replaces && x.text?.startsWith(own.replaces)));
+        if (!h) return;
+        list[i] = toHymn(h, x.label);
+        count++;
+      });
+    }
+  }
+  check(count, 'Λειτουργία');
+  console.log(date, log.join(' '), '·', r.items.map((x) => (isHymn(x) ? `${x.label} (${x.tone})` : x.kind)).join(' / '));
+}
+if (process.argv.includes('--write')) fs.writeFileSync(DCS, JSON.stringify(data));

@@ -107,9 +107,10 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   // Οι ημέρες του DCS: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο DCS, σε ενότητες ανά σελιδοδείκτη.
   const full = chosen === 'panegyric' ? pan!.full : dcs?.full;
   if (chosen === 'panegyric') notes.push(pan!.title);
-  // Δεύτερος Άγιος της ημέρας: επιλογή μόνο στα απολυτίκια, με καρτέλες πριν από αυτά (προεπιλεγμένος στον Ναό του).
+  // Επιλογή μόνο στα απολυτίκια, με καρτέλες πριν από αυτά: ο δεύτερος Άγιος της ημέρας (προεπιλεγμένος στον Ναό του), ή
+  // το δικό του απολυτίκιο του Αγίου αντί του κοινού του Μηναίου (preferred: παντού προεπιλεγμένο, όπως στις ενορίες).
   const apolytikion = dcs?.apolytikionChoice;
-  const second = !!apolytikion && (variant ? variant === 'panegyric' : isPatronChurch(ctx, apolytikion));
+  const second = !!apolytikion && (variant ? variant === 'panegyric' : apolytikion.preferred || isPatronChurch(ctx, apolytikion));
   const fromDcs = !!full?.some((p) => p.bk === '01') && !dcsDay(ctx)?.presanctified;
   // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
   // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
@@ -149,7 +150,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       // Η Εκτενής μετά τα απολυτίκια από το «Ελέησον ημάς, ο Θεός», χωρίς το «Είπωμεν πάντες» και το «Κύριε
       // παντοκράτορ» (με τις αποκρίσεις τους), όπως λέγεται στην ενορία (8/12/2026) και στις φυλλάδες.
       const blocks = p.bk === '09' ? withoutEktenisOpening(all) : all;
-      if (p.bk === '09' && apolytikion) addApolytikionChoice(blocks, apolytikion.labels, second);
+      if (p.bk === '09' && apolytikion) addApolytikionChoice(blocks, apolytikion, second);
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
       used.add(id);
@@ -215,7 +216,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
     : dcs?.apolytikia?.length
       ? dcsBlocks(second ? apolytikion!.items : dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον')
       : apolytikiaBlocks(ctx, 'vespers');
-  if (apolytikion) addApolytikionChoice(apol, apolytikion.labels, second);
+  if (apolytikion) addApolytikionChoice(apol, apolytikion, second);
   sections.push({ id: 'apolytikia', title: 'Νυν απολύεις · Απολυτίκια', blocks: [t(SONG_OF_SIMEON, 'I'), ...trisagionPrayers(), ...apol] });
 
   // 10. Απόλυση
@@ -333,12 +334,14 @@ function dailyProkeimenon(items: DcsItem[], saturdayEvening: boolean): DcsItem[]
 }
 
 /** Οι καρτέλες της επιλογής απολυτικίου, ακριβώς πριν από το πρώτο απολυτίκιο. */
-function addApolytikionChoice(blocks: Block[], labels: [string, string], second: boolean): void {
+function addApolytikionChoice(blocks: Block[], { labels, preferred }: { labels: [string, string]; preferred?: boolean }, second: boolean): void {
   const options = [
     { value: 'menaion', label: labels[0] },
     { value: 'panegyric', label: labels[1] },
   ];
   const pick = options[second ? 1 : 0]!;
+  // Πρώτη καρτέλα η προεπιλογή.
+  if (preferred) options.reverse();
   blocks.splice(blocks.findIndex((b) => b.kind === 'var'), 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
 }
 
