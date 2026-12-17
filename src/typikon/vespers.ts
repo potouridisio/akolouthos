@@ -141,7 +141,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
         p.bk === '09' && before
           ? p.items.filter((x) => x.kind !== 'ektenia')
           : p.bk === '03'
-            ? dailyProkeimenon(p.items, isSatEve)
+            ? [...dailyProkeimenon(p.items, isSatEve), ...(picked && tab === 'panegyric' ? apolytikion?.readings ?? [] : [])]
             : p.items;
       // «Πληρώσωμεν την εσπερινήν δέησιν» (ενορία, 9/12/2026)· το DCS γράφει σκέτο «την δέησιν».
       const evening = (p.bk === '09' && picked ? withApolytikia(items, picked) : items).map((x) =>
@@ -152,12 +152,14 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       // παντοκράτορ» (με τις αποκρίσεις τους), όπως λέγεται στην ενορία (8/12/2026) και στις φυλλάδες.
       const blocks = p.bk === '09' ? withoutEktenisOpening(all) : all;
       if (p.bk === '09' && apolytikion) addApolytikionChoice(blocks, apolytikion, tab);
+      // Ο Άγιος της επιλογής έχει και δικά του αναγνώσματα (π.χ. 28/11, Άγιος Φιλούμενος): οι ίδιες καρτέλες και εδώ.
+      if (p.bk === '03' && apolytikion?.readings) addApolytikionChoice(blocks, apolytikion, tab, blocks.findIndex((b) => b.kind === 'text' && loose(/το ανάγνωσμα\.?$/).test(b.text)));
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
       used.add(id);
       // Η Είσοδος (όπου το DCS έχει το «Σοφία. Ορθοί.»): με την οδηγία, όπως στις ημέρες χωρίς DCS.
       const entrance = p.bk === '02' && isEntrance(p.items);
-      const title = vespersTitle(p.bk, p.items);
+      const title = vespersTitle(p.bk, items);
       const done = id === 'lord-i-have-cried' ? markLordIHaveCried(blocks, ctx) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks;
       // Δύο συνεχόμενα κομμάτια με τον ίδιο τίτλο (π.χ. τα απόστιχα της Διακαινησίμου): μία ενότητα, ένα chip.
       const prev = sections.at(-1);
@@ -234,13 +236,38 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
 }
 
 /**
- * Η Αρτοκλασία, όπως τελείται στις ενορίες (όταν προσφέρονται άρτοι): μετά τα απολυτίκια, πριν από την απόλυση, με το
- * «Πλούσιοι επτώχευσαν» μόνο (όχι ολόκληρο τον Ψαλμό 33). Το «Θεοτόκε Παρθένε» και το «Πλούσιοι επτώχευσαν» (τρις) τα
- * ψάλλει ο χορός, όπως στο ψαλτικό του Εσπερινού της 8/12/2026 (Ι.Ν. Αγίου Γεωργίου Κουλούρας Βέροιας). Πηγή: «Αρτοκλασία», Λειτουργικά Κείμενα
- * (leitoyrgikakeimena.blogspot.com/2015/11/blog-post_84.html). Η Σύνοψις δεν την έχει.
+ * Η Αρτοκλασία, όπως τελείται στις ενορίες (όταν προσφέρονται άρτοι): πριν από τα απόστιχα (14 και 28/11/2026 εσπέρας),
+ * ολόκληρη όπως στη φυλλάδα της 2/12/2022 (users.uoa.gr/~nektar/fyllades): οι δεήσεις, η ευχή «Δέσποτα πολυέλεε», το
+ * «Θεοτόκε Παρθένε», η ευλογία των άρτων και το «Πλούσιοι επτώχευσαν» (τρις), χωρίς τον Ψαλμό 33.
  */
+const petition = (text: string, times = '(τρίς)') => [t(text, 'D'), t(`Κύριε, ἐλέησον. ${times}`, 'X')];
 const RICH_BECAME_POOR = 'Πλούσιοι ἐπτώχευσαν καὶ ἐπείνασαν· οἱ δὲ ἐκζητοῦντες τὸν Κύριον οὐκ ἐλαττωθήσονται παντὸς ἀγαθοῦ.';
 const ARTOKLASIA: Block[] = [
+  ...petition('Ἐλέησον ἡμᾶς, ὁ Θεός, κατὰ τὸ μέγα ἔλεός σου, δεόμεθά σου, ἐπάκουσον καὶ ἐλέησον.'),
+  ...petition('Ἔτι δεόμεθα ὑπὲρ τοῦ {BISHOP} καὶ πάσης τῆς ἐν Χριστῷ ἡμῶν ἀδελφότητος.'),
+  ...petition('Ἔτι δεόμεθα ὑπὲρ τοῦ εὐσεβοῦς ἡμῶν ἔθνους, πάσης ἀρχῆς καὶ ἐξουσίας ἐν αὐτῷ, καὶ τοῦ κατὰ ξηράν, θάλασσαν καὶ ἀέρα φιλοχρίστου ἡμῶν στρατοῦ.'),
+  ...petition(
+    'Ἔτι δεόμεθα ὑπὲρ ἐλέους, ζωῆς, εἰρήνης, ὑγείας, σωτηρίας, ἐπισκέψεως, συγχωρήσεως καὶ ἀφέσεως τῶν ἁμαρτιῶν τῶν δούλων τοῦ Θεοῦ, τῶν ἐνοριτῶν, ἐπιτρόπων, συνδρομητῶν καὶ ἀφιερωτῶν τοῦ ἁγίου ναοῦ τούτου, καὶ τῶν δούλων αὐτοῦ (καὶ μνημονεύει τῶν ὀνομάτων τῶν προσκομισάντων τοὺς ἄρτους), τῶν ἐπιτελούντων τὴν ἁγίαν ἑορτὴν ταύτην καὶ προσφερόντων τὰ δῶρα ταῦτα.',
+  ),
+  ...petition(
+    'Ἔτι δεόμεθα καὶ ὑπὲρ τοῦ διαφυλαχθῆναι τὴν ἁγίαν ἐκκλησίαν καὶ {PLACE_ACC}, καὶ πᾶσαν πόλιν καὶ χώραν ἀπὸ λοιμοῦ, λιμοῦ, σεισμοῦ, καταποντισμοῦ, πυρός, μαχαίρας, ἐπιδρομῆς ἀλλοφύλων καὶ ἐμφυλίου πολέμου· καὶ ὑπὲρ τοῦ ἵλεων, εὐμενῆ καὶ εὐδιάλλακτον γενέσθαι τὸν ἀγαθὸν καὶ φιλάνθρωπον Θεὸν ἡμῶν, τοῦ ἀποστρέψαι καὶ διασκεδάσαι πᾶσαν ὀργὴν καὶ νόσον τὴν καθ᾽ ἡμῶν κινουμένην καὶ ῥύσασθαι ἡμᾶς ἐκ τῆς ἐπικειμένης δικαίας αὐτοῦ ἀπειλῆς καὶ ἐλεῆσαι ἡμᾶς.',
+    '(40)',
+  ),
+  ...petition('Ἔτι δεόμεθα καὶ ὑπὲρ τοῦ εἰσακοῦσαι Κύριον τὸν Θεὸν ἡμῶν φωνῆς τῆς δεήσεως ἡμῶν τῶν ἁμαρτωλῶν καὶ ἐλεῆσαι ἡμᾶς.'),
+  t(
+    'Ἐπάκουσον ἡμῶν, ὁ Θεός, ὁ σωτὴρ ἡμῶν, ἡ ἐλπὶς πάντων τῶν περάτων τῆς γῆς καὶ τῶν ἐν θαλάσσῃ μακράν· καὶ ἵλεως, ἵλεως γενοῦ ἡμῖν, Δέσποτα, ἐπὶ ταῖς ἁμαρτίαις ἡμῶν καὶ ἐλέησον ἡμᾶς. Ἐλεήμων γὰρ καὶ φιλάνθρωπος Θεὸς ὑπάρχεις, καὶ σοὶ τὴν δόξαν ἀναπέμπομεν, τῷ Πατρὶ καὶ τῷ Υἱῷ καὶ τῷ ἁγίῳ Πνεύματι, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων.',
+    'I',
+  ),
+  t('Ἀμήν.', 'X'),
+  t('Εἰρήνη πᾶσι.', 'I'),
+  t('Καὶ τῷ πνεύματί σου.', 'X'),
+  t('Τὰς κεφαλὰς ἡμῶν τῷ Κυρίῳ κλίνωμεν.', 'D'),
+  t('Σοί, Κύριε.', 'X'),
+  t(
+    'Δέσποτα πολυέλεε, Κύριε Ἰησοῦ Χριστέ, ὁ Θεὸς ἡμῶν, πρεσβείαις τῆς παναχράντου Δεσποίνης ἡμῶν Θεοτόκου καὶ ἀειπαρθένου Μαρίας, δυνάμει τοῦ τιμίου καὶ ζωοποιοῦ Σταυροῦ, προστασίαις τῶν τιμίων ἐπουρανίων δυνάμεων ἀσωμάτων, ἱκεσίαις τοῦ τιμίου καὶ ἐνδόξου προφήτου, προδρόμου καὶ βαπτιστοῦ Ἰωάννου, τῶν ἁγίων, ἐνδόξων καὶ πανευφήμων ἀποστόλων, τῶν ἁγίων, ἐνδόξων καὶ καλλινίκων μαρτύρων, τῶν ὁσίων καὶ θεοφόρων πατέρων ἡμῶν, (τοῦ ἁγίου τοῦ ναοῦ), τῶν ἁγίων καὶ δικαίων θεοπατόρων Ἰωακεὶμ καὶ Ἄννης, (τοῦ ἁγίου τῆς ἡμέρας), καὶ πάντων σου τῶν ἁγίων· εὐπρόσδεκτον ποίησον τὴν δέησιν ἡμῶν· δώρησαι ἡμῖν τὴν ἄφεσιν τῶν παραπτωμάτων ἡμῶν· σκέπασον ἡμᾶς ἐν τῇ σκέπῃ τῶν πτερύγων σου· ἀποδίωξον ἀφ᾽ ἡμῶν πάντα ἐχθρὸν καὶ πολέμιον· εἰρήνευσον ἡμῶν τὴν ζωήν· Κύριε, ἐλέησον ἡμᾶς καὶ τὸν κόσμον σου καὶ σῶσον τὰς ψυχὰς ἡμῶν ὡς ἀγαθὸς καὶ φιλάνθρωπος.',
+    'I',
+  ),
+  t('Ἀμήν.', 'X'),
   r('Ο ιερεύς θυμιάζει κύκλω της τραπέζης με τους άρτους, και ο χορός ψάλλει:'),
   t('Θεοτόκε Παρθένε, χαῖρε κεχαριτωμένη Μαρία, ὁ Κύριος μετὰ σοῦ. Εὐλογημένη σὺ ἐν γυναιξί, καὶ εὐλογημένος ὁ καρπὸς τῆς κοιλίας σου, ὅτι Σωτῆρα ἔτεκες τῶν ψυχῶν ἡμῶν.', 'X'),
   t('Τοῦ Κυρίου δεηθῶμεν.', 'D'),
@@ -256,7 +283,10 @@ const ARTOKLASIA: Block[] = [
   t('Ἀμήν.', 'X'),
   r('Ο ιερεύς υψώνει έναν από τους άρτους και σχηματίζει με αυτόν σταυρό, και ο χορός ψάλλει:'),
   t(`${RICH_BECAME_POOR} (τρίς)`, 'X'),
-  t('Εἴη τὸ ὄνομα Κυρίου εὐλογημένον ἀπὸ τοῦ νῦν καὶ ἕως τοῦ αἰῶνος. (τρίς)', 'X'),
+];
+
+/** Το τέλος του Εσπερινού μετά από Αρτοκλασία: ευθύς η ευλογία και το «Στερεώσαι» (ενορία, 28/11/2026). */
+const ENDING_AFTER_ARTOKLASIA: Block[] = [
   t('Τοῦ Κυρίου δεηθῶμεν.', 'D'),
   t('Κύριε, ἐλέησον.', 'X'),
   t('Εὐλογία Κυρίου καὶ ἔλεος αὐτοῦ ἔλθοι ἐφ᾽ ὑμᾶς, τῇ αὐτοῦ θείᾳ χάριτι καὶ φιλανθρωπίᾳ, πάντοτε, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων.', 'I'),
@@ -264,34 +294,33 @@ const ARTOKLASIA: Block[] = [
 ];
 
 /**
- * Η Αρτοκλασία ή όχι: καρτέλες μέσα στη ροή, μετά τα απολυτίκια («Με αρτοκλασία» / «Χωρίς αρτοκλασία»), και από κάτω
- * μόνο ό,τι διάλεξε ο χρήστης. Με Αρτοκλασία: η Αρτοκλασία και «ευθύς το Στερεώσαι»· χωρίς: το «Σοφία», «Ευλόγησον»,
- * «Ο ων ευλογητός» (users.uoa.gr/~nektar/fyllades: «εάν δε δεν προηγήθη αρτοκλασία»).
+ * Η Αρτοκλασία ή όχι: δική της ενότητα πριν από τα απόστιχα (μετά τη Λιτή, όπου υπάρχει), με καρτέλες («Με αρτοκλασία» /
+ * «Χωρίς αρτοκλασία»). Με Αρτοκλασία, στο τέλος «ευθύς το Στερεώσαι»· χωρίς: το «Σοφία», «Ευλόγησον», «Ο ων ευλογητός»
+ * (users.uoa.gr/~nektar/fyllades: «εάν δε δεν προηγήθη αρτοκλασία»).
  */
 function withArtoklasia(sections: Section[], on: boolean): void {
-  for (const s of sections) {
-    if (s.id !== 'apolytikia' && s.id !== 'dismissal') continue;
-    const i = s.blocks.findIndex((b) => b.kind === 'text' && b.role === 'D' && looseEquals(b.text, 'Σοφία.'));
-    const j = s.blocks.findIndex((b, k) => k > i && b.kind === 'text' && loose(/^Ο ων ευλογητός/).test(b.text));
-    if (i < 0 || j < 0) continue;
-    const options = [
-      { value: 'with', label: 'Με αρτοκλασία' },
-      { value: 'without', label: 'Χωρίς αρτοκλασία' },
-    ];
-    const pick = options[on ? 0 : 1]!;
-    const choice: Block = { kind: 'choice', name: 'artoklasia', options, value: pick.value, text: pick.label };
-    if (!on) {
-      s.blocks = [...s.blocks.slice(0, i), choice, ...s.blocks.slice(i)];
-      return;
-    }
+  const at = sections.findIndex((s) => s.id === 'aposticha');
+  if (at < 0) return;
+  const isWisdom = (b: Block) => b.kind === 'text' && b.role === 'D' && looseEquals(b.text, 'Σοφία.');
+  const isBlessed = (b: Block) => b.kind === 'text' && loose(/^Ο ων ευλογητός/).test(b.text);
+  const end = sections.find((s) => (s.id === 'apolytikia' || s.id === 'dismissal') && s.blocks.slice(s.blocks.findIndex(isWisdom) + 1).some(isBlessed) && s.blocks.some(isWisdom));
+  if (!end) return;
+  if (on) {
+    const i = end.blocks.findIndex(isWisdom);
+    const tail = end.blocks.slice(end.blocks.findIndex((b, k) => k > i && isBlessed(b)) + 1);
     // Μετά το «Ο ων ευλογητός» το «Αμήν» (χωριστά ή στην αρχή του «Στερεώσαι»): μετά την Αρτοκλασία όχι.
-    const next = s.blocks[j + 1];
-    const tail = s.blocks.slice(j + 1);
+    const next = tail[0];
     if (next?.kind === 'text' && looseEquals(next.text, 'Αμήν.')) tail.shift();
     else if (next?.kind === 'text' && loose(/^Αμήν\. Στερεώσαι/).test(next.text)) tail[0] = { ...next, text: next.text.replace(loose(/^Αμήν\. /), '') };
-    s.blocks = [...s.blocks.slice(0, i), choice, ...ARTOKLASIA, ...tail];
-    return;
+    end.blocks = [...end.blocks.slice(0, i), ...ENDING_AFTER_ARTOKLASIA, ...tail];
   }
+  const options = [
+    { value: 'with', label: 'Με αρτοκλασία' },
+    { value: 'without', label: 'Χωρίς αρτοκλασία' },
+  ];
+  const pick = options[on ? 0 : 1]!;
+  const choice: Block = { kind: 'choice', name: 'artoklasia', options, value: pick.value, text: pick.label };
+  sections.splice(at, 0, { id: 'artoklasia', title: 'Αρτοκλασία', blocks: on ? [choice, ...ARTOKLASIA] : [choice] });
 }
 
 /** Οι επικεφαλίδες των ψαλμών του «Κύριε εκέκραξα», όπως στη Σύνοψη. */
@@ -334,8 +363,8 @@ function dailyProkeimenon(items: DcsItem[], saturdayEvening: boolean): DcsItem[]
   return [...items.slice(0, first), refrain, { ...refrain }, items[verse]!, { ...refrain }, ...items.slice(end)];
 }
 
-/** Οι καρτέλες της επιλογής απολυτικίου, ακριβώς πριν από το πρώτο απολυτίκιο. */
-function addApolytikionChoice(blocks: Block[], { labels, preferred, common }: { labels: [string, string]; preferred?: boolean; common?: { label: string } }, tab: ServiceVariant): void {
+/** Οι καρτέλες της επιλογής απολυτικίου, ακριβώς πριν από το πρώτο απολυτίκιο (ή στη θέση at· -1: στο τέλος). */
+function addApolytikionChoice(blocks: Block[], { labels, preferred, common }: { labels: [string, string]; preferred?: boolean; common?: { label: string } }, tab: ServiceVariant, at = blocks.findIndex((b) => b.kind === 'var')): void {
   const options = [
     { value: 'menaion', label: labels[0] },
     { value: 'panegyric', label: labels[1] },
@@ -344,7 +373,7 @@ function addApolytikionChoice(blocks: Block[], { labels, preferred, common }: { 
   const pick = options.find((o) => o.value === tab) ?? options[0]!;
   // Πρώτη καρτέλα η προεπιλογή.
   if (preferred) options.reverse();
-  blocks.splice(blocks.findIndex((b) => b.kind === 'var'), 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
+  blocks.splice(at < 0 ? blocks.length : at, 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
 }
 
 /** Άλλα απολυτίκια στη θέση της ημέρας (από τον πρώτο ώς τον τελευταίο ύμνο). */

@@ -52,6 +52,8 @@ describe('Κείμενα του DCS στις ακολουθίες', () => {
 describe('Ψαλτήριο (GOA)', () => {
   it('όλοι οι ψαλμοί, ο 118ος ολόκληρος', () => {
     expect(kathismaText('Κάθισμα ιζ΄')!.split('\n').length).toBeGreaterThanOrEqual(176);
+    // Κάθε Κάθισμα τρεις στάσεις (δύο φορές ανάμεσά τους το «Κύριε, ελέησον»).
+    for (let n = 1; n <= 20; n++) expect(kathismaText(n)!.split('(3) Δόξα').length).toBe(3);
     for (const k of ['α', 'ε', 'ι', 'ιε', 'κ']) expect(kathismaText(`Κάθισμα ${k}΄`)).toBeTruthy();
   });
   it('πολυτονικό: με πνεύματα και περισπωμένες (όπως όλα τα λειτουργικά κείμενα)', () => {

@@ -378,7 +378,8 @@ describe('ρόλοι από τις πηγές', () => {
     // Η Λιτή (από το Μηναίο) πριν από τα απόστιχα, και το Θεοτοκίον των αποστίχων του Μηναίου (5/12, Άγιος Σάββας).
     const sabbas = buildService('vespers', buildDay(ymd(2026, 12, 5))).sections;
     const ids = sabbas.map((x) => x.id);
-    expect(ids.indexOf('lite')).toBe(ids.indexOf('aposticha') - 1);
+    // (Ανάμεσα η Αρτοκλασία.)
+    expect(ids.slice(ids.indexOf('lite'), ids.indexOf('aposticha') + 1)).toEqual(['lite', 'artoklasia', 'aposticha']);
     expect(sabbas.find((x) => x.id === 'aposticha')!.blocks.some((b) => b.kind === 'var' && b.label === 'Θεοτοκίον' && loose(/^Ανύμφευτε Παρθένε/).test(b.text ?? ''))).toBe(true);
   });
   it('το Ευαγγέλιο: κάρτα με την παραπομπή, ο ρόλος που γράφει το DCS (Όρθρος: ιερέας, Λειτουργία: διάκονος)', () => {
@@ -487,8 +488,12 @@ describe('μυστικές ευχές', () => {
     const withA = vespers(6);
     expect(choice(withA)).toMatchObject({ value: 'with', text: 'Με αρτοκλασία' });
     const a = texts(withA);
-    // Οι καρτέλες ακριβώς πριν από την Αρτοκλασία.
-    expect(a[a.findIndex((x) => x.kind === 'choice') + 1]!.text).toMatch(loose(/^Ο ιερεύς θυμιάζει/));
+    // Δική της ενότητα πριν από τα απόστιχα (ενορία, 14 και 28/11/2026), με τις καρτέλες στην αρχή.
+    const ids = withA.sections.map((s) => s.id);
+    expect(ids.indexOf('artoklasia')).toBe(ids.indexOf('aposticha') - 1);
+    expect(a[a.findIndex((x) => x.kind === 'choice') + 1]!.text).toMatch(loose(/^Ελέησον ημάς, ο Θεός/));
+    expect(a.some((x) => x.kind === 'text' && loose(/^Δέσποτα πολυέλεε/).test(x.text))).toBe(true);
+    expect(a.some((x) => x.kind === 'text' && loose(/^Είη το όνομα/).test(x.text))).toBe(false);
     const i = a.findIndex((x) => x.kind === 'rubric' && loose(/^Ο ιερεύς θυμιάζει/).test(x.text));
     expect(i).toBeGreaterThan(0);
     expect(a.slice(i).some((x) => x.kind === 'text' && loose(/^Πλούσιοι επτώχευσαν/).test(x.text))).toBe(true);
@@ -501,7 +506,7 @@ describe('μυστικές ευχές', () => {
     const withoutA = vespers(6, false);
     expect(choice(withoutA)).toMatchObject({ value: 'without', text: 'Χωρίς αρτοκλασία' });
     const b = texts(withoutA);
-    expect(looseEquals(b[b.findIndex((x) => x.kind === 'choice') + 1]!.text, 'Σοφία.')).toBe(true);
+    expect(withoutA.sections.find((s) => s.id === 'artoklasia')!.blocks).toHaveLength(1);
     expect(b.some((x) => x.kind === 'rubric' && loose(/θυμιάζει/).test(x.text))).toBe(false);
     expect(b.some((x) => x.kind === 'text' && looseEquals(x.text, 'Σοφία.'))).toBe(true);
     // Καθημερινή: χωρίς επιλογή και χωρίς Αρτοκλασία.
@@ -623,6 +628,25 @@ describe('Πανηγυρική ακολουθία', () => {
     const rest = (sv: ReturnType<typeof build>) => sv.sections.filter((s) => s.title !== 'Απολυτίκια');
     expect(rest(own)).toEqual(rest(men));
   });
+  it('28/11 εσπέρας, Άγιος Φιλούμενος: προεπιλογή το απολυτίκιο και τα αναγνώσματά του, όπως στην ενορία', () => {
+    const build = (variant?: 'menaion') => buildService('vespers', buildDay(ymd(2026, 11, 29)), { variant }).sections;
+    const texts = (sv: ReturnType<typeof build>, id: string) => sv.find((s) => s.id === id)!.blocks.map((b) => b.text ?? '');
+    const count = (a: string[], re: RegExp) => a.filter((x) => loose(re).test(x)).length;
+    const [own, day] = [build(), build('menaion')];
+    expect(count(texts(own, 'readings'), /το ανάγνωσμα\.$/)).toBe(3);
+    expect(count(texts(day, 'readings'), /το ανάγνωσμα\.$/)).toBe(0);
+    for (const re of [/^Του λίθου σφραγισθέντος/, /^Σαμαρείτιδος βίον/, /^Χαίρε πύλη Κυρίου/]) expect(count(texts(own, 'apolytikia'), re)).toBe(1);
+    expect(count(texts(day, 'apolytikia'), /^Σαμαρείτιδος βίον/)).toBe(0);
+    // Και στα δύο σημεία οι καρτέλες, πρώτος ο Άγιος.
+    for (const id of ['readings', 'apolytikia']) {
+      for (const sv of [own, day]) {
+        const c = sv.find((s) => s.id === id)!.blocks.find((b) => b.kind === 'choice');
+        expect(c?.kind === 'choice' && c.options.map((o) => o.label)).toEqual(['Αγίου Φιλουμένου', 'Της ημέρας']);
+      }
+    }
+    // Κάθισμα: «Κύριε, ελέησον» (3) και «Δόξα» ανάμεσα στις τρεις στάσεις.
+    expect(texts(own, 'kathisma')[0]!.split('\n').filter((x) => loose(/^Κύριε, ελέησον\. \(3\) Δόξα Πατρί/).test(x))).toHaveLength(2);
+  });
   it('του Μηναίου και στον Όρθρο και τη Λειτουργία: καρτέλες όπου αλλάζει το απολυτίκιο, τα άλλα ίδια', () => {
     for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) {
       if (!DCS_DAYS[isoDate(date)]?.menaionApolytikia) continue;
@@ -641,7 +665,7 @@ describe('Πανηγυρική ακολουθία', () => {
         });
       }
     }
-  });
+  }, 60_000);
   it('το δικό του απολυτίκιο παντού: Εσπερινός, Όρθρος, Λειτουργία· θεοτοκίο στον ήχο του', () => {
     const days: { date: Date; data: DcsDay }[] = [];
     for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) {

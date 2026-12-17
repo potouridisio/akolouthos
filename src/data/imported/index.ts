@@ -130,12 +130,16 @@ export function kathismaText(name: string | number, stasesCount?: number): strin
   const stases = PSALTER.kathismata[String(typeof name === 'number' ? name : (m ? KATHISMA_NUM[m[1]!] ?? '' : ''))];
   if (!stases) return undefined;
   const lines: string[] = [];
-  for (const stasis of stases.slice(0, stasesCount ?? stases.length)) {
+  const chosen = stases.slice(0, stasesCount ?? stases.length);
+  const last = chosen.at(-1);
+  for (const stasis of chosen) {
     for (const p of stasis) {
       lines.push(`[[Ψαλμός ${p.psalm}]] ${p.verses[0] ?? ''}`, ...p.verses.slice(1));
     }
     // (Ολόκληρο, όπως παντού: όχι «Δόξα… Και νυν…».)
     lines.push(`${GLORY_BOTH_NOW} Ἀλληλούϊα. Ἀλληλούϊα. Ἀλληλούϊα. Δόξα σοι ὁ Θεός. (3)`);
+    // Ανάμεσα στις στάσεις, και στο τέλος, όπως λέγονται στις ενορίες (28/11, 11 και 12/12/2026).
+    lines.push(stasis === last ? 'Ἡ ἐλπὶς ἡμῶν, Κύριε, δόξα σοι.' : `Κύριε, ἐλέησον. (3) ${GLORY_BOTH_NOW}`);
   }
   return lines.join('\n');
 }
@@ -180,6 +184,8 @@ export interface DcsDay {
      * (scripts/dcs/alt-apolytikia), ή δικό του απολυτίκιο αντί κοινού (preferred: προεπιλογή, scripts/dcs/own-apolytikia).
      */
     apolytikionChoice?: { labels: [string, string]; keywords: string[][]; items: DcsItem[]; preferred?: boolean;
+      /** Τα αναγνώσματα του Αγίου (όπου η ημέρα δεν έχει), όσο είναι διαλεγμένος. */
+      readings?: DcsItem[];
       /** Τρίτη καρτέλα: του Μηναίου (ή της ημέρας), όταν η δεύτερη είναι άλλου Αγίου. */
       common?: { label: string; items: DcsItem[] } };
     lordIHaveCried?: DcsItem[]; prokeimenon?: DcsItem[]; aposticha?: DcsItem[]; apolytikia?: DcsItem[]; readings?: DcsItem[] };

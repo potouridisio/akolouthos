@@ -6,6 +6,9 @@
 //  - 19/2, Αγία Φιλοθέη: «ψάλλεται ἐκ τῆς ἰδιαιτέρας φυλλάδος αὐτῆς». Κείμενο και θεοτοκίο: glt Feb/19b, uoa 19/2/2017, 2023.
 //  - 27/5, Άγιος Ιωάννης ο Ρώσος: «συμψάλλεται». Κείμενο: glt May/27b· θεοτοκίο στον ήχο του Αγίου, όπως 4/6.
 //  - 11/6, Άγιος Λουκάς ο Ιατρός: συμψάλλεται (Τυπικόν 2023). Κείμενο: uoa 11/6/2017· «Και νυν» της Αναλήψεως, όπως 14/6.
+//  - 29/11, Άγιος Φιλούμενος: όπως ψάλθηκε σε ενορία (28/11/2026 εσπέρας). Κείμενο: filoumenos.com,
+//    agiosnikolaospolemidion.cy, estavromenos.net· θεοτοκίο του ήχου· αναγνώσματα Ιερομάρτυρος, όπως 25/11.
+// preferred: προεπιλογή ο Άγιος. readings: και τα αναγνώσματά του.
 // replace: στη θέση του απολυτικίου της ημέρας (με δικό του θεοτοκίο)· αλλιώς μετά από αυτό, στο «Δόξα».
 // Μετά από αυτό: own-apolytikia.cjs (το δικό του απολυτίκιο του Αγίου αντί του κοινού).
 // Χρήση: node scripts/dcs/alt-apolytikia.cjs [--write]
@@ -27,7 +30,27 @@ function hymnsOf(date) {
 
 const theotokion = (tone, text) => ({ kind: 'hymn', text, label: 'Θεοτοκίον', tone, book: 'Οκτώηχος', role: 'X' });
 
+/** Τα αναγνώσματα μιας ημέρας (από το πρώτο «το ανάγνωσμα»). */
+function readingsOf(date) {
+  const items = data.days[date].vespers.full.find((p) => p.bk === '03').items;
+  return items.slice(items.findIndex((x) => x.kind === 'say' && x.role === 'An'));
+}
+
 const ALTS = [
+  {
+    date: '2026-11-29',
+    labels: ['Της ημέρας', 'Αγίου Φιλουμένου'],
+    keywords: [['φιλουμεν']],
+    preferred: true,
+    readings: readingsOf('2026-11-25'),
+    hymn: {
+      label: 'Απολυτίκιον. Του Αγίου Φιλουμένου',
+      tone: 'πλ. α΄',
+      melody: 'Τον συνάναρχον Λόγον',
+      text: 'Σαμαρείτιδος βίον, πάτερ, μιμούμενος, κατηκολούθησας χαίρων τῷ Ζωοδότῃ Χριστῷ, καὶ τὸ Φρέαρ Ἰακὼβ τανῦν κατέλαβες, ἔνθα ἐκέρδισας λαμπρῶς παραδείσου τὴν τρυφήν, ἀγῶσι τοῦ μαρτυρίου, Φιλούμενε ἱερομάρτυς, τῶν Ὀρθοδόξων νέον καύχημα.',
+    },
+    last: hymnsOf('2026-11-15').at(-1),
+  },
   {
     date: '2026-12-16',
     labels: ['Προφήτου Αγγαίου', 'Αγίου Μοδέστου'],
@@ -93,7 +116,7 @@ for (const a of ALTS) {
   const v = data.days[a.date].vespers;
   delete v.panegyric;
   const { common } = v.apolytikionChoice ?? {};
-  v.apolytikionChoice = { labels: a.labels, keywords: a.keywords, items, ...(common && { common }) };
+  v.apolytikionChoice = { labels: a.labels, keywords: a.keywords, items, ...(a.preferred && { preferred: true }), ...(a.readings && { readings: a.readings }), ...(common && { common }) };
   console.log(a.date, a.labels.join(' / '));
   for (const x of items) console.log('  ', x.kind === 'hymn' ? `${x.label} · ${x.tone} · ${x.text}` : x.kind);
 }
