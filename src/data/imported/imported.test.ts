@@ -61,3 +61,84 @@ describe('Ψαλτήριο (GOA)', () => {
     expect(kathismaText('Κάθισμα α΄')!.normalize('NFD')).toMatch(/͂/);
   });
 });
+
+describe('Κανόνες του Όρθρου', () => {
+  const ODES = ['α', 'γ', 'δ', 'ε', 'ς', 'ζ', 'η', 'θ'];
+  // Οι μόνες ημέρες που τα βιβλία δίνουν σκέτα τριώδια: όσες ωδές έχουν.
+  const TRIODIA: Record<string, string> = {
+    '2027-04-23': 'εηθ', // Παρασκευή προ των Βαΐων (ο Άγιος Γεώργιος μετατίθεται)
+    '2027-04-26': 'αηθ',
+    '2027-04-27': 'ηθ',
+    '2027-04-28': 'γηθ',
+    '2027-04-30': 'εηθ',
+  };
+  const days = Object.entries(DCS_DAYS).flatMap(([date, day]) => (day.matins?.full ? [{ date, parts: day.matins.full }] : []));
+
+  /** Οι ωδές του Όρθρου: ωδή → οι ύμνοι της (ο ειρμός και τα τροπάρια). */
+  const odesOf = (parts: (typeof days)[number]['parts']) => {
+    const out: Record<string, DcsItem[]> = {};
+    for (const p of parts) {
+      if (!['canon-1', 'canon-2', '09'].includes(p.bk)) continue;
+      let ode = p.bk === '09' ? 'θ' : '';
+      for (const x of p.items) {
+        if (x.kind === 'heading') ode = p.bk === '09' ? 'θ' : '';
+        if (x.kind !== 'hymn') continue;
+        ode = /^Ωδή (.)΄/.exec(x.label ?? '')?.[1] ?? ode;
+        if (ode && !/Καταβασία|^Ο Ειρμός\. Ήχος/.test(x.label ?? '')) (out[ode] ??= []).push(x);
+      }
+    }
+    return out;
+  };
+
+  it('κάθε Όρθρος έχει όλες τις ωδές, με ειρμό και τροπάρια', () => {
+    expect(days.length).toBeGreaterThan(235);
+    const bad: string[] = [];
+    for (const { date, parts } of days) {
+      const odes = odesOf(parts);
+      for (const o of TRIODIA[date] ? [...TRIODIA[date]] : ODES) {
+        const hymns = odes[o] ?? [];
+        if (hymns.length < 3) bad.push(`${date} ${o}΄: ${hymns.length} ύμνοι`);
+        if (o !== 'θ' && !/Ειρμός/.test(hymns[0]?.label ?? '')) bad.push(`${date} ${o}΄: χωρίς ειρμό`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('χωρίς ακροστιχίδες, κομμένα κείμενα ή ειρμούς μόνο με την αρχή τους', () => {
+    const bad: string[] = [];
+    for (const { date, parts } of days) {
+      for (const p of parts.filter((x) => /^canon-/.test(x.bk)))
+        for (const x of p.items) {
+          if (x.kind === 'heading' && /^Ωδή/.test(x.text ?? '')) bad.push(`${date} ${x.text}`);
+          if (x.kind === 'hymn' && ((x.text ?? '').length < 45 || !/[.;!·…»)]$/.test(x.text ?? ''))) bad.push(`${date} ${x.label}: ${x.text}`);
+        }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('καμία ωδή δύο φορές', () => {
+    const bad: string[] = [];
+    for (const { date, parts } of days) {
+      for (const p of parts)
+        if (!/^canon-|^09$/.test(p.bk) && p.items.some((x) => x.kind === 'hymn' && /^Ωδή .*Ειρμός/.test(x.label ?? '') && !/^Ωδή η΄|^Ο Ειρμός/.test(x.label ?? '')))
+          bad.push(`${date} ωδή μέσα στο ${p.bk}`);
+      for (const bk of ['canon-1', 'canon-2', '09']) if (parts.filter((p) => p.bk === bk).length > 1) bad.push(`${date} δύο ${bk}`);
+      // Η θ΄ με μεγαλυνάρια: μία φορά, με την προτροπή «Τὴν Θεοτόκον» στην αρχή.
+      const ninth = parts.find((p) => p.bk === '09')?.items ?? [];
+      const call = ninth.findIndex((x) => x.kind === 'say' && /^Τὴν Θεοτόκον/.test(x.text ?? ''));
+      if (call > 0 && ninth.slice(0, call).some((x) => x.kind === 'hymn')) bad.push(`${date} θ΄ πριν από την «Τὴν Θεοτόκον»`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('τις Κυριακές το Ευαγγέλιο προηγείται από τους κανόνες', () => {
+    const bad = days
+      .filter(({ date }) => new Date(`${date}T12:00:00`).getDay() === 0)
+      .filter(({ parts }) => {
+        const gospel = parts.findIndex((p) => p.items.some((x) => /^Ἐκ τοῦ κατὰ/.test(x.text ?? '')));
+        return gospel >= 0 && gospel > parts.findIndex((p) => p.bk === 'canon-1');
+      })
+      .map((x) => x.date);
+    expect(bad).toEqual([]);
+  });
+});
