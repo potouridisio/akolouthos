@@ -6,6 +6,10 @@
 //  - 19/2, Αγία Φιλοθέη: «ψάλλεται ἐκ τῆς ἰδιαιτέρας φυλλάδος αὐτῆς». Κείμενο και θεοτοκίο: glt Feb/19b, uoa 19/2/2017, 2023.
 //  - 27/5, Άγιος Ιωάννης ο Ρώσος: «συμψάλλεται». Κείμενο: glt May/27b· θεοτοκίο στον ήχο του Αγίου, όπως 4/6.
 //  - 11/6, Άγιος Λουκάς ο Ιατρός: συμψάλλεται (Τυπικόν 2023). Κείμενο: uoa 11/6/2017· «Και νυν» της Αναλήψεως, όπως 14/6.
+//  - 28/11, Όσιος Στέφανος ο Νέος και Άγιος Ειρήναρχος: άλλα απολυτίκια και των δύο, όπως ψάλθηκαν σε ενορία (27/11/2026
+//    εσπέρας). Το Μηναίο έχει «Ἀσκητικῶς προγυμνασθείς» και το κοινό «Ὁ Μάρτυς σου Κύριε». Κείμενα: saint.gr/3098, 3103 και
+//    synaxarion.gr/gr/sid/1297, 1302· θεοτοκίο το ίδιο.
+// hymns: όλα τα απολυτίκια της ημέρας, με τη σειρά τους (το θεοτοκίο μένει της ημέρας).
 // replace: στη θέση του απολυτικίου της ημέρας (με δικό του θεοτοκίο)· αλλιώς μετά από αυτό, στο «Δόξα».
 // Χρήση: node scripts/dcs/alt-apolytikia.cjs [--write]
 const fs = require('fs');
@@ -24,6 +28,25 @@ function hymnsOf(date) {
 const theotokion = (tone, text) => ({ kind: 'hymn', text, label: 'Θεοτοκίον', tone, book: 'Οκτώηχος', role: 'X' });
 
 const ALTS = [
+  {
+    date: '2026-11-28',
+    labels: ['Του Μηναίου', 'Έτερα απολυτίκια'],
+    keywords: [],
+    hymns: [
+      {
+        label: 'Απολυτίκιον. Του Αγ. Στεφάνου',
+        tone: 'γ΄',
+        melody: 'Θείας πίστεως',
+        text: 'Θείαν ἄσκησιν, ἐνδεδειγμένος, σκεῦος γέγονας, δικαιοσύνης, διαπρέπων ταῖς σεπταῖς ἀναβάσεσι· καὶ τοῦ Χριστοῦ τὴν εἰκόνα σεβόμενος, μαρτυρικῆς ἠξιώθης φαιδρότητος. Θεῖε Στέφανε, ἐν ὅπλῳ ἡμᾶς στεφάνωσον, τῆς θείας εὐδοκίας τοὺς ὑμνοῦντάς σε.',
+      },
+      {
+        label: 'Του Αγ. Ειρηνάρχου',
+        tone: 'δ΄',
+        melody: 'Ταχύ προκατάλαβε',
+        text: 'Εἰρήνης τὸν πρύτανιν, ὁμολογήσας πιστῶς, τῆς πλάνης τὸν τάραχον, κατέλιπες νουνεχῶς, θεόφρον Εἰρήναρχε· ὅθεν δι᾽ ὕδατός τε, καὶ πυρὸς ὡς διῆλθες, ἔβης τροπαιοφόρος, πρὸς οὐράνιον λῆξιν, εἰρήνην καὶ σωτηρίαν, πᾶσιν αἰτούμενος.',
+      },
+    ],
+  },
   {
     date: '2026-12-16',
     labels: ['Προφήτου Αγγαίου', 'Αγίου Μοδέστου'],
@@ -80,10 +103,20 @@ const ALTS = [
 ];
 
 for (const a of ALTS) {
-  const [first, sep, last, ...rest] = hymnsOf(a.date);
-  if (first?.kind !== 'hymn' || sep?.kind !== 'glorybothnow' || last?.kind !== 'hymn' || rest.length) throw new Error(`${a.date}: απολυτίκια`);
-  const hymn = { kind: 'hymn', ...a.hymn, role: 'X' };
-  const items = a.replace ? [hymn, sep, a.last] : [first, { kind: 'glory' }, hymn, { kind: 'bothnow' }, a.last];
+  const day = hymnsOf(a.date);
+  const toHymn = (h) => ({ kind: 'hymn', ...h, role: 'X' });
+  let items;
+  if (a.hymns) {
+    // Ίδια σειρά με της ημέρας (α΄, Δόξα, β΄, Και νυν, θεοτοκίο): αλλάζουν μόνο οι ύμνοι πριν από το θεοτοκίο.
+    const rest = [...a.hymns];
+    if (day.filter((x) => x.kind === 'hymn').length !== rest.length + 1) throw new Error(`${a.date}: απολυτίκια`);
+    items = day.map((x) => (x.kind === 'hymn' && rest.length ? toHymn(rest.shift()) : x));
+  } else {
+    const [first, sep, last, ...more] = day;
+    if (first?.kind !== 'hymn' || sep?.kind !== 'glorybothnow' || last?.kind !== 'hymn' || more.length) throw new Error(`${a.date}: απολυτίκια`);
+    const hymn = toHymn(a.hymn);
+    items = a.replace ? [hymn, sep, a.last] : [first, { kind: 'glory' }, hymn, { kind: 'bothnow' }, a.last];
+  }
   const v = data.days[a.date].vespers;
   delete v.panegyric;
   v.apolytikionChoice = { labels: a.labels, keywords: a.keywords, items };

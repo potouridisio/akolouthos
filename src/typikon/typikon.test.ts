@@ -599,6 +599,22 @@ describe('Πανηγυρική ακολουθία', () => {
     // Στον Ναό του Αγίου προεπιλεγμένος.
     expect(part(build({}, { church: { ...nikolaos, name } }))[0]).toMatchObject({ value: 'panegyric' });
   });
+  it('28/11: επιλογή έτερων απολυτικίων για τον Όσιο Στέφανο και τον Άγιο Ειρήναρχο, με το ίδιο θεοτοκίο', () => {
+    const build = (o: Parameters<typeof buildService>[2]) => splitParts(buildService('vespers', buildDay(ymd(2026, 11, 28)), o));
+    const part = (sv: ReturnType<typeof build>) => sv.sections.find((s) => s.title === 'Απολυτίκια')!.blocks;
+    const hymns = (sv: ReturnType<typeof build>) => part(sv).flatMap((b) => (b.kind === 'var' ? [b.text!] : []));
+    const [men, alt] = [build({}), build({ variant: 'panegyric' })];
+    expect(part(men)[0]).toMatchObject({ kind: 'choice', value: 'menaion', options: [{ label: 'Του Μηναίου' }, { label: 'Έτερα απολυτίκια' }] });
+    const [a, b] = [hymns(men), hymns(alt)];
+    expect(a).toHaveLength(3);
+    expect(b).toHaveLength(3);
+    expect(a[0]).toMatch(loose(/^Ασκητικώς προγυμνασθείς/));
+    expect(b[0]).toMatch(loose(/^Θείαν άσκησιν/));
+    expect(b[1]).toMatch(loose(/^Ειρήνης τον πρύτανιν/));
+    expect(b[2]).toBe(a[2]);
+    const rest = (sv: ReturnType<typeof build>) => sv.sections.filter((s) => s.title !== 'Απολυτίκια');
+    expect(rest(alt)).toEqual(rest(men));
+  });
   it('17/12: του Μηναίου με Προφήτη, Παίδες και Άγιο· η πανηγυρική μόνο του Αγίου', () => {
     const men = texts(buildService('vespers', buildDay(ymd(2026, 12, 17))));
     expect(men.some((t) => loose(/^Μεγάλα τα της πίστεως/).test(t))).toBe(true);
