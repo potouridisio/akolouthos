@@ -12,7 +12,7 @@
 #
 # Τρέχει μετά το octoechos-canons.py και πριν από το polytonic_norm.py. Ξανατρέχει χωρίς διπλοεγγραφές.
 # Χρήση: python scripts/dcs/matins-canons.py [--write]
-import collections, copy, datetime as D, importlib.util, json, os, re, sys
+import collections, copy, datetime as D, html, importlib.util, json, os, re, sys, unicodedata
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -593,6 +593,69 @@ def great_canon(lines, odes):
             if p['kind'] == 'verse' and i['kind'] == 'hymn' and not i.get('_h') and i['label'] not in LABEL_VERSE:
                 i['label'] = next((b for a, b in names if p['text'].startswith(a)), i['label'])
 
+PROPAT = '2026-12-13'
+
+
+def propatoron(odes, meso):
+    """Κυριακή των Προπατόρων: μετά τον αναστάσιμο και οι κανόνες της Θεοτόκου (Παρακλητική) και των Τριών Παίδων (Μηναίο),
+    και μετά τον αναστάσιμο οίκο το κάθισμα «Ὑμνήσωμεν πιστοί», όπως ψάλθηκαν στην ενορία (13/12/2026)."""
+    tone = tone_of(D.date.fromisoformat(PROPAT))
+    nfc = lambda f: unicodedata.normalize('NFC', open(os.path.join(ROOT, '.cache/glt', f), encoding='utf-8', errors='replace').read())
+    fix = {'ὁραθὲντα': 'ὁραθέντα', 'Ἱεσσαί': 'Ἰεσσαί', 'ἑπτώχευσας': 'ἐπτώχευσας', 'θεοϋπόστατος,σάρξ': 'θεοϋπόστατος, σάρξ', 'λαος ὑπερ': 'λαὸς ὑπερ',
+           'Υἱὸν σε ': 'Υἱόν σε ', 'Δανιὴλ σε ': 'Δανιήλ σε ', 'νοός καθ': 'νοὸς καθ', 'πνευματικόν προσ': 'πνευματικὸν προσ', '•': '·'}
+
+    def clean(x):
+        for a, b in fix.items():
+            x = x.replace(a, b)
+        return K.clean(x)
+    lines = [x.strip() for x in re.sub(r'\s*\n\s*', '\n', html.unescape(re.sub(r'<[^>]+>', '\n', nfc(f'pages/texts/Och/Tone{tone}Sun.html')))).split('\n')]
+    theo, mel, cur, mine = {}, {}, None, False
+    for n, x in enumerate(lines):
+        ode = re.match(r"ᾨδὴ (.)'(?:, (Κανὼν .*?)\.)?", x)
+        if ode:
+            mine = ode[2] == 'Κανὼν τῆς Θεοτόκου' if ode[2] else mine
+            cur = ode[1].replace('ς', 'ϛ') if mine else None
+        elif re.match(r'Κανὼν', x):
+            cur, mine = None, 'τῆς Θεοτόκου' in x
+        elif re.match(r'Κοντάκιον|ΑΙΝΟΙ|Αἶνοι|Εἰς|Ἐξαποστ|Καταβ', x):
+            cur, mine = None, False
+        elif cur and x == 'ΤΟ ΑΚΟΥΤΕ':
+            mel['Της Θεοτόκου', cur], theo[cur] = B.mono(lines[n - 1]), []
+        elif cur in theo:
+            theo[cur].append(x)
+    # Το εφύμνιο («Εὐλογητὸς εἶ…», «Εὐλογοῦμεν…») ανήκει στο ίδιο τροπάριο.
+    theo = {o: [clean(t) for t in re.split(r'(?<=[.;]) (?!Εὐλογ)', ' '.join(v))] for o, v in theo.items()}
+    glt = nfc('propat/p.txt').split('\n')
+    kids, cur = {}, None
+    for n, x in enumerate(glt):
+        m = re.match(r"Κανών α', ᾨδὴ (.)', τῶν Ἁγίων τριῶν Παίδων", x)
+        if m or x.startswith('Ὁ Κανὼν τῶν Ἁγίων τριῶν Παίδων'):
+            cur, lab = (m[1].replace('ς', 'ϛ') if m else 'α'), 'Των Αγίων Τριών Παίδων'
+            kids[cur] = []
+        elif re.match(r'Κανών|Ὁ Κανὼν|Καταβασία', x):
+            cur = None
+        elif x in ('Θεοτοκίον', 'Τριαδικόν'):
+            lab = x
+        elif cur and x.startswith('«'):
+            mel['Των Αγίων Τριών Παίδων', cur] = B.mono(re.split('[,·.]', x[1:])[0])
+        elif cur and len(x) > 60 and 'Θεοφάνους' not in x:
+            kids[cur].append((lab, clean(x)))
+    saints = 'Ἅγιοι τοῦ Θεοῦ, πρεσβεύσατε ὑπὲρ ἡμῶν.'
+    hymn = lambda lab, tone, text, book: {'kind': 'hymn', 'label': lab, 'tone': tone, 'text': text, 'book': book, 'role': 'X'}
+    for o, v in odes.items():
+        at = next(k for k, i in enumerate(v) if i.get('label') == 'Των Προπατόρων') - 1
+        add = []
+        for t in theo[o]:
+            add += [{'kind': 'verse', 'text': THEO}, hymn('Της Θεοτόκου', TN[tone], t, 'Παρακλητική')]
+        for lab, t in kids[o]:
+            add += [{'kind': 'verse', 'text': LABEL_VERSE.get(lab, saints)}, hymn(lab, 'πλ. δ΄', t, 'Μηναίον')]
+        for i in add:
+            if (i.get('label'), o) in mel:
+                i['melody'] = mel.pop((i['label'], o))
+        v[at:at] = add
+    k = next(k for k, x in enumerate(glt) if x.startswith('Ὑμνήσωμεν πιστοί'))
+    meso.append({**hymn('Κάθισμα', 'α΄', K.clean(glt[k]), 'Μηναίον'), 'melody': 'Τον τάφον σου Σωτήρ'})
+
 
 def by_booklet(day, f):
     NOW[0] = day
@@ -619,6 +682,8 @@ def by_booklet(day, f):
         great_canon(BOOK[f], r['odes'])
     odes = {o: strip_items(v, o) for o, v in r['odes'].items()}
     meso = [{a: b for a, b in i.items() if not a.startswith('_')} for i in r['meso'] if i['kind'] != 'litany']
+    if day == PROPAT:
+        propatoron(odes, meso)
     p9 = next((p for p in DAYS[day]['matins']['full'] if p['bk'] == '09'), None)
     n = sum(i['kind'] == 'hymn' for i in odes.get('θ', []))
     head = lambda v: any(i['kind'] == 'heading' for i in v)

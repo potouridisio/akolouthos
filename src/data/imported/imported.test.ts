@@ -142,3 +142,32 @@ describe('Κανόνες του Όρθρου', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('Κυριακή όπως στην ενορία (13/12/2026)', () => {
+  it('Όρθρος: κανόνες Θεοτόκου, Τριών Παίδων και Προπατόρων, υπακοή και στίχοι του συναξαρίου', () => {
+    const txt = allText('matins', ymd(2026, 12, 13));
+    for (const re of [/Γόνυ κάμπτει, άπασα φύσις/, /Τον άναρχον Λόγον τον εκ Πατρός/, /Πατράσιν αίνον προσάξωμεν/, /Υμνήσωμεν πιστοί, τους Προπάτορας πάντας/, /Δέξασθε χαράν οι πάλαι Προπάτορες/]) expect(txt).toMatch(loose(re));
+    const full = DCS_DAYS['2026-12-13']!.matins!.full!.flatMap((p) => p.items);
+    expect(full.find((x) => loose(/^Εις δρόσον τοις Παισί/).test(x.text ?? ''))?.label).toBe('Υπακοή');
+  });
+
+  it('πριν από την καταβασία «Μυστήριον ξένον» ο στίχος «Μεγάλυνον, ψυχή μου»', () => {
+    for (const [iso, d] of Object.entries(DCS_DAYS)) {
+      const items = d!.matins?.full?.find((p) => p.bk === '09')?.items ?? [];
+      const k = items.findIndex((x) => /Καταβασία/.test(x.label ?? '') && loose(/^Μυστήριον ξένον/).test(x.text ?? ''));
+      if (k > 0) expect(items[k - 1]!.text, iso).toMatch(loose(/^Μεγάλυνον ψυχή μου, την τιμιωτέραν/));
+    }
+  });
+
+  it('Λειτουργία: αντίφωνα της Κυριακής, υπακοή του ήχου και τα δύο κοντάκια στην Είσοδο', () => {
+    const lit = buildService('liturgy', buildDay(ymd(2026, 12, 13)));
+    const text = (id: string) => JSON.stringify(lit.sections.find((x) => x.id === id));
+    expect(text('antiphon-1')).toMatch(loose(/Ευλόγει, η ψυχή μου, τον Κύριον/));
+    expect(text('antiphon-2')).toMatch(loose(/Αίνει, η ψυχή μου, τον Κύριον/));
+    expect(text('antiphon-3')).toMatch(loose(/Εξομολογείσθε τω Κυρίω/));
+    const ent = text('entrance');
+    const at = [/Εκπλήττων τη οράσει/, /Χειρόγραφον εικόνα/, /Η Παρθένος σήμερον/].map((re) => ent.search(loose(re)));
+    expect(at.every((x) => x > 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+});
