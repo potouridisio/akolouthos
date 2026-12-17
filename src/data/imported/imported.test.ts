@@ -171,3 +171,62 @@ describe('Κυριακή όπως στην ενορία (13/12/2026)', () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at);
   });
 });
+
+describe('Όρθροι όπως στα Δίπτυχα 2026 και 2027', () => {
+  const parts = (iso: string, bk: string) => DCS_DAYS[iso]!.matins!.full!.find((p) => p.bk === bk)?.items ?? [];
+  const has = (iso: string, bk: string, re: RegExp) => parts(iso, bk).some((x) => loose(re).test(x.text ?? ''));
+  /** Τα μεσώδια: μετά την αίτηση της γ΄ ωδής έως τη δ΄. */
+  const mesodia = (iso: string) => {
+    const items = parts(iso, 'canon-1');
+    const end = items.findIndex((x) => /^Ωδή δ΄/.test(x.label ?? ''));
+    const start = items.slice(0, Math.max(end, 0)).map((x) => x.kind).lastIndexOf('say') + 1;
+    return end > 0 && start > 0 ? items.slice(start, end) : [];
+  };
+
+  it('μεσώδια: «Δόξα. Καὶ νῦν» πριν από το θεοτοκίο, ποτέ το ίδιο κάθισμα τρεις φορές', () => {
+    const bad: string[] = [];
+    for (const iso of Object.keys(DCS_DAYS)) {
+      const seg = DCS_DAYS[iso]!.matins?.full ? mesodia(iso) : [];
+      seg.forEach((x, k) => {
+        if (/^(Θεοτοκίον|Σταυροθεοτοκίον)/.test(x.label ?? '') && seg[k - 1]?.kind === 'hymn') bad.push(`${iso} θεοτοκίο χωρίς Δόξα`);
+      });
+      const texts = seg.filter((x) => x.kind === 'hymn').map((x) => (x.text ?? '').slice(0, 40));
+      if (texts.some((t) => texts.filter((u) => u === t).length > 2)) bad.push(`${iso} το ίδιο τρεις φορές`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('καμία οδηγία των βιβλίων σαν ύμνος, κανένας στίχος και κανένα «Δόξα» διπλά', () => {
+    const bad: string[] = [];
+    for (const [iso, d] of Object.entries(DCS_DAYS))
+      for (const p of d!.matins?.full ?? [])
+        p.items.forEach((x, k) => {
+          const q = p.items[k - 1];
+          if (x.kind === 'hymn' && loose(/^(Ιστέον ότι|Γίνεται δε και αύθις|Μετά ταύτα ψάλλομεν|Σημείωσις)/).test(x.text ?? '')) bad.push(`${iso} ${p.bk} οδηγία`);
+          if (x.kind === 'verse' && q?.kind === 'verse' && q.text === x.text) bad.push(`${iso} ${p.bk} στίχος`);
+          if (x.kind === 'bothnow' && q?.kind === 'glory') bad.push(`${iso} ${p.bk} Δόξα`);
+        });
+    expect(bad).toEqual([]);
+  });
+
+  it('θ΄ ωδή: ο κανόνας της εορτής και του κάθε Αγίου', () => {
+    for (const iso of ['2027-05-27', '2027-05-28', '2027-05-29', '2027-06-01']) expect(has(iso, '09', /^Νέαν και καινήν πολιτείαν/), iso).toBe(true);
+    expect(has('2027-02-07', '09', /^Τοις πριν νεογνών/)).toBe(true);
+    expect(has('2026-11-23', '09', /^Μίαν τρισυπόστατον/)).toBe(true);
+    expect(has('2026-11-24', '09', /^Ιδού σε χοροί/)).toBe(true);
+  });
+
+  it('υπακοή μία φορά, μετά τη γ΄ ωδή: Χριστούγεννα, Βαΐων, Θωμά', () => {
+    for (const iso of ['2026-12-25', '2027-04-25', '2027-05-09']) {
+      expect(mesodia(iso).filter((x) => /^Υπακοή/.test(x.label ?? '')), iso).toHaveLength(1);
+      expect(parts(iso, '08').some((x) => /^Υπακοή/.test(x.label ?? '')), iso).toBe(false);
+    }
+  });
+
+  it('25/5 του Παραλύτου και 24/6 με τον κανόνα της Πεντηκοστής πρώτο', () => {
+    expect(has('2027-05-25', 'canon-1', /^Θαυμαστός ενδόξως/)).toBe(true);
+    expect(has('2027-05-25', 'canon-1', /^Θαλάσσης το ερυθραίον/)).toBe(false);
+    expect(parts('2027-06-24', 'canon-1')[0]!.text).toMatch(loose(/^Πόντω εκάλυψε Φαραώ/));
+    expect(parts('2027-06-24', '08k').some((x) => loose(/^Ότε καταβάς/).test(x.text ?? ''))).toBe(false);
+  });
+});
