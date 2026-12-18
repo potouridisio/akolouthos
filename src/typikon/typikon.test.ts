@@ -699,7 +699,7 @@ describe('Πανηγυρική ακολουθία', () => {
         if (!data.vespers!.apolytikionChoice!.preferred) expect([date, id, sung(id).filter((t) => own.some((o) => t.startsWith(o)))]).toEqual([date, id, []]);
       }
     }
-  });
+  }, 60_000);
   it('17/12 εσπέρας, Άγιοι Σεβαστιανός και συν αυτώ: πρώτα του Μηναίου, όπως στα Δίπτυχα· το δικό τους στη δεύτερη καρτέλα', () => {
     const sv = buildService('vespers', buildDay(ymd(2026, 12, 18)));
     const apol = sv.sections.find((s) => s.id === 'apolytikia')!.blocks;

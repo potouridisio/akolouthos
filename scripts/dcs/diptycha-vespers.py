@@ -12,6 +12,11 @@
 #     Προηγιασμένης. Δίπτυχα 2027 σ. 159: από τον στίχο «Πεσοῦνται» το ιδιόμελο «Τοῖς τῶν ἐμῶν λογισμῶν» (δίς), το
 #     μαρτυρικό, τα 3 προσόμοια του Τριωδίου και όλα τα «κατ᾽ ἀλφάβητον» («Ἅπας ὁ βίος μου») με τους στίχους τους
 #     όπως στο Τριώδιο, Δόξα, Καὶ νῦν, «Ὢ τῇ ἀρρήτῳ συγκαταβάσει». Κείμενα: Τριώδιον, Πέμπτη της Ε΄ εβδομάδος.
+#  7. Λειτουργία, μετά την Είσοδο, τα απολυτίκια του «Θεὸς Κύριος»: 17/12 και του Αγίου Διονυσίου («Τῆς Ζακύνθου»)·
+#     25/6/2027 (απόδοση του Γενεσίου του Προδρόμου) «Εὐλογητὸς εἶ», «Προφῆτα καὶ Πρόδρομε», όπως στις 24/6 (Δίπτυχα 2027 σ. 232).
+#  8. 19/12 (Δίπτυχα 2026 σ. 323-324), του Μηναίου: μόνο του Αγίου Ιγνατίου «Καὶ τρόπων μέτοχος» — στο «Θεὸς Κύριος»
+#     «Δόξα, τὸ αὐτό», στη Λειτουργία με του Ναού· όχι το κοινό «Ὁ Μάρτυς σου» του Βονιφατίου (το δικό του στην καρτέλα
+#     του Αγίου). Το προηγούμενο μένει στο dcs / entranceDcs, για να ξανατρέχει το own-apolytikia.cjs.
 # Χρήση: python scripts/dcs/diptycha-vespers.py [--write]   (μετά το diptycha-matins.py, πριν από το polytonic_norm.py)
 import collections, copy, glob, html, json, os, re, sys, unicodedata
 
@@ -220,6 +225,39 @@ sig = lambda its: [(x['kind'], x.get('label'), bare(x.get('text'))) for x in its
 if sig(v.get('lordIHaveCried')) != sig(items):
     v['lordIHaveCried'] = items
     done['2027-04-15'] += 1
+
+# 7. Απολυτίκια της Εισόδου.
+def entrance_after(day, first, item):
+    ent = data['days'][day]['liturgy']['entrance']
+    if any(bare(x.get('text')) == bare(item['text']) for x in ent):
+        return
+    k = next(i for i, x in enumerate(ent) if bare(x.get('text')).startswith(bare(first)))
+    ent.insert(k + 1, copy.deepcopy(item))
+    done[day] += 1
+dion = next(x for p in data['days']['2026-12-17']['matins']['full'] for x in p['items'] if bare(x.get('text')).startswith(bare('Τῆς Ζακύνθου τὸν γόνον')))
+entrance_after('2026-12-17', 'Μεγάλα τὰ τῆς πίστεως', {**dion, 'label': 'Του Αγίου'})
+prod = next(x for x in data['days']['2027-06-24']['liturgy']['entrance'] if bare(x.get('text')).startswith(bare('Προφῆτα καὶ Πρόδρομε')))
+entrance_after('2027-06-25', 'Εὐλογητὸς εἶ, Χριστὲ', prod)
+
+# 8. 19/12.
+ma = data['days']['2026-12-19']['menaionApolytikia']
+boni = lambda x: bare(x.get('text')).startswith(bare('Ὁ Μάρτυς σου Κύριε'))
+for m in ma['matins']:
+    if not any(boni(x) for x in m['items']):
+        continue
+    m.setdefault('dcs', copy.deepcopy(m['items']))
+    ign = next(x for x in m['items'] if bare(x.get('text')).startswith(bare('Καὶ τρόπων μέτοχος')))
+    k = next(i for i, x in enumerate(m['items']) if boni(x))
+    if m['part'] == 0:
+        m['items'][k] = {**copy.deepcopy(ign), 'label': 'Το αυτό'}
+    else:
+        del m['items'][k]
+    done['2026-12-19'] += 1
+lit = ma['liturgy']
+if any(boni(x) for x in lit.get('entrance', [])):
+    lit.setdefault('entranceDcs', copy.deepcopy(lit['entrance']))
+    lit['entrance'] = [x for x in lit['entrance'] if not boni(x)]
+    done['2026-12-19'] += 1
 
 print('Αλλαγές:', dict(done) or 'καμία αλλαγή')
 if '--write' in sys.argv and done:

@@ -169,8 +169,9 @@ export interface DcsDay {
   menaionApolytikia?: {
     labels: [string, string];
     preferred?: boolean;
-    matins: { part: number; at: number; count: number; items: DcsItem[] }[];
-    liturgy: { antiphon3?: DcsItem[]; entrance?: DcsItem[] };
+    /** (dcs, entranceDcs: όπως ήταν πριν από τις διορθώσεις των Διπτύχων, για το scripts/dcs/own-apolytikia.) */
+    matins: { part: number; at: number; count: number; items: DcsItem[]; dcs?: DcsItem[] }[];
+    liturgy: { antiphon3?: DcsItem[]; entrance?: DcsItem[]; entranceDcs?: DcsItem[] };
   };
   /** Η μνήμη της ημέρας όπως στο εξώφυλλο του Όρθρου στο DCS (Μηναίον). */
   memory?: string;

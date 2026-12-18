@@ -277,3 +277,29 @@ describe('Εσπερινοί όπως στα Δίπτυχα 2026 και 2027', (
     }
   });
 });
+
+describe('Απολυτίκια της Λειτουργίας όπως στα Δίπτυχα 2026 και 2027', () => {
+  const sung = (y: number, m: number, d: number, id: 'matins' | 'liturgy', title: RegExp) =>
+    buildService(id, buildDay(ymd(y, m, d)))
+      .sections.filter((s) => title.test(s.title))
+      .flatMap((s) => s.blocks)
+      .flatMap((b) => (b.kind === 'var' && !/Κάθισμα|Κοντάκιον/.test(b.label) ? [b.text ?? ''] : []));
+  const starts = (a: string[]) => a.map((t) => t.slice(0, 12));
+
+  it('17/12: και του Αγίου Διονυσίου μετά την Είσοδο, όπως στον Όρθρο', () => {
+    const l = sung(2026, 12, 17, 'liturgy', /Είσοδος/);
+    expect(l.some((t) => loose(/^Μεγάλα τα της πίστεως/).test(t)) && l.some((t) => loose(/^Της Ζακύνθου τον γόνον/).test(t))).toBe(true);
+  });
+
+  it('25/6/2027, απόδοση του Γενεσίου του Προδρόμου: «Ευλογητός ει», «Προφήτα και Πρόδρομε», όπως 24/6', () => {
+    expect(starts(sung(2027, 6, 25, 'liturgy', /Είσοδος/))).toEqual(starts(sung(2027, 6, 24, 'liturgy', /Είσοδος/)));
+  });
+
+  it('19/12: μόνο του Αγίου Ιγνατίου, «Δόξα, το αυτό»· όχι το κοινό του Μάρτυρος', () => {
+    const m = sung(2026, 12, 19, 'matins', /Θεός Κύριος/);
+    expect(m.filter((t) => loose(/^Και τρόπων μέτοχος/).test(t))).toHaveLength(2);
+    const l = sung(2026, 12, 19, 'liturgy', /Είσοδος/);
+    for (const a of [m, l]) expect(a.some((t) => loose(/^Ο Μάρτυς σου Κύριε/).test(t))).toBe(false);
+    expect(l.some((t) => loose(/^Και τρόπων μέτοχος/).test(t))).toBe(true);
+  });
+});

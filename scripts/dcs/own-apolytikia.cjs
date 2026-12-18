@@ -106,9 +106,10 @@ for (const day of OWN) {
 
   // Ό,τι είχε αλλάξει προηγούμενη εκτέλεση, πάλι όπως στο Μηναίο.
   const before = d.menaionApolytikia;
-  for (const m of before?.matins ?? []) d.matins.full[m.part].items.splice(m.at, m.count, ...m.items);
+  // (dcs: όπως ήταν πριν από τις διορθώσεις των Διπτύχων του diptycha-vespers.py, π.χ. 19/12.)
+  for (const m of before?.matins ?? []) d.matins.full[m.part].items.splice(m.at, m.count, ...(m.dcs ?? m.items));
   if (before?.liturgy.antiphon3) d.liturgy.antiphons[2] = before.liturgy.antiphon3;
-  if (before?.liturgy.entrance) d.liturgy.entrance = before.liturgy.entrance;
+  if (before?.liturgy.entrance) d.liturgy.entrance = before.liturgy.entranceDcs ?? before.liturgy.entrance;
   const menaion = structuredClone({ matins: d.matins?.full ?? [], liturgy: d.liturgy ?? {} });
 
   // Εσπερινός
