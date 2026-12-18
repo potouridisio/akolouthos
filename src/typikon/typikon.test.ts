@@ -671,8 +671,12 @@ describe('Πανηγυρική ακολουθία', () => {
     const part = (sv: ReturnType<typeof build>) => sv.sections.find((s) => s.title === 'Απολυτίκια')!.blocks;
     const hymns = (sv: ReturnType<typeof build>) => part(sv).flatMap((b) => (b.kind === 'var' ? [b.text!] : []));
     const [own, men] = [build({ variant: 'panegyric' }), build({})];
-    expect(part(men)[0]).toMatchObject({ kind: 'choice', value: 'menaion', options: [{ label: 'Του Μηναίου' }, { label: 'Των Αγίων' }] });
+    expect(part(men)[0]).toMatchObject({ kind: 'choice', value: 'menaion', options: [{ label: 'Του Μηναίου' }, { label: 'Έτερον' }] });
     expect(part(own)[0]).toMatchObject({ kind: 'choice', value: 'panegyric' });
+    // Οι κάρτες λένε από πού είναι το καθένα, όχι και οι δύο «Του Αγίου».
+    const labels = (sv: ReturnType<typeof build>) => part(sv).flatMap((b) => (b.kind === 'var' ? [b.label] : []));
+    expect(labels(men)[0]).toBe('Απολυτίκιον · Του Μηναίου');
+    expect(labels(own).slice(0, 2)).toEqual(['Απολυτίκιον · Έτερον', 'Απολυτίκιον · Έτερον']);
     const [a, b] = [hymns(men), hymns(own)];
     expect(a).toHaveLength(3);
     expect(b).toHaveLength(3);
@@ -744,7 +748,7 @@ describe('Πανηγυρική ακολουθία', () => {
   it('17/12 εσπέρας, Άγιοι Σεβαστιανός και συν αυτώ: πρώτα του Μηναίου, όπως στα Δίπτυχα· το δικό τους στη δεύτερη καρτέλα', () => {
     const sv = buildService('vespers', buildDay(ymd(2026, 12, 18)));
     const apol = sv.sections.find((s) => s.id === 'apolytikia')!.blocks;
-    expect(apol.find((b) => b.kind === 'choice')).toMatchObject({ value: 'menaion', options: [{ label: 'Του Μηναίου' }, { label: 'Των Αγίων' }] });
+    expect(apol.find((b) => b.kind === 'choice')).toMatchObject({ value: 'menaion', options: [{ label: 'Του Μηναίου' }, { label: 'Έτερον' }] });
     const sung = apol.flatMap((b) => (b.kind === 'var' ? [b.text ?? ''] : []));
     expect(sung.some((t) => loose(/^Οι Μάρτυρές σου,? Κύριε/).test(t))).toBe(true);
     expect(sung.some((t) => loose(/^Συγκλήτου σφαλλομένης/).test(t))).toBe(false);

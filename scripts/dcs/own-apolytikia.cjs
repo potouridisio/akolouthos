@@ -1,7 +1,8 @@
 // Το δικό του απολυτίκιο του Αγίου, όπου το Μηναίο δίνει κοινό («Ὁ Μάρτυς σου Κύριε», «Ταῖς τῶν δακρύων») ή τίποτα (και
 // λέγεται της ημέρας): όπως ψάλλεται στις ενορίες (Πατάπιος, Μηνάς και Καλλικέλαδος, Στέφανος ο Νέος και Ειρήναρχος).
 // Κείμενα στο own-apolytikia.json, το καθένα σε δύο ελληνικές πηγές (source).
-// Προεπιλογή παντού του Μηναίου (ή της ημέρας), όπως στα Δίπτυχα 2026 και 2027· το δικό του σε δεύτερη καρτέλα.
+// Προεπιλογή παντού του Μηναίου (ή της ημέρας), όπως στα Δίπτυχα 2026 και 2027· το δικό του σε δεύτερη καρτέλα,
+// «Έτερον» όπου το Μηναίο έχει δικό του (κάρτες «Απολυτίκιον · Του Μηναίου» / «Απολυτίκιον · Έτερον»).
 //  - Εσπερινός: το δικό του στην καρτέλα της επιλογής (apolytikionChoice).
 //    Όπου η δεύτερη καρτέλα είναι ήδη άλλου Αγίου (16/12, 19/2, 11/6: alt-apolytikia.cjs), του Μηναίου σε τρίτη (common).
 //  - Όρθρος («Θεὸς Κύριος», τέλος) και Λειτουργία: στη θέση του κοινού. Όπου λέγεται της ημέρας, στη Λειτουργία μετά από αυτό.
@@ -46,6 +47,21 @@ function retone(date, theotokion, tone, service) {
 const toHymn = (h, label) => ({ kind: 'hymn', text: h.text, label, tone: h.tone, melody: h.melody, role: 'X' });
 const matches = (x, h) => isHymn(x) && ((h.from && x.text.startsWith(h.from)) || x.text === h.text);
 
+/**
+ * Όπου το Μηναίο έχει δικό του απολυτίκιο, οι δύο κάρτες δε λένε και οι δύο «Του Αγίου»: «Απολυτίκιον · Του Μηναίου» και
+ * «Απολυτίκιον · Έτερον» (όπως τα βιβλία το δεύτερο απολυτίκιο), με τις ίδιες καρτέλες. «Το αυτό» μένει.
+ */
+// (Μόνο οι γενικές: «Του Αγίου», «Του Μάρτυρος»· όχι με όνομα, π.χ. «Του Αγ. Βονιφατίου».)
+const relabel = (label = '', as) =>
+  /^Απολυτίκιον\. /.test(label) || /^(Του|Της|Των) [^ .]+$/.test(label) ? `Απολυτίκιον. ${as}` : label;
+/** Του Μηναίου όσα θα αλλάξουν με το δικό του (στη θέση τους). */
+const markMenaion = (day, list) =>
+  Array.isArray(list) &&
+  list.forEach((x, i) => {
+    if (day.hymns.some((h) => (h.from && matches(x, h)) || (h.replaces && x.text?.startsWith(h.replaces))))
+      list[i] = { ...x, label: relabel(x.label, 'Του Μηναίου') };
+  });
+
 /** Τα ίδια στοιχεία με τα δικά τους απολυτίκια, και το θεοτοκίο στον ήχο του τελευταίου. count: πόσα άλλαξαν. */
 function swap(day, items, service) {
   let count = 0;
@@ -55,7 +71,7 @@ function swap(day, items, service) {
     if (h) {
       count++;
       tone = h.tone;
-      return toHymn(h, x.label === 'Το αυτό' ? x.label : (h.setLabel ?? x.label));
+      return toHymn(h, relabel(x.label, 'Έτερον'));
     }
     if (isHymn(x)) {
       if (isTheotokion(x) && count) return retone(day.date, x, tone, service);
@@ -109,12 +125,18 @@ for (const day of OWN) {
   for (const m of before?.matins ?? []) d.matins.full[m.part].items.splice(m.at, m.count, ...(m.dcs ?? m.items));
   if (before?.liturgy.antiphon3) d.liturgy.antiphons[2] = before.liturgy.antiphon3;
   if (before?.liturgy.entrance) d.liturgy.entrance = before.liturgy.entranceDcs ?? before.liturgy.entrance;
+  if (!weekday) {
+    for (const p of [...full(d.matins, '02'), ...full(d.matins, '12')]) markMenaion(day, p.items);
+    markMenaion(day, d.liturgy?.antiphons?.[2]?.items ?? d.liturgy?.antiphons?.[2]);
+    markMenaion(day, d.liturgy?.entrance);
+  }
   const menaion = structuredClone({ matins: d.matins?.full ?? [], liturgy: d.liturgy ?? {} });
 
   // Εσπερινός
   const part = full(d.vespers, '09')[0];
   const [a, b] = [part.items.findIndex(isHymn), part.items.map(isHymn).lastIndexOf(true) + 1];
   const other = d.vespers.apolytikionChoice;
+  if (!weekday) markMenaion(day, other?.common?.items ?? part.items);
   const base = other?.common?.items ?? part.items.slice(a, b);
   const r = weekday ? { items: only(day, base, false, 'Εσπερινός'), count: 1 } : swap(day, base, 'Εσπερινός');
   check(r.count, 'Εσπερινός');
@@ -124,7 +146,7 @@ for (const day of OWN) {
     if (day.labels) other.labels = day.labels;
     other.common = { label: weekday ? 'Της ημέρας' : 'Του Μηναίου', items: base };
   } else {
-    d.vespers.apolytikionChoice = { labels: [weekday ? 'Της ημέρας' : 'Του Μηναίου', tab], keywords: [], items: r.items, own: true };
+    d.vespers.apolytikionChoice = { labels: [weekday ? 'Της ημέρας' : 'Του Μηναίου', weekday ? tab : 'Έτερον'], keywords: [], items: r.items, own: true };
   }
 
   // Όρθρος
@@ -157,7 +179,7 @@ for (const day of OWN) {
       list.forEach((x, i) => {
         const h = day.hymns.find((own) => matches(x, own) || (own.replaces && x.text?.startsWith(own.replaces)));
         if (!h) return;
-        list[i] = toHymn(h, x.label);
+        list[i] = toHymn(h, weekday ? x.label : relabel(x.label, 'Έτερον'));
         count++;
       });
     }
@@ -177,7 +199,7 @@ for (const day of OWN) {
   });
   const { antiphons: oldAntiphons, entrance: oldEntrance } = menaion.liturgy;
   d.menaionApolytikia = {
-    labels: [weekday ? 'Της ημέρας' : 'Του Μηναίου', tab],
+    labels: [weekday ? 'Της ημέρας' : 'Του Μηναίου', weekday ? tab : 'Έτερον'],
     matins: patches,
     liturgy: {
       ...(same(oldAntiphons?.[2], d.liturgy?.antiphons?.[2]) ? {} : { antiphon3: oldAntiphons[2] }),
