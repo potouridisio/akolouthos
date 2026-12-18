@@ -41,12 +41,14 @@ function withMenaionApolytikia(day: DcsDay): DcsDay {
  * Οι καρτέλες «του Αγίου / του Μηναίου» στον Όρθρο και τη Λειτουργία: πριν από τα απολυτίκια κάθε ενότητας που αλλάζει.
  * changed: η ίδια ακολουθία με την άλλη επιλογή.
  */
-export function addMenaionChoice(sections: Section[], changed: Section[], labels: [string, string], menaion: boolean): void {
+export function addMenaionChoice(sections: Section[], changed: Section[], labels: [string, string], menaion: boolean, preferred = false): void {
+  // Πρώτη καρτέλα η προεπιλογή: του Μηναίου, ή ο Άγιος (preferred).
   const options = [
-    { value: 'panegyric', label: labels[1] },
     { value: 'menaion', label: labels[0] },
+    { value: 'panegyric', label: labels[1] },
   ];
-  const pick = options[menaion ? 1 : 0]!;
+  const pick = options.find((o) => o.value === (menaion ? 'menaion' : 'panegyric'))!;
+  if (preferred) options.reverse();
   const said = (b: Block | undefined) => (b && b.kind !== 'choice' ? `${b.kind === 'var' ? b.label : ''}|${b.text ?? ''}` : '');
   // Μαζί με το πρώτο απολυτίκιο που αλλάζει: όσα ψάλλονται πριν από αυτό (αναστάσιμο, «Δόξα») και οι στίχοι του Αντιφώνου.
   const sung = (b: Block | undefined) =>

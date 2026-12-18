@@ -161,12 +161,14 @@ export interface DcsItem {
 }
 export interface DcsDay {
   /**
-   * Τα απολυτίκια του Μηναίου (ή της ημέρας) σε Όρθρο και Λειτουργία, όπου η προεπιλογή είναι το δικό του απολυτίκιο του
-   * Αγίου (scripts/dcs/own-apolytikia): ετικέτες [του Μηναίου, του Αγίου]· Όρθρος: στο κομμάτι part, από τη θέση at, count
+   * Τα απολυτίκια του Μηναίου (ή της ημέρας) σε Όρθρο και Λειτουργία, όπου στη θέση τους είναι γραμμένο το δικό του
+   * απολυτίκιο του Αγίου (scripts/dcs/own-apolytikia): ετικέτες [του Μηναίου, του Αγίου]. Προεπιλογή του Μηναίου, όπως στα
+   * Δίπτυχα· preferred: το δικό του (όπως στην ενορία). Όρθρος: στο κομμάτι part, από τη θέση at, count
    * στοιχεία → items· Λειτουργία: το Γ΄ αντίφωνο και η Είσοδος ολόκληρα.
    */
   menaionApolytikia?: {
     labels: [string, string];
+    preferred?: boolean;
     matins: { part: number; at: number; count: number; items: DcsItem[] }[];
     liturgy: { antiphon3?: DcsItem[]; entrance?: DcsItem[] };
   };
@@ -181,9 +183,10 @@ export interface DcsDay {
     panegyric?: { title: string; feastId?: string; keywords?: string[][]; full: { bk: string; items: DcsItem[] }[] };
     /**
      * Επιλογή μόνο στα απολυτίκια: ετικέτες [της ημέρας, του Αγίου] και τα απολυτίκια του Αγίου. Δεύτερος Άγιος της ημέρας
-     * (scripts/dcs/alt-apolytikia), ή δικό του απολυτίκιο αντί κοινού (preferred: προεπιλογή, scripts/dcs/own-apolytikia).
+     * (scripts/dcs/alt-apolytikia), ή δικό του απολυτίκιο αντί κοινού (own, scripts/dcs/own-apolytikia). Προεπιλογή η ακολουθία της ημέρας, όπως στα
+     * Δίπτυχα· preferred: ο Άγιος (όπως στην ενορία).
      */
-    apolytikionChoice?: { labels: [string, string]; keywords: string[][]; items: DcsItem[]; preferred?: boolean;
+    apolytikionChoice?: { labels: [string, string]; keywords: string[][]; items: DcsItem[]; preferred?: boolean; own?: boolean;
       /** Τα αναγνώσματα του Αγίου (όπου η ημέρα δεν έχει), όσο είναι διαλεγμένος. */
       readings?: DcsItem[];
       /** Τρίτη καρτέλα: του Μηναίου (ή της ημέρας), όταν η δεύτερη είναι άλλου Αγίου. */

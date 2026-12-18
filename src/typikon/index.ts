@@ -117,16 +117,17 @@ function unifyRepeats(service: Service): Service {
   };
 }
 
-/** Όρθρος, Λειτουργία: το δικό του απολυτίκιο του Αγίου, ή με επιλογή του Μηναίου (καρτέλες πριν από τα απολυτίκια). */
+/** Όρθρος, Λειτουργία: του Μηναίου, όπως στα Δίπτυχα, ή το δικό του απολυτίκιο του Αγίου (καρτέλες πριν από τα απολυτίκια). */
 function withMenaionChoice(ctx: DayContext, variant: ServiceVariant | undefined, build: (ctx: DayContext) => Service): Service {
-  const labels = dcsDay(ctx)?.menaionApolytikia?.labels;
-  if (!labels) return build(ctx);
-  const menaion = variant === 'menaion';
+  const choice = dcsDay(ctx)?.menaionApolytikia;
+  if (!choice) return build(ctx);
+  const { labels } = choice;
+  const menaion = variant ? variant === 'menaion' : !choice.preferred;
   const [own, other] = [build(ctx), build({ ...ctx, menaionApolytikia: true })];
   // Ίδιοι τίτλοι και στις δύο (οι ετικέτες της ημέρας, π.χ. «Των Αποστόλων», δε λένε «Απολυτίκιον»).
   other.sections.forEach((s, i) => (s.title = own.sections[i]?.title ?? s.title));
   const [service, changed] = menaion ? [other, own] : [own, other];
-  addMenaionChoice(service.sections, changed.sections, labels, menaion);
+  addMenaionChoice(service.sections, changed.sections, labels, menaion, !!choice.preferred);
   return service;
 }
 

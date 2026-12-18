@@ -6,7 +6,7 @@ import { COVERAGE_FROM, COVERAGE_TO } from '../../lib/coverage';
 import { isoDate } from '../../lib/route';
 import { loose } from '../../lib/greek';
 
-const allText = (id: 'vespers' | 'matins' | 'liturgy', d: Date) => JSON.stringify(buildService(id, buildDay(d)));
+const allText = (id: 'vespers' | 'matins' | 'liturgy', d: Date, variant?: 'panegyric') => JSON.stringify(buildService(id, buildDay(d), { variant }));
 const firstHymn = (items?: DcsItem[]) => items?.find((x) => x.kind === 'hymn')?.text;
 
 describe('GOA Digital Chant Stand: κάλυψη', () => {
@@ -38,7 +38,8 @@ describe('Κείμενα του DCS στις ακολουθίες', () => {
       const k = firstHymn(day.vespers?.lordIHaveCried);
       if (k && !day.presanctified) expect(allText('vespers', d), `${isoDate(d)} Εσπερινός`).toContain(k.slice(0, 40));
       const ap = firstHymn(day.matins?.full?.flatMap((p) => p.items));
-      if (ap) expect(allText('matins', d), `${isoDate(d)} Όρθρος`).toContain(ap.slice(0, 40));
+      // (Όπου είναι γραμμένο το δικό του απολυτίκιο του Αγίου, στη δεύτερη καρτέλα.)
+      if (ap) expect(allText('matins', d, day.menaionApolytikia && 'panegyric'), `${isoDate(d)} Όρθρος`).toContain(ap.slice(0, 40));
       const apostle = day.liturgy?.readings?.find((x) => x.kind === 'read')?.text;
       if (apostle) expect(allText('liturgy', d), `${isoDate(d)} Λειτουργία`).toContain(apostle.slice(0, 40));
     }
@@ -228,5 +229,51 @@ describe('Όρθροι όπως στα Δίπτυχα 2026 και 2027', () => {
     expect(has('2027-05-25', 'canon-1', /^Θαλάσσης το ερυθραίον/)).toBe(false);
     expect(parts('2027-06-24', 'canon-1')[0]!.text).toMatch(loose(/^Πόντω εκάλυψε Φαραώ/));
     expect(parts('2027-06-24', '08k').some((x) => loose(/^Ότε καταβάς/).test(x.text ?? ''))).toBe(false);
+  });
+});
+
+describe('Εσπερινοί όπως στα Δίπτυχα 2026 και 2027', () => {
+  const sung = (iso: string, id: string) => {
+    const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+    const sv = buildService('vespers', buildDay(ymd(y, m, d)));
+    return sv.sections.filter((s) => s.id === id).flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'var' ? [b.text ?? ''] : []));
+  };
+
+  it('κάθε Εσπερινός με στιχηρά στο «Κύριε εκέκραξα» και απολυτίκια', () => {
+    const bad: string[] = [];
+    for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) {
+      const iso = isoDate(date);
+      if (!DCS_DAYS[iso]?.vespers) continue;
+      // (Πεντηκοστάριο: τα στιχηρά στην αρχή, μαζί με το «Κύριε εκέκραξα».)
+      if ([...sung(iso, 'start'), ...sung(iso, 'lord-i-have-cried')].length < 3) bad.push(`${iso} Κύριε εκέκραξα`);
+    }
+    expect(bad).toEqual([]);
+  }, 120_000);
+
+  it('11/3 εσπέρας (Παρασκευή) και 4/4 εσπέρας (Κατανυκτικός): πλήρης Εσπερινός', () => {
+    expect(sung('2027-03-12', 'lord-i-have-cried').some((t) => loose(/^Πάτερ θεόφρον Θεόφανες/).test(t))).toBe(true);
+    expect(sung('2027-03-12', 'aposticha').some((t) => loose(/^Ο του Κυρίου Σταυρός/).test(t))).toBe(true);
+    expect(sung('2027-04-05', 'lord-i-have-cried').some((t) => loose(/^Μέγιστον θαύμα/).test(t))).toBe(true);
+    expect(sung('2027-04-05', 'aposticha').some((t) => loose(/^Ατενίσαι/).test(t))).toBe(true);
+  });
+
+  it('Προηγιασμένη της Τετάρτης της Ε΄ εβδομάδος (14/4): από το «Πεσοῦνται», ιδιόμελο, μαρτυρικό, προσόμοια και τα κατ᾽ αλφάβητον', () => {
+    const st = sung('2027-04-15', 'lord-i-have-cried');
+    expect(st).toHaveLength(31);
+    expect(st[0]).toMatch(loose(/^Τοις των εμών λογισμών/));
+    expect(st.at(-2)).toMatch(loose(/^Ω της αφάτου σου/));
+    expect(st.at(-1)).toMatch(loose(/^Ω τη αρρήτω συγκαταβάσει/));
+  });
+
+  it('Κατανυκτικοί Εσπερινοί: «Πάντων προστατεύεις» πριν από την απόλυση', () => {
+    for (const iso of ['2027-03-15', '2027-03-22', '2027-03-29', '2027-04-05', '2027-04-12', '2027-04-19'])
+      expect([iso, DCS_DAYS[iso]!.vespers!.full!.find((p) => p.bk === '09')!.items.some((x) => loose(/^Πάντων προστατεύεις/).test(x.text ?? ''))]).toEqual([iso, true]);
+  });
+
+  it('μεθέορτα της Μεσοπεντηκοστής: «Μεσούσης της εορτής», όχι το αναστάσιμο της Κυριακής', () => {
+    for (const iso of ['2027-05-27', '2027-05-28', '2027-05-29', '2027-05-31', '2027-06-01', '2027-06-02']) {
+      const apol = sung(iso, 'apolytikia');
+      expect([iso, apol.some((t) => loose(/^Μεσούσης της εορτής/).test(t)), apol.some((t) => loose(/^Ευφραινέσθω τα ουράνια/).test(t))]).toEqual([iso, true, false]);
+    }
   });
 });

@@ -28,6 +28,7 @@ function hymnsOf(date) {
   return items.slice(items.findIndex((x) => x.kind === 'hymn'), last + 1);
 }
 
+const once = (h) => ({ ...h, text: h.text.replace(/\s*\(3\)$/, '') });
 const theotokion = (tone, text) => ({ kind: 'hymn', text, label: 'Θεοτοκίον', tone, book: 'Οκτώηχος', role: 'X' });
 
 /** Τα αναγνώσματα μιας ημέρας (από το πρώτο «το ανάγνωσμα»). */
@@ -90,7 +91,6 @@ const ALTS = [
       melody: 'Ταχύ προκατάλαβε',
       text: 'Ἐκ γῆς ὁ καλέσας σε, πρὸς οὐρανίους μονάς, τηρεῖ καὶ μετὰ θάνατον ἀδιαλώβητον, τὸ σκῆνός σου Ὅσιε. Σὺ γὰρ ἐν τῇ Ἀσίᾳ, ὡς αἰχμάλωτος ἤχθης, ἔνθα καὶ ᾠκειώθης, τῷ Χριστῷ Ἰωάννη. Αὐτὸν οὖν ἱκέτευε, σωθῆναι τὰς ψυχὰς ἡμῶν.',
     },
-    last: hymnsOf('2027-06-04').at(-1),
   },
   {
     date: '2027-06-11',
@@ -110,9 +110,13 @@ for (const a of ALTS) {
   const day = hymnsOf(a.date);
   const toHymn = (h) => ({ kind: 'hymn', ...h, role: 'X' });
   const [first, sep, last, ...more] = day;
-  if (first?.kind !== 'hymn' || sep?.kind !== 'glorybothnow' || last?.kind !== 'hymn' || more.length) throw new Error(`${a.date}: απολυτίκια`);
   const hymn = toHymn(a.hymn);
-  const items = a.replace ? [hymn, sep, a.last] : [first, { kind: 'glory' }, hymn, { kind: 'bothnow' }, a.last];
+  // Μόνο της εορτής (μεθέορτα, π.χ. «Μεσούσης» 27/5): Δόξα του Αγίου, Και νυν πάλι της εορτής.
+  const feast = first?.kind === 'hymn' && day.length === 1;
+  if (!feast && (first?.kind !== 'hymn' || sep?.kind !== 'glorybothnow' || last?.kind !== 'hymn' || more.length)) throw new Error(`${a.date}: απολυτίκια`);
+  const items = feast
+    ? [once(first), { kind: 'glory' }, hymn, { kind: 'bothnow' }, once(first)]
+    : a.replace ? [hymn, sep, a.last] : [first, { kind: 'glory' }, hymn, { kind: 'bothnow' }, a.last];
   const v = data.days[a.date].vespers;
   delete v.panegyric;
   const { common } = v.apolytikionChoice ?? {};

@@ -108,9 +108,11 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   const full = chosen === 'panegyric' ? pan!.full : dcs?.full;
   if (chosen === 'panegyric') notes.push(pan!.title);
   // Επιλογή μόνο στα απολυτίκια, με καρτέλες πριν από αυτά: ο δεύτερος Άγιος της ημέρας (προεπιλεγμένος στον Ναό του), ή
-  // το δικό του απολυτίκιο του Αγίου αντί του κοινού του Μηναίου (preferred: παντού προεπιλεγμένο, όπως στις ενορίες).
+  // το δικό του απολυτίκιο του Αγίου αντί του κοινού του Μηναίου. Προεπιλογή του Μηναίου (common, όπου υπάρχει), όπως στα
+  // Δίπτυχα 2026 και 2027· preferred: ο Άγιος, όπου έτσι ψάλθηκε στην ενορία.
   const apolytikion = dcs?.apolytikionChoice;
-  const tab: ServiceVariant = variant ?? (apolytikion && (apolytikion.preferred || isPatronChurch(ctx, apolytikion)) ? 'panegyric' : 'menaion');
+  const tab: ServiceVariant =
+    variant ?? (apolytikion && (apolytikion.preferred || isPatronChurch(ctx, apolytikion)) ? 'panegyric' : apolytikion?.common ? 'common' : 'menaion');
   const picked = tab === 'panegyric' ? apolytikion?.items : tab === 'common' ? apolytikion?.common?.items : undefined;
   const fromDcs = !!full?.some((p) => p.bk === '01') && !dcsDay(ctx)?.presanctified;
   // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
@@ -172,8 +174,12 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
 
   // 4. Ψαλμοί 140 και 141, και τα στιχηρά (με τους στίχους τους) όπως στο DCS. Οι ρόλοι όπως στο DCS: ο χορός τους δύο
   // πρώτους στίχους, οι υπόλοιποι στίχοι. (Όσους στίχους παραλείπει το DCS τους συμπληρώνει το markLordIHaveCried.)
+  // (Όπου τα στιχηρά αρχίζουν νωρίτερα, π.χ. από το «Πεσοῦνται» στην Προηγιασμένη της Τετάρτης της Ε΄ εβδομάδος, ο
+  // ψαλμός ώς τον πρώτο στίχο τους.)
+  const firstVerse = dcs?.lordIHaveCried?.find((x) => x.kind === 'verse')?.text ?? '';
+  const cut = PSALM_140_141.findIndex((v) => looseEquals(v, firstVerse));
   const kekr: Block[] = [
-    ...PSALM_140_141.map((s, i) => t(s, i < 2 ? 'X' : 'St')),
+    ...PSALM_140_141.slice(0, cut < 0 ? undefined : cut).map((s, i) => t(s, i < 2 ? 'X' : 'St')),
     ...(dcs?.lordIHaveCried?.length ? dcsBlocks(dcs.lordIHaveCried, LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν') : LORD_I_HAVE_CRIED_VERSES.map((s) => t(s, 'St'))),
   ];
   sections.push({ id: 'lord-i-have-cried', title: LORD_I_HAVE_CRIED_TITLE, blocks: markLordIHaveCried(kekr, ctx) });
@@ -371,7 +377,8 @@ function addApolytikionChoice(blocks: Block[], { labels, preferred, common }: { 
   ];
   if (common) options.push({ value: 'common', label: common.label });
   const pick = options.find((o) => o.value === tab) ?? options[0]!;
-  // Πρώτη καρτέλα η προεπιλογή.
+  // Πρώτη καρτέλα η προεπιλογή: του Μηναίου, ή ο Άγιος (preferred).
+  if (common) options.unshift(options.pop()!);
   if (preferred) options.reverse();
   blocks.splice(at < 0 ? blocks.length : at, 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
 }
