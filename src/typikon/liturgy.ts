@@ -167,7 +167,10 @@ export function buildLiturgy(ctx: DayContext): Service {
   const holyFriday = ctx.offset === -2;
   const lentWeekday = (ctx.period === 'lent' && ctx.weekday >= 1 && ctx.weekday <= 5 && !f.main) || holyWeekPresanctified || cheesefareWedFri || holyFriday;
   if (lentWeekday) {
-    const presanctified = holyWeekPresanctified || ctx.weekday === 3 || ctx.weekday === 5;
+    // Προηγιασμένη όπου ο Εσπερινός που τελείται σήμερα είναι με Προηγιασμένη (της επόμενης ημέρας στα δεδομένα): όχι
+    // πάντα Τετάρτη και Παρασκευή, π.χ. όχι την παραμονή του Ευαγγελισμού («σήμερον δὲν τελεῖται προηγιασμένη», Τυπικόν
+    // 2021, 24/3), και την Πέμπτη του Μεγάλου Κανόνος.
+    const presanctified = !!DCS_DAYS[isoDate(addDays(ctx.date, 1))]?.presanctified;
     const text = holyFriday
       ? 'Τη Μεγάλη Παρασκευή δεν τελείται Θεία Λειτουργία.'
       : cheesefareWedFri
