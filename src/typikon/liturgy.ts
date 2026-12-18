@@ -26,6 +26,7 @@ import {
 import { CHRIST_IS_RISEN } from '../data/movable';
 import { DCS_DAYS, type DcsItem } from '../data/imported';
 import { isoDate } from '../lib/route';
+import { PATRON_DAYS } from '../data/patron';
 import { addDays, asTone, toneName } from '../calendar';
 import { feastRef, ref, shortName, type DayContext } from './context';
 import { applyDcsLiturgy, dcsBlocks, dcsDay } from './dcs';
@@ -276,7 +277,9 @@ export function buildLiturgy(ctx: DayContext): Service {
   sections.push({ id: 'anaphora', title: 'Η Αγία Αναφορά', blocks: [...withInstitution(ANAPHORA, dcsDay(ctx)?.liturgy?.institution), ...(dcsDay(ctx)?.liturgy?.axion?.length ? dcsBlocks(dcsDay(ctx)!.liturgy!.axion!, 'Θεία Λειτουργία', 'Ύμνος εις την Θεοτόκον') : [megalynarionBlock(ctx)])] });
 
   // 13. Πάτερ ημών, Κοινωνικό
-  sections.push({ id: 'communion-hymn', title: 'Η Κυριακή Προσευχή · Κοινωνικόν', blocks: [...AFTER_IT_IS_TRULY_RIGHT, communionHymnBlock(ctx)] });
+  const patron = ctx.patron ? PATRON_DAYS[isoDate(ctx.date)]?.communion : undefined;
+  const communion = patron ? v('Κοινωνικόν του Αγίου του Ναού', ref('Ιερατικόν', 'Κοινωνικά', 'στον Ναό του Αγίου'), patron) : communionHymnBlock(ctx);
+  sections.push({ id: 'communion-hymn', title: 'Η Κυριακή Προσευχή · Κοινωνικόν', blocks: [...AFTER_IT_IS_TRULY_RIGHT, communion] });
 
   // 14. Θεία Κοινωνία
   sections.push({ id: 'communion', title: 'Μετάληψις · Ευχαριστία', blocks: [...COMMUNION, ...afterCommunion(paschal)] });

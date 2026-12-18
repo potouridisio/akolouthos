@@ -415,7 +415,7 @@ function vespersTitle(bk: string, items: DcsItem[]): string {
 }
 
 /** Ο Ναός είναι του Αγίου της πανηγυρικής: από την εορτή του Ναού ή από το όνομά του. */
-function isPatronChurch(ctx: DayContext, pan: { feastId?: string; keywords?: string[][] }): boolean {
+export function isPatronChurch(ctx: DayContext, pan: { feastId?: string; keywords?: string[][] }): boolean {
   if (pan.feastId && ctx.churchFeast?.id === pan.feastId) return true;
   const name = ctx.church ? normalizeGreek(ctx.church.name) : '';
   return !!name && !!pan.keywords?.some((group) => group.every((stem) => name.includes(normalizeGreek(stem))));

@@ -48,6 +48,8 @@ export interface DayContext {
   commemorations: string[];
   /** Απολυτίκια του Μηναίου σε Όρθρο και Λειτουργία, αντί για το δικό του του Αγίου (επιλογή του χρήστη). */
   menaionApolytikia?: boolean;
+  /** Όπως στον Ναό του Αγίου, όπου το Τυπικό το προβλέπει (src/data/patron.ts). */
+  patron?: boolean;
 }
 
 export interface BuildOptions {

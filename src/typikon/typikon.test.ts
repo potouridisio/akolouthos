@@ -6,6 +6,7 @@ import { DCS_DAYS, type DcsDay } from '../data/imported';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import { loose, looseEquals, looseStarts, unaccented } from '../lib/greek';
 import { isoDate } from '../lib/route';
+import { PATRON_DAYS } from '../data/patron';
 import { splitParts } from './split';
 import {
   SERVICE_ORDER,
@@ -562,6 +563,27 @@ describe('μυστικές ευχές', () => {
   });
 });
 
+describe('Στον Ναό του Αγίου (Τυπικόν)', () => {
+  it.each([
+    [2027, 5, 3, 'Ιερός Ναός Αγίου Γεωργίου', 'Ναός Αγίου Γεωργίου', /^Εις μνημόσυνον αιώνιον/],
+    [2027, 5, 4, 'Ιερός Ναός Αγίου Μάρκου', 'Ναός Αγίου Μάρκου', /^Εις πάσαν την γην/],
+    [2027, 5, 8, 'Ιερός Ναός Αγίου Ιωάννου Θεολόγου', 'Ναός Αγίου Ιωάννου Θεολόγου', /^Εις πάσαν την γην/],
+  ] as const)('%i-%i-%i: κοινωνικό του Αγίου στον Ναό του, αλλού «Σώμα Χριστού»', (y, m, d, name, label, hymn) => {
+    const communion = (o: Parameters<typeof buildService>[2], church?: typeof nikolaos) =>
+      buildService('liturgy', buildDay(ymd(y, m, d), church ? { church } : {}), o).sections.find((s) => s.id === 'communion-hymn')!.blocks;
+    const sung = (b: ReturnType<typeof communion>) => b.flatMap((x) => (x.kind === 'var' && x.label.startsWith('Κοινωνικόν') ? [x.text ?? ''] : []));
+    const plain = communion({});
+    expect(plain.find((b) => b.kind === 'choice')).toMatchObject({ value: 'menaion', options: [{ label: 'Της ημέρας' }, { label }] });
+    expect(sung(plain).some((t) => loose(/^Σώμα Χριστού/).test(t))).toBe(true);
+    const own = communion({}, { ...nikolaos, name, feastId: undefined });
+    expect(own.find((b) => b.kind === 'choice')).toMatchObject({ value: 'panegyric' });
+    expect(sung(own).some((t) => loose(hymn).test(t))).toBe(true);
+    expect(sung(communion({ variant: 'panegyric' })).some((t) => loose(hymn).test(t))).toBe(true);
+    // Ο Όρθρος δεν αλλάζει: χωρίς καρτέλες.
+    expect(buildService('matins', buildDay(ymd(y, m, d))).sections.flatMap((s) => s.blocks).some((b) => b.kind === 'choice' && b.name === 'apolytikion')).toBe(false);
+  });
+});
+
 describe('Μνήμη της ημέρας', () => {
   it('κάθε ημέρα με τους Αγίους της, ποτέ το «βλ. Μηναίον»', () => {
     const missing: string[] = [];
@@ -591,6 +613,7 @@ describe('Πανηγυρική ακολουθία', () => {
     // Μεθέορτα της Μεσοπεντηκοστής: «Μεσούσης», Δόξα του Αγίου, Και νυν «Μεσούσης».
     [2027, 5, 27, ['Της ημέρας', 'Με Άγιο Ιωάννη'], /^Εκ γης ο καλέσας σε/, /^Μεσούσης της εορτής/, false, 'Όσιος Ιωάννης ο Ρώσος', undefined],
     [2027, 6, 11, ['Των Αποστόλων', 'Με Άγιο Λουκά'], /^Ιατρόν και ποιμένα/, /^Ανελήφθης εν δόξη/, false, 'Άγιος Λουκάς ο Ιατρός', 'Του Μηναίου'],
+    [2027, 6, 29, ['Των Αποστόλων', 'Με τον Απόστολο Παύλο'], /^Εθνών σε κήρυκα/, /^Το απ. αιώνος απόκρυφον/, false, 'Απόστολος Παύλος', undefined],
   ] as const)('%i-%i-%i: επιλογή %j μόνο στα απολυτίκια', (y, m, d, labels, hymn, last, replaces, name, third) => {
     const day = ymd(y, m, d);
     const build = (o: Parameters<typeof buildService>[2], b?: Parameters<typeof buildDay>[1]) => splitParts(buildService('vespers', buildDay(day, b), o));
@@ -660,7 +683,9 @@ describe('Πανηγυρική ακολουθία', () => {
         own!.sections.forEach((s, i) => {
           const other = men!.sections[i]!;
           if (!at.includes(i)) return expect([date, id, other]).toEqual([date, id, s]);
-          expect([date, s.title, s.title.includes('Απολυτίκι') || s.title === 'Αντίφωνον Γ΄']).toEqual([date, s.title, true]);
+          // (Όπου το Τυπικό το προβλέπει, στον Ναό του Αγίου και το κοινωνικό: src/data/patron.ts.)
+          const patron = !!PATRON_DAYS[isoDate(date)]?.communion && s.title === 'Κοινωνικόν';
+          expect([date, s.title, s.title.includes('Απολυτίκι') || s.title === 'Αντίφωνον Γ΄' || patron]).toEqual([date, s.title, true]);
           // Στην αρχή της ενότητας, πριν από τα απολυτίκια.
           expect([date, id, s.title, s.blocks[0]]).toMatchObject([date, id, s.title, { kind: 'choice', value: 'panegyric' }]);
           expect([date, s.blocks[0]]).toMatchObject([date, { options: [{ label: choice.labels[0] }, {}] }]);

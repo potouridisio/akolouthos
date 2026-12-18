@@ -15,6 +15,8 @@ import { applyTips } from './tips';
 import { applyRoles } from './roles';
 import { splitParts } from './split';
 import { addMenaionChoice, dcsDay } from './dcs';
+import { isPatronChurch } from './vespers';
+import { PATRON_DAYS } from '../data/patron';
 
 export * from './context';
 export * from './hymns';
@@ -117,13 +119,19 @@ function unifyRepeats(service: Service): Service {
   };
 }
 
-/** Όρθρος, Λειτουργία: του Μηναίου, όπως στα Δίπτυχα, ή το δικό του απολυτίκιο του Αγίου (καρτέλες πριν από τα απολυτίκια). */
+/**
+ * Όρθρος, Λειτουργία: του Μηναίου, όπως στα Δίπτυχα, ή το δικό του απολυτίκιο του Αγίου· ή της ημέρας ή όπως στον Ναό
+ * του Αγίου, όπου το προβλέπει το Τυπικό (src/data/patron.ts, προεπιλογή στον Ναό του). Καρτέλες όπου αλλάζει κάτι.
+ */
 function withMenaionChoice(ctx: DayContext, variant: ServiceVariant | undefined, build: (ctx: DayContext) => Service): Service {
   const choice = dcsDay(ctx)?.menaionApolytikia;
-  if (!choice) return build(ctx);
-  const { labels } = choice;
-  const menaion = variant !== 'panegyric';
-  const [own, other] = [build(ctx), build({ ...ctx, menaionApolytikia: true })];
+  const patron = PATRON_DAYS[isoDate(ctx.date)];
+  if (!choice && !patron) return build(ctx);
+  const labels: [string, string] = choice?.labels ?? ['Της ημέρας', patron!.label];
+  const menaion = variant ? variant !== 'panegyric' : !(patron && isPatronChurch(ctx, patron));
+  const [own, other] = [build({ ...ctx, patron: true }), build({ ...ctx, menaionApolytikia: true })];
+  // Χωρίς διαφορά σε αυτή την ακολουθία (π.χ. ο Όρθρος, όπου αλλάζει μόνο το κοινωνικό): χωρίς καρτέλες.
+  if (JSON.stringify(own.sections) === JSON.stringify(other.sections)) return build(ctx);
   // Ίδιοι τίτλοι και στις δύο (οι ετικέτες της ημέρας, π.χ. «Των Αποστόλων», δε λένε «Απολυτίκιον»).
   other.sections.forEach((s, i) => (s.title = own.sections[i]?.title ?? s.title));
   const [service, changed] = menaion ? [other, own] : [own, other];

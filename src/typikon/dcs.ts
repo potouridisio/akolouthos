@@ -299,6 +299,7 @@ export function applyDcsLiturgy(sections: Section[], ctx: DayContext): void {
     ent.blocks = [...head, ...eis, ...rest];
   }
   const ch = sec('communion-hymn');
-  if (ch && d.communionHymn) ch.blocks = ch.blocks.map((b) => (b.kind === 'var' && b.label.startsWith('Κοινωνικόν') ? v(b.label, b.ref, d.communionHymn) : b));
+  // (Στον Ναό του Αγίου το δικό του, src/data/patron.ts.)
+  if (ch && d.communionHymn) ch.blocks = ch.blocks.map((b) => (b.kind === 'var' && b.label.startsWith('Κοινωνικόν') && b.label !== 'Κοινωνικόν του Αγίου του Ναού' ? v(b.label, b.ref, d.communionHymn) : b));
 }
 
