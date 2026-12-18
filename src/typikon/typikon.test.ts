@@ -584,6 +584,27 @@ describe('Στον Ναό του Αγίου (Τυπικόν)', () => {
   });
 });
 
+describe('Στον Ναό του Αγίου: απολυτίκιο στη Λειτουργία (Τυπικόν)', () => {
+  it.each([
+    [2027, 4, 10, 'Ιερός Ναός Αγίου Γρηγορίου Ε΄', /^Δημητσάνης τον γόνον/, /^Απόστολοι, Μάρτυρες/],
+    [2027, 5, 5, 'Ιερός Ναός Αγίας Ειρήνης', /^Ο Χριστός η ειρήνη/, null],
+  ] as const)('%i-%i-%i', (y, m, d, name, hymn, kept) => {
+    const sung = (o: Parameters<typeof buildService>[2], church?: typeof nikolaos) =>
+      buildService('liturgy', buildDay(ymd(y, m, d), church ? { church } : {}), o).sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'var' ? [b.text ?? ''] : []));
+    const has = (a: string[], re: RegExp) => a.some((t) => loose(re).test(t));
+    const [plain, own] = [sung({}), sung({}, { ...nikolaos, name, feastId: undefined })];
+    expect(has(plain, hymn)).toBe(false);
+    expect(has(own, hymn)).toBe(true);
+    expect(has(sung({ variant: 'panegyric' }), hymn)).toBe(true);
+    if (kept) expect(has(own, kept)).toBe(true);
+    // 5/5: στη θέση του Αγίου Αθανασίου.
+    if (!kept) {
+      expect(has(plain, /^Στύλος γέγονας/)).toBe(true);
+      expect(has(own, /^Στύλος γέγονας/)).toBe(false);
+    }
+  });
+});
+
 describe('Μνήμη της ημέρας', () => {
   it('κάθε ημέρα με τους Αγίους της, ποτέ το «βλ. Μηναίον»', () => {
     const missing: string[] = [];

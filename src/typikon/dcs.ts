@@ -3,6 +3,7 @@
 import type { Block, Role, Section } from '../data/types';
 import { BOTH_NOW, GLORY, GLORY_BOTH_NOW, GLORY_OUR_HOPE, r, t, v } from '../data/build';
 import { DCS_DAYS, type DcsDay, type DcsItem } from '../data/imported';
+import { PATRON_DAYS, type PatronDay } from '../data/patron';
 import { isoDate } from '../lib/route';
 import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalText } from './hymns';
@@ -14,7 +15,19 @@ import { psalmVerses } from './psalm-verses';
 
 export function dcsDay(ctx: DayContext): DcsDay | undefined {
   const day = DCS_DAYS[isoDate(ctx.date)];
-  return day && ctx.menaionApolytikia ? withMenaionApolytikia(day) : day;
+  if (day && ctx.menaionApolytikia) return withMenaionApolytikia(day);
+  const patron = ctx.patron ? PATRON_DAYS[isoDate(ctx.date)]?.apolytikion : undefined;
+  return day && patron ? withPatronApolytikion(day, patron) : day;
+}
+
+/** Στον Ναό του Αγίου: το απολυτίκιό του στην Είσοδο της Λειτουργίας, στη θέση ενός ή μετά από ένα (src/data/patron.ts). */
+function withPatronApolytikion(day: DcsDay, { hymn, replace, after }: NonNullable<PatronDay['apolytikion']>): DcsDay {
+  const entrance = [...(day.liturgy?.entrance ?? [])];
+  const i = entrance.findIndex((x) => x.kind === 'hymn' && (x.text ?? '').startsWith(replace ?? after ?? '\0'));
+  if (i < 0) return day;
+  const item: DcsItem = { kind: 'hymn', label: hymn.label, tone: hymn.tone, melody: hymn.melody, text: hymn.text, role: 'X' };
+  entrance.splice(replace ? i : i + 1, replace ? 1 : 0, item);
+  return { ...day, liturgy: { ...day.liturgy, entrance } };
 }
 
 /** Η ημέρα με τα απολυτίκια του Μηναίου (ή της ημέρας) στον Όρθρο και τη Λειτουργία. */
