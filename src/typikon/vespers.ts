@@ -109,10 +109,10 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   if (chosen === 'panegyric') notes.push(pan!.title);
   // Επιλογή μόνο στα απολυτίκια, με καρτέλες πριν από αυτά: ο δεύτερος Άγιος της ημέρας (προεπιλεγμένος στον Ναό του), ή
   // το δικό του απολυτίκιο του Αγίου αντί του κοινού του Μηναίου. Προεπιλογή του Μηναίου (common, όπου υπάρχει), όπως στα
-  // Δίπτυχα 2026 και 2027· preferred: ο Άγιος, όπου έτσι ψάλθηκε στην ενορία.
+  // Δίπτυχα 2026 και 2027.
   const apolytikion = dcs?.apolytikionChoice;
   const tab: ServiceVariant =
-    variant ?? (apolytikion && (apolytikion.preferred || isPatronChurch(ctx, apolytikion)) ? 'panegyric' : apolytikion?.common ? 'common' : 'menaion');
+    variant ?? (apolytikion && isPatronChurch(ctx, apolytikion) ? 'panegyric' : apolytikion?.common ? 'common' : 'menaion');
   const picked = tab === 'panegyric' ? apolytikion?.items : tab === 'common' ? apolytikion?.common?.items : undefined;
   const fromDcs = !!full?.some((p) => p.bk === '01') && !dcsDay(ctx)?.presanctified;
   // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
@@ -143,7 +143,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
         p.bk === '09' && before
           ? p.items.filter((x) => x.kind !== 'ektenia')
           : p.bk === '03'
-            ? [...dailyProkeimenon(p.items, isSatEve), ...(picked && tab === 'panegyric' ? apolytikion?.readings ?? [] : [])]
+            ? dailyProkeimenon(p.items, isSatEve)
             : p.items;
       // «Πληρώσωμεν την εσπερινήν δέησιν» (ενορία, 9/12/2026)· το DCS γράφει σκέτο «την δέησιν».
       const evening = (p.bk === '09' && picked ? withApolytikia(items, picked) : items).map((x) =>
@@ -154,8 +154,6 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       // παντοκράτορ» (με τις αποκρίσεις τους), όπως λέγεται στην ενορία (8/12/2026) και στις φυλλάδες.
       const blocks = p.bk === '09' ? withoutEktenisOpening(all) : all;
       if (p.bk === '09' && apolytikion) addApolytikionChoice(blocks, apolytikion, tab);
-      // Ο Άγιος της επιλογής έχει και δικά του αναγνώσματα (π.χ. 28/11, Άγιος Φιλούμενος): οι ίδιες καρτέλες και εδώ.
-      if (p.bk === '03' && apolytikion?.readings) addApolytikionChoice(blocks, apolytikion, tab, blocks.findIndex((b) => b.kind === 'text' && loose(/το ανάγνωσμα\.?$/).test(b.text)));
       const known = VESPERS_SECTION[p.bk];
       const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
       used.add(id);
@@ -369,18 +367,17 @@ function dailyProkeimenon(items: DcsItem[], saturdayEvening: boolean): DcsItem[]
   return [...items.slice(0, first), refrain, { ...refrain }, items[verse]!, { ...refrain }, ...items.slice(end)];
 }
 
-/** Οι καρτέλες της επιλογής απολυτικίου, ακριβώς πριν από το πρώτο απολυτίκιο (ή στη θέση at· -1: στο τέλος). */
-function addApolytikionChoice(blocks: Block[], { labels, preferred, common }: { labels: [string, string]; preferred?: boolean; common?: { label: string } }, tab: ServiceVariant, at = blocks.findIndex((b) => b.kind === 'var')): void {
+/** Οι καρτέλες της επιλογής απολυτικίου, ακριβώς πριν από το πρώτο απολυτίκιο. */
+function addApolytikionChoice(blocks: Block[], { labels, common }: { labels: [string, string]; common?: { label: string } }, tab: ServiceVariant): void {
   const options = [
     { value: 'menaion', label: labels[0] },
     { value: 'panegyric', label: labels[1] },
   ];
   if (common) options.push({ value: 'common', label: common.label });
   const pick = options.find((o) => o.value === tab) ?? options[0]!;
-  // Πρώτη καρτέλα η προεπιλογή: του Μηναίου, ή ο Άγιος (preferred).
+  // Πρώτη καρτέλα η προεπιλογή: του Μηναίου.
   if (common) options.unshift(options.pop()!);
-  if (preferred) options.reverse();
-  blocks.splice(at < 0 ? blocks.length : at, 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
+  blocks.splice(blocks.findIndex((b) => b.kind === 'var'), 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
 }
 
 /** Άλλα απολυτίκια στη θέση της ημέρας (από τον πρώτο ώς τον τελευταίο ύμνο). */

@@ -1,8 +1,7 @@
 // Το δικό του απολυτίκιο του Αγίου, όπου το Μηναίο δίνει κοινό («Ὁ Μάρτυς σου Κύριε», «Ταῖς τῶν δακρύων») ή τίποτα (και
 // λέγεται της ημέρας): όπως ψάλλεται στις ενορίες (Πατάπιος, Μηνάς και Καλλικέλαδος, Στέφανος ο Νέος και Ειρήναρχος).
 // Κείμενα στο own-apolytikia.json, το καθένα σε δύο ελληνικές πηγές (source).
-// Προεπιλογή παντού του Μηναίου (ή της ημέρας), όπως στα Δίπτυχα 2026 και 2027· το δικό του σε δεύτερη καρτέλα. Μόνο όπου
-// το έψαλε έτσι η ενορία (parish: 27/11 εσπέρας) προεπιλογή το δικό του (preferred).
+// Προεπιλογή παντού του Μηναίου (ή της ημέρας), όπως στα Δίπτυχα 2026 και 2027· το δικό του σε δεύτερη καρτέλα.
 //  - Εσπερινός: το δικό του στην καρτέλα της επιλογής (apolytikionChoice).
 //    Όπου η δεύτερη καρτέλα είναι ήδη άλλου Αγίου (16/12, 19/2, 11/6: alt-apolytikia.cjs), του Μηναίου σε τρίτη (common).
 //  - Όρθρος («Θεὸς Κύριος», τέλος) και Λειτουργία: στη θέση του κοινού. Όπου λέγεται της ημέρας, στη Λειτουργία μετά από αυτό.
@@ -119,13 +118,13 @@ for (const day of OWN) {
   const base = other?.common?.items ?? part.items.slice(a, b);
   const r = weekday ? { items: only(day, base, false, 'Εσπερινός'), count: 1 } : swap(day, base, 'Εσπερινός');
   check(r.count, 'Εσπερινός');
-  if (other && !other.preferred && !other.own) {
+  if (other && !other.own) {
     part.items.splice(a, b - a, ...r.items);
     other.items = swap(day, other.items, 'Εσπερινός').items;
     if (day.labels) other.labels = day.labels;
     other.common = { label: weekday ? 'Της ημέρας' : 'Του Μηναίου', items: base };
   } else {
-    d.vespers.apolytikionChoice = { labels: [weekday ? 'Της ημέρας' : 'Του Μηναίου', tab], keywords: [], items: r.items, own: true, ...(day.parish && { preferred: true }) };
+    d.vespers.apolytikionChoice = { labels: [weekday ? 'Της ημέρας' : 'Του Μηναίου', tab], keywords: [], items: r.items, own: true };
   }
 
   // Όρθρος
@@ -179,7 +178,6 @@ for (const day of OWN) {
   const { antiphons: oldAntiphons, entrance: oldEntrance } = menaion.liturgy;
   d.menaionApolytikia = {
     labels: [weekday ? 'Της ημέρας' : 'Του Μηναίου', tab],
-    ...(day.parish && { preferred: true }),
     matins: patches,
     liturgy: {
       ...(same(oldAntiphons?.[2], d.liturgy?.antiphons?.[2]) ? {} : { antiphon3: oldAntiphons[2] }),

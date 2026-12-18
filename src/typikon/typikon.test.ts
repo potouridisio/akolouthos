@@ -564,17 +564,14 @@ describe('μυστικές ευχές', () => {
 
 describe('Πανηγυρική ακολουθία', () => {
   const texts = (s: Service) => s.sections.flatMap((x) => x.blocks).map((b) => b.text ?? '');
-  it('8/12: επιλογή Μηναίου ή πανηγυρικής· προεπιλογή η πανηγυρική μόνο στον Ναό του Αγίου', () => {
-    const plain = buildService('vespers', buildDay(ymd(2026, 12, 8)));
+  it('17/12: επιλογή Μηναίου ή πανηγυρικής· προεπιλογή η πανηγυρική μόνο στον Ναό του Αγίου', () => {
+    const plain = buildService('vespers', buildDay(ymd(2026, 12, 17)));
     expect(plain.variants?.map((v) => v.value)).toEqual(['menaion', 'panegyric']);
     expect(plain.variant).toBe('menaion');
-    expect(texts(plain).some((t) => loose(/^Σήμερον ως φωταυγής/).test(t))).toBe(false);
-    const pan = buildService('vespers', buildDay(ymd(2026, 12, 8)), { variant: 'panegyric' });
-    expect(pan.title).toBe('Μέγας Εσπερινός');
-    expect(texts(pan).some((t) => loose(/^Σήμερον ως φωταυγής/).test(t))).toBe(true);
-    expect(texts(pan).some((t) => loose(/^Γερανείων το κλέος/).test(t))).toBe(true);
-    const church = { ...nikolaos, name: 'Ιερός Ναός Οσίου Παταπίου', feastId: undefined };
-    expect(buildService('vespers', buildDay(ymd(2026, 12, 8), { church })).variant).toBe('panegyric');
+    const church = { ...nikolaos, name: 'Ιερός Ναός Αγίου Διονυσίου Ζακύνθου', feastId: undefined };
+    expect(buildService('vespers', buildDay(ymd(2026, 12, 17), { church })).variant).toBe('panegyric');
+    // Μόνο ό,τι προβλέπει το Τυπικό: όχι ο Όσιος Πατάπιος (8/12), που ήταν τοπική επιλογή μιας ενορίας.
+    expect(buildService('vespers', buildDay(ymd(2026, 12, 8))).variants).toBeUndefined();
     // Χωρίς πανηγυρική: καμία επιλογή.
     expect(buildService('vespers', buildDay(ymd(2026, 12, 10))).variants).toBeUndefined();
   });
@@ -615,13 +612,13 @@ describe('Πανηγυρική ακολουθία', () => {
     // Στον Ναό του Αγίου προεπιλεγμένος.
     expect(part(build({}, { church: { ...nikolaos, name } }))[0]).toMatchObject({ value: 'panegyric' });
   });
-  it('Εσπερινός της 27/11 (Στέφανος ο Νέος, Ειρήναρχος): πρώτα τα δικά τους, του Μηναίου στη δεύτερη καρτέλα', () => {
+  it('Εσπερινός της 27/11 (Στέφανος ο Νέος, Ειρήναρχος): πρώτα του Μηναίου, τα δικά τους στη δεύτερη καρτέλα', () => {
     const build = (o: Parameters<typeof buildService>[2]) => splitParts(buildService('vespers', buildDay(ymd(2026, 11, 28)), o));
     const part = (sv: ReturnType<typeof build>) => sv.sections.find((s) => s.title === 'Απολυτίκια')!.blocks;
     const hymns = (sv: ReturnType<typeof build>) => part(sv).flatMap((b) => (b.kind === 'var' ? [b.text!] : []));
-    const [own, men] = [build({}), build({ variant: 'menaion' })];
-    expect(part(own)[0]).toMatchObject({ kind: 'choice', value: 'panegyric', options: [{ label: 'Των Αγίων' }, { label: 'Του Μηναίου' }] });
-    expect(part(men)[0]).toMatchObject({ kind: 'choice', value: 'menaion' });
+    const [own, men] = [build({ variant: 'panegyric' }), build({})];
+    expect(part(men)[0]).toMatchObject({ kind: 'choice', value: 'menaion', options: [{ label: 'Του Μηναίου' }, { label: 'Των Αγίων' }] });
+    expect(part(own)[0]).toMatchObject({ kind: 'choice', value: 'panegyric' });
     const [a, b] = [hymns(men), hymns(own)];
     expect(a).toHaveLength(3);
     expect(b).toHaveLength(3);
@@ -632,22 +629,11 @@ describe('Πανηγυρική ακολουθία', () => {
     const rest = (sv: ReturnType<typeof build>) => sv.sections.filter((s) => s.title !== 'Απολυτίκια');
     expect(rest(own)).toEqual(rest(men));
   });
-  it('28/11 εσπέρας, Άγιος Φιλούμενος: προεπιλογή το απολυτίκιο και τα αναγνώσματά του, όπως στην ενορία', () => {
-    const build = (variant?: 'menaion') => buildService('vespers', buildDay(ymd(2026, 11, 29)), { variant }).sections;
-    const texts = (sv: ReturnType<typeof build>, id: string) => sv.find((s) => s.id === id)!.blocks.map((b) => b.text ?? '');
-    const count = (a: string[], re: RegExp) => a.filter((x) => loose(re).test(x)).length;
-    const [own, day] = [build(), build('menaion')];
-    expect(count(texts(own, 'readings'), /το ανάγνωσμα\.$/)).toBe(3);
-    expect(count(texts(day, 'readings'), /το ανάγνωσμα\.$/)).toBe(0);
-    for (const re of [/^Του λίθου σφραγισθέντος/, /^Σαμαρείτιδος βίον/, /^Χαίρε πύλη Κυρίου/]) expect(count(texts(own, 'apolytikia'), re)).toBe(1);
-    expect(count(texts(day, 'apolytikia'), /^Σαμαρείτιδος βίον/)).toBe(0);
-    // Και στα δύο σημεία οι καρτέλες, πρώτος ο Άγιος.
-    for (const id of ['readings', 'apolytikia']) {
-      for (const sv of [own, day]) {
-        const c = sv.find((s) => s.id === id)!.blocks.find((b) => b.kind === 'choice');
-        expect(c?.kind === 'choice' && c.options.map((o) => o.label)).toEqual(['Αγίου Φιλουμένου', 'Της ημέρας']);
-      }
-    }
+  it('28/11 εσπέρας: της ημέρας, χωρίς τον Άγιο Φιλούμενο (δεν τον έχουν τα Δίπτυχα)', () => {
+    const own = buildService('vespers', buildDay(ymd(2026, 11, 29))).sections;
+    const texts = (sv: typeof own, id: string) => sv.find((s) => s.id === id)!.blocks.map((b) => b.text ?? '');
+    expect(own.flatMap((s) => s.blocks).some((b) => b.kind === 'choice' && b.name === 'apolytikion')).toBe(false);
+    expect(own.flatMap((s) => s.blocks).some((b) => loose(/Φιλουμεν/).test(b.text ?? ''))).toBe(false);
     // Κάθισμα: «Κύριε, ελέησον» (3) και «Δόξα» ανάμεσα στις τρεις στάσεις.
     expect(texts(own, 'kathisma')[0]!.split('\n').filter((x) => loose(/^Κύριε, ελέησον\. \(3\) Δόξα Πατρί/).test(x))).toHaveLength(2);
   });
@@ -657,8 +643,8 @@ describe('Πανηγυρική ακολουθία', () => {
       if (!choice) continue;
       for (const id of ['matins', 'liturgy'] as const) {
         const [own, men, def] = (['panegyric', 'menaion', undefined] as const).map((variant) => splitParts(buildService(id, buildDay(date), { variant })));
-        // Προεπιλογή του Μηναίου, όπως στα Δίπτυχα· το δικό του μόνο όπου έτσι ψάλθηκε στην ενορία (preferred).
-        expect([date, id, def]).toEqual([date, id, choice.preferred ? own : men]);
+        // Προεπιλογή του Μηναίου, όπως στα Δίπτυχα.
+        expect([date, id, def]).toEqual([date, id, men]);
         const at = own!.sections.flatMap((s, i) => (s.blocks.some((b) => b.kind === 'choice') ? [i] : []));
         expect([date, id, at.length > 0]).toEqual([date, id, true]);
         own!.sections.forEach((s, i) => {
@@ -667,8 +653,7 @@ describe('Πανηγυρική ακολουθία', () => {
           expect([date, s.title, s.title.includes('Απολυτίκι') || s.title === 'Αντίφωνον Γ΄']).toEqual([date, s.title, true]);
           // Στην αρχή της ενότητας, πριν από τα απολυτίκια.
           expect([date, id, s.title, s.blocks[0]]).toMatchObject([date, id, s.title, { kind: 'choice', value: 'panegyric' }]);
-          const first = choice.preferred ? choice.labels[1] : choice.labels[0];
-          expect([date, s.blocks[0]]).toMatchObject([date, { options: [{ label: first }, {}] }]);
+          expect([date, s.blocks[0]]).toMatchObject([date, { options: [{ label: choice.labels[0] }, {}] }]);
           expect(other.blocks[0]).toMatchObject({ kind: 'choice', value: 'menaion' });
           expect(other.blocks.slice(1)).not.toEqual(s.blocks.slice(1));
         });
@@ -696,7 +681,7 @@ describe('Πανηγυρική ακολουθία', () => {
       for (const id of ['vespers', 'matins', 'liturgy'] as const) {
         expect([date, id, sung(id, 'panegyric').filter((t) => loose(common).test(t)).map((t) => t.slice(0, 30))]).toEqual([date, id, []]);
         // Προεπιλογή του Μηναίου, όπως στα Δίπτυχα: χωρίς το δικό του.
-        if (!data.vespers!.apolytikionChoice!.preferred) expect([date, id, sung(id).filter((t) => own.some((o) => t.startsWith(o)))]).toEqual([date, id, []]);
+        expect([date, id, sung(id).filter((t) => own.some((o) => t.startsWith(o)))]).toEqual([date, id, []]);
       }
     }
   }, 60_000);

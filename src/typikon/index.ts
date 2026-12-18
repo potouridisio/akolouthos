@@ -122,12 +122,12 @@ function withMenaionChoice(ctx: DayContext, variant: ServiceVariant | undefined,
   const choice = dcsDay(ctx)?.menaionApolytikia;
   if (!choice) return build(ctx);
   const { labels } = choice;
-  const menaion = variant ? variant === 'menaion' : !choice.preferred;
+  const menaion = variant !== 'panegyric';
   const [own, other] = [build(ctx), build({ ...ctx, menaionApolytikia: true })];
   // Ίδιοι τίτλοι και στις δύο (οι ετικέτες της ημέρας, π.χ. «Των Αποστόλων», δε λένε «Απολυτίκιον»).
   other.sections.forEach((s, i) => (s.title = own.sections[i]?.title ?? s.title));
   const [service, changed] = menaion ? [other, own] : [own, other];
-  addMenaionChoice(service.sections, changed.sections, labels, menaion, !!choice.preferred);
+  addMenaionChoice(service.sections, changed.sections, labels, menaion);
   return service;
 }
 

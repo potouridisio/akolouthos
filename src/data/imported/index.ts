@@ -163,12 +163,11 @@ export interface DcsDay {
   /**
    * Τα απολυτίκια του Μηναίου (ή της ημέρας) σε Όρθρο και Λειτουργία, όπου στη θέση τους είναι γραμμένο το δικό του
    * απολυτίκιο του Αγίου (scripts/dcs/own-apolytikia): ετικέτες [του Μηναίου, του Αγίου]. Προεπιλογή του Μηναίου, όπως στα
-   * Δίπτυχα· preferred: το δικό του (όπως στην ενορία). Όρθρος: στο κομμάτι part, από τη θέση at, count
+   * Δίπτυχα. Όρθρος: στο κομμάτι part, από τη θέση at, count
    * στοιχεία → items· Λειτουργία: το Γ΄ αντίφωνο και η Είσοδος ολόκληρα.
    */
   menaionApolytikia?: {
     labels: [string, string];
-    preferred?: boolean;
     /** (dcs, entranceDcs: όπως ήταν πριν από τις διορθώσεις των Διπτύχων, για το scripts/dcs/own-apolytikia.) */
     matins: { part: number; at: number; count: number; items: DcsItem[]; dcs?: DcsItem[] }[];
     liturgy: { antiphon3?: DcsItem[]; entrance?: DcsItem[]; entranceDcs?: DcsItem[] };
@@ -185,11 +184,9 @@ export interface DcsDay {
     /**
      * Επιλογή μόνο στα απολυτίκια: ετικέτες [της ημέρας, του Αγίου] και τα απολυτίκια του Αγίου. Δεύτερος Άγιος της ημέρας
      * (scripts/dcs/alt-apolytikia), ή δικό του απολυτίκιο αντί κοινού (own, scripts/dcs/own-apolytikia). Προεπιλογή η ακολουθία της ημέρας, όπως στα
-     * Δίπτυχα· preferred: ο Άγιος (όπως στην ενορία).
+     * Δίπτυχα.
      */
-    apolytikionChoice?: { labels: [string, string]; keywords: string[][]; items: DcsItem[]; preferred?: boolean; own?: boolean;
-      /** Τα αναγνώσματα του Αγίου (όπου η ημέρα δεν έχει), όσο είναι διαλεγμένος. */
-      readings?: DcsItem[];
+    apolytikionChoice?: { labels: [string, string]; keywords: string[][]; items: DcsItem[]; own?: boolean;
       /** Τρίτη καρτέλα: του Μηναίου (ή της ημέρας), όταν η δεύτερη είναι άλλου Αγίου. */
       common?: { label: string; items: DcsItem[] } };
     lordIHaveCried?: DcsItem[]; prokeimenon?: DcsItem[]; aposticha?: DcsItem[]; apolytikia?: DcsItem[]; readings?: DcsItem[] };
