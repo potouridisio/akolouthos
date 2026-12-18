@@ -562,6 +562,16 @@ describe('μυστικές ευχές', () => {
   });
 });
 
+describe('Μνήμη της ημέρας', () => {
+  it('κάθε ημέρα με τους Αγίους της, ποτέ το «βλ. Μηναίον»', () => {
+    const missing: string[] = [];
+    for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1))
+      if (buildDay(date).commemorations.some((c) => /βλ\. Μηναίον/.test(c))) missing.push(isoDate(date));
+    expect(missing).toEqual([]);
+    expect(buildDay(ymd(2026, 12, 19)).commemorations).toEqual(['Μνήμη Βονιφατίου μάρτυρος· Άρεως, Ευτυχίου και Θεσσαλονίκης μαρτύρων']);
+  }, 60_000);
+});
+
 describe('Πανηγυρική ακολουθία', () => {
   const texts = (s: Service) => s.sections.flatMap((x) => x.blocks).map((b) => b.text ?? '');
   it('17/12: επιλογή Μηναίου ή πανηγυρικής· προεπιλογή η πανηγυρική μόνο στον Ναό του Αγίου', () => {
@@ -629,7 +639,7 @@ describe('Πανηγυρική ακολουθία', () => {
     const rest = (sv: ReturnType<typeof build>) => sv.sections.filter((s) => s.title !== 'Απολυτίκια');
     expect(rest(own)).toEqual(rest(men));
   });
-  it('28/11 εσπέρας: της ημέρας, χωρίς τον Άγιο Φιλούμενο (δεν τον έχουν τα Δίπτυχα)', () => {
+  it('28/11 εσπέρας: της ημέρας, χωρίς επιλογή του Αγίου Φιλουμένου (τα Δίπτυχα δεν του δίνουν ακολουθία)', () => {
     const own = buildService('vespers', buildDay(ymd(2026, 11, 29))).sections;
     const texts = (sv: typeof own, id: string) => sv.find((s) => s.id === id)!.blocks.map((b) => b.text ?? '');
     expect(own.flatMap((s) => s.blocks).some((b) => b.kind === 'choice' && b.name === 'apolytikion')).toBe(false);
