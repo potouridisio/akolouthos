@@ -142,6 +142,8 @@ function withMenaionChoice(ctx: DayContext, variant: ServiceVariant | undefined,
 function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): Service {
   switch (id) {
     case 'vespers':
+      // Προηγιασμένη με ό,τι αλλάζει στον Ναό του Αγίου (src/data/patron.ts): καρτέλες όπως στον Όρθρο και τη Λειτουργία.
+      if (PATRON_DAYS[isoDate(ctx.date)]?.presanctified) return withMenaionChoice(ctx, opts.variant, (c) => buildVespers(c, undefined, opts.artoklasia));
       return buildVespers(ctx, opts.variant, opts.artoklasia);
     case 'matins':
       return withMenaionChoice(ctx, opts.variant, buildMatins);

@@ -304,6 +304,24 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
     expect(cat(ymd(2027, 4, 1))).not.toMatch(loose(/προς το φώτισμα/));
     expect(cat(ymd(2027, 4, 8))).toMatch(loose(/Οι προς το φώτισμα, τας κεφαλάς υμών/));
   });
+  it('Όσιος Αλέξιος (17/3 εσπέρας): στον Ναό του, Είσοδος με το Ευαγγέλιο, Απόστολος και Ευαγγέλιο στην Προηγιασμένη', () => {
+    const day = ymd(2027, 3, 18);
+    const build = (o: Parameters<typeof buildService>[2], church?: string) =>
+      buildService('vespers', church ? buildDay(day, { church: { ...nikolaos, name: church } }) : buildDay(day), o);
+    const [men, own] = [build({}), build({ variant: 'panegyric' })];
+    const all = (sv: typeof men) => JSON.stringify(sv.sections);
+    expect(men.title).toBe('Εσπερινός (Προηγιασμένη)');
+    expect(all(men)).not.toMatch(/δευτεροπρώτ/);
+    expect(all(own)).toMatch(/Ἐγένετο δὲ ἐν σαββάτῳ δευτεροπρώτῳ/);
+    expect(all(own)).toMatch(/Ἀδελφοί, πείθεσθε τοῖς ἡγουμένοις/);
+    expect(all(own)).toMatch(/Είσοδος μετά του Ευαγγελίου/);
+    const choice = (sv: typeof men) => sv.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'choice');
+    expect(choice(men)).toMatchObject({ value: 'menaion', options: [{ label: 'Της ημέρας' }, { label: 'Ναός Οσίου Αλεξίου' }] });
+    // Στον Ναό του προεπιλεγμένο.
+    expect(choice(build({}, 'Όσιος Αλέξιος'))).toMatchObject({ value: 'panegyric' });
+    // Η επόμενη Προηγιασμένη χωρίς επιλογή.
+    expect(choice(buildService('vespers', buildDay(ymd(2027, 3, 20))))).toBeUndefined();
+  });
   it('Προηγιασμένη στη Λειτουργία: όπου ο Εσπερινός της ημέρας είναι με Προηγιασμένη (Τυπικόν 2021)', () => {
     const note = (d: Date) => buildService('liturgy', buildDay(d)).sections[0]!.blocks[0]!.text ?? '';
     // Τετάρτη 17/3: ναι· Τετάρτη 24/3, παραμονή του Ευαγγελισμού: «σήμερον δὲν τελεῖται προηγιασμένη».

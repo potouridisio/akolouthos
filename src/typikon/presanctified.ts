@@ -24,6 +24,16 @@ import {
 } from '../data/presanctified';
 import { ref, type DayContext } from './context';
 import { dismissalText } from './hymns';
+import { DCS_DAYS, type DcsItem } from '../data/imported';
+import { PATRON_DAYS, type PatronDay } from '../data/patron';
+import { isoDate } from '../lib/route';
+
+/** Ο Απόστολος και το Ευαγγέλιο του Αγίου στον Ναό του (src/data/patron.ts): όπως στη Λειτουργία της apostleFrom. */
+function patronReadings({ apostleFrom, gospel }: NonNullable<PatronDay['presanctified']>): DcsItem[] {
+  const items = DCS_DAYS[apostleFrom]?.liturgy?.readings ?? [];
+  if (!items.some((x) => x.src === 'le.go')) throw new Error(`: χωρίς Ευαγγέλιο`);
+  return items.map((x) => (x.src !== 'le.go' ? x : x.kind === 'heading' ? { ...x, text: gospel.heading } : { ...x, text: gospel.text }));
+}
 
 
 /**
@@ -32,6 +42,8 @@ import { dismissalText } from './hymns';
  */
 export function buildPresanctified(ctx: DayContext, built: Section[], notes: string[]): Service {
   const keep = (id: string) => built.find((s) => s.id === id);
+  // Στον Ναό του Αγίου (ctx.patron), όπου το ορίζει το Τυπικό: η Είσοδος με το Ευαγγέλιο, Απόστολος και Ευαγγέλιον.
+  const patron = ctx.patron ? PATRON_DAYS[isoDate(ctx.date)]?.presanctified : undefined;
   const sections: Section[] = [];
 
   sections.push({
@@ -50,7 +62,7 @@ export function buildPresanctified(ctx: DayContext, built: Section[], notes: str
   sections.push({
     id: 'entrance',
     title: 'Η Είσοδος',
-    blocks: [r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ὀρθοί.', 'D'), t(JOYFUL_LIGHT, 'An')],
+    blocks: [r(patron ? 'Είσοδος μετά του Ευαγγελίου.' : 'Είσοδος μετά θυμιατού.'), t('Σοφία. Ὀρθοί.', 'D'), t(JOYFUL_LIGHT, 'An')],
   });
 
   // Αναγνώσματα: προκείμενο πριν από κάθε ανάγνωσμα· πριν από το τελευταίο το «Φως Χριστού φαίνει πάσι».
@@ -58,6 +70,8 @@ export function buildPresanctified(ctx: DayContext, built: Section[], notes: str
   const dcsReadings = dcsDay(ctx)?.presanctified?.readings;
   const rb: Block[] = dcsReadings?.length ? dcsBlocks(dcsReadings, 'Αναγνώσματα', 'Ανάγνωσμα') : [];
   rb.push(...PRES_LET_MY_PRAYER);
+  // Στον Ναό του Αγίου, μετά το «Κατευθυνθήτω»: ο Απόστολος και το Ευαγγέλιό του («κατὰ τὴν συνήθη τάξιν», Τυπικόν).
+  if (patron) rb.push(...dcsBlocks(patronReadings(patron), 'Απόστολος', 'Απόστολος'));
   sections.push({ id: 'readings', title: 'Τα Αναγνώσματα · Το «Κατευθυνθήτω»', blocks: rb });
 
   sections.push({ id: 'fervent-litany', title: 'Η Εκτενής Δέησις', blocks: PRES_FERVENT_LITANY });
