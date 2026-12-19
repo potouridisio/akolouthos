@@ -25,7 +25,7 @@ import {
 import { ref, type DayContext } from './context';
 import { dismissalText } from './hymns';
 import { DCS_DAYS, type DcsItem } from '../data/imported';
-import { PATRON_DAYS, type PatronDay } from '../data/patron';
+import { patronDay, type PatronDay } from '../data/patron';
 import { isoDate } from '../lib/route';
 
 /** Ο Απόστολος και το Ευαγγέλιο του Αγίου στον Ναό του (src/data/patron.ts): όπως στη Λειτουργία της apostleFrom. */
@@ -43,7 +43,7 @@ function patronReadings({ apostleFrom, gospel }: NonNullable<PatronDay['presanct
 export function buildPresanctified(ctx: DayContext, built: Section[], notes: string[]): Service {
   const keep = (id: string) => built.find((s) => s.id === id);
   // Στον Ναό του Αγίου (ctx.patron), όπου το ορίζει το Τυπικό: η Είσοδος με το Ευαγγέλιο, Απόστολος και Ευαγγέλιον.
-  const patron = ctx.patron ? PATRON_DAYS[isoDate(ctx.date)]?.presanctified : undefined;
+  const patron = patronDay(isoDate(ctx.date), ctx.patron)?.presanctified;
   const sections: Section[] = [];
 
   sections.push({

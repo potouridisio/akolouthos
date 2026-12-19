@@ -630,6 +630,24 @@ describe('Στον Ναό του Αγίου: απολυτίκιο στη Λει�
       expect(has(own, /^Στύλος γέγονας/)).toBe(false);
     }
   });
+  it('1/2: τρίτη καρτέλα για τον Ναό του Αγίου Αναστασίου, με του Μηναίου του Τρύφωνος', () => {
+    const day = ymd(2027, 2, 1);
+    const lit = (o: Parameters<typeof buildService>[2], church?: string) =>
+      buildService('liturgy', buildDay(day, church ? { church: { ...nikolaos, name: church, feastId: undefined } } : {}), o);
+    const sung = (sv: Service) => sv.sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'var' ? [b.text ?? ''] : []));
+    const choice = (sv: Service) => sv.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'choice');
+    const has = (sv: Service, re: RegExp) => sung(sv).some((t) => loose(re).test(t));
+    expect(choice(lit({}))).toMatchObject({ value: 'menaion', options: [{ value: 'menaion' }, { value: 'panegyric' }, { value: 'common', label: 'Ναός Αγίου Αναστασίου' }] });
+    expect(has(lit({}), /^Τοις ξίφεσιν/)).toBe(false);
+    const ana = lit({ variant: 'common' });
+    expect(has(ana, /^Τοις ξίφεσιν ετμήθη/)).toBe(true);
+    expect(has(ana, /^Ο Μάρτυς σου Κύριε/)).toBe(true);
+    expect(choice(lit({}, 'Άγιος Αναστάσιος ο Ναυπλιεύς'))).toMatchObject({ value: 'common' });
+    expect(choice(lit({}, 'Άγιος Τρύφων'))).toMatchObject({ value: 'panegyric' });
+    // Ο Όρθρος δεν αλλάζει για τον Άγιο Αναστάσιο: δύο καρτέλες.
+    const matins = buildService('matins', buildDay(day));
+    expect((choice(matins) as { options: unknown[] }).options).toHaveLength(2);
+  });
 });
 
 describe('Μνήμη της ημέρας', () => {
@@ -740,7 +758,9 @@ describe('Πανηγυρική ακολουθία', () => {
           expect([date, s.title, s.title.includes('Απολυτίκι') || s.title === 'Αντίφωνον Γ΄' || patron]).toEqual([date, s.title, true]);
           // Στην αρχή της ενότητας, πριν από τα απολυτίκια.
           expect([date, id, s.title, s.blocks[0]]).toMatchObject([date, id, s.title, { kind: 'choice', value: 'panegyric' }]);
-          expect([date, s.blocks[0]]).toMatchObject([date, { options: [{ label: choice.labels[0] }, {}] }]);
+          // (Τρίτη καρτέλα όπου ο Ναός του δεύτερου Αγίου έχει δικά του, π.χ. 1/2: src/data/patron.ts, also.)
+          const options = (s.blocks[0] as { options?: { label: string }[] }).options ?? [];
+          expect([date, id, options[0]?.label, options.length]).toEqual([date, id, choice.labels[0], PATRON_DAYS[isoDate(date)]?.also && id === 'liturgy' ? 3 : 2]);
           expect(other.blocks[0]).toMatchObject({ kind: 'choice', value: 'menaion' });
           expect(other.blocks.slice(1)).not.toEqual(s.blocks.slice(1));
         });

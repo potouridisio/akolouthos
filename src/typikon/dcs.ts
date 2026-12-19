@@ -1,9 +1,9 @@
 // Τα μεταβλητά μιας ημέρας όπως στο GOA Digital Chant Stand (dcs.goarch.org): στίχοι, ύμνοι (με ετικέτα, ήχο και
 // πηγή) και «Δόξα»/«Και νυν», με τη σειρά τους. Για τις ημέρες που καλύπτει το DCS (src/lib/coverage.ts).
-import type { Block, Role, Section } from '../data/types';
+import type { Block, Role, Section, ServiceVariant } from '../data/types';
 import { BOTH_NOW, GLORY, GLORY_BOTH_NOW, GLORY_OUR_HOPE, r, t, v } from '../data/build';
 import { DCS_DAYS, type DcsDay, type DcsItem } from '../data/imported';
-import { PATRON_DAYS, type PatronDay } from '../data/patron';
+import { patronDay, type PatronDay } from '../data/patron';
 import { isoDate } from '../lib/route';
 import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalText } from './hymns';
@@ -14,9 +14,10 @@ import { loose, looseEquals } from '../lib/greek';
 import { psalmVerses } from './psalm-verses';
 
 export function dcsDay(ctx: DayContext): DcsDay | undefined {
-  const day = DCS_DAYS[isoDate(ctx.date)];
-  if (day && ctx.menaionApolytikia) return withMenaionApolytikia(day);
-  const patron = ctx.patron ? PATRON_DAYS[isoDate(ctx.date)]?.apolytikion : undefined;
+  const raw = DCS_DAYS[isoDate(ctx.date)];
+  const day = raw && ctx.menaionApolytikia ? withMenaionApolytikia(raw) : raw;
+  // (Του δεύτερου Αγίου μαζί με του Μηναίου, π.χ. 1/2: ο Τρύφων του Μηναίου και ο Αναστάσιος.)
+  const patron = patronDay(isoDate(ctx.date), ctx.patron)?.apolytikion;
   return day && patron ? withPatronApolytikion(day, patron) : day;
 }
 
@@ -54,21 +55,18 @@ function withMenaionApolytikia(day: DcsDay): DcsDay {
  * Οι καρτέλες «του Αγίου / του Μηναίου» στον Όρθρο και τη Λειτουργία: πριν από τα απολυτίκια κάθε ενότητας που αλλάζει.
  * changed: η ίδια ακολουθία με την άλλη επιλογή.
  */
-export function addMenaionChoice(sections: Section[], changed: Section[], labels: [string, string], menaion: boolean): void {
-  // Πρώτη καρτέλα του Μηναίου, όπως στα Δίπτυχα.
-  const options = [
-    { value: 'menaion', label: labels[0] },
-    { value: 'panegyric', label: labels[1] },
-  ];
-  const pick = options.find((o) => o.value === (menaion ? 'menaion' : 'panegyric'))!;
+export function addMenaionChoice(sections: Section[], others: Section[][], options: { value: ServiceVariant; label: string }[], value: ServiceVariant): void {
+  // (Πρώτη καρτέλα του Μηναίου, όπως στα Δίπτυχα.)
+  const pick = options.find((o) => o.value === value)!;
   const said = (b: Block | undefined) => (b && b.kind !== 'choice' ? `${b.kind === 'var' ? b.label : ''}|${b.text ?? ''}` : '');
   // Μαζί με το πρώτο απολυτίκιο που αλλάζει: όσα ψάλλονται πριν από αυτό (αναστάσιμο, «Δόξα») και οι στίχοι του Αντιφώνου.
   const sung = (b: Block | undefined) =>
     (b?.kind === 'var' && !loose(/^Θεός Κύριος/).test(b.label)) || (b?.kind === 'text' && (b.role === 'St' || loose(/^(Δόξα Πατρί|Και νυν)/).test(b.text)));
   sections.forEach((s, i) => {
-    const other = changed[i]?.blocks ?? [];
-    let at = s.blocks.findIndex((b, k) => said(b) !== said(other[k]));
-    if (at < 0) return;
+    // Η πρώτη θέση όπου διαφέρει από οποιαδήποτε άλλη επιλογή.
+    const diffs = others.map((o) => s.blocks.findIndex((b, k) => said(b) !== said(o[i]?.blocks[k]))).filter((k) => k >= 0);
+    if (!diffs.length) return;
+    let at = Math.min(...diffs);
     while (sung(s.blocks[at - 1])) at--;
     s.blocks.splice(at, 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
   });

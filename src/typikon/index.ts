@@ -128,14 +128,36 @@ function withMenaionChoice(ctx: DayContext, variant: ServiceVariant | undefined,
   const patron = PATRON_DAYS[isoDate(ctx.date)];
   if (!choice && !patron) return build(ctx);
   const labels: [string, string] = choice?.labels ?? ['Της ημέρας', patron!.label];
-  const menaion = variant ? variant !== 'panegyric' : !(patron && isPatronChurch(ctx, patron));
-  const [own, other] = [build({ ...ctx, patron: true }), build({ ...ctx, menaionApolytikia: true })];
-  // Χωρίς διαφορά σε αυτή την ακολουθία (π.χ. ο Όρθρος, όπου αλλάζει μόνο το κοινωνικό): χωρίς καρτέλες.
-  if (JSON.stringify(own.sections) === JSON.stringify(other.sections)) return build(ctx);
-  // Ίδιοι τίτλοι και στις δύο (οι ετικέτες της ημέρας, π.χ. «Των Αποστόλων», δε λένε «Απολυτίκιον»).
-  other.sections.forEach((s, i) => (s.title = own.sections[i]?.title ?? s.title));
-  const [service, changed] = menaion ? [other, own] : [own, other];
-  addMenaionChoice(service.sections, changed.sections, labels, menaion);
+  const second = patron?.also;
+  // Της ημέρας (του Μηναίου), του Αγίου (ή του Ναού του) και, όπου υπάρχει, του Ναού του δεύτερου Αγίου (π.χ. 1/2).
+  const all: { value: ServiceVariant; label: string; service: Service }[] = [
+    { value: 'menaion', label: labels[0], service: build({ ...ctx, menaionApolytikia: true }) },
+    { value: 'panegyric', label: labels[1], service: build({ ...ctx, patron: true }) },
+    ...(second ? [{ value: 'common' as const, label: second.label, service: build({ ...ctx, menaionApolytikia: true, patron: 'second' }) }] : []),
+  ];
+  // Χωρίς διαφορά σε αυτή την ακολουθία (π.χ. ο Όρθρος, όπου αλλάζει μόνο το κοινωνικό): χωρίς αυτή την καρτέλα.
+  const same = (a: Service, b: Service) => JSON.stringify(a.sections) === JSON.stringify(b.sections);
+  const variants = all.filter((x, i) => i === 0 || !same(x.service, all[0]!.service));
+  if (variants.length < 2) return build(ctx);
+  const has = (v: ServiceVariant) => variants.some((x) => x.value === v);
+  const pick: ServiceVariant =
+    variant && has(variant)
+      ? variant
+      : second && has('common') && isPatronChurch(ctx, second)
+        ? 'common'
+        : patron && has('panegyric') && isPatronChurch(ctx, patron)
+          ? 'panegyric'
+          : 'menaion';
+  // Ίδιοι τίτλοι σε όλες (οι ετικέτες της ημέρας, π.χ. «Των Αποστόλων», δε λένε «Απολυτίκιον»).
+  const titles = variants[1]!.service.sections.map((s) => s.title);
+  for (const x of variants) x.service.sections.forEach((s, i) => (s.title = titles[i] ?? s.title));
+  const service = variants.find((x) => x.value === pick)!.service;
+  addMenaionChoice(
+    service.sections,
+    variants.filter((x) => x.value !== pick).map((x) => x.service.sections),
+    variants.map(({ value, label }) => ({ value, label })),
+    pick,
+  );
   return service;
 }
 
