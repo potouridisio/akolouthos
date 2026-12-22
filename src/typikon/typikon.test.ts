@@ -662,17 +662,13 @@ describe('Μνήμη της ημέρας', () => {
 
 describe('Πανηγυρική ακολουθία', () => {
   const texts = (s: Service) => s.sections.flatMap((x) => x.blocks).map((b) => b.text ?? '');
-  it('17/12: επιλογή Μηναίου ή πανηγυρικής· προεπιλογή η πανηγυρική μόνο στον Ναό του Αγίου', () => {
-    const plain = buildService('vespers', buildDay(ymd(2026, 12, 17)));
-    expect(plain.variants?.map((v) => v.value)).toEqual(['menaion', 'panegyric']);
-    expect(plain.variant).toBe('menaion');
+  it('Πουθενά πλήρης πανηγυρική ακολουθία (ούτε η 17/12): όλοι οι Άγιοι με σημείωση του Τυπικού στο ίδιο επίπεδο', () => {
+    for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1))
+      expect([isoDate(date), buildService('vespers', buildDay(date)).variants]).toEqual([isoDate(date), undefined]);
+    // Ούτε στον Ναό του Αγίου Διονυσίου.
     const church = { ...nikolaos, name: 'Ιερός Ναός Αγίου Διονυσίου Ζακύνθου', feastId: undefined };
-    expect(buildService('vespers', buildDay(ymd(2026, 12, 17), { church })).variant).toBe('panegyric');
-    // Μόνο ό,τι προβλέπει το Τυπικό: όχι ο Όσιος Πατάπιος (8/12), που ήταν τοπική επιλογή μιας ενορίας.
-    expect(buildService('vespers', buildDay(ymd(2026, 12, 8))).variants).toBeUndefined();
-    // Χωρίς πανηγυρική: καμία επιλογή.
-    expect(buildService('vespers', buildDay(ymd(2026, 12, 10))).variants).toBeUndefined();
-  });
+    expect(buildService('vespers', buildDay(ymd(2026, 12, 17), { church })).variants).toBeUndefined();
+  }, 120_000);
   it.each([
     [2026, 12, 16, ['Προφήτου Αγγαίου', 'Αγίου Μοδέστου'], /^Θείων έργων σου/, /^Ράβδον δυνάμεως/, true, 'Άγιος Μόδεστος', 'Του Μηναίου'],
     [2027, 2, 19, ['Αποστόλου Αρχίππου', 'Αγίας Φιλοθέης'], /^Αθηναίων η πόλις/, /^Χαίρε,? πύλη Κυρίου/, true, 'Αγία Φιλοθέη', 'Της ημέρας'],
@@ -800,15 +796,11 @@ describe('Πανηγυρική ακολουθία', () => {
     expect(sung.some((t) => loose(/^Οι Μάρτυρές σου,? Κύριε/).test(t))).toBe(true);
     expect(sung.some((t) => loose(/^Συγκλήτου σφαλλομένης/).test(t))).toBe(false);
   });
-  it('17/12: του Μηναίου με Προφήτη, Παίδες και Άγιο· η πανηγυρική μόνο του Αγίου', () => {
+  it('17/12: του Μηναίου με Προφήτη, Παίδες και Άγιο (και το απολυτίκιο του Αγίου Διονυσίου)', () => {
     const men = texts(buildService('vespers', buildDay(ymd(2026, 12, 17))));
     expect(men.some((t) => loose(/^Μεγάλα τα της πίστεως/).test(t))).toBe(true);
     expect(men.some((t) => loose(/^Της Ζακύνθου τον γόνον/).test(t))).toBe(true);
-    const pan = texts(buildService('vespers', buildDay(ymd(2026, 12, 17)), { variant: 'panegyric' }));
-    expect(pan.some((t) => loose(/^Μεγάλα τα της πίστεως/).test(t))).toBe(false);
-    expect(pan.some((t) => loose(/^Χαίροις ο των Στροφάδων/).test(t))).toBe(true);
     // Μία φορά η Εκτενής (μετά τα αναγνώσματα, όχι ξανά μετά τα απολυτίκια).
-    expect(pan.filter((t) => loose(/^Είπωμεν πάντες/).test(t))).toHaveLength(1);
     expect(men.filter((t) => loose(/^Είπωμεν πάντες/).test(t))).toHaveLength(1);
     // Το «Αμήν» της Εκτενούς ο αναγνώστης, που συνεχίζει με το «Καταξίωσον».
     const ek = buildService('vespers', buildDay(ymd(2026, 12, 17))).sections.find((x) => x.id === 'fervent-litany')!.blocks;
