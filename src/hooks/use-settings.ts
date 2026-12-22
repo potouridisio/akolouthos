@@ -2,11 +2,14 @@
 import type { Church } from '../data/types';
 
 export type Theme = 'auto' | 'light' | 'dark';
+/** Ταχύτητα της αυτόματης κύλισης στην ανάγνωση. */
+export type ScrollSpeed = 'slow' | 'medium' | 'fast';
 
 export interface Settings {
   /** «YYYY-MM-DDTHH:mm» για δοκιμή (μόνο από τη διεύθυνση «?t=…» ή τα τεστ). Null = πραγματική ώρα. */
   testDateTime: string | null;
   fontScale: number;
+  scrollSpeed: ScrollSpeed;
   /** Λειτουργία ελέγχου (διορθώσεις κειμένων): μόνο από τη διεύθυνση «?check=1». */
   checkMode: boolean;
   theme: Theme;
@@ -20,6 +23,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   testDateTime: null,
   fontScale: 1,
+  scrollSpeed: 'medium',
   checkMode: false,
   theme: 'auto',
   church: null,

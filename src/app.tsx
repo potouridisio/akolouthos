@@ -27,7 +27,7 @@ import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
+import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconPause, IconPlay, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Kbd, KbdGroup } from './components/ui/kbd';
 import { Separator } from './components/ui/separator';
@@ -57,6 +57,13 @@ const dialogAt = (path: string): Dialog | null => (Object.keys(DIALOGS) as Dialo
 type DialogState = { dialog: boolean; under: string; moved?: boolean };
 
 
+
+/** Αυτόματη κύλιση: pixel ανά δευτερόλεπτο (στο 100% των γραμμάτων). */
+const SCROLL_SPEED = { slow: 14, medium: 24, fast: 38 } as const;
+/** Πλωτό κουμπί: στον υπολογιστή εικονίδιο και κείμενο σε μία γραμμή (40px)· στο κινητό, μέσα στην ομάδα, το εικονίδιο πάνω
+ *  από το κείμενο, χωρίς δικό του πλαίσιο (το πλαίσιο είναι της ομάδας, όπως στις επιλογές της εφαρμογής). */
+const FLOAT_BTN =
+  'h-10 shadow-lg dark:bg-card dark:hover:bg-accent max-sm:h-auto max-sm:w-full max-sm:flex-col max-sm:gap-1 max-sm:border-0 max-sm:bg-transparent max-sm:py-1.5 max-sm:text-xs max-sm:shadow-none max-sm:dark:bg-transparent max-sm:dark:hover:bg-accent';
 
 export default function App() {
   const [settings, update] = useSettings();
@@ -335,7 +342,9 @@ export default function App() {
   // τις ίδιες ενέργειες), με μετάβαση.
   const floating = useRef<HTMLDivElement>(null);
   const [floatOn, setFloatOn] = useState(false);
-  const showFloatingSettings = floatOn;
+  // Αυτόματη κύλιση: όσο τρέχει, τα πλωτά μένουν (η παύση είναι πάντα ένα πάτημα μακριά).
+  const [autoScroll, setAutoScroll] = useState(false);
+  const showFloatingSettings = floatOn || autoScroll;
   // Η μπάρα: μεγάλη στη θέση της (όχι sticky). Μόλις φύγει από την οθόνη, εμφανίζεται από πάνω μικρή και sticky.
   const [compact, setCompact] = useState(false);
   const compactNow = useRef(false);
@@ -458,6 +467,46 @@ export default function App() {
       window.removeEventListener('resize', onScroll);
     };
   }, [measure, rememberPosition]);
+
+  // Αυτόματη κύλιση: σταθερή ταχύτητα (ρύθμιση, κλιμακωμένη με το μέγεθος γραμμάτων), με requestAnimationFrame πάνω στο
+  // scrollTop (χωρίς βιβλιοθήκη). Η θέση κρατιέται ως δεκαδικός (η αργή ταχύτητα είναι κάτω από 1px ανά frame, που ο browser
+  // στρογγυλεύει). Σταματά με κάθε κίνηση του χρήστη (τροχός, αφή, πάτημα, πλήκτρο), με παράθυρο, και στο υποσέλιδο.
+  useEffect(() => {
+    if (dialog) setAutoScroll(false);
+  }, [dialog]);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!autoScroll || !el) return;
+    const speed = SCROLL_SPEED[settings.scrollSpeed] * Math.min(1.5, Math.max(0.85, settings.fontScale));
+    let pos = el.scrollTop;
+    let last = performance.now();
+    let id = 0;
+    const step = (now: number) => {
+      // (Το πολύ 0,1s ανά βήμα: μετά από κρυμμένη καρτέλα δεν πηδά.)
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      // Αν η σελίδα μετακινήθηκε αλλιώς (π.χ. σύρσιμο της μπάρας κύλισης), συνεχίζει από εκεί.
+      if (Math.abs(el.scrollTop - pos) > 2) pos = el.scrollTop;
+      pos += speed * dt;
+      const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
+      const atEnd = pos >= el.scrollHeight - el.clientHeight || (!!footer && footer.getBoundingClientRect().top < el.getBoundingClientRect().bottom);
+      if (atEnd) return setAutoScroll(false);
+      el.scrollTop = pos;
+      id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
+    // (Το πάτημα του ίδιου του κουμπιού δε μετρά ως κίνηση του χρήστη: αυτό κάνει την παύση. Ο τροχός μετρά παντού.)
+    const stop = (e: Event) => {
+      if (e.type === 'wheel' || !(e.target as Element | null)?.closest?.('[data-autoscroll]')) setAutoScroll(false);
+    };
+    const opts = { passive: true, capture: true } as const;
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    for (const e of events) window.addEventListener(e, stop, opts);
+    return () => {
+      cancelAnimationFrame(id);
+      for (const e of events) window.removeEventListener(e, stop, opts);
+    };
+  }, [autoScroll, settings.scrollSpeed, settings.fontScale]);
 
   function scrollToEl(el: HTMLElement | null, smooth = true) {
     if (!el) return;
@@ -839,40 +888,54 @@ export default function App() {
         </main>
 
 
-        {/* Πλωτά κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα: αναζήτηση αριστερά, ρυθμίσεις δεξιά (μόνο ό,τι χρειάζεται κανείς
-            ενώ διαβάζει· το PDF είναι στη μπάρα και στο υποσέλιδο). */}
+        {/* Πλωτά κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα: αναζήτηση, αυτόματη κύλιση στη μέση, ρυθμίσεις (μόνο ό,τι χρειάζεται
+            κανείς ενώ διαβάζει· το PDF είναι στη μπάρα και στο υποσέλιδο). Όλα με κείμενο: στο κινητό μία ομάδα τριών ίσων
+            κουμπιών με το εικονίδιο πάνω από το κείμενο (σε μία γραμμή δε χωρούν και τα τρία), στον υπολογιστή χωριστά. */}
         <div
           ref={floating}
           aria-hidden={!showFloatingSettings}
           className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
         >
-          <div className="mx-auto flex max-w-3xl items-end justify-between gap-2 px-4 pb-4">
-            <Button
-              onClick={() => openDialog('search')}
-              aria-keyshortcuts="Control+F Meta+F"
-              tabIndex={showFloatingSettings ? 0 : -1}
-              className={`h-10 shadow-lg dark:bg-card dark:hover:bg-accent max-sm:size-10 max-sm:px-0! ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+          <div className="mx-auto max-w-3xl px-4 pb-4">
+            <div
+              className={`grid grid-cols-[1fr_auto_1fr] items-end gap-2 max-sm:grid-cols-3 max-sm:gap-1 max-sm:rounded-lg max-sm:border max-sm:bg-card max-sm:p-1 max-sm:shadow-lg ${showFloatingSettings ? 'max-sm:pointer-events-auto' : ''}`}
             >
-              {/* Στο κινητό μόνο το εικονίδιο (40×40, όπως τα IconButton)· το κείμενο μένει για τους αναγνώστες οθόνης. */}
-              <IconSearch />
-              <span className="max-sm:sr-only">Αναζήτηση</span>
-              {/* Η συντόμευση (μόνο με πληκτρολόγιο, όχι στην αφή ούτε σε στενή οθόνη): Kbd/KbdGroup του shadcn. */}
-              {!COARSE && (
-                <KbdGroup className="ml-1 max-sm:hidden">
-                  <Kbd>{IS_MAC ? '⌘' : 'Ctrl'}</Kbd>
-                  <span>+</span>
-                  <Kbd>F</Kbd>
-                </KbdGroup>
-              )}
-            </Button>
-            <Button
-              onClick={() => openDialog('settings')}
-              tabIndex={showFloatingSettings ? 0 : -1}
-              className={`h-10 shadow-lg dark:bg-card dark:hover:bg-accent max-sm:size-10 max-sm:px-0! ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-            >
-              <IconSettings />
-              <span className="max-sm:sr-only">Ρυθμίσεις</span>
-            </Button>
+              <Button
+                onClick={() => openDialog('search')}
+                aria-keyshortcuts="Control+F Meta+F"
+                tabIndex={showFloatingSettings ? 0 : -1}
+                className={`${FLOAT_BTN} justify-self-start ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              >
+                <IconSearch />
+                <span>Αναζήτηση</span>
+                {/* Η συντόμευση (μόνο με πληκτρολόγιο, όχι στην αφή ούτε σε στενή οθόνη): Kbd/KbdGroup του shadcn. */}
+                {!COARSE && (
+                  <KbdGroup className="ml-1 max-sm:hidden">
+                    <Kbd>{IS_MAC ? '⌘' : 'Ctrl'}</Kbd>
+                    <span>+</span>
+                    <Kbd>F</Kbd>
+                  </KbdGroup>
+                )}
+              </Button>
+              <Button
+                data-autoscroll
+                onClick={() => setAutoScroll((a) => !a)}
+                aria-pressed={autoScroll}
+                tabIndex={showFloatingSettings ? 0 : -1}
+                className={`${FLOAT_BTN} ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              >
+                {autoScroll ? <IconPause /> : <IconPlay />}
+                <span>{autoScroll ? 'Παύση' : 'Κύλιση'}</span>
+              </Button>
+              <Button
+                onClick={() => openDialog('settings')}
+                tabIndex={showFloatingSettings ? 0 : -1}
+                className={`${FLOAT_BTN} justify-self-end ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
+              >
+                <IconSettings />
+                <span>Ρυθμίσεις</span>
+              </Button>
+            </div>
           </div>
         </div>
 

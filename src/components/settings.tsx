@@ -10,7 +10,7 @@ import { ChurchSelect, PatronSelect } from './church-picker';
 import { formatLong, startOfDay } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import { feastById } from '../typikon/church';
-import type { Settings as S, Theme } from '../hooks/use-settings';
+import type { ScrollSpeed, Settings as S, Theme } from '../hooks/use-settings';
 
 /** Αναγνωριστικό του «ναού» που ορίζεται μόνο από την εορτή του. */
 const FEAST_CHURCH = 'feast:';
@@ -204,6 +204,23 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
             onChange={(v) => update({ fontScale: Number(v) / 100 })}
             options={FONT_SIZES.map((p) => ({ value: String(p), label: `${p}%` }))}
           />
+              </>
+            )}
+          </FieldLabel>
+        <FieldLabel label="Ταχύτητα αυτόματης κύλισης">
+            {(id) => (
+              <>
+          <Choice<ScrollSpeed>
+              id={id}
+            value={settings.scrollSpeed}
+            onChange={(scrollSpeed) => update({ scrollSpeed })}
+            options={[
+              { value: 'slow', label: 'Αργή' },
+              { value: 'medium', label: 'Μέτρια' },
+              { value: 'fast', label: 'Γρήγορη' },
+            ]}
+          />
+          <Hint>Ξεκινά από το κουμπί «Κύλιση» κάτω. Σταματά με ένα άγγιγμα ή με κύλιση.</Hint>
               </>
             )}
           </FieldLabel>
