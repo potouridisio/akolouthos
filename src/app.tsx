@@ -27,7 +27,7 @@ import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconPause, IconPlay, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
+import { BAR_ICON, BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconPause, IconPlay, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Kbd, KbdGroup } from './components/ui/kbd';
 import { Separator } from './components/ui/separator';
@@ -722,7 +722,7 @@ export default function App() {
           </div>
           {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, PDF, και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
-          <div className="mb-2 flex h-6 items-center gap-4">
+          <div className="mb-2 flex h-6 items-center gap-4 max-sm:h-10">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
               <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
@@ -754,15 +754,16 @@ export default function App() {
                 onClick={() => void downloadPdf()}
                 disabled={pdfBusy}
                 aria-label="Λήψη σε PDF"
-                className="flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100"
+                className={`flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100 ${BAR_ICON}`}
               >
                 {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
                 <span className="max-sm:hidden">Λήψη σε PDF</span>
               </UIButton>
             </div>
-            {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
+            {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή: κουμπί
+                40×40 όπως το PDF. */}
             {barBook && <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
-              <span className={`${BOOK_CHIP} max-sm:px-1.5`}>
+              <span className={`${BOOK_CHIP} ${BAR_ICON}`}>
                 <IconBook className="size-3.5 flex-none" />
                 <span className="hidden min-w-0 truncate sm:inline">{barBook}</span>
               </span>
@@ -791,7 +792,7 @@ export default function App() {
               </div>
               {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, PDF, και δεξιά το βιβλίο (το πολύ 40%).
                   Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
-              <div className="mb-2 flex h-6 items-center gap-4">
+              <div className="mb-2 flex h-6 items-center gap-4 max-sm:h-10">
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                   <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
               <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
@@ -823,15 +824,16 @@ export default function App() {
                     onClick={() => void downloadPdf()}
                     disabled={pdfBusy}
                     aria-label="Λήψη σε PDF"
-                    className="flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100"
+                    className={`flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100 ${BAR_ICON}`}
                   >
                     {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
                     <span className="max-sm:hidden">Λήψη σε PDF</span>
                   </UIButton>
                 </div>
-                {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
+                {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή: κουμπί
+                40×40 όπως το PDF. */}
                 {barBook && <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
-                  <span className={`${BOOK_CHIP} max-sm:px-1.5`}>
+                  <span className={`${BOOK_CHIP} ${BAR_ICON}`}>
                     <IconBook className="size-3.5 flex-none" />
                     <span className="hidden min-w-0 truncate sm:inline">{barBook}</span>
                   </span>
