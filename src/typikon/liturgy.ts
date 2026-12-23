@@ -13,6 +13,7 @@ import {
   ENTRANCE_HYMN_SUNDAY,
   ENTRANCE_HYMN_WEEKDAY,
   GREAT_ENTRANCE,
+  LET_OUR_MOUTHS,
   LIT_START,
   ONLY_BEGOTTEN,
   AMBO_PRAYER,
@@ -34,6 +35,7 @@ import {
   apolytikiaBlocks,
   apolytikiaPicks,
   dismissalBlocks,
+  paschalEnding,
   kontakionBlock,
   communionHymnBlock,
   megalynarionBlock,
@@ -139,15 +141,41 @@ function withoutPreCommunionPrayers(items: DcsItem[]): DcsItem[] {
   return [...items.slice(0, i), ...items.slice(j)];
 }
 
+/**
+ * Εσπερινή Λειτουργία, όπως στις φυλλάδες: «Πληρώσωμεν τὴν ἑσπερινὴν δέησιν», «Τὴν ἑσπέραν πᾶσαν» και, μετά το
+ * «Πάντοτε, νῦν καὶ ἀεὶ» της Κοινωνίας, το «Ἀμήν. Πληρωθήτω τὸ στόμα ἡμῶν» (το DCS έχει σκέτο «Ἀμήν»).
+ */
+function vesperalItems(items: DcsItem[]): DcsItem[] {
+  const out = items.map((x) =>
+    x.text ? { ...x, text: x.text.replace('Πληρώσωμεν τὴν δέησιν ἡμῶν', 'Πληρώσωμεν τὴν ἑσπερινὴν δέησιν ἡμῶν').replace(/^Τὴν ἡμέραν πᾶσαν/, 'Τὴν ἑσπέραν πᾶσαν') } : x,
+  );
+  let k = out.length - 1;
+  while (k >= 0 && !/^Πάντοτε, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων/.test(out[k]!.text ?? '')) k--;
+  if (k >= 0 && out[k + 1]?.text === 'Ἀμήν.') out[k + 1] = { ...out[k + 1]!, text: LET_OUR_MOUTHS };
+  return out;
+}
+
 export function buildLiturgy(ctx: DayContext): Service {
   // Εσπερινή Λειτουργία (Παραμονές Χριστουγέννων και Φώτων, Μ. Πέμπτη, Μ. Σάββατο): ολόκληρη όπως στο DCS.
   const vesperal = dcsDay(ctx)?.liturgy?.full;
   if (vesperal?.length) {
-    const sections: Section[] = vesperal.map((p, i) => ({
-      id: `dcs-${p.bk}-${i}`,
-      title: vesperalTitle(p.bk, p.items) ?? (i === 0 ? 'Εσπερινός' : `Εσπερινή Λειτουργία (${i + 1})`),
-      blocks: dcsBlocks(withoutPreCommunionPrayers(p.items), 'Θεία Λειτουργία', 'Τροπάριον', [], { ctx, service: 'liturgy' }),
-    }));
+    const sections: Section[] = [];
+    let catechumens = false;
+    vesperal.forEach((p, i) => {
+      let items = vesperalItems(p.items);
+      // Μετά το Ευαγγέλιο το DCS έχει μόνο την εκφώνηση «Ὅπως ὑπὸ τοῦ κράτους»· οι φυλλάδες (Μ. Πέμπτη, Μ. Σάββατο)
+      // έχουν την Εκτενή και τα των κατηχουμένων και των πιστών, όπως σε κάθε Λειτουργία του Μ. Βασιλείου.
+      const j = items.findIndex((x) => /^Ὅπως ὑπὸ τοῦ κράτους/.test(x.text ?? ''));
+      if (j >= 0) items = [...items.slice(0, j), ...items.slice(j + (items[j + 1]?.text === 'Ἀμήν.' ? 2 : 1))];
+      const blocks = dcsBlocks(withoutPreCommunionPrayers(items), 'Θεία Λειτουργία', 'Τροπάριον', [], { ctx, service: 'liturgy' });
+      sections.push({
+        id: `dcs-${p.bk}-${i}`,
+        title: vesperalTitle(p.bk, p.items) ?? (i === 0 ? 'Εσπερινός' : `Εσπερινή Λειτουργία (${i + 1})`),
+        blocks: catechumens ? [...CATECHUMENS_AND_FAITHFUL, ...blocks] : blocks,
+      });
+      catechumens = j >= 0;
+      if (catechumens) sections.push({ id: 'fervent-litany', title: 'Η Εκτενής', blocks: ferventLitany() });
+    });
     return { id: 'liturgy', title: 'Εσπερινή Λειτουργία του Μεγάλου Βασιλείου', fixedBook: 'Ιερατικόν', sections, notes: [] };
   }
 
@@ -294,7 +322,16 @@ export function buildLiturgy(ctx: DayContext): Service {
     sections.push({ id: 'ambo-prayer', title: 'Ευχή Οπισθάμβωνος', blocks: AMBO_PRAYER.slice(0, blessed) });
     sections.push({ id: 'great-blessing', title: 'Ο Μέγας Αγιασμός', blocks: blessing });
     sections.push({ id: 'dismissal', title: 'Απόλυσις', blocks: [...AMBO_PRAYER.slice(blessed), ...dismissalBlocks(ctx, 'liturgy')] });
-  } else sections.push({ id: 'dismissal', title: 'Ευχή Οπισθάμβωνος · Απόλυσις', blocks: [...AMBO_PRAYER, ...dismissalBlocks(ctx, 'liturgy')] });
+  } else {
+    // Διακαινήσιμος και Απόδοση: «Καὶ ἀντὶ τοῦ Εἴη τὸ ὄνομα Κυρίου, πάλιν τό· Χριστὸς ἀνέστη», και η απόλυση ευθύς
+    // μετά το «Δόξα σοι, ὁ Θεός, ἡ ἐλπὶς ἡμῶν» (φυλλάδες).
+    const ambo = paschalEnding(ctx)
+      ? AMBO_PRAYER.flatMap((b) =>
+          b.kind === 'text' && loose(/^Είη το όνομα/).test(b.text) ? [t(`${CHRIST_IS_RISEN} (τρίς)`, 'X')] : b.kind === 'text' && /Πάτερ ἅγιε, εὐλόγησον\.$/.test(b.text) ? [] : [b],
+        )
+      : AMBO_PRAYER;
+    sections.push({ id: 'dismissal', title: 'Ευχή Οπισθάμβωνος · Απόλυσις', blocks: [...ambo, ...dismissalBlocks(ctx, 'liturgy')] });
+  }
 
   // Οι ημέρες του DCS: τα μεταβλητά του DCS.
   applyDcsLiturgy(sections, ctx);

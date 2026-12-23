@@ -349,19 +349,43 @@ const RISEN = 'Ὁ ἀναστὰς ἐκ νεκρῶν, Χριστὸς ὁ ἀ
 const CHRIST = 'Χριστὸς ὁ ἀληθινὸς Θεὸς ἡμῶν';
 const CHRYSOSTOM = 'τοῦ ἐν ἁγίοις πατρὸς ἡμῶν Ἰωάννου, Ἀρχιεπισκόπου Κωνσταντινουπόλεως, τοῦ Χρυσοστόμου';
 
+// Μεγάλη Εβδομάδα: η αρχή της απόλυσης κατά ακολουθία, όπως στις φυλλάδες της Εκκλησίας της Ελλάδος
+// (users.uoa.gr/~nektar/fyllades/keimena/2024, 28/4–3/5· Μ. Σάββατο: mousika/2026).
+const COMING = 'Ἐρχόμενος ὁ Κύριος ἐπὶ τὸ ἑκούσιον πάθος, διὰ τὴν ἡμῶν σωτηρίαν, Χριστὸς ὁ ἀληθινὸς Θεὸς ἡμῶν';
+const WASHING =
+  'Ὁ δι᾽ ὑπερβάλλουσαν ἀγαθότητα ὁδὸν ἀρίστην τὴν ταπείνωσιν ὑποδείξας, ἐν τῷ νίψαι τοὺς πόδας τῶν μαθητῶν, καὶ μέχρι σταυροῦ καὶ ταφῆς συγκαταβὰς ἡμῖν, Χριστὸς ὁ ἀληθινὸς Θεὸς ἡμῶν';
+const SPITTING =
+  'Ὁ ἐμπτυσμοὺς καὶ μάστιγας καὶ κολαφισμοὺς καὶ σταυρὸν καὶ θάνατον ὑπομείνας, διὰ τὴν τοῦ κόσμου σωτηρίαν, Χριστὸς ὁ ἀληθινὸς Θεὸς ἡμῶν';
+const BURIAL =
+  'Ὁ δι᾽ ἡμᾶς τοὺς ἀνθρώπους καὶ διὰ τὴν ἡμετέραν σωτηρίαν, τὰ φρικτὰ πάθη καὶ τὸν ζωοποιὸν σταυρὸν καὶ τὴν ἑκούσιον ταφὴν σαρκὶ καταδεξάμενος, Χριστὸς ὁ ἀληθινὸς Θεὸς ἡμῶν';
+
+/**
+ * Η ημέρα είναι η λειτουργική (ο Εσπερινός και το Απόδειπνο ψάλλονται την προηγούμενη εσπέρα): «Ερχόμενος ο Κύριος» από
+ * την Κυριακή των Βαΐων εσπέρας ώς το Απόδειπνο της Μ. Τετάρτης (και στην Προηγιασμένη της Μ. Τετάρτης), οι Όρθροι της
+ * Μ. Πέμπτης και της Μ. Παρασκευής με τη δική τους, ο Εσπερινός της Μ. Παρασκευής και ο Όρθρος του Μ. Σαββάτου «Ο δι᾽ ημάς».
+ */
+function holyWeekStart(ctx: DayContext, service: 'vespers' | 'matins' | 'liturgy' | 'compline'): string | null {
+  const o = ctx.offset;
+  if (service === 'matins') return o >= -6 && o <= -4 ? COMING : o === -3 ? WASHING : o === -2 ? SPITTING : o === -1 ? BURIAL : null;
+  if (service === 'vespers') return o >= -6 && o <= -3 ? COMING : o === -1 ? BURIAL : null;
+  if (service === 'compline') return o >= -6 && o <= -3 ? COMING : null;
+  return null;
+}
+
 /** Δυναμική απόλυση· `festalStart`: η αρχή της εορτής, όπου τη δίνει η πηγή (π.χ. «Ο εν σπηλαίω γεννηθείς…»). */
 export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | 'liturgy' | 'compline', festalStart?: string): string {
   const f = ctx.feasts;
   const easterPeriod = ctx.offset >= 0 && ctx.offset <= 38;
   let start =
     festalStart ??
+    holyWeekStart(ctx, service) ??
     f.main?.dismissalStart ??
     f.afterfeast?.feast.dismissalStart ??
     (ctx.isSunday || easterPeriod ? RISEN : CHRIST);
   // Απόδειπνο: χωρίς τα ειδικά των εορτών· «Ο αναστάς» μόνο το Σάββατο εσπέρας και την παραμονή του Σαββάτου του
   // Λαζάρου (όπως στο DCS).
   if (service === 'compline') {
-    start = ctx.isSunday || ctx.offset === -8 ? RISEN : CHRIST;
+    start = holyWeekStart(ctx, service) ?? (ctx.isSunday || ctx.offset === -8 ? RISEN : CHRIST);
   }
 
   // Κείμενο και στίξη όπως στο GOA Digital Chant Stand (dcs.goarch.org).
@@ -394,7 +418,23 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
   return `${text}καὶ πάντων τῶν ἁγίων, ἐλεήσαι καὶ σώσαι ἡμᾶς, ὡς ἀγαθὸς καὶ φιλάνθρωπος καὶ ἐλεήμων Θεός.`;
 }
 
+/** Διακαινήσιμος και Απόδοση του Πάσχα: το πασχαλινό τέλος των ακολουθιών (φυλλάδες, όλα τα έτη). */
+export const paschalEnding = (ctx: DayContext) => inBright(ctx) || ctx.offset === 38;
+
 export function dismissalBlocks(ctx: DayContext, service: 'vespers' | 'matins' | 'liturgy' | 'compline'): Block[] {
+  // Μετά την απόλυση το «Χριστὸς ἀνέστη» τρις, «Δόξα τῇ αὐτοῦ τριημέρῳ ἐγέρσει» και, αντί του «Δι᾽ εὐχῶν», το «Χριστὸς
+  // ἀνέστη» (φυλλάδες: «Καὶ ὁ ἱερεὺς ἀντὶ τοῦ Δι᾿ εὐχῶν κατακλείει διὰ τοῦ· Χριστὸς ἀνέστη»).
+  if (paschalEnding(ctx) && service !== 'compline') {
+    return [
+      v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, service), { role: 'I' }),
+      // (Όπως στο τέλος του Εσπερινού και του Όρθρου της Διακαινησίμου: τρεις φορές.)
+      ...[1, 2, 3].flatMap(() => [t('Χριστὸς ἀνέστη.', 'I'), t('Ἀληθῶς ἀνέστη.', 'L')]),
+      t('Δόξα τῇ αὐτοῦ τριημέρῳ ἐγέρσει.', 'I'),
+      t('Προσκυνοῦμεν αὐτοῦ τὴν τριήμερον ἔγερσιν.', 'L'),
+      t(CHRIST_IS_RISEN, 'I'),
+      t('Ἀληθῶς ἀνέστη ὁ Κύριος.', 'L'),
+    ];
+  }
   const out: Block[] = [
     v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, service), { role: 'I' }),
     // Όπως στο DCS: στη Λειτουργία ο χορός «Τον ευλογούντα και αγιάζοντα ημάς…».
