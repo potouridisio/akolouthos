@@ -122,7 +122,9 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   // 3. Κάθισμα του Ψαλτηρίου, μόνο στον Μέγα Εσπερινό, όπως στα φυλλάδια των ενοριών (users.uoa.gr/~nektar/fyllades):
   // στις εορτές «Στιχολογούμεν του, Μακάριος ανήρ, την α΄ στάσιν», το Σάββατο εσπέρας «το πρώτον Κάθισμα του
   // Ψαλτηρίου», και η μικρή συναπτή με το «Ότι σον το κράτος». Στον απλό Εσπερινό από τα Ειρηνικά στο «Κύριε εκέκραξα».
-  if (!paschalStart && withEntrance && !dcsDay(ctx)?.presanctified) {
+  // (Όχι στον Εσπερινό της Αποκαθηλώσεως, Μ. Παρασκευή εσπέρας: μετά τα Ειρηνικά το «Κύριε εκέκραξα», φυλλάδες.)
+  const holyFridayEve = ctx.offset === -1;
+  if (!paschalStart && withEntrance && !holyFridayEve && !dcsDay(ctx)?.presanctified) {
     const label = isSatEve ? 'Κάθισμα α΄ του Ψαλτηρίου' : 'Μακάριος ανήρ · α΄ στάσις';
     sections.push({
       id: 'kathisma',
@@ -166,7 +168,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       if (prev && prev.title === title && id.startsWith('dcs-')) prev.blocks.push(...done);
       else sections.push({ id, title, blocks: done });
     });
-    if (withEntrance) withArtoklasia(sections, artoklasia);
+    if (withEntrance && !holyFridayEve) withArtoklasia(sections, artoklasia);
     return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes, ...choice };
   }
 
@@ -235,7 +237,8 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       : [...vespersEnding(), ...dismissalBlocks(ctx, 'vespers')],
   });
 
-  if (great && !lentenEnding) withArtoklasia(sections, artoklasia);
+  // (Όχι Αρτοκλασία στον Εσπερινό της Αποκαθηλώσεως: νηστεία, ούτε στις φυλλάδες.)
+  if (great && !lentenEnding && !holyFridayEve) withArtoklasia(sections, artoklasia);
   return { id: 'vespers', title: great ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
 }
 

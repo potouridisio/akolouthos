@@ -62,6 +62,8 @@ export function buildCompline(ctx: DayContext): Service {
   // Οι ημέρες του DCS με Μικρό Απόδειπνο: η αρχή και το τέλος του Ωρολογίου και τα μεταβλητά της ημέρας (Άξιόν εστιν,
   // Τρισάγιο, υπακοή, κοντάκια, ή κανόνας και Χαιρετισμοί/Μέγας Κανών), όπως στο DCS.
   const dcs = dcsDay(ctx)?.compline;
+  // Κυριακή έως Τετάρτη εσπέρας της Μ. Εβδομάδας.
+  const holyWeekEvening = ctx.offset >= -6 && ctx.offset <= -3;
   if (dcs?.middle?.length) {
     const sections: Section[] = [
       { id: 'start', title: 'Αρχή · Ψαλμοί 50, 69, 142 · Δοξολογία · Πιστεύω', blocks: SC_START },
@@ -74,6 +76,8 @@ export function buildCompline(ctx: DayContext): Service {
         blocks: [
           v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, 'compline'), { role: 'I' }),
           ...SC_PRAYERS,
+          // Μ. Εβδομάδα: στη συγχώρηση το σταυροθεοτοκίον «Σφαγήν σου» κάθε εσπέρα (Τριώδιον).
+          ...(holyWeekEvening ? GC_LAST_TUE_THU : []),
           t('Δι᾽ εὐχῶν τῶν ἁγίων πατέρων ἡμῶν, Κύριε Ἰησοῦ Χριστέ, ὁ Θεὸς ἡμῶν, ἐλέησον καὶ σῶσον ἡμᾶς.', 'I'),
           t('Ἀμήν.', 'X'),
         ],
@@ -98,7 +102,7 @@ export function buildCompline(ctx: DayContext): Service {
       { id: 'lord-of-powers', title: 'Κύριε των Δυνάμεων', blocks: GC_DYNAMEON },
       { id: 'ephrem', title: 'Ευχή του Αγίου Εφραίμ · Ευχαί', blocks: GC_EPHREM },
       ...gospel(dcs?.gospel),
-      { id: 'dismissal', title: 'Απόλυσις', blocks: [...GC_LITANY, ...(monWed ? GC_LAST_MON_WED : GC_LAST_TUE_THU), ...GC_END] },
+      { id: 'dismissal', title: 'Απόλυσις', blocks: [...GC_LITANY, ...(monWed && !holyWeekEvening ? GC_LAST_MON_WED : GC_LAST_TUE_THU), ...GC_END] },
     ];
     return { id: 'compline', title: 'Μέγα Απόδειπνο', fixedBook: 'Ωρολόγιον', sections, notes };
   }

@@ -139,7 +139,12 @@ export function buildMatins(ctx: DayContext): Service {
         ? [{ kind: 'say' as const, role: 'I', text: BOWING_PRAYER }, x]
         : [x],
     );
-    const blocks = dcsBlocks(withPrayer, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
+    // Στην αρχή (Μ. Εβδομάδα, όπου ο Όρθρος είναι ολόκληρος από το DCS) η μικρή Εκτενής, όπως στις φυλλάδες και στις
+    // άλλες ημέρες· το DCS έχει την πλήρη.
+    const ek = p.bk === 'start' ? withPrayer.findIndex((x) => x.kind === 'ektenia') : -1;
+    const render = (xs: DcsItem[]) => dcsBlocks(xs, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
+    const skip = ek >= 0 && loose(/^Αμήν\. Εν ονόματι Κυρίου/).test(withPrayer[ek + 1]?.text ?? '') ? 2 : 1;
+    const blocks = ek >= 0 ? [...render(withPrayer.slice(0, ek)), ...smallFerventLitany(), ...render(withPrayer.slice(ek + skip))] : render(withPrayer);
     const known = SECTION_ID[p.bk];
     const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
     used.add(id);
@@ -217,7 +222,7 @@ function sectionTitle(items: DcsItem[], bk?: string): string {
     const range = uniq.length === 1 ? `Ωδή ${uniq[0]}΄` : `Ωδαί ${uniq[0]}΄–${uniq.at(-1)}΄`;
     add(odes[0]!.i, uniq[0] === 'α' ? `Κανών · ${range}` : range);
   } else if (at(/Καταβασία|Ειρμός/) >= 0) add(at(/Καταβασία|Ειρμός/), 'Καταβασία');
-  else add(at(/Μεγαλυνάριον|Την Θεοτόκον και μητέρα του φωτός/), 'Τιμιωτέρα');
+  else add(at(/Μεγαλυνάριον|Την Θεοτόκον (και μητέρα του φωτός )?εν ύμνοις/), 'Τιμιωτέρα');
   add(atText(/^Θεός Κύριος/, 'refrain'), 'Θεός Κύριος');
   add(atText(/^Αλληλούϊα/, 'refrain'), 'Αλληλούϊα');
   if (!uniq.length) add(at(/Απολυτίκιον|Τριαδικ/), 'Απολυτίκια');

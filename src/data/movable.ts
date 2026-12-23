@@ -152,7 +152,7 @@ export const MOVABLE: Record<number, Feast> = {
     keywords: [['λαζαρ']],
     apolytikion: { tone: 1, text: APOL_LAZARUS },
     kontakion: {},
-    communionHymn: 'Ἐκ στόματος νηπίων καὶ θηλαζόντων κατηρτίσω αἶνον. Ἀλληλούια.',
+    communionHymn: 'Ἐκ στόματος νηπίων καὶ θηλαζόντων κατηρτίσω αἶνον. Ἀλληλούϊα.',
     trisagion: 'baptized',
   },
   [-7]: {

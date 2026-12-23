@@ -363,7 +363,7 @@ export function greatLitany(ekphonesis: string = EKPH.greatLitany): Block[] {
   return [
     ...petitions.flatMap((p) => [t(p, 'D'), t('Κύριε, ἐλέησον.', 'X')]),
     t(COMMEMORATING_THEOTOKOS, 'D'),
-    t('Σοι, Κύριε.', 'X'),
+    t('Σοί, Κύριε.', 'X'),
     t(ekphonesis, 'I'),
     t('Ἀμήν.', 'X'),
   ];
@@ -377,7 +377,7 @@ export function smallLitany(ekphonesis: string): Block[] {
     t(HELP_US, 'D'),
     t('Κύριε, ἐλέησον.', 'X'),
     t(COMMEMORATING_THEOTOKOS, 'D'),
-    t('Σοι, Κύριε.', 'X'),
+    t('Σοί, Κύριε.', 'X'),
     t(ekphonesis, 'I'),
     t('Ἀμήν.', 'X'),
   ];
@@ -394,7 +394,8 @@ export function smallLitany(ekphonesis: string): Block[] {
 const FERVENT_PRAYER =
   'Κύριε ὁ Θεὸς ἡμῶν, τὴν ἐκτενῆ ταύτην ἱκεσίαν πρόσδεξαι παρὰ τῶν σῶν δούλων καὶ ἐλέησον ἡμᾶς κατὰ τὸ πλῆθος τοῦ ἐλέους σου καὶ τοὺς οἰκτιρμούς σου κατάπεμψον ἐφ᾽ ἡμᾶς καὶ ἐπὶ πάντα τὸν λαόν σου, τὸν ἀπεκδεχόμενον τὸ παρὰ σοῦ πλούσιον ἔλεος.';
 
-export function ferventLitany(amen: 'X' | 'An' = 'X', prayer = false): Block[] {
+/** `matins`: η Εκτενής του Όρθρου αρχίζει από το «Ἐλέησον ἡμᾶς» (όπως σε όλες τις φυλλάδες· Ιερατικόν). */
+export function ferventLitany(amen: 'X' | 'An' = 'X', prayer = false, matins = false): Block[] {
   const petitions = [
     'Εἴπωμεν πάντες ἐξ ὅλης τῆς ψυχῆς καὶ ἐξ ὅλης τῆς διανοίας ἡμῶν εἴπωμεν.',
     'Κύριε παντοκράτορ, ὁ Θεὸς τῶν πατέρων ἡμῶν, δεόμεθά σου, ἐπάκουσον καὶ ἐλέησον.',
@@ -408,7 +409,7 @@ export function ferventLitany(amen: 'X' | 'An' = 'X', prayer = false): Block[] {
     'Ἔτι δεόμεθα ὑπὲρ τῶν καρποφορούντων καὶ καλλιεργούντων ἐν τῷ ἁγίῳ καὶ πανσέπτῳ ναῷ τούτῳ, κοπιώντων, ψαλλόντων καὶ ὑπὲρ τοῦ περιεστῶτος λαοῦ, τοῦ ἀπεκδεχομένου τὸ παρὰ σοῦ μέγα καὶ πλούσιον ἔλεος.',
   ];
   return [
-    ...petitions.flatMap((p) => [t(p, 'D'), t('Κύριε, ἐλέησον.', 'X')]),
+    ...(matins ? [] : petitions).flatMap((p) => [t(p, 'D'), t('Κύριε, ἐλέησον.', 'X')]),
     // Σε κάθε δέηση τρεις φορές, «εἰς δὲ τὴν τελευταίαν ἅπαξ» (φυλλάδες· έτσι και στην ενορία, 8/12/2026).
     ...triple.flatMap((p, i) => [t(p, 'D'), t(i === triple.length - 1 ? 'Κύριε, ἐλέησον.' : 'Κύριε, ἐλέησον. (τρίς)', 'X')]),
     ...(prayer ? [t(FERVENT_PRAYER, 'I')] : []),
@@ -451,13 +452,13 @@ export function completionLitany(time: 'εσπερινήν' | 'εωθινήν', 
     t('Κύριε, ἐλέησον.', 'X'),
     ...aitiseis.flatMap((p) => [t(p, 'D'), t('Παράσχου, Κύριε.', 'X')]),
     t(COMMEMORATING_THEOTOKOS, 'D'),
-    t('Σοι, Κύριε.', 'X'),
+    t('Σοί, Κύριε.', 'X'),
     t(ekphonesis, 'I'),
     t('Ἀμήν.', 'X'),
     t('Εἰρήνη πᾶσι.', 'I'),
     t('Καὶ τῷ πνεύματί σου.', 'X'),
     t('Τὰς κεφαλὰς ἡμῶν τῷ Κυρίῳ κλίνωμεν.', 'D'),
-    t('Σοι, Κύριε.', 'X'),
+    t('Σοί, Κύριε.', 'X'),
     t(final, 'I'),
     t('Ἀμήν.', 'X'),
   ];

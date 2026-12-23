@@ -205,7 +205,7 @@ export function dcsBlocks(rawItems: DcsItem[], place: string, fallbackLabel: str
       // Η οδηγία του DCS «Αναγινώσκεται το οικείον Κάθισμα»: το κείμενο από το Ψαλτήριο.
       const k = `Κάθισμα ${greekNumeral(Number(x.text))}`;
       out.push(v(`Στιχολογία · ${k}`, ref('Ψαλτήριον', k), kathismaText(Number(x.text))));
-    } else if (x.kind === 'ektenia') out.push(...ferventLitany(render?.service === 'vespers' ? 'An' : 'X', render?.service === 'vespers'));
+    } else if (x.kind === 'ektenia') out.push(...ferventLitany(render?.service === 'vespers' ? 'An' : 'X', render?.service === 'vespers', render?.service === 'matins'));
     else if (x.kind === 'greatLitany') out.push(...greatLitany());
     else if (x.kind === 'stereosai') {
       const s = endingBeforeDismissal().find((b) => b.kind === 'text' && loose(/Στερεώσαι/).test(b.text));
