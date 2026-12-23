@@ -711,8 +711,8 @@ export default function App() {
         <div ref={readingStart} aria-hidden="true" />
         {/* Η μπάρα ανάγνωσης (ακολουθία, μνήμη, PDF, βιβλίο, ενότητες) σε δύο μορφές, με το ίδιο περιεχόμενο: μεγάλη στη θέση
             της, στη ροή της σελίδας (όχι sticky), και μικρή, sticky, που εμφανίζεται από πάνω μόλις η μεγάλη φύγει από την
-            οθόνη. Χωρίς αλλαγή μεγέθους με την κύλιση. (Πολλαπλάσια του 4: μικρή 12 + 24 + 8 + 32 + 20 = 96px. Μεγάλη στο
-            κινητό 40 + 24 + 8 + 32 + 40 = 144px, σε μεγάλη οθόνη 64 + 24 + 8 + 32 + 64 = 192px.) */}
+            οθόνη. Χωρίς αλλαγή μεγέθους με την κύλιση. (Πολλαπλάσια του 4: μικρή 12 + 24 + 8 + 32 + 20 = 96px, στο κινητό
+            16 + 40 + 8 + 32 + 16 = 112px: 16 γύρω γύρω όπως στο πλάι, 8 ανάμεσα. Μεγάλη στο κινητό 40 + 40 + 8 + 32 + 40 = 160px, σε μεγάλη οθόνη 64 + 24 + 8 + 32 + 64 = 192px.) */}
         <div ref={bar} className="relative px-4 pb-10 pt-10 sm:pb-16 sm:pt-16 print:hidden">
           {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω
               Separator λίγο πέρα από το κείμενο (32px σε κάθε πλευρά, στο κινητό από άκρη σε άκρη), χωρίς σβήσιμο. */}
@@ -722,7 +722,7 @@ export default function App() {
           </div>
           {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, PDF, και δεξιά το βιβλίο (το πολύ 40%).
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
-          <div className="mb-2 flex h-6 items-center gap-4 max-sm:h-10">
+          <div className="mb-2 flex h-6 items-center gap-4 max-sm:h-10 max-sm:gap-2">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
               <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
@@ -783,7 +783,7 @@ export default function App() {
             // (pt-safe: κάτω από τη γραμμή κατάστασης του κινητού, στην εφαρμογή και σε εγκατεστημένη PWA.)
             className={`fixed inset-x-0 top-0 z-20 bg-paper pt-[env(safe-area-inset-top,0px)] transition duration-200 print:hidden ${compact ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'}`}
           >
-            <div className="relative mx-auto max-w-3xl px-4 pb-5 pt-3">
+            <div className="relative mx-auto max-w-3xl px-4 pb-5 pt-3 max-sm:pb-4 max-sm:pt-4">
               {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω
                   Separator λίγο πέρα από το κείμενο (32px σε κάθε πλευρά, στο κινητό από άκρη σε άκρη), χωρίς σβήσιμο. */}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-paper sm:-inset-x-24" />
@@ -792,7 +792,7 @@ export default function App() {
               </div>
               {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, PDF, και δεξιά το βιβλίο (το πολύ 40%).
                   Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
-              <div className="mb-2 flex h-6 items-center gap-4 max-sm:h-10">
+              <div className="mb-2 flex h-6 items-center gap-4 max-sm:h-10 max-sm:gap-2">
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                   <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
               <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
