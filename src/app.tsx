@@ -60,8 +60,8 @@ type DialogState = { dialog: boolean; under: string; moved?: boolean };
 
 /** Αυτόματη κύλιση: pixel ανά δευτερόλεπτο (στο 100% των γραμμάτων). */
 const SCROLL_SPEED = { slow: 14, medium: 24, fast: 38 } as const;
-/** Πλωτό κουμπί: στον υπολογιστή εικονίδιο και κείμενο σε μία γραμμή (40px)· στο κινητό, μέσα στην ομάδα, το εικονίδιο πάνω
- *  από το κείμενο, χωρίς δικό του πλαίσιο (το πλαίσιο είναι της ομάδας, όπως στις επιλογές της εφαρμογής). */
+/** Πλωτό κουμπί: στον υπολογιστή εικονίδιο και κείμενο σε μία γραμμή (40px)· στο κινητό, μέσα στην κάτω μπάρα, το εικονίδιο πάνω
+ *  από το κείμενο, χωρίς δικό του πλαίσιο. */
 const FLOAT_BTN =
   'h-10 shadow-lg dark:bg-card dark:hover:bg-accent max-sm:h-auto max-sm:w-full max-sm:flex-col max-sm:gap-1 max-sm:border-0 max-sm:bg-transparent max-sm:py-1.5 max-sm:text-xs max-sm:shadow-none max-sm:dark:bg-transparent max-sm:dark:hover:bg-accent';
 
@@ -888,18 +888,17 @@ export default function App() {
         </main>
 
 
-        {/* Πλωτά κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα: αναζήτηση, αυτόματη κύλιση στη μέση, ρυθμίσεις (μόνο ό,τι χρειάζεται
-            κανείς ενώ διαβάζει· το PDF είναι στη μπάρα και στο υποσέλιδο). Όλα με κείμενο: στο κινητό μία ομάδα τριών ίσων
-            κουμπιών με το εικονίδιο πάνω από το κείμενο (σε μία γραμμή δε χωρούν και τα τρία), στον υπολογιστή χωριστά. */}
+        {/* Κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα: αναζήτηση, αυτόματη κύλιση στη μέση, ρυθμίσεις (μόνο ό,τι χρειάζεται
+            κανείς ενώ διαβάζει· το PDF είναι στη μπάρα και στο υποσέλιδο). Όλα με κείμενο: στο κινητό μπάρα με τρία ίσα
+            κουμπιά, το εικονίδιο πάνω από το κείμενο (σε μία γραμμή δε χωρούν και τα τρία), στον υπολογιστή πλωτά χωριστά. */}
         <div
           ref={floating}
           aria-hidden={!showFloatingSettings}
-          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${showFloatingSettings ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
+          // (Στο κινητό: μπάρα απ' άκρη σ' άκρη, ίδια με την πάνω sticky: χρώμα της σελίδας και Separator, εδώ από πάνω.)
+          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 max-sm:border-t max-sm:bg-paper ${showFloatingSettings ? 'translate-y-0 opacity-100 max-sm:pointer-events-auto' : 'translate-y-4 opacity-0'}`}
         >
-          <div className="mx-auto max-w-3xl px-4 pb-4">
-            <div
-              className={`grid grid-cols-[1fr_auto_1fr] items-end gap-2 max-sm:grid-cols-3 max-sm:gap-1 max-sm:rounded-lg max-sm:border max-sm:bg-card max-sm:p-1 max-sm:shadow-lg ${showFloatingSettings ? 'max-sm:pointer-events-auto' : ''}`}
-            >
+          <div className="mx-auto max-w-3xl px-4 pb-4 max-sm:py-1">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 max-sm:grid-cols-3 max-sm:gap-1">
               <Button
                 onClick={() => openDialog('search')}
                 aria-keyshortcuts="Control+F Meta+F"
