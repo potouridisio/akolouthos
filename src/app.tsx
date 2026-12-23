@@ -27,7 +27,7 @@ import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconPause, IconPlay, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
+import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Kbd, KbdGroup } from './components/ui/kbd';
 import { Separator } from './components/ui/separator';
@@ -58,8 +58,6 @@ type DialogState = { dialog: boolean; under: string; moved?: boolean };
 
 
 
-/** Αυτόματη κύλιση: pixel ανά δευτερόλεπτο (στο 100% των γραμμάτων). */
-const SCROLL_SPEED = { slow: 14, medium: 24, fast: 38 } as const;
 /** Πλωτό κουμπί: στον υπολογιστή εικονίδιο και κείμενο σε μία γραμμή (40px)· στο κινητό, μέσα στην κάτω μπάρα, το εικονίδιο πάνω
  *  από το κείμενο, χωρίς δικό του πλαίσιο. */
 const FLOAT_BTN =
@@ -342,9 +340,7 @@ export default function App() {
   // τις ίδιες ενέργειες), με μετάβαση.
   const floating = useRef<HTMLDivElement>(null);
   const [floatOn, setFloatOn] = useState(false);
-  // Αυτόματη κύλιση: όσο τρέχει, τα πλωτά μένουν (η παύση είναι πάντα ένα πάτημα μακριά).
-  const [autoScroll, setAutoScroll] = useState(false);
-  const showFloatingSettings = floatOn || autoScroll;
+  const showFloatingSettings = floatOn;
   // Η μπάρα: μεγάλη στη θέση της (όχι sticky). Μόλις φύγει από την οθόνη, εμφανίζεται από πάνω μικρή και sticky.
   const [compact, setCompact] = useState(false);
   const compactNow = useRef(false);
@@ -467,46 +463,6 @@ export default function App() {
       window.removeEventListener('resize', onScroll);
     };
   }, [measure, rememberPosition]);
-
-  // Αυτόματη κύλιση: σταθερή ταχύτητα (ρύθμιση, κλιμακωμένη με το μέγεθος γραμμάτων), με requestAnimationFrame πάνω στο
-  // scrollTop (χωρίς βιβλιοθήκη). Η θέση κρατιέται ως δεκαδικός (η αργή ταχύτητα είναι κάτω από 1px ανά frame, που ο browser
-  // στρογγυλεύει). Σταματά με κάθε κίνηση του χρήστη (τροχός, αφή, πάτημα, πλήκτρο), με παράθυρο, και στο υποσέλιδο.
-  useEffect(() => {
-    if (dialog) setAutoScroll(false);
-  }, [dialog]);
-  useEffect(() => {
-    const el = scroller.current;
-    if (!autoScroll || !el) return;
-    const speed = SCROLL_SPEED[settings.scrollSpeed] * Math.min(1.5, Math.max(0.85, settings.fontScale));
-    let pos = el.scrollTop;
-    let last = performance.now();
-    let id = 0;
-    const step = (now: number) => {
-      // (Το πολύ 0,1s ανά βήμα: μετά από κρυμμένη καρτέλα δεν πηδά.)
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      // Αν η σελίδα μετακινήθηκε αλλιώς (π.χ. σύρσιμο της μπάρας κύλισης), συνεχίζει από εκεί.
-      if (Math.abs(el.scrollTop - pos) > 2) pos = el.scrollTop;
-      pos += speed * dt;
-      const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
-      const atEnd = pos >= el.scrollHeight - el.clientHeight || (!!footer && footer.getBoundingClientRect().top < el.getBoundingClientRect().bottom);
-      if (atEnd) return setAutoScroll(false);
-      el.scrollTop = pos;
-      id = requestAnimationFrame(step);
-    };
-    id = requestAnimationFrame(step);
-    // (Το πάτημα του ίδιου του κουμπιού δε μετρά ως κίνηση του χρήστη: αυτό κάνει την παύση. Ο τροχός μετρά παντού.)
-    const stop = (e: Event) => {
-      if (e.type === 'wheel' || !(e.target as Element | null)?.closest?.('[data-autoscroll]')) setAutoScroll(false);
-    };
-    const opts = { passive: true, capture: true } as const;
-    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
-    for (const e of events) window.addEventListener(e, stop, opts);
-    return () => {
-      cancelAnimationFrame(id);
-      for (const e of events) window.removeEventListener(e, stop, opts);
-    };
-  }, [autoScroll, settings.scrollSpeed, settings.fontScale]);
 
   function scrollToEl(el: HTMLElement | null, smooth = true) {
     if (!el) return;
@@ -888,9 +844,9 @@ export default function App() {
         </main>
 
 
-        {/* Κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα: αναζήτηση, αυτόματη κύλιση στη μέση, ρυθμίσεις (μόνο ό,τι χρειάζεται
-            κανείς ενώ διαβάζει· το PDF είναι στη μπάρα και στο υποσέλιδο). Όλα με κείμενο: στο κινητό μπάρα με τρία ίσα
-            κουμπιά, το εικονίδιο πάνω από το κείμενο (σε μία γραμμή δε χωρούν και τα τρία), στον υπολογιστή πλωτά χωριστά. */}
+        {/* Κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα: αναζήτηση αριστερά, ρυθμίσεις δεξιά (μόνο ό,τι χρειάζεται κανείς ενώ
+            διαβάζει· το PDF είναι στη μπάρα και στο υποσέλιδο). Με κείμενο: στο κινητό μπάρα με δύο ίσα κουμπιά, το
+            εικονίδιο πάνω από το κείμενο, στον υπολογιστή πλωτά χωριστά. */}
         <div
           ref={floating}
           aria-hidden={!showFloatingSettings}
@@ -899,7 +855,7 @@ export default function App() {
           className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 max-sm:border-t max-sm:bg-paper max-sm:pb-[env(safe-area-inset-bottom,0px)] ${showFloatingSettings ? 'translate-y-0 opacity-100 max-sm:pointer-events-auto' : 'translate-y-4 opacity-0'}`}
         >
           <div className="mx-auto max-w-3xl px-4 pb-4 max-sm:pt-1 max-sm:pb-1">
-            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 max-sm:grid-cols-3 max-sm:gap-1">
+            <div className="grid grid-cols-2 items-end gap-2 max-sm:gap-1">
               <Button
                 onClick={() => openDialog('search')}
                 aria-keyshortcuts="Control+F Meta+F"
@@ -916,16 +872,6 @@ export default function App() {
                     <Kbd>F</Kbd>
                   </KbdGroup>
                 )}
-              </Button>
-              <Button
-                data-autoscroll
-                onClick={() => setAutoScroll((a) => !a)}
-                aria-pressed={autoScroll}
-                tabIndex={showFloatingSettings ? 0 : -1}
-                className={`${FLOAT_BTN} ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-              >
-                {autoScroll ? <IconPause /> : <IconPlay />}
-                <span>{autoScroll ? 'Παύση' : 'Κύλιση'}</span>
               </Button>
               <Button
                 onClick={() => openDialog('settings')}

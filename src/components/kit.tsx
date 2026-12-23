@@ -20,8 +20,6 @@ import {
   MagnifyingGlass,
   MoonStars,
   MusicNotes,
-  Pause,
-  Play,
   SunDim,
   SunHorizon,
   X,
@@ -70,9 +68,6 @@ export const IconMusic = ph(MusicNotes);
 export const IconFast = ph(ForkKnife);
 export const IconInfo = ph(Info);
 export const IconPdf = ph(FilePdf);
-/** Αυτόματη κύλιση: έναρξη/παύση. */
-export const IconPlay = ph(Play);
-export const IconPause = ph(Pause);
 export const IconSpinner = ph(CircleNotch);
 /** Οδηγία για τους πιστούς. */
 export const IconTip = ph(Lightbulb);
