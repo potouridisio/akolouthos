@@ -27,7 +27,7 @@ import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { BOOK_CHIP, Button, FOCUS, HEADING, IconBook, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
+import { Button, FOCUS, HEADING, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Kbd, KbdGroup } from './components/ui/kbd';
 import { Separator } from './components/ui/separator';
@@ -165,8 +165,7 @@ export default function App() {
   // Τα κλειστά κομμάτια που άνοιξε κάποιος (π.χ. οι στίχοι πριν από τα στιχηρά): «ακολουθία-ημέρα-ενότητα-κείμενο».
   const [openFolds, setOpenFolds] = useState<ReadonlySet<string>>(() => new Set());
   const [toast, setToast] = useState<string | null>(null);
-  const [nav, setNav] = useState<{ book: string; next: number; prev: number; section: string | null }>({
-    book: '',
+  const [nav, setNav] = useState<{ next: number; prev: number; section: string | null }>({
     next: 0,
     prev: -1,
     section: null,
@@ -344,9 +343,6 @@ export default function App() {
   // Η μπάρα: μεγάλη στη θέση της (όχι sticky). Μόλις φύγει από την οθόνη, εμφανίζεται από πάνω μικρή και sticky.
   const [compact, setCompact] = useState(false);
   const compactNow = useRef(false);
-  // Το βιβλίο στη μπάρα: μόνο το όνομά του («Οκτώηχος», «Ωρολόγιο»). Η πλήρης παραπομπή είναι στο πλαίσιο του μεταβλητού.
-  // («-»: κείμενο χωρίς βιβλίο στις πηγές: η μπάρα δε δείχνει βιβλίο.)
-  const barBook = nav.book === '-' ? '' : ((nav.book || service.fixedBook).split(' · ')[0] ?? service.fixedBook);
 
   const visible = useMemo(
     () =>
@@ -365,21 +361,9 @@ export default function App() {
 
   const targetElement = useCallback((t: VarTarget): HTMLElement | null => document.getElementById(t.id), []);
 
-  // Μέτρηση θέσης: «Βιβλίο τώρα», επόμενο/προηγούμενο μεταβλητό
+  // Μέτρηση θέσης: επόμενο/προηγούμενο μεταβλητό, ενεργή ενότητα
   const measure = useCallback(() => {
     const line = window.innerHeight * READING_LINE;
-    const nodes = document.querySelectorAll<HTMLElement>('[data-book]');
-    let lo = 0;
-    let hi = nodes.length - 1;
-    let found = -1;
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1;
-      if (nodes[mid]!.getBoundingClientRect().top <= line) {
-        found = mid;
-        lo = mid + 1;
-      } else hi = mid - 1;
-    }
-    const book = found >= 0 ? (nodes[found]!.dataset.book ?? service.fixedBook) : service.fixedBook;
     let next = targets.length;
     let prev = -1;
     for (let i = 0; i < targets.length; i++) {
@@ -403,9 +387,9 @@ export default function App() {
         else break;
       }
     setNav((n) =>
-      n.book === book && n.next === next && n.prev === prev && n.section === section ? n : { book, next, prev, section },
+      n.next === next && n.prev === prev && n.section === section ? n : { next, prev, section },
     );
-  }, [targets, targetElement, service.fixedBook]);
+  }, [targets, targetElement]);
 
   // Πάτημα έξω από τα κείμενα: φεύγει το «είμαι εδώ» (το τονισμένο κομμάτι).
   useEffect(() => {
@@ -676,13 +660,14 @@ export default function App() {
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
             <Separator />
           </div>
-          {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, PDF, και δεξιά το βιβλίο (το πολύ 40%).
+          {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, και δεξιά το PDF. (Το βιβλίο
+              είναι στο πλαίσιο κάθε μεταβλητού.)
               Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
           <div className="mb-2 flex h-6 items-center gap-4">
             <div className="flex min-w-0 flex-1 items-center gap-2">
               <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
               <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
-              {/* Η μνήμη και το βιβλίο κόβονται με «…». Ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
+              {/* Η μνήμη κόβεται με «…». Ολόκληρη στο tooltip (hover ή πάτημα στο κινητό). */}
               <TapTip
                 title="Μνήμη"
                 // Η μνήμη στο tooltip μόνο όταν κόβεται με «…». Η εξήγηση (Εσπερινός/Απόδειπνο) πάντα.
@@ -700,29 +685,21 @@ export default function App() {
               >
                 <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{ctx.commemorations.join(' · ')}</span>
               </TapTip>
-              {/* PDF της ακολουθίας: μετά τη μνήμη, με Separator, στο ίδιο μέγεθος (14px) και χρώμα. Στο κινητό μόνο το
-                  εικονίδιο (δε χωρά η φράση). Όχι δίπλα στο βιβλίο, που θα έμοιαζε να κατεβάζει το βιβλίο. */}
-              <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
-              <UIButton
-                type="button"
-                variant="ghost"
-                size="xs"
-                onClick={() => void downloadPdf()}
-                disabled={pdfBusy}
-                aria-label="Λήψη σε PDF"
-                className="flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100"
-              >
-                {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
-                <span className="max-sm:hidden">Λήψη σε PDF</span>
-              </UIButton>
             </div>
-            {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
-            {barBook && <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
-              <span className={`${BOOK_CHIP} max-sm:px-1.5`}>
-                <IconBook className="size-3.5 flex-none" />
-                <span className="hidden min-w-0 truncate sm:inline">{barBook}</span>
-              </span>
-            </TapTip>}
+            {/* PDF της ακολουθίας: τέρμα δεξιά, στο ίδιο χρώμα με τη μνήμη, ευθυγραμμισμένο με την άκρη της στήλης (-mr). Στο κινητό μόνο το εικονίδιο
+                (δε χωρά η φράση). */}
+            <UIButton
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={() => void downloadPdf()}
+              disabled={pdfBusy}
+              aria-label="Λήψη σε PDF"
+              className="-mr-1.5 flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100"
+            >
+              {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
+              <span className="max-sm:hidden">Λήψη σε PDF</span>
+            </UIButton>
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
@@ -745,13 +722,14 @@ export default function App() {
               <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
                 <Separator />
               </div>
-              {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, PDF, και δεξιά το βιβλίο (το πολύ 40%).
+              {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, και δεξιά το PDF. (Το βιβλίο
+              είναι στο πλαίσιο κάθε μεταβλητού.)
                   Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
               <div className="mb-2 flex h-6 items-center gap-4">
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                   <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
               <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
-                  {/* Η μνήμη και το βιβλίο κόβονται με «…». Ολόκληρα στο tooltip (hover ή πάτημα στο κινητό). */}
+                  {/* Η μνήμη κόβεται με «…». Ολόκληρη στο tooltip (hover ή πάτημα στο κινητό). */}
                   <TapTip
                     title="Μνήμη"
                     // Η μνήμη στο tooltip μόνο όταν κόβεται με «…». Η εξήγηση (Εσπερινός/Απόδειπνο) πάντα.
@@ -769,29 +747,21 @@ export default function App() {
                   >
                     <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{ctx.commemorations.join(' · ')}</span>
                   </TapTip>
-                  {/* PDF της ακολουθίας: μετά τη μνήμη, με Separator, στο ίδιο μέγεθος (14px) και χρώμα. Στο κινητό μόνο το
-                      εικονίδιο (δε χωρά η φράση). Όχι δίπλα στο βιβλίο, που θα έμοιαζε να κατεβάζει το βιβλίο. */}
-                  <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
-                  <UIButton
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => void downloadPdf()}
-                    disabled={pdfBusy}
-                    aria-label="Λήψη σε PDF"
-                    className="flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100"
-                  >
-                    {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
-                    <span className="max-sm:hidden">Λήψη σε PDF</span>
-                  </UIButton>
                 </div>
-                {/* Στο κινητό μόνο το εικονίδιο του βιβλίου (το όνομα στο tooltip με πάτημα), για να μη στριμώχνεται η γραμμή. */}
-                {barBook && <TapTip title="Βιβλίο" text={barBook} onlyIfTruncated className="max-w-[40%]">
-                  <span className={`${BOOK_CHIP} max-sm:px-1.5`}>
-                    <IconBook className="size-3.5 flex-none" />
-                    <span className="hidden min-w-0 truncate sm:inline">{barBook}</span>
-                  </span>
-                </TapTip>}
+                {/* PDF της ακολουθίας: τέρμα δεξιά, στο ίδιο χρώμα με τη μνήμη, ευθυγραμμισμένο με την άκρη της στήλης (-mr). Στο κινητό μόνο το εικονίδιο
+                    (δε χωρά η φράση). */}
+                <UIButton
+                  type="button"
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => void downloadPdf()}
+                  disabled={pdfBusy}
+                  aria-label="Λήψη σε PDF"
+                  className="-mr-1.5 flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100"
+                >
+                  {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
+                  <span className="max-sm:hidden">Λήψη σε PDF</span>
+                </UIButton>
               </div>
               <SectionChips
                 sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
@@ -845,7 +815,7 @@ export default function App() {
 
 
         {/* Κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα: αναζήτηση αριστερά, ρυθμίσεις δεξιά (μόνο ό,τι χρειάζεται κανείς ενώ
-            διαβάζει· το PDF είναι στη μπάρα και στο υποσέλιδο). Με κείμενο: στο κινητό μπάρα με δύο ίσα κουμπιά, το
+            διαβάζει· το PDF είναι στη μπάρα). Με κείμενο: στο κινητό μπάρα με δύο ίσα κουμπιά, το
             εικονίδιο πάνω από το κείμενο, στον υπολογιστή πλωτά χωριστά. */}
         <div
           ref={floating}
@@ -930,7 +900,7 @@ export default function App() {
             onClose={closeDialog}
           />
         </div>
-        <Footer onService={openToday} onPdf={() => void downloadPdf()} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} storeBadge={!isNative} />
+        <Footer onService={openToday} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} storeBadge={!isNative} />
       </div>
     </ScrollArea>
     </TooltipProvider>
