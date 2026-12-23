@@ -26,6 +26,8 @@ import { ref, type DayContext } from './context';
 import { dismissalText } from './hymns';
 import { DCS_DAYS, type DcsItem } from '../data/imported';
 import { patronDay, type PatronDay } from '../data/patron';
+import { HOLY_WEEK_PRES_GOSPELS } from '../data/holy-week';
+import { BEFORE_GOSPEL } from '../data/liturgy';
 import { isoDate } from '../lib/route';
 
 /** Ο Απόστολος και το Ευαγγέλιο του Αγίου στον Ναό του (src/data/patron.ts): όπως στη Λειτουργία της apostleFrom. */
@@ -73,6 +75,22 @@ export function buildPresanctified(ctx: DayContext, built: Section[], notes: str
   // Στον Ναό του Αγίου, μετά το «Κατευθυνθήτω»: ο Απόστολος και το Ευαγγέλιό του («κατὰ τὴν συνήθη τάξιν», Τυπικόν).
   if (patron) rb.push(...dcsBlocks(patronReadings(patron), 'Απόστολος', 'Απόστολος'));
   sections.push({ id: 'readings', title: 'Τα Αναγνώσματα · Το «Κατευθυνθήτω»', blocks: rb });
+  // Μ. Δευτέρα, Τρίτη και Τετάρτη: μετά το «Κατευθυνθήτω» το Ευαγγέλιο της ημέρας (φυλλάδες· το DCS δεν το έχει).
+  const gospel = HOLY_WEEK_PRES_GOSPELS[ctx.offset];
+  if (gospel && !patron) {
+    sections.push({
+      id: 'gospel',
+      title: 'Ευαγγέλιον',
+      blocks: [
+        ...BEFORE_GOSPEL,
+        t(`Ἐκ τοῦ κατὰ ${gospel.evangelist} ἁγίου Εὐαγγελίου τὸ ἀνάγνωσμα.`, 'D'),
+        t('Πρόσχωμεν.', 'I'),
+        t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'),
+        v(`Ευαγγέλιον · ${gospel.pericope}`, ref('Ευαγγέλιον', `Μ. Εβδομάδα · ${gospel.pericope}`), gospel.text, { role: 'D' }),
+        t('Δόξα σοι, Κύριε, δόξα σοι.', 'X'),
+      ],
+    });
+  }
 
   sections.push({ id: 'fervent-litany', title: 'Η Εκτενής Δέησις', blocks: PRES_FERVENT_LITANY });
   // Από την Τετάρτη της Μεσονηστίμου (η Προηγιασμένη της ανήκει στην Πέμπτη, 24 ημέρες πριν από το Πάσχα): και οι
