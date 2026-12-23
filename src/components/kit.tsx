@@ -239,10 +239,6 @@ export const BADGE = 'rounded-lg bg-paper-2 px-2 py-1 text-xs font-semibold text
 /** Ετικέτα μεταβλητού κειμένου («Απολυτίκιο», «Κοντάκιο»): το χρυσό σημαίνει πάντα «μεταβλητό». */
 export const VAR_BADGE = 'rounded-lg bg-gold-bg px-2 py-1 text-xs font-semibold text-gold';
 /** Ετικέτα βιβλίου (παραπομπή): διακριτική, με περίγραμμα, ίδιο ύψος και στρογγύλευση με τις ετικέτες των καρτών. */
-/** Στο κινητό, στη μπάρα ανάγνωσης: PDF και βιβλίο μόνο με εικονίδιο, ως κουμπί εικονιδίου 40×40 (ίδιο με το IconButton:
- *  πλαίσιο, φόντο κάρτας, εικονίδιο 16px). Η γραμμή τους γίνεται 40px, η μπάρα 112px. */
-export const BAR_ICON =
-  'max-sm:size-10 max-sm:justify-center max-sm:rounded-lg max-sm:border max-sm:bg-card max-sm:px-0 max-sm:text-foreground max-sm:dark:border-input max-sm:dark:bg-input/30 max-sm:[&_svg]:size-4';
 export const BOOK_CHIP = 'flex h-6 min-w-0 items-center gap-1 rounded-lg border px-2 text-xs leading-4 text-ink-soft';
 
 /** Κάρτα ομάδας (ρυθμίσεις, ναός): ίδιο padding και κενά παντού. */
