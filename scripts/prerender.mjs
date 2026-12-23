@@ -1,6 +1,6 @@
 // Στατικές σελίδες ανά ημέρα και ακολουθία (για τις μηχανές αναζήτησης), μετά το build της εφαρμογής.
 //   dist/2026-11-09/index.html, dist/2026-11-09/orthros/index.html, …, dist/sitemap.xml, dist/404.html
-// Διάστημα: από PRERENDER_FROM (YYYY-MM-DD, προεπιλογή: πριν από 7 ημέρες) για PRERENDER_DAYS ημέρες (προεπιλογή 400).
+// Διάστημα: από PRERENDER_FROM (YYYY-MM-DD, προεπιλογή: η αρχή της κάλυψης) για PRERENDER_DAYS ημέρες (προεπιλογή 400).
 // Χρήση: npm run build (τρέχει αυτόματα μετά το vite build).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -35,23 +35,24 @@ function write(path, content) {
 }
 
 const today = new Date();
-const from = process.env.PRERENDER_FROM
-  ? new Date(`${process.env.PRERENDER_FROM}T00:00`)
-  : new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7);
-// Μόνο οι ημέρες για τις οποίες έχουμε πηγή (GOA Digital Chant Stand): 1/11/2026 – 30/6/2027 (src/lib/coverage.ts).
+// Μόνο οι ημέρες για τις οποίες έχουμε πηγή: 1/11/2026 – 30/6/2027 (src/lib/coverage.ts).
 const COVER_FROM = new Date(2026, 10, 1);
 const COVER_TO = new Date(2027, 5, 30);
+// Όλες οι ημέρες μένουν (και οι περασμένες): αν σβήνονταν, οι διευθύνσεις που ήδη γνωρίζει το Google θα έδιναν 404.
+const from = process.env.PRERENDER_FROM ? new Date(`${process.env.PRERENDER_FROM}T00:00`) : new Date(COVER_FROM);
 if (from < COVER_FROM) from.setTime(COVER_FROM.getTime());
 const days = Math.max(0, Math.min(Number(process.env.PRERENDER_DAYS ?? 400), Math.round((COVER_TO - from) / 86400000) + 1));
 
-const urls = [{ loc: `${SITE}/`, freq: 'daily', priority: '1.0' }];
+// lastmod μόνο όπου αλλάζει πράγματι κάθε μέρα (αρχική, σελίδες «σήμερα»).
+const lastmod = isoDate(today);
+const urls = [{ loc: `${SITE}/`, freq: 'daily', priority: '1.0', lastmod }];
 
 // Σελίδες «σήμερα» (σταθερές διευθύνσεις για αναζητήσεις «εσπερινός σήμερα», «νηστεία σήμερα» κ.λπ.).
 const todayDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 const todayPages = [...['matins', 'liturgy', 'vespers', 'compline'].map((id) => todayServicePage(todayDate, id)), todayFastPage(todayDate)];
 for (const p of todayPages) {
   write(p.path, html(p));
-  urls.push({ loc: SITE + p.path, freq: 'daily', priority: '0.9' });
+  urls.push({ loc: SITE + p.path, freq: 'daily', priority: '0.9', lastmod });
 }
 // Το απόρρητο (στατική σελίδα του public/) στο sitemap.
 urls.push({ loc: `${SITE}/aporrito/`, freq: 'yearly', priority: '0.2' });
@@ -72,7 +73,7 @@ for (let i = 0; i < days; i++) {
 writeFileSync(
   join(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `  <url><loc>${u.loc}</loc><changefreq>${u.freq}</changefreq><priority>${u.priority}</priority></url>`)
+    .map((u) => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<changefreq>${u.freq}</changefreq><priority>${u.priority}</priority></url>`)
     .join('\n')}\n</urlset>\n`,
 );
 
