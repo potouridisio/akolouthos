@@ -63,7 +63,7 @@ const SCROLL_SPEED = { slow: 14, medium: 24, fast: 38 } as const;
 /** Πλωτό κουμπί: στον υπολογιστή εικονίδιο και κείμενο σε μία γραμμή (40px)· στο κινητό, μέσα στην κάτω μπάρα, το εικονίδιο πάνω
  *  από το κείμενο, χωρίς δικό του πλαίσιο. */
 const FLOAT_BTN =
-  'h-10 shadow-lg dark:bg-card dark:hover:bg-accent max-sm:h-auto max-sm:w-full max-sm:flex-col max-sm:gap-1 max-sm:border-0 max-sm:bg-transparent max-sm:py-1.5 max-sm:text-xs max-sm:shadow-none max-sm:dark:bg-transparent max-sm:dark:hover:bg-accent';
+  'h-10 shadow-lg dark:bg-card dark:hover:bg-accent max-sm:h-auto max-sm:w-full max-sm:flex-col max-sm:gap-1 max-sm:border-0 max-sm:bg-transparent max-sm:py-2 max-sm:text-sm max-sm:shadow-none max-sm:dark:bg-transparent max-sm:dark:hover:bg-accent';
 
 export default function App() {
   const [settings, update] = useSettings();
@@ -894,10 +894,11 @@ export default function App() {
         <div
           ref={floating}
           aria-hidden={!showFloatingSettings}
-          // (Στο κινητό: μπάρα απ' άκρη σ' άκρη, ίδια με την πάνω sticky: χρώμα της σελίδας και Separator, εδώ από πάνω.)
-          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 max-sm:border-t max-sm:bg-paper ${showFloatingSettings ? 'translate-y-0 opacity-100 max-sm:pointer-events-auto' : 'translate-y-4 opacity-0'}`}
+          // (Στο κινητό: μπάρα απ' άκρη σ' άκρη, ίδια με την πάνω sticky: χρώμα της σελίδας και Separator, εδώ από πάνω. Ίδιο
+          // κενό πάνω και κάτω (12px, όσο το pt-3 της πάνω μπάρας), και από κάτω μόνο η περιοχή της home bar.)
+          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 max-sm:border-t max-sm:bg-paper max-sm:pb-[env(safe-area-inset-bottom,0px)] ${showFloatingSettings ? 'translate-y-0 opacity-100 max-sm:pointer-events-auto' : 'translate-y-4 opacity-0'}`}
         >
-          <div className="mx-auto max-w-3xl px-4 pb-4 max-sm:py-1">
+          <div className="mx-auto max-w-3xl px-4 pb-4 max-sm:pt-1 max-sm:pb-1">
             <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2 max-sm:grid-cols-3 max-sm:gap-1">
               <Button
                 onClick={() => openDialog('search')}
