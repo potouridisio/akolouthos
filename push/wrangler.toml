@@ -10,7 +10,7 @@ crons = ["0 17 * * *", "0 18 * * *"]
 # Οι εγγραφές των browsers (endpoint, κλειδιά, επιλογή). Το id από το «npx wrangler kv namespace create SUBS».
 [[kv_namespaces]]
 binding = "SUBS"
-id = "REPLACE_WITH_KV_ID"
+id = "6b97e06ce69d4898a64ad2418757e4cd"
 
 # Ο ίδιος ο worker ως «αποστολέας» (RPC): κάθε σελίδα εγγραφών στέλνεται σε δική της κλήση, με δικό της όριο αιτημάτων.
 [[services]]

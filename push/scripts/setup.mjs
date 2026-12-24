@@ -10,7 +10,15 @@ const TOML = 'wrangler.toml';
 const CONFIG = '../src/lib/push-config.ts';
 const wrangler = (args, input) => {
   const r = spawnSync('npx', ['wrangler', ...args], { input, encoding: 'utf8', shell: process.platform === 'win32' });
-  if (r.status !== 0) throw new Error(`wrangler ${args[0]} ${args[1] ?? ''}: ${(r.stderr || r.stdout).trim().split('\n').slice(-3).join(' ')}`);
+  if (r.status !== 0) {
+    // (Το μήνυμα του wrangler: οι γραμμές [ERROR], από stdout και stderr· αλλιώς οι τελευταίες.)
+    const lines = `${r.stdout}\n${r.stderr}`.split('\n').map((l) => l.trim()).filter(Boolean);
+    const err = lines.filter((l) => /\[ERROR\]/.test(l));
+    const msg = (err.length ? err : lines.slice(-3)).join(' ');
+    // Λογαριασμός χωρίς υποτομέα workers.dev: το wrangler θέλει να ρωτήσει ποιον (μόνο σε τερματικό).
+    if (/workers\.dev subdomain/.test(msg)) throw new Error('Ο λογαριασμός δεν έχει υποτομέα workers.dev. Τρέξτε μία φορά «npx wrangler deploy» (σας ρωτά ποιον να κρατήσει) και ξανά «npm run setup».');
+    throw new Error(`wrangler ${args[0]} ${args[1] ?? ''}: ${msg}`);
+  }
   return r.stdout;
 };
 
