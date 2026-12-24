@@ -22,6 +22,7 @@ import { TextBlock } from './components/text-block';
 import { TipLine } from './components/tip-line';
 import { VariableBlock } from './components/variable-block';
 import { FastCalendar } from './components/fast-calendar';
+import { CommunionDialog } from './components/communion-dialog';
 import { Footer } from './components/footer';
 import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
@@ -32,6 +33,7 @@ import { ScrollArea } from './components/ui/scroll-area';
 import { Kbd, KbdGroup } from './components/ui/kbd';
 import { Separator } from './components/ui/separator';
 import { sameSpeaker } from './typikon/tips';
+import { loose } from './lib/greek';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
@@ -47,6 +49,7 @@ const READING_LINE = 0.35;
 /** Οι διάλογοι με δική τους διεύθυνση (και τίτλο καρτέλας). */
 const DIALOGS = {
   fast: { path: '/nisteia/', title: 'Νηστεία' },
+  communion: { path: '/metalipsi/', title: 'Θεία Μετάληψη' },
   settings: { path: '/rythmiseis/', title: 'Ρυθμίσεις' },
   church: { path: '/naos/', title: 'Ναός' },
   search: { path: '/anazitisi/', title: 'Αναζήτηση' },
@@ -556,6 +559,26 @@ export default function App() {
     return out;
   };
 
+  /** Η Μετάληψη: μετά το «Μετά φόβου Θεού…» ο σύνδεσμος στην Ακολουθία της Θείας Μεταλήψεως. */
+  const renderCommunion = (blocks: { b: Block; bi: number }[], si: number) => {
+    const j = blocks.findIndex(({ b }) => b.kind === 'text' && loose(/^Μετά φόβου Θεού/).test(b.text));
+    if (j < 0) return renderBlocks(blocks, si);
+    return [
+      ...renderBlocks(blocks.slice(0, j + 1), si),
+      <li key="communion-link" className="print:hidden">
+        <button
+          type="button"
+          onClick={() => openDialog('communion')}
+          className={`my-2 flex w-full items-center gap-2 rounded-lg bg-paper-2 px-4 py-2 text-left text-sm font-medium italic text-rubric ${MOTION} ${FOCUS}`}
+        >
+          <IconChevron className="flex-none" />
+          Ακολουθία της Θείας Μεταλήψεως
+        </button>
+      </li>,
+      ...renderBlocks(blocks.slice(j + 1), si),
+    ];
+  };
+
   const renderBlock = (b: Block, si: number, bi: number) => {
     const blockCode = `${code}-${si + 1}.${bi + 1}`;
     const isHere = here === blockCode;
@@ -807,7 +830,7 @@ export default function App() {
           {visible.map(({ s, si, blocks }) => (
             <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-section={s.id} data-book={service.fixedBook}>
               <Section id={`title-${si}`} title={s.title}>
-                {renderBlocks(blocks, si)}
+                {s.id === 'communion' ? renderCommunion(blocks, si) : renderBlocks(blocks, si)}
               </Section>
             </div>
           ))}
@@ -862,6 +885,7 @@ export default function App() {
         )}
         {/* Τα παράθυρα μένουν στη σελίδα (open), ώστε να παίζει η κίνηση και στο άνοιγμα και στο κλείσιμο. */}
         <FastCalendar open={dialog === 'fast'} now={liveNow} onClose={closeDialog} />
+        <CommunionDialog open={dialog === 'communion'} onClose={closeDialog} />
         <FindDialog
           open={dialog === 'search'}
           sections={service.sections}
@@ -900,7 +924,7 @@ export default function App() {
             onClose={closeDialog}
           />
         </div>
-        <Footer onService={openToday} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} storeBadge={!isNative} />
+        <Footer onService={openToday} onFast={() => openDialog('fast')} onCommunion={() => openDialog('communion')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} storeBadge={!isNative} />
       </div>
     </ScrollArea>
     </TooltipProvider>

@@ -8,6 +8,8 @@ interface Props {
   /** Η σελίδα «σήμερα» μιας ακολουθίας, μέσα στην εφαρμογή (χωρίς νέα φόρτωση). */
   onService: (id: ServiceId) => void;
   onFast: () => void;
+  /** Η Ακολουθία της Θείας Μεταλήψεως (παράθυρο). */
+  onCommunion: () => void;
   onChurch: () => void;
   onSettings: () => void;
   /** Το κουμπί του Google Play (όχι μέσα στην ίδια την εφαρμογή). */
@@ -49,7 +51,7 @@ function FooterLink({ href, onClick, children }: { href?: string; onClick?: () =
  * Υποσέλιδο σε όλο το πλάτος (ίδιο φόντο με τη ζώνη της κεφαλίδας): το λογότυπο με μια φράση, σύνδεσμοι προς τις
  * σελίδες «σήμερα» (Όρθρος, Θεία Λειτουργία, Εσπερινός, Απόδειπνο, Νηστεία) και τα εργαλεία της εφαρμογής.
  */
-export function Footer({ onService, onFast, onChurch, onSettings, storeBadge = false }: Props) {
+export function Footer({ onService, onFast, onCommunion, onChurch, onSettings, storeBadge = false }: Props) {
   return (
     <footer data-part="footer" className="mt-16 border-t border-line bg-paper-2 print:hidden">
       <div className="mx-auto grid max-w-3xl gap-8 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr]">
@@ -74,6 +76,7 @@ export function Footer({ onService, onFast, onChurch, onSettings, storeBadge = f
             <FooterLink href="/esperinos/" onClick={() => onService('vespers')}>Εσπερινός</FooterLink>
             <FooterLink href="/apodeipno/" onClick={() => onService('compline')}>Απόδειπνο</FooterLink>
             <FooterLink href="/nisteia/" onClick={onFast}>Νηστεία</FooterLink>
+            <FooterLink href="/metalipsi/" onClick={onCommunion}>Θεία Μετάληψη</FooterLink>
           </ul>
         </nav>
         <nav aria-label="Εφαρμογή">

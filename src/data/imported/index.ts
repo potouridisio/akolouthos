@@ -121,6 +121,13 @@ const KATHISMA_NUM: Record<string, number> = {
   α: 1, β: 2, γ: 3, δ: 4, ε: 5, ς: 6, ζ: 7, η: 8, θ: 9, ι: 10, ια: 11, ιβ: 12, ιγ: 13, ιδ: 14, ιε: 15, ις: 16, ιζ: 17, ιη: 18, ιθ: 19, κ: 20,
 };
 
+/** Οι στίχοι ενός ψαλμού (αρίθμηση των Ο΄) από το Ψαλτήριο. */
+export function psalmText(n: number): string[] {
+  for (const stases of Object.values(PSALTER.kathismata))
+    for (const stasis of stases) for (const p of stasis) if (p.psalm === n) return p.verses;
+  throw new Error(`Ψαλτήριο: ψαλμός ${n}`);
+}
+
 /**
  * Το κείμενο ενός καθίσματος («Κάθισμα ζ΄»), με επικεφαλίδα ανά ψαλμό και το «Δόξα Πατρί… Και νυν…» στο τέλος
  * κάθε στάσης· στη μορφή «[[ετικέτα]] κείμενο» που δείχνει το μεταβλητό μπλοκ.
