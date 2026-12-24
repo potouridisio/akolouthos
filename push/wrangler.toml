@@ -23,4 +23,4 @@ SITE = "https://akolouthos.gr"
 ALLOWED_ORIGINS = "https://akolouthos.gr,https://www.akolouthos.gr"
 VAPID_SUBJECT = "https://akolouthos.gr"
 # Γράφεται από το «npm run vapid» (δημόσιο). Το ιδιωτικό είναι secret: VAPID_PRIVATE_KEY.
-VAPID_PUBLIC_KEY = ""
+VAPID_PUBLIC_KEY = "BCO-5hRMRzPgC9Ximi13QmNl0EGu0h1KY8NwKI0L1q9XbeY4YDMdFXMTxOBKzsfO-5d4C3RPHQ-cD84U0R2pfkk"
