@@ -4,6 +4,7 @@
 //
 // POST /subscribe   { subscription, mode }  εγγραφή ή αλλαγή επιλογής ('both' | 'feasts' | 'fasts')
 // POST /unsubscribe { endpoint }            διαγραφή
+// POST /test        { endpoint }            δοκιμή: η αυριανή ειδοποίηση τώρα, μόνο σε εγγραφή που ήδη υπάρχει
 //
 // Κρατά μόνο ό,τι χρειάζεται για την αποστολή: τη διεύθυνση εγγραφής του browser (endpoint της υπηρεσίας ειδοποιήσεων
 // της Google/Mozilla/Apple/Microsoft), τα κλειδιά κρυπτογράφησης της εγγραφής και την επιλογή. Τίποτε άλλο.
@@ -66,6 +67,20 @@ export default {
       await env.SUBS.delete(await keyOf(endpoint));
       return reply(204);
     }
+    if (url.pathname === '/test') {
+      // Μόνο σε browser που είναι ήδη γραμμένος (το endpoint του είναι μυστική διεύθυνση που ξέρει μόνο ο ίδιος).
+      const { endpoint } = (body ?? {}) as { endpoint?: string };
+      if (typeof endpoint !== 'string') return reply(400);
+      const key = await keyOf(endpoint);
+      const { metadata } = await env.SUBS.getWithMetadata<Meta>(key);
+      if (!metadata) return reply(404);
+      const now = athens(new Date());
+      const date = new Date(Date.UTC(now.year, now.month - 1, now.day + 1)).toISOString().slice(0, 10);
+      const entry = (await feed(env))[date];
+      const note = entry?.[metadata.m] ?? { title: 'Ακόλουθος', body: 'Δοκιμή ειδοποίησης: αύριο δεν υπάρχει εορτή ή νηστεία για ειδοποίηση.' };
+      const sent = await env.SENDER.send([{ key, meta: metadata }], { [metadata.m]: note }, `test-${date}`);
+      return reply(sent ? 204 : 502);
+    }
     return reply(404);
   },
 
@@ -104,9 +119,7 @@ async function sendTonight(env: Env): Promise<void> {
   if (now.hour !== 20) return;
   const tomorrow = new Date(Date.UTC(now.year, now.month - 1, now.day + 1));
   const date = tomorrow.toISOString().slice(0, 10);
-  const res = await fetch(`${env.SITE}/notifications.json`, { cf: { cacheTtl: 3600 } });
-  if (!res.ok) throw new Error(`notifications.json: ${res.status}`);
-  const entry = ((await res.json()) as Feed)[date];
+  const entry = (await feed(env))[date];
   if (!entry) return;
   let cursor: string | undefined;
   do {
@@ -115,6 +128,13 @@ async function sendTonight(env: Env): Promise<void> {
     if (subs.length) await env.SENDER.send(subs, entry, date);
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
+}
+
+/** Τα κείμενα από τον ιστότοπο (notifications.json, από το build του). */
+async function feed(env: Env): Promise<Feed> {
+  const res = await fetch(`${env.SITE}/notifications.json`, { cf: { cacheTtl: 3600 } });
+  if (!res.ok) throw new Error(`notifications.json: ${res.status}`);
+  return (await res.json()) as Feed;
 }
 
 /** Η ώρα και η ημέρα στην Ελλάδα (με τη θερινή ώρα). */
