@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -36,4 +37,7 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <!-- Ειδοποιήσεις (αύριο εορτή/νηστεία, 20:00): τοπικές, χωρίς server. Χωρίς ακριβή ξυπνητήρια: το plugin τα δηλώνει,
+         αλλά θέλουν άδεια του χρήστη (Android 14+) και δήλωση στο Play. Αρκεί η ειδοποίηση με λίγα λεπτά απόκλιση. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

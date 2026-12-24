@@ -1,5 +1,6 @@
 ﻿import { useCallback, useEffect, useState } from 'react';
 import type { Church } from '../data/types';
+import type { NotifyMode } from '../lib/notifications';
 
 export type Theme = 'auto' | 'light' | 'dark';
 
@@ -15,6 +16,8 @@ export interface Settings {
   churchAuto: boolean;
   /** Κλειστές ενότητες: «serviceId:sectionId» */
   collapsed: string[];
+  /** Ειδοποιήσεις στην εφαρμογή κινητού (αύριο εορτή / νηστεία, 20:00 το βράδυ πριν). */
+  notify: NotifyMode;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -25,6 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   church: null,
   churchAuto: true,
   collapsed: [],
+  notify: 'off',
 };
 
 import { OLD_IDS } from '../lib/old-ids';

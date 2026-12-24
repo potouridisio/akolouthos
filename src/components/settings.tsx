@@ -11,6 +11,7 @@ import { formatLong, startOfDay } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import { feastById } from '../typikon/church';
 import type { Settings as S, Theme } from '../hooks/use-settings';
+import { canNotify, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
 
 /** Αναγνωριστικό του «ναού» που ορίζεται μόνο από την εορτή του. */
 const FEAST_CHURCH = 'feast:';
@@ -43,6 +44,7 @@ interface Props {
 
 export function Settings({ open = true, settings, update, day, pinned, today, onPickDate, onToday, onClose }: Props) {
   const [pickDate, setPickDate] = useState(false);
+  const [notifyDenied, setNotifyDenied] = useState(false);
   /** Ο «ναός» είναι μόνο η εορτή του (από το πεδίο «Εορτή του Ναού»). */
   const feastOnly = !!settings.church?.id.startsWith(FEAST_CHURCH);
   return (
@@ -174,7 +176,36 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
           </FieldLabel>
         )}
 
-
+      {/* Ειδοποιήσεις: μόνο στην εφαρμογή κινητού (τοπικές, χωρίς server). Με την επιλογή ζητείται η άδεια· αν δε δοθεί,
+          μένουν κλειστές. */}
+      {canNotify && (
+        <FieldLabel label="Ειδοποιήσεις">
+          {(id) => (
+            <>
+              <Choice<NotifyMode>
+                id={id}
+                value={settings.notify}
+                onChange={(notify) => {
+                  setNotifyDenied(false);
+                  if (notify === 'off') return update({ notify });
+                  void requestNotifyPermission().then((ok) => (ok ? update({ notify }) : setNotifyDenied(true)));
+                }}
+                options={[
+                  { value: 'off', label: 'Καμία' },
+                  { value: 'both', label: 'Εορτές και νηστεία' },
+                  { value: 'feasts', label: 'Μόνο εορτές' },
+                  { value: 'fasts', label: 'Μόνο νηστεία' },
+                ]}
+              />
+              <Hint>
+                {notifyDenied
+                  ? 'Δε δόθηκε άδεια για ειδοποιήσεις. Μπορείτε να τη δώσετε από τις ρυθμίσεις της συσκευής.'
+                  : 'Στις 20:00 το βράδυ πριν: οι μεγάλες εορτές και οι Άγιοι με πολυέλεο ή αγρυπνία, και η αρχή κάθε νηστείας.'}
+              </Hint>
+            </>
+          )}
+        </FieldLabel>
+      )}
       </Tabs.Content>
 
       <Tabs.Content value="reading" forceMount className={PANEL}>

@@ -1,6 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { dataVersion, subscribeData } from './data/imported';
 import { isNative, setStatusBarDark } from './lib/native';
+import { syncNotifications } from './lib/notifications';
 import { createPortal } from 'react-dom';
 import { Button as UIButton } from '@/components/ui/button';
 import type { Block, ServiceId, ServiceVariant } from './data/types';
@@ -252,6 +253,12 @@ export default function App() {
     media.addEventListener('change', apply);
     return () => media.removeEventListener('change', apply);
   }, [settings.theme]);
+
+  // Εφαρμογή κινητού: οι ειδοποιήσεις (αύριο εορτή / νηστεία) γράφονται ξανά σε κάθε άνοιγμα και σε κάθε αλλαγή της
+  // ρύθμισης, για τις επόμενες 60 ημέρες.
+  useEffect(() => {
+    if (isNative) void syncNotifications(settings.notify).catch(() => undefined);
+  }, [settings.notify]);
 
   // Η σελίδα κυλά μέσα στο ScrollArea (shadcn/ui), όχι στο παράθυρο.
   const scroller = useRef<HTMLDivElement>(null);
