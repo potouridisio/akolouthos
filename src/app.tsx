@@ -22,7 +22,6 @@ import { TextBlock } from './components/text-block';
 import { TipLine } from './components/tip-line';
 import { VariableBlock } from './components/variable-block';
 import { FastCalendar } from './components/fast-calendar';
-import { CommunionDialog } from './components/communion-dialog';
 import { Footer } from './components/footer';
 import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
@@ -49,7 +48,6 @@ const READING_LINE = 0.35;
 /** Οι διάλογοι με δική τους διεύθυνση (και τίτλο καρτέλας). */
 const DIALOGS = {
   fast: { path: '/nisteia/', title: 'Νηστεία' },
-  communion: { path: '/metalipsi/', title: 'Θεία Μετάληψη' },
   settings: { path: '/rythmiseis/', title: 'Ρυθμίσεις' },
   church: { path: '/naos/', title: 'Ναός' },
   search: { path: '/anazitisi/', title: 'Αναζήτηση' },
@@ -568,7 +566,7 @@ export default function App() {
       <li key="communion-link" className="print:hidden">
         <button
           type="button"
-          onClick={() => openDialog('communion')}
+          onClick={() => selectService('communion')}
           className={`my-2 flex w-full items-center gap-2 rounded-lg bg-paper-2 px-4 py-2 text-left text-sm font-medium italic text-rubric ${MOTION} ${FOCUS}`}
         >
           <IconChevron className="flex-none" />
@@ -885,7 +883,6 @@ export default function App() {
         )}
         {/* Τα παράθυρα μένουν στη σελίδα (open), ώστε να παίζει η κίνηση και στο άνοιγμα και στο κλείσιμο. */}
         <FastCalendar open={dialog === 'fast'} now={liveNow} onClose={closeDialog} />
-        <CommunionDialog open={dialog === 'communion'} onClose={closeDialog} />
         <FindDialog
           open={dialog === 'search'}
           sections={service.sections}
@@ -924,7 +921,7 @@ export default function App() {
             onClose={closeDialog}
           />
         </div>
-        <Footer onService={openToday} onFast={() => openDialog('fast')} onCommunion={() => openDialog('communion')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} storeBadge={!isNative} />
+        <Footer onService={openToday} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} storeBadge={!isNative} />
       </div>
     </ScrollArea>
     </TooltipProvider>

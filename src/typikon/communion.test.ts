@@ -50,3 +50,13 @@ describe('Θεία Λειτουργία', () => {
     expect(s?.blocks.some((b) => b.kind === 'text' && loose(/^Μετά φόβου Θεού/).test(b.text))).toBe(true);
   });
 });
+
+describe('Η ανάγνωση «Θεία Μετάληψη»', () => {
+  it('μία ακολουθία με όλες τις ενότητες, ίδια κάθε ημέρα, όχι στα πλακίδια της ημέρας', async () => {
+    const { servicesOn } = await import('./index');
+    const s = buildService('communion', buildDay(ymd(2026, 12, 27)));
+    expect(s.sections.map((x) => x.id)).toEqual(['canon', 'psalms', 'prayers', 'going', 'thanks', 'ending']);
+    expect(texts(buildService('communion', buildDay(ymd(2027, 5, 2))).sections)).toEqual(texts(s.sections));
+    expect(servicesOn(ymd(2026, 12, 27))).not.toContain('communion');
+  });
+});

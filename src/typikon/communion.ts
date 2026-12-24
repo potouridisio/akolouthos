@@ -1,7 +1,7 @@
 // Ακολουθία της Θείας Μεταλήψεως (Κανών, Ψαλμοί, Ευχές) και Ευχαριστία μετά τη Θεία Μετάληψη, όπως στο Ωρολόγιον.
 // Τα ίδια τα κείμενα στο src/data/communion-texts.ts· τα κοινά (Τρισάγιο, Ψαλμοί, «Άξιόν εστιν», απολυτίκια) από τα
 // σταθερά της εφαρμογής, ίδια με τις άλλες ακολουθίες. Τα διαβάζει ο πιστός (ή ο αναγνώστης στο ναό): ρόλος «Αν».
-import type { Block, Section } from '../data/types';
+import type { Block, Section, Service } from '../data/types';
 import { COMMUNION_TEXTS } from '../data/communion-texts';
 import { BOTH_NOW, GLORY, GLORY_BOTH_NOW, r, t } from '../data/build';
 import { ALLELUIA_GLORY, COME_LET_US_WORSHIP, IT_IS_TRULY_RIGHT, MORE_HONORABLE_READ, SONG_OF_SIMEON, trisagionPrayers } from '../data/horologion';
@@ -126,4 +126,9 @@ export function communionAfter(): Section[] {
     { id: 'thanks', title: 'Ευχαριστήριοι ευχαί', blocks: thanks },
     { id: 'ending', title: 'Νυν απολύεις · Απολυτίκια', blocks: ending },
   ];
+}
+
+/** Η Θεία Μετάληψη ως ανάγνωση: πρώτα ό,τι λέγεται πριν, μετά η Ευχαριστία. Ίδια κάθε ημέρα. */
+export function buildCommunion(): Service {
+  return { id: 'communion', title: 'Θεία Μετάληψη', fixedBook: 'Ωρολόγιον', sections: [...communionBefore(), ...communionAfter()], notes: [] };
 }
