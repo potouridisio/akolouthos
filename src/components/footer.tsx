@@ -74,7 +74,6 @@ export function Footer({ onService, onFast, onChurch, onSettings, storeBadge = f
             <FooterLink href="/esperinos/" onClick={() => onService('vespers')}>Εσπερινός</FooterLink>
             <FooterLink href="/apodeipno/" onClick={() => onService('compline')}>Απόδειπνο</FooterLink>
             <FooterLink href="/nisteia/" onClick={onFast}>Νηστεία</FooterLink>
-            <FooterLink href="/metalipsi/" onClick={() => onService('communion')}>Θεία Μετάληψη</FooterLink>
           </ul>
         </nav>
         <nav aria-label="Εφαρμογή">

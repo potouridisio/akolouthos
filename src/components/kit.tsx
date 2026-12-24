@@ -11,7 +11,6 @@ import {
   Cross,
   FilePdf,
   Flame,
-  Wine,
   Clock,
   ForkKnife,
   Gear,
@@ -85,8 +84,6 @@ export const IconCompline = ph(MoonStars);
 /** Παράκληση: φλόγα του κεριού. */
 export const IconParaklesis = ph(Flame);
 export const IconHours = ph(Clock);
-/** Θεία Μετάληψη: το Ποτήριο. */
-export const IconCommunion = ph(Wine);
 
 // ───────────── Κουμπιά ─────────────
 

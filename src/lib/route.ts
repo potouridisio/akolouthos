@@ -12,7 +12,6 @@ export const SERVICE_SLUGS: Record<ServiceId, string> = {
   vespers: 'esperinos',
   compline: 'apodeipno',
   paraklesis: 'paraklisi',
-  communion: 'metalipsi',
 };
 
 /** Εσπερινός και Απόδειπνο τελούνται την παραμονή της λειτουργικής τους ημέρας. */
@@ -78,8 +77,6 @@ export function routeMoment(date: Date, service: ServiceId): Date {
       return at(-1, 21);
     case 'paraklesis':
       return at(0, 19);
-    case 'communion':
-      return at(0, 10);
   }
 }
 

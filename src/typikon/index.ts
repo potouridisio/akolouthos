@@ -9,7 +9,6 @@ import { DCS_DAYS } from '../data/imported';
 import { isoDate } from '../lib/route';
 import { buildLiturgy } from './liturgy';
 import { buildCompline } from './compline';
-import { buildCommunion } from './communion';
 import { buildParaklesis, type ParaklesisKind } from './paraklesis';
 import { inRangeMMDD } from '../calendar';
 import { applyTips } from './tips';
@@ -38,7 +37,6 @@ export const SERVICE_NAMES: Record<ServiceId, string> = {
   vespers: 'Εσπερινός',
   compline: 'Απόδειπνο',
   paraklesis: 'Παράκληση',
-  communion: 'Θεία Μετάληψη',
 };
 
 /** Κωδικός για τη «Λειτουργία ελέγχου». */
@@ -49,7 +47,6 @@ export const SERVICE_CODES: Record<ServiceId, string> = {
   vespers: 'ΕΣΠ',
   compline: 'ΑΠΟ',
   paraklesis: 'ΠΑΡ',
-  communion: 'ΜΕΤ',
 };
 
 /**
@@ -180,8 +177,6 @@ function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): 
       return buildCompline(ctx);
     case 'paraklesis':
       return buildParaklesis(ctx, opts.paraklesis);
-    case 'communion':
-      return buildCommunion();
   }
 }
 

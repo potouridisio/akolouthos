@@ -32,7 +32,6 @@ import { ScrollArea } from './components/ui/scroll-area';
 import { Kbd, KbdGroup } from './components/ui/kbd';
 import { Separator } from './components/ui/separator';
 import { sameSpeaker } from './typikon/tips';
-import { loose } from './lib/greek';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
@@ -557,26 +556,6 @@ export default function App() {
     return out;
   };
 
-  /** Η Μετάληψη: μετά το «Μετά φόβου Θεού…» ο σύνδεσμος στην Ακολουθία της Θείας Μεταλήψεως. */
-  const renderCommunion = (blocks: { b: Block; bi: number }[], si: number) => {
-    const j = blocks.findIndex(({ b }) => b.kind === 'text' && loose(/^Μετά φόβου Θεού/).test(b.text));
-    if (j < 0) return renderBlocks(blocks, si);
-    return [
-      ...renderBlocks(blocks.slice(0, j + 1), si),
-      <li key="communion-link" className="print:hidden">
-        <button
-          type="button"
-          onClick={() => selectService('communion')}
-          className={`my-2 flex w-full items-center gap-2 rounded-lg bg-paper-2 px-4 py-2 text-left text-sm font-medium italic text-rubric ${MOTION} ${FOCUS}`}
-        >
-          <IconChevron className="flex-none" />
-          Ακολουθία της Θείας Μεταλήψεως
-        </button>
-      </li>,
-      ...renderBlocks(blocks.slice(j + 1), si),
-    ];
-  };
-
   const renderBlock = (b: Block, si: number, bi: number) => {
     const blockCode = `${code}-${si + 1}.${bi + 1}`;
     const isHere = here === blockCode;
@@ -828,7 +807,7 @@ export default function App() {
           {visible.map(({ s, si, blocks }) => (
             <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-section={s.id} data-book={service.fixedBook}>
               <Section id={`title-${si}`} title={s.title}>
-                {s.id === 'communion' ? renderCommunion(blocks, si) : renderBlocks(blocks, si)}
+                {renderBlocks(blocks, si)}
               </Section>
             </div>
           ))}
