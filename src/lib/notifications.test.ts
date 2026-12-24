@@ -47,3 +47,16 @@ describe('Ειδοποιήσεις (αύριο εορτή / νηστεία)', ()
     expect(planNotifications(new Date(2027, 0, 1), 'both').length).toBeLessThanOrEqual(60);
   });
 });
+
+describe('Web Push: τα κείμενα για τον server', () => {
+  it('ανά ημέρα, ίδια με της εφαρμογής, για κάθε επιλογή', async () => {
+    const { pushFeed, notificationFor } = await import('./notifications');
+    const feed = pushFeed(new Date(2027, 0, 1), 365);
+    expect(feed['2027-03-25']?.both).toEqual(notificationFor(new Date(2027, 2, 25), 'both'));
+    expect(feed['2027-03-15']?.fasts?.title).toBe('Αύριο νηστεία');
+    expect(feed['2027-03-15']?.feasts).toBeUndefined();
+    expect(feed['2027-03-16']).toBeUndefined();
+    // (Και η ίδια η πρώτη ημέρα: 1/1, Περιτομή.)
+    expect(Object.keys(feed)).toHaveLength(107);
+  });
+});

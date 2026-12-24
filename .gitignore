@@ -13,3 +13,6 @@ dist-ssr
 *.tmp.test.ts
 gaps.tsv
 dist-app
+
+# Cloudflare Worker (push/): τοπικά αρχεία του wrangler
+.wrangler

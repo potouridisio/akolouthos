@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 const SITE = 'https://akolouthos.gr';
 const DIST = 'dist';
-const { dayPage, servicePage, servicesOf, servedOn, isoDate, todayServicePage, todayFastPage, preloadAllData } = await import(pathToFileURL('dist-ssr/prerender.js').href);
+const { dayPage, servicePage, servicesOf, servedOn, isoDate, todayServicePage, todayFastPage, preloadAllData, pushFeed } = await import(pathToFileURL('dist-ssr/prerender.js').href);
 await preloadAllData();
 
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
@@ -95,3 +95,6 @@ writeFileSync(
 writeFileSync(join(DIST, '404.html'), template.replace('<meta name="robots" content="index, follow, max-image-preview:large" />', '<meta name="robots" content="noindex" />'));
 
 console.log(`prerender: ${count} σελίδες (${isoDate(from)} + ${days} ημέρες), ${(bytes / 1048576).toFixed(1)} MB`);
+
+// Οι ειδοποιήσεις του Web Push για τις επόμενες 2 χρονιές: τις διαβάζει ο server (push/) κάθε βράδυ στις 20:00.
+writeFileSync(join(DIST, 'notifications.json'), JSON.stringify(pushFeed(today)));

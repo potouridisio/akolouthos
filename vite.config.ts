@@ -57,6 +57,8 @@ export default defineConfig(({ isSsrBuild, mode }) => ({
         // (Το απόρρητο είναι ανεξάρτητη στατική σελίδα, όχι η εφαρμογή.)
         navigateFallbackDenylist: [/^\/aporrito\//],
         cleanupOutdatedCaches: true,
+        // Οι ειδοποιήσεις του Web Push (push, notificationclick): public/push-sw.js.
+        importScripts: ['push-sw.js'],
       },
     }),
   ],
