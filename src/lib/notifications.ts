@@ -101,14 +101,18 @@ const webPush =
 /** Οι ειδοποιήσεις: στην εφαρμογή κινητού (τοπικές), και στον browser με Web Push. */
 export const canNotify = isNative || webPush;
 
-/** Ζητά την άδεια (την πρώτη φορά ρωτά ο χρήστης). true αν δόθηκε. */
-export async function requestNotifyPermission(): Promise<boolean> {
-  if (webPush) return (await Notification.requestPermission()) === 'granted';
-  if (!isNative) return false;
+/**
+ * Ζητά την άδεια (την πρώτη φορά ρωτά ο χρήστης). «granted»: δόθηκε· «denied»: αποκλεισμένη (ο browser ή η συσκευή δεν
+ * ξαναρωτά: αλλάζει μόνο από τις ρυθμίσεις τους)· «default»: το παράθυρο έκλεισε χωρίς απάντηση (ξαναρωτά).
+ */
+export async function requestNotifyPermission(): Promise<NotificationPermission> {
+  if (webPush) return Notification.requestPermission();
+  if (!isNative) return 'denied';
   const { LocalNotifications } = await import('@capacitor/local-notifications');
   const st = await LocalNotifications.checkPermissions();
-  if (st.display === 'granted') return true;
-  return (await LocalNotifications.requestPermissions()).display === 'granted';
+  if (st.display === 'granted') return 'granted';
+  const r = (await LocalNotifications.requestPermissions()).display;
+  return r === 'granted' ? 'granted' : r === 'denied' ? 'denied' : 'default';
 }
 
 /** Γράφει ξανά τις ειδοποιήσεις: σβήνει όσες είχαν προγραμματιστεί και βάζει τις νέες (καμία με «off» ή χωρίς άδεια). */

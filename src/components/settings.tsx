@@ -12,6 +12,7 @@ import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import { feastById } from '../typikon/church';
 import type { Settings as S, Theme } from '../hooks/use-settings';
 import { canNotify, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
+import { isNative } from '../lib/native';
 
 /** Αναγνωριστικό του «ναού» που ορίζεται μόνο από την εορτή του. */
 const FEAST_CHURCH = 'feast:';
@@ -44,7 +45,7 @@ interface Props {
 
 export function Settings({ open = true, settings, update, day, pinned, today, onPickDate, onToday, onClose }: Props) {
   const [pickDate, setPickDate] = useState(false);
-  const [notifyDenied, setNotifyDenied] = useState(false);
+  const [notifyDenied, setNotifyDenied] = useState<NotificationPermission | null>(null);
   /** Ο «ναός» είναι μόνο η εορτή του (από το πεδίο «Εορτή του Ναού»). */
   const feastOnly = !!settings.church?.id.startsWith(FEAST_CHURCH);
   return (
@@ -186,9 +187,9 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
                 id={id}
                 value={settings.notify}
                 onChange={(notify) => {
-                  setNotifyDenied(false);
+                  setNotifyDenied(null);
                   if (notify === 'off') return update({ notify });
-                  void requestNotifyPermission().then((ok) => (ok ? update({ notify }) : setNotifyDenied(true)));
+                  void requestNotifyPermission().then((p) => (p === 'granted' ? update({ notify }) : setNotifyDenied(p)));
                 }}
                 options={[
                   { value: 'off', label: 'Καμία' },
@@ -198,9 +199,13 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
                 ]}
               />
               <Hint>
-                {notifyDenied
-                  ? 'Δε δόθηκε άδεια για ειδοποιήσεις. Μπορείτε να τη δώσετε από τις ρυθμίσεις της συσκευής ή του browser.'
-                  : 'Στις 20:00 το βράδυ πριν: οι μεγάλες εορτές και οι Άγιοι με πολυέλεο ή αγρυπνία, και η αρχή κάθε νηστείας.'}
+                {notifyDenied === 'default'
+                  ? 'Δεν επιτράπηκαν. Διαλέξτε ξανά και πατήστε «Να επιτρέπεται» στο παράθυρο που ανοίγει.'
+                  : notifyDenied === 'denied'
+                    ? isNative
+                      ? 'Οι ειδοποιήσεις είναι κλειστές για τον Ακόλουθο. Ανοίξτε τις από τις ρυθμίσεις της συσκευής (Εφαρμογές → Ακόλουθος → Ειδοποιήσεις) και διαλέξτε ξανά.'
+                      : 'Ο browser έχει αποκλείσει τις ειδοποιήσεις για τον ιστότοπο και δεν ξαναρωτά. Πατήστε το εικονίδιο αριστερά από τη διεύθυνση → Άδειες (ή Ρυθμίσεις ιστότοπου) → Ειδοποιήσεις → Να επιτρέπονται, και διαλέξτε ξανά. Αν είναι ήδη ανοιχτές, δείτε ότι ο browser έχει άδεια για ειδοποιήσεις στις ρυθμίσεις του κινητού.'
+                    : 'Στις 20:00 το βράδυ πριν: οι μεγάλες εορτές και οι Άγιοι με πολυέλεο ή αγρυπνία, και η αρχή κάθε νηστείας.'}
               </Hint>
             </>
           )}
