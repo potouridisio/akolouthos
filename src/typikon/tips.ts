@@ -52,7 +52,7 @@ const DIAKONIA_BOW = 'Αποστολική Διακονία, κείμενο γι
 const and = (...s: string[]) => s.join('· ');
 
 /** Όλες οι ακολουθίες. */
-const ALL = ['liturgy', 'vespers', 'matins', 'compline', 'paraklesis'] as const;
+const ALL = ['liturgy', 'vespers', 'matins', 'compline', 'paraklesis', 'hours'] as const;
 /** Ο σταυρός (Τριαδικές εκφωνήσεις, «Δόξα Πατρί», «Της Παναγίας»): η ίδια σύντομη οδηγία κάθε φορά. */
 const CROSS: Tip = { text: 'Κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS };
 /** Ο σταυρός, με τη φράση όπου γίνεται (χρωματίζεται στο κείμενο). */
@@ -254,6 +254,13 @@ export const TIP_RULES: TipRule[] = [
     every: true,
     tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας, καλύτερα στο «την όντως Θεοτόκον».', source: and(STANDING_AKOL, KOUG_SYMBOLS, SIGN_OF_CROSS), mark: /την όντως Θεοτόκον/ },
   },
+  // Μεγάλες Ώρες: η «Τιμιωτέρα» στο τέλος κάθε Ώρας, όπως στον Όρθρο.
+  {
+    service: 'hours',
+    starts: 'Την τιμιωτέραν των Χερουβείμ',
+    every: true,
+    tip: { text: 'Όρθιοι. Κάνουμε το σταυρό μας, καλύτερα στο «την όντως Θεοτόκον».', source: and(STANDING_AKOL, KOUG_SYMBOLS, SIGN_OF_CROSS), mark: /την όντως Θεοτόκον/ },
+  },
   // Το «Άξιόν εστιν» μετά την θ΄ ωδή: ο σταυρός στο «την όντως Θεοτόκον», όπως στις «Την τιμιωτέραν» (8/12/2026).
   {
     service: 'matins',
@@ -281,7 +288,7 @@ export const TIP_RULES: TipRule[] = [
   },
 
   // ── Εσπερινός, Όρθρος, Απόδειπνο, Παράκληση (σταυρός: Κουγιουμτζόγλου) ──
-  ...(['compline', 'paraklesis'] as const).map(
+  ...(['compline', 'paraklesis', 'hours'] as const).map(
     (service): TipRule => ({ service, starts: 'Ευλογητός ο Θεός ημών', tip: { text: 'Στην αρχή της ακολουθίας κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS, mark: M_START } }),
   ),
   // Επαναλαμβανόμενα: η ίδια σύντομη οδηγία σε κάθε εμφάνιση (όχι στον Εξάψαλμο, όπου δεν κάνουμε σταυρό).
@@ -300,7 +307,7 @@ export const TIP_RULES: TipRule[] = [
   ),
   ...ALL.map((service): TipRule => ({ service, starts: 'Της παναγίας, αχράντου', every: true, tip: cross(M_THEOTOKOS) })),
   ...ALL.map((service): TipRule => ({ service, starts: 'Άγιος ο Θεός, Άγιος ισχυρός', every: true, tip: cross(M_TRISAGION) })),
-  ...(['vespers', 'compline'] as const).map(
+  ...(['vespers', 'compline', 'hours'] as const).map(
     (service): TipRule => ({
       service,
       starts: 'Δεύτε προσκυνήσωμεν',
@@ -318,7 +325,7 @@ export const TIP_RULES: TipRule[] = [
     },
   },
   // Στο «Δι᾽ ευχών» της απόλυσης, όπως στην Παράκληση (η κάρτα της απόλυσης δεν λέγεται παντού «Απόλυση»).
-  ...(['vespers', 'matins'] as const).map(
+  ...(['vespers', 'matins', 'hours'] as const).map(
     (service): TipRule => ({ service, starts: 'Δι᾽ ευχών των αγίων πατέρων', tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS } }),
   ),
   { service: 'compline', starts: 'Απόλυση', byLabel: true, tip: { text: 'Στην απόλυση κάνουμε το σταυρό μας.', source: SIGN_OF_CROSS } },

@@ -54,7 +54,7 @@ describe('Οδηγίες για τους πιστούς', () => {
   });
 
   it('όλες οι ακολουθίες: κάθε οδηγία βρίσκει το κείμενό της σε κάποια ημέρα', () => {
-    const days = [new Date(2026, 11, 6), new Date(2026, 11, 2), new Date(2027, 7, 3)];
+    const days = [new Date(2026, 11, 6), new Date(2026, 11, 2), new Date(2027, 7, 3), new Date(2026, 11, 24)];
     const missing = TIP_RULES.filter((r) => !days.some((d) => hits(r, d) > 0)).map(label);
     expect(missing).toEqual([]);
   });
