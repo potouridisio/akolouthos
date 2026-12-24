@@ -17,6 +17,7 @@ import { splitParts } from './split';
 import { addMenaionChoice, dcsDay } from './dcs';
 import { isPatronChurch } from './vespers';
 import { PATRON_DAYS } from '../data/patron';
+import { splitPsalms } from './psalm-verses';
 
 export * from './context';
 export * from './hymns';
@@ -87,7 +88,12 @@ export interface ServiceOptions extends BuildOptions {
 }
 
 export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOptions = {}): Service {
-  return unifyRepeats(applyTips(applyRoles(buildServiceRaw(id, ctx, opts)), ctx));
+  return unifyRepeats(applyTips(withPsalmVerses(applyRoles(buildServiceRaw(id, ctx, opts))), ctx));
+}
+
+/** Οι ψαλμοί παντού στίχο προς στίχο, όπως στο Ωρολόγιο (src/typikon/psalm-verses.ts). */
+function withPsalmVerses(service: Service): Service {
+  return { ...service, sections: service.sections.map((s) => ({ ...s, blocks: splitPsalms(s.blocks) })) };
 }
 
 /**

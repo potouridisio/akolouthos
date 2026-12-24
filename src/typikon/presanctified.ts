@@ -50,12 +50,11 @@ export function buildPresanctified(ctx: DayContext, built: Section[], notes: str
 
   sections.push({
     id: 'start',
-    title: 'Έναρξις · Ο Προοιμιακός Ψαλμός',
-    blocks: [
-      ...PRES_START,
-      ...COME_LET_US_WORSHIP.map((s) => t(s, 'An')),
-      r('Ψαλμός 103 (Προοιμιακός)'), ...PSALM_103.map((s) => t(s, 'An'))],
+    title: 'Αρχή',
+    blocks: [...PRES_START, ...COME_LET_US_WORSHIP.map((s) => t(s, 'An'))],
   });
+  // Όπως στον Εσπερινό και στην Εσπερινή Λειτουργία.
+  sections.push({ id: 'prooimiakos', title: 'Ο Προοιμιακός Ψαλμός', blocks: [r('Ψαλμός 103 (Προοιμιακός)'), ...PSALM_103.map((s) => t(s, 'An'))] });
   const peaceLitany = keep('peace-litany');
   if (peaceLitany) sections.push(peaceLitany);
   sections.push({ id: 'kathisma', title: 'Η Στιχολογία του Ψαλτηρίου', blocks: PRES_KATHISMA });

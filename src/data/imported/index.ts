@@ -144,6 +144,13 @@ export function kathismaText(name: string | number, stasesCount?: number): strin
   return lines.join('\n');
 }
 
+/** Οι στίχοι ενός ψαλμού όπως στο Ψαλτήριο (π.χ. 4 → «Ἐν τῷ ἐπικαλεῖσθαί με…», …). */
+export function psalterVerses(psalm: number): string[] | undefined {
+  for (const stases of Object.values(PSALTER.kathismata))
+    for (const stasis of stases) for (const p of stasis) if (p.psalm === psalm) return p.verses;
+  return undefined;
+}
+
 // ───────────── GOA Digital Chant Stand ─────────────
 
 /** Ένα μεταβλητό του DCS: στίχος, ύμνος (με ετικέτα, ήχο, πηγή) ή «Δόξα»/«Και νυν». */

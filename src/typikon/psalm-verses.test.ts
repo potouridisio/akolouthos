@@ -18,3 +18,31 @@ describe('ψαλμοί στίχο προς στίχο, όπως στο Ωρολ�
     expect(v148.every((v) => /^\P{Ll}/u.test(v))).toBe(true);
   });
 });
+
+describe('ο Προοιμιακός παντού ίδιος', () => {
+  it('Εσπερινή Λειτουργία, Εσπερινός και Προηγιασμένη: ίδιες ενότητες, ίδιος τίτλος, ίδιοι στίχοι', async () => {
+    const { buildDay } = await import('./context');
+    const { buildService } = await import('.');
+    const prooimiakos = (id: 'liturgy' | 'vespers', d: Date) => buildService(id, buildDay(d)).sections.find((s) => s.id === 'prooimiakos')!;
+    const vesperal = buildService('liturgy', buildDay(new Date(2026, 11, 24)));
+    expect(vesperal.sections.slice(0, 3).map((s) => s.title)).toEqual(['Αρχή', 'Ο Προοιμιακός Ψαλμός', 'Τα Ειρηνικά']);
+    const a = prooimiakos('liturgy', new Date(2026, 11, 24));
+    const b = prooimiakos('vespers', new Date(2026, 11, 7));
+    const c = prooimiakos('vespers', new Date(2027, 2, 17)); // Προηγιασμένη
+    expect(a.blocks).toEqual(b.blocks);
+    expect(c.blocks).toEqual(b.blocks);
+    expect(a.blocks[0]).toMatchObject({ kind: 'rubric', text: 'Ψαλμός 103 (Προοιμιακός)' });
+  });
+  it('ψαλμοί σε ένα κείμενο (Μέγα Απόδειπνο, Παράκλησις): στίχο προς στίχο', async () => {
+    const { buildDay } = await import('./context');
+    const { buildService } = await import('.');
+    for (const [id, d] of [['compline', new Date(2027, 2, 15)], ['paraklesis', new Date(2027, 7, 3)]] as const) {
+      for (const s of buildService(id, buildDay(d)).sections) {
+        s.blocks.forEach((b, i) => {
+          const next = s.blocks[i + 1];
+          if (b.kind === 'rubric' && /^Ψαλμός (4|6|24|50|69|101|142)$/.test(b.text) && next?.kind === 'text') expect(next.text.length).toBeLessThan(400);
+        });
+      }
+    }
+  });
+});

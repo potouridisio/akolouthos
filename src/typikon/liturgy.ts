@@ -1,6 +1,6 @@
 import type { Block, SaintCategory, Section, Service } from '../data/types';
 import { r, t, v } from '../data/build';
-import { EKPH, ferventLitany, greatLitany, smallLitany } from '../data/horologion';
+import { EKPH, ferventLitany, greatLitany, PSALM_103, smallLitany } from '../data/horologion';
 import {
   AFTER_IT_IS_TRULY_RIGHT,
   ANAPHORA,
@@ -114,7 +114,6 @@ function vesperalTitle(bk: string, items: { text?: string }[]): string | undefin
   const has = (re: RegExp) => items.some((x) => loose(re).test(x.text ?? ''));
   const last = items.at(-1)?.text ?? '';
   const titles: Record<string, string> = {
-    start: 'Αρχή · Ο Προοιμιακός Ψαλμός · Τα Ειρηνικά',
     '01': 'Κύριε εκέκραξα',
     '02': 'Η Είσοδος · Φως Ιλαρόν',
     '03': loose(/^Όσοι εις Χριστόν/).test(last) ? 'Τα Αναγνώσματα · «Όσοι εις Χριστόν»' : 'Τα Αναγνώσματα · Ο Τρισάγιος Ύμνος',
@@ -167,7 +166,20 @@ export function buildLiturgy(ctx: DayContext): Service {
       // έχουν την Εκτενή και τα των κατηχουμένων και των πιστών, όπως σε κάθε Λειτουργία του Μ. Βασιλείου.
       const j = items.findIndex((x) => /^Ὅπως ὑπὸ τοῦ κράτους/.test(x.text ?? ''));
       if (j >= 0) items = [...items.slice(0, j), ...items.slice(j + (items[j + 1]?.text === 'Ἀμήν.' ? 2 : 1))];
-      const blocks = dcsBlocks(withoutPreCommunionPrayers(items), 'Θεία Λειτουργία', 'Τροπάριον', [], { ctx, service: 'liturgy' });
+      const render = (xs: DcsItem[]) => dcsBlocks(xs, 'Θεία Λειτουργία', 'Τροπάριον', [], { ctx, service: 'liturgy' });
+      // Η αρχή όπως στον Εσπερινό: «Αρχή», «Ο Προοιμιακός Ψαλμός» (ο Ψαλμός 103 του Ωρολογίου, στίχο προς στίχο, με τον
+      // ίδιο τίτλο), «Τα Ειρηνικά».
+      const psalm = p.bk === 'start' ? items.findIndex((x) => x.kind === 'heading' && /^Ψαλμός 103$/.test(x.text ?? '')) : -1;
+      const litany = items.findIndex((x) => x.kind === 'greatLitany');
+      if (psalm > 0 && litany > psalm) {
+        sections.push(
+          { id: 'start', title: 'Αρχή', blocks: render(items.slice(0, psalm)) },
+          { id: 'prooimiakos', title: 'Ο Προοιμιακός Ψαλμός', blocks: [r('Ψαλμός 103 (Προοιμιακός)'), ...PSALM_103.map((s) => t(s, 'An'))] },
+          { id: 'peace-litany', title: 'Τα Ειρηνικά', blocks: render(items.slice(litany)) },
+        );
+        return;
+      }
+      const blocks = render(withoutPreCommunionPrayers(items));
       sections.push({
         id: `dcs-${p.bk}-${i}`,
         title: vesperalTitle(p.bk, p.items) ?? (i === 0 ? 'Εσπερινός' : `Εσπερινή Λειτουργία (${i + 1})`),
