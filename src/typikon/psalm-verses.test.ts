@@ -57,3 +57,15 @@ describe('Μεγάλες Ώρες, Α΄ Ώρα', () => {
     expect(first(new Date(2027, 3, 30))[2]).toMatch(/^Δόξα σοι/);
   });
 });
+
+describe('Μεγάλες Ώρες, τίτλοι ψαλμών', () => {
+  it('αραβικοί αριθμοί σε όλες τις Ώρες', async () => {
+    const { buildDay } = await import('./context');
+    const { buildService } = await import('.');
+    for (const d of [new Date(2026, 11, 24), new Date(2027, 0, 5), new Date(2027, 3, 30)]) {
+      const titles = buildService('hours', buildDay(d)).sections.flatMap((s) => s.blocks.flatMap((b) => (b.kind === 'rubric' && b.text.startsWith('Ψαλμός') ? [b.text] : [])));
+      expect(titles).toHaveLength(12);
+      for (const t of titles) expect(t).toMatch(/^Ψαλμός \d+$/);
+    }
+  });
+});
