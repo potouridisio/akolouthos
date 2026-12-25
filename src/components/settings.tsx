@@ -50,15 +50,21 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
   const feastOnly = !!settings.church?.id.startsWith(FEAST_CHURCH);
   return (
     <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
-      {/* Δύο καρτέλες: «Περιεχόμενο» (ημέρα, ναός, επίσκοπος) και «Ανάγνωση» (εμφάνιση), η καθεμιά με το ύψος της. */}
+      {/* Καρτέλες: «Περιεχόμενο» (ημέρα, ναός), «Ανάγνωση» (εμφάνιση) και, όπου υποστηρίζονται, «Ειδοποιήσεις». Η καθεμιά με
+          το ύψος της. */}
       <Tabs.Root defaultValue="general">
-      <Tabs.List aria-label="Ρυθμίσεις" className="mb-4 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1">
+      <Tabs.List aria-label="Ρυθμίσεις" className={`mb-4 grid gap-1 rounded-lg border bg-card p-1 ${canNotify ? 'grid-cols-3' : 'grid-cols-2'}`}>
         <Tabs.Trigger value="general" className={`${TAB} ${FOCUS}`}>
           Περιεχόμενο
         </Tabs.Trigger>
         <Tabs.Trigger value="reading" className={`${TAB} ${FOCUS}`}>
           Ανάγνωση
         </Tabs.Trigger>
+        {canNotify && (
+          <Tabs.Trigger value="notifications" className={`${TAB} ${FOCUS}`}>
+            Ειδοποιήσεις
+          </Tabs.Trigger>
+        )}
       </Tabs.List>
       {/* Η στήλη μικραίνει ως το πλάτος του παραθύρου (minmax(0,1fr)): αλλιώς παίρνει το πλάτος του πλατύτερου
           περιεχομένου και βγαίνει από την οθόνη. */}
@@ -176,57 +182,6 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
             )}
           </FieldLabel>
         )}
-
-      {/* Ειδοποιήσεις: στην εφαρμογή κινητού (τοπικές) και στον browser (Web Push). Με την επιλογή ζητείται η άδεια· αν δε
-          δοθεί, μένουν κλειστές. */}
-      {canNotify && (
-        <FieldLabel label="Ειδοποιήσεις">
-          {(id) => (
-            <>
-              <Choice<NotifyMode>
-                id={id}
-                value={settings.notify}
-                onChange={(notify) => {
-                  setNotifyDenied(null);
-                  if (notify === 'off') return update({ notify });
-                  void requestNotifyPermission().then((p) => (p === 'granted' ? update({ notify }) : setNotifyDenied(p)));
-                }}
-                options={[
-                  { value: 'off', label: 'Καμία' },
-                  { value: 'both', label: 'Εορτές και νηστεία' },
-                  { value: 'feasts', label: 'Μόνο εορτές' },
-                  { value: 'fasts', label: 'Μόνο νηστεία' },
-                ]}
-              />
-              <Hint>
-                {notifyDenied === 'default'
-                  ? 'Δεν επιτράπηκαν. Διαλέξτε ξανά και πατήστε «Να επιτρέπεται» στο παράθυρο που ανοίγει.'
-                  : notifyDenied === 'denied'
-                    ? isNative
-                      ? 'Οι ειδοποιήσεις είναι κλειστές για τον Ακόλουθο. Ανοίξτε τις από τις ρυθμίσεις της συσκευής (Εφαρμογές → Ακόλουθος → Ειδοποιήσεις) και διαλέξτε ξανά.'
-                      : 'Ο browser έχει αποκλείσει τις ειδοποιήσεις για τον ιστότοπο και δεν ξαναρωτά. Πατήστε το εικονίδιο αριστερά από τη διεύθυνση → Άδειες (ή Ρυθμίσεις ιστότοπου) → Ειδοποιήσεις → Να επιτρέπονται, και διαλέξτε ξανά. Αν είναι ήδη ανοιχτές, δείτε ότι ο browser έχει άδεια για ειδοποιήσεις στις ρυθμίσεις του κινητού.'
-                    : 'Την προηγούμενη ημέρα: οι μεγάλες εορτές και οι Άγιοι με πολυέλεο ή αγρυπνία, και η αρχή κάθε νηστείας.'}
-              </Hint>
-            </>
-          )}
-        </FieldLabel>
-      )}
-      {canNotify && settings.notify !== 'off' && (
-        <FieldLabel label="Ώρα ειδοποίησης">
-          {(id) => (
-            <>
-              <Choice
-                id={id}
-                value={String(settings.notifyHour)}
-                onChange={(h) => update({ notifyHour: Number(h) })}
-                options={NOTIFY_HOURS.map((h) => ({ value: String(h), label: `${h}:00` }))}
-              />
-              {/* (Στον browser τις στέλνει ο server, με την ώρα Ελλάδας· στην εφαρμογή η ίδια η συσκευή.) */}
-              <Hint>{isNative ? 'Της προηγούμενης ημέρας.' : 'Της προηγούμενης ημέρας, ώρα Ελλάδας.'}</Hint>
-            </>
-          )}
-        </FieldLabel>
-      )}
       </Tabs.Content>
 
       <Tabs.Content value="reading" forceMount className={PANEL}>
@@ -260,6 +215,59 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
             )}
           </FieldLabel>
       </Tabs.Content>
+
+      {/* Ειδοποιήσεις: στην εφαρμογή κινητού (τοπικές) και στον browser (Web Push). Με την επιλογή ζητείται η άδεια· αν δε
+          δοθεί, μένουν κλειστές. */}
+      {canNotify && (
+      <Tabs.Content value="notifications" forceMount className={PANEL}>
+        <FieldLabel label="Ειδοποιήσεις">
+          {(id) => (
+            <>
+              <Choice<NotifyMode>
+                id={id}
+                value={settings.notify}
+                onChange={(notify) => {
+                  setNotifyDenied(null);
+                  if (notify === 'off') return update({ notify });
+                  void requestNotifyPermission().then((p) => (p === 'granted' ? update({ notify }) : setNotifyDenied(p)));
+                }}
+                options={[
+                  { value: 'off', label: 'Καμία' },
+                  { value: 'both', label: 'Εορτές και νηστεία' },
+                  { value: 'feasts', label: 'Μόνο εορτές' },
+                  { value: 'fasts', label: 'Μόνο νηστεία' },
+                ]}
+              />
+              <Hint>
+                {notifyDenied === 'default'
+                  ? 'Δεν επιτράπηκαν. Διαλέξτε ξανά και πατήστε «Να επιτρέπεται» στο παράθυρο που ανοίγει.'
+                  : notifyDenied === 'denied'
+                    ? isNative
+                      ? 'Οι ειδοποιήσεις είναι κλειστές για τον Ακόλουθο. Ανοίξτε τις από τις ρυθμίσεις της συσκευής (Εφαρμογές → Ακόλουθος → Ειδοποιήσεις) και διαλέξτε ξανά.'
+                      : 'Ο browser έχει αποκλείσει τις ειδοποιήσεις για τον ιστότοπο και δεν ξαναρωτά. Πατήστε το εικονίδιο αριστερά από τη διεύθυνση → Άδειες (ή Ρυθμίσεις ιστότοπου) → Ειδοποιήσεις → Να επιτρέπονται, και διαλέξτε ξανά. Αν είναι ήδη ανοιχτές, δείτε ότι ο browser έχει άδεια για ειδοποιήσεις στις ρυθμίσεις του κινητού.'
+                    : 'Την προηγούμενη ημέρα: οι μεγάλες εορτές και οι Άγιοι με πολυέλεο ή αγρυπνία, και η αρχή κάθε νηστείας.'}
+              </Hint>
+            </>
+          )}
+        </FieldLabel>
+        {settings.notify !== 'off' && (
+          <FieldLabel label="Ώρα ειδοποίησης">
+            {(id) => (
+              <>
+                <Choice
+                  id={id}
+                  value={String(settings.notifyHour)}
+                  onChange={(h) => update({ notifyHour: Number(h) })}
+                  options={NOTIFY_HOURS.map((h) => ({ value: String(h), label: `${h}:00` }))}
+                />
+                {/* (Στον browser τις στέλνει ο server, με την ώρα Ελλάδας· στην εφαρμογή η ίδια η συσκευή.) */}
+                <Hint>{isNative ? 'Της προηγούμενης ημέρας.' : 'Της προηγούμενης ημέρας, ώρα Ελλάδας.'}</Hint>
+              </>
+            )}
+          </FieldLabel>
+        )}
+      </Tabs.Content>
+      )}
       </div>
       </Tabs.Root>
     </Modal>
