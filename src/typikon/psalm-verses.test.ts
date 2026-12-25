@@ -46,3 +46,14 @@ describe('ο Προοιμιακός παντού ίδιος', () => {
     }
   });
 });
+
+describe('Μεγάλες Ώρες, Α΄ Ώρα', () => {
+  it('Χριστούγεννα και Θεοφάνεια: Τρισάγιον μετά το «Αμήν», όπως στις φυλλάδες· Μ. Παρασκευή με «Βασιλεύ ουράνιε»', async () => {
+    const { buildDay } = await import('./context');
+    const { buildService } = await import('.');
+    const first = (d: Date) => buildService('hours', buildDay(d)).sections[0]!.blocks.slice(0, 4).map((b) => (b.kind === 'text' ? b.text.slice(0, 12) : b.kind));
+    expect(first(new Date(2026, 11, 24))[2]).toMatch(/^Ἅγιος ὁ Θεός/);
+    expect(first(new Date(2027, 0, 5))[2]).toMatch(/^Ἅγιος ὁ Θεός/);
+    expect(first(new Date(2027, 3, 30))[2]).toMatch(/^Δόξα σοι/);
+  });
+});
