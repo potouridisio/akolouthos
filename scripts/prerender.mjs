@@ -96,5 +96,5 @@ writeFileSync(join(DIST, '404.html'), template.replace('<meta name="robots" cont
 
 console.log(`prerender: ${count} σελίδες (${isoDate(from)} + ${days} ημέρες), ${(bytes / 1048576).toFixed(1)} MB`);
 
-// Οι ειδοποιήσεις του Web Push για τις επόμενες 2 χρονιές: τις διαβάζει ο server (push/) κάθε βράδυ στις 20:00.
+// Οι ειδοποιήσεις του Web Push για τις επόμενες 2 χρονιές: τις διαβάζει ο server (push/) κάθε ώρα που στέλνει.
 writeFileSync(join(DIST, 'notifications.json'), JSON.stringify(pushFeed(today)));

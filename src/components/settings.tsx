@@ -11,7 +11,7 @@ import { formatLong, startOfDay } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import { feastById } from '../typikon/church';
 import type { Settings as S, Theme } from '../hooks/use-settings';
-import { canNotify, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
+import { canNotify, NOTIFY_HOURS, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
 import { isNative } from '../lib/native';
 
 /** Αναγνωριστικό του «ναού» που ορίζεται μόνο από την εορτή του. */
@@ -205,8 +205,24 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
                     ? isNative
                       ? 'Οι ειδοποιήσεις είναι κλειστές για τον Ακόλουθο. Ανοίξτε τις από τις ρυθμίσεις της συσκευής (Εφαρμογές → Ακόλουθος → Ειδοποιήσεις) και διαλέξτε ξανά.'
                       : 'Ο browser έχει αποκλείσει τις ειδοποιήσεις για τον ιστότοπο και δεν ξαναρωτά. Πατήστε το εικονίδιο αριστερά από τη διεύθυνση → Άδειες (ή Ρυθμίσεις ιστότοπου) → Ειδοποιήσεις → Να επιτρέπονται, και διαλέξτε ξανά. Αν είναι ήδη ανοιχτές, δείτε ότι ο browser έχει άδεια για ειδοποιήσεις στις ρυθμίσεις του κινητού.'
-                    : 'Στις 20:00 το βράδυ πριν: οι μεγάλες εορτές και οι Άγιοι με πολυέλεο ή αγρυπνία, και η αρχή κάθε νηστείας.'}
+                    : 'Την προηγούμενη ημέρα: οι μεγάλες εορτές και οι Άγιοι με πολυέλεο ή αγρυπνία, και η αρχή κάθε νηστείας.'}
               </Hint>
+            </>
+          )}
+        </FieldLabel>
+      )}
+      {canNotify && settings.notify !== 'off' && (
+        <FieldLabel label="Ώρα ειδοποίησης">
+          {(id) => (
+            <>
+              <Choice
+                id={id}
+                value={String(settings.notifyHour)}
+                onChange={(h) => update({ notifyHour: Number(h) })}
+                options={NOTIFY_HOURS.map((h) => ({ value: String(h), label: `${h}:00` }))}
+              />
+              {/* (Στον browser τις στέλνει ο server, με την ώρα Ελλάδας· στην εφαρμογή η ίδια η συσκευή.) */}
+              <Hint>{isNative ? 'Της προηγούμενης ημέρας.' : 'Της προηγούμενης ημέρας, ώρα Ελλάδας.'}</Hint>
             </>
           )}
         </FieldLabel>

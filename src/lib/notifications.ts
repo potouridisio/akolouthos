@@ -1,25 +1,31 @@
-// Ειδοποιήσεις: «αύριο εορτή» και «αύριο νηστεία», στις 20:00 το βράδυ πριν. Στην εφαρμογή κινητού τοπικές
+// Ειδοποιήσεις: «αύριο εορτή» και «αύριο νηστεία», την προηγούμενη ημέρα, στην ώρα που διαλέγει κανείς (αλλιώς 20:00). Στην εφαρμογή κινητού τοπικές
 // (@capacitor/local-notifications): τις προγραμματίζει η ίδια η συσκευή για τις επόμενες ημέρες, χωρίς server και χωρίς
 // σύνδεση· κάθε άνοιγμα της εφαρμογής (και κάθε αλλαγή της ρύθμισης) τις ξαναγράφει από την αρχή. Στον browser Web Push:
 // τις στέλνει ο server (push/) από το dist/notifications.json του ιστότοπου (pushFeed).
 import { addDays, dayFeasts, fastFor, RANK_ORDER, rankValue, type FastInfo } from '../calendar';
 import type { Feast } from '../data/types';
+import { isCovered } from './coverage';
 import { isNative } from './native';
 import { PUSH_URL, VAPID_PUBLIC_KEY } from './push-config';
+import { routePath } from './route';
 
 export type NotifyMode = 'off' | 'feasts' | 'fasts' | 'both';
 
 export interface PlannedNotification {
   /** yyyymmdd της ημέρας που αφορά (μοναδικό, χωράει σε int32). */
   id: number;
-  /** Πότε φαίνεται: 20:00 της προηγούμενης ημέρας. */
+  /** Πότε φαίνεται: την προηγούμενη ημέρα, στην ώρα της ρύθμισης. */
   at: Date;
   title: string;
   body: string;
+  /** Η σελίδα που ανοίγει με το πάτημα. */
+  url: string;
 }
 
-/** Ώρα της ειδοποίησης, το βράδυ πριν. */
+/** Ώρα της ειδοποίησης (της προηγούμενης ημέρας), αν δε διαλέξει κανείς άλλη. */
 export const NOTIFY_HOUR = 20;
+/** Οι ώρες που μπορεί να διαλέξει κανείς: 12:00–22:00 (ίδιο διάστημα και στον server, push/). */
+export const NOTIFY_HOURS = Array.from({ length: 11 }, (_, i) => 12 + i);
 /** Πόσες ημέρες μπροστά (το iOS κρατά ως 64 προγραμματισμένες). */
 const DAYS_AHEAD = 60;
 
@@ -44,7 +50,10 @@ export function fastStarts(d: Date): FastInfo | null {
   return today;
 }
 
-/** Η ειδοποίηση για την ημέρα `d` (φαίνεται το βράδυ πριν), ή null. Ίδιο κείμενο στην εφαρμογή και στο Web Push. */
+/** Η σελίδα της ημέρας `d` (ημέρα χωρίς κείμενα: η αρχική). */
+const dayUrl = (d: Date) => (isCovered(d) ? routePath(d, null) : '/');
+
+/** Η ειδοποίηση για την ημέρα `d` (φαίνεται την προηγούμενη), ή null. Ίδιο κείμενο στην εφαρμογή και στο Web Push. */
 export function notificationFor(d: Date, mode: NotifyMode): { title: string; body: string } | null {
   if (mode === 'off') return null;
   const feast = mode !== 'fasts' ? notableFeast(d) : null;
@@ -56,29 +65,30 @@ export function notificationFor(d: Date, mode: NotifyMode): { title: string; bod
 }
 
 /** Οι ειδοποιήσεις των ημερών μετά το `now` (ό,τι φαίνεται μετά από αυτό). */
-export function planNotifications(now: Date, mode: NotifyMode, days = DAYS_AHEAD): PlannedNotification[] {
+export function planNotifications(now: Date, mode: NotifyMode, days = DAYS_AHEAD, hour = NOTIFY_HOUR): PlannedNotification[] {
   const out: PlannedNotification[] = [];
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   for (let i = 1; i <= days; i++) {
     const d = addDays(start, i);
-    const at = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, NOTIFY_HOUR, 0, 0);
+    const at = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, hour, 0, 0);
     if (at <= now) continue;
     const n = notificationFor(d, mode);
-    if (n) out.push({ id: d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), at, ...n });
+    if (n) out.push({ id: d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), at, ...n, url: dayUrl(d) });
   }
   return out;
 }
 
 /**
- * Οι ειδοποιήσεις του Web Push, για τον server (push/): ανά ημέρα (yyyy-mm-dd) το κείμενο για κάθε επιλογή. Γράφεται στο
+ * Οι ειδοποιήσεις του Web Push, για τον server (push/): ανά ημέρα (yyyy-mm-dd) το κείμενο για κάθε επιλογή, και η σελίδα που
+ * ανοίγει με το πάτημα (url). Γράφεται στο
  * build του ιστότοπου (dist/notifications.json), για τις επόμενες `days` ημέρες.
  */
-export function pushFeed(today: Date, days = 730): Record<string, Partial<Record<Exclude<NotifyMode, 'off'>, { title: string; body: string }>>> {
+export function pushFeed(today: Date, days = 730): Record<string, Partial<Record<Exclude<NotifyMode, 'off'>, { title: string; body: string }>> & { url: string }> {
   const out: ReturnType<typeof pushFeed> = {};
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   for (let i = 0; i <= days; i++) {
     const d = addDays(start, i);
-    const entry: ReturnType<typeof pushFeed>[string] = {};
+    const entry: ReturnType<typeof pushFeed>[string] = { url: dayUrl(d) };
     for (const m of ['both', 'feasts', 'fasts'] as const) {
       const n = notificationFor(d, m);
       if (n) entry[m] = n;
@@ -116,14 +126,14 @@ export async function requestNotifyPermission(): Promise<NotificationPermission>
 }
 
 /** Γράφει ξανά τις ειδοποιήσεις: σβήνει όσες είχαν προγραμματιστεί και βάζει τις νέες (καμία με «off» ή χωρίς άδεια). */
-export async function syncNotifications(mode: NotifyMode, now = new Date()): Promise<void> {
-  if (webPush) return syncWebPush(mode);
+export async function syncNotifications(mode: NotifyMode, hour: number, now = new Date()): Promise<void> {
+  if (webPush) return syncWebPush(mode, hour);
   if (!isNative) return;
   const { LocalNotifications } = await import('@capacitor/local-notifications');
   const pending = await LocalNotifications.getPending();
   if (pending.notifications.length) await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
   if (mode === 'off' || (await LocalNotifications.checkPermissions()).display !== 'granted') return;
-  const list = planNotifications(now, mode);
+  const list = planNotifications(now, mode, DAYS_AHEAD, hour);
   if (!list.length) return;
   await LocalNotifications.schedule({
     notifications: list.map((n) => ({
@@ -132,18 +142,34 @@ export async function syncNotifications(mode: NotifyMode, now = new Date()): Pro
       body: n.body,
       schedule: { at: n.at, allowWhileIdle: true },
       smallIcon: 'ic_stat_akolouthos',
+      extra: { url: n.url },
     })),
   });
 }
 
-/** Τι έχει σταλεί τελευταία στον server («endpoint|επιλογή»): ξαναστέλνεται μόνο όταν αλλάξει. */
+/**
+ * Εφαρμογή κινητού: το πάτημα σε ειδοποίηση δίνει τη σελίδα της ημέρας της (και όταν η εφαρμογή ήταν κλειστή). Επιστρέφει
+ * τον καθαρισμό. Στον browser το κάνει ο service worker (public/push-sw.js).
+ */
+export function onNotificationTap(open: (path: string) => void): () => void {
+  if (!isNative) return () => undefined;
+  const handle = import('@capacitor/local-notifications').then(({ LocalNotifications }) =>
+    LocalNotifications.addListener('localNotificationActionPerformed', ({ notification }) => {
+      const url = (notification.extra as { url?: unknown } | undefined)?.url;
+      if (typeof url === 'string') open(url);
+    }),
+  );
+  return () => void handle.then((h) => h.remove());
+}
+
+/** Τι έχει σταλεί τελευταία στον server («endpoint|επιλογή|ώρα»): ξαναστέλνεται μόνο όταν αλλάξει. */
 const SENT_KEY = 'analogion.push.v1';
 
 /**
- * Web Push: εγγραφή του browser (PushManager) και αποστολή της στον server μαζί με την επιλογή· με «off», διαγραφή. Ο server
- * στέλνει την ειδοποίηση στις 20:00 (ώρα Ελλάδας) το βράδυ πριν.
+ * Web Push: εγγραφή του browser (PushManager) και αποστολή της στον server μαζί με την επιλογή και την ώρα· με «off»,
+ * διαγραφή. Ο server στέλνει την ειδοποίηση την προηγούμενη ημέρα, σε αυτή την ώρα (Ελλάδας).
  */
-async function syncWebPush(mode: NotifyMode): Promise<void> {
+async function syncWebPush(mode: NotifyMode, hour: number): Promise<void> {
   // (Χωρίς service worker, π.χ. στο dev: τίποτα.)
   const reg = await navigator.serviceWorker.getRegistration();
   if (!reg) return;
@@ -176,9 +202,9 @@ async function syncWebPush(mode: NotifyMode): Promise<void> {
     return;
   }
   sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(VAPID_PUBLIC_KEY) });
-  const key = `${sub.endpoint}|${mode}`;
+  const key = `${sub.endpoint}|${mode}|${hour}`;
   if (sent === key) return;
-  await post('/subscribe', { subscription: sub.toJSON(), mode });
+  await post('/subscribe', { subscription: sub.toJSON(), mode, hour });
   remember(key);
 }
 

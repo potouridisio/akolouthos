@@ -13,6 +13,14 @@ describe('Ειδοποιήσεις (αύριο εορτή / νηστεία)', ()
     expect(n.at).toEqual(new Date(2027, 2, 24, 20, 0, 0));
   });
 
+  it('στην ώρα που διάλεξε κανείς, και το πάτημα ανοίγει τη σελίδα της ημέρας', () => {
+    const n = on(planNotifications(new Date(2027, 2, 24, 11), 'both', 60, 12), 2027, 3, 25)!;
+    expect(n.at).toEqual(new Date(2027, 2, 24, 12, 0, 0));
+    expect(n.url).toBe('/2027-03-25/');
+    // 15/8/2027: χωρίς κείμενα ακόμη, η αρχική.
+    expect(on(year, 2027, 8, 15)?.url).toBe('/');
+  });
+
   it('εορτή με νηστεία: μία ειδοποίηση με την εορτή και τη νηστεία', () => {
     const n = on(year, 2027, 9, 14)!;
     expect(n.title).toBe('Αύριο εορτή');
@@ -53,6 +61,7 @@ describe('Web Push: τα κείμενα για τον server', () => {
     const { pushFeed, notificationFor } = await import('./notifications');
     const feed = pushFeed(new Date(2027, 0, 1), 365);
     expect(feed['2027-03-25']?.both).toEqual(notificationFor(new Date(2027, 2, 25), 'both'));
+    expect(feed['2027-03-25']?.url).toBe('/2027-03-25/');
     expect(feed['2027-03-15']?.fasts?.title).toBe('Αύριο νηστεία');
     expect(feed['2027-03-15']?.feasts).toBeUndefined();
     expect(feed['2027-03-16']).toBeUndefined();

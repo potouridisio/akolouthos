@@ -1,7 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { dataVersion, subscribeData } from './data/imported';
 import { isNative, setStatusBarDark, shareLink } from './lib/native';
-import { canNotify, syncNotifications } from './lib/notifications';
+import { canNotify, onNotificationTap, syncNotifications } from './lib/notifications';
 import { createPortal } from 'react-dom';
 import { Button as UIButton } from '@/components/ui/button';
 import type { Block, ServiceId, ServiceVariant } from './data/types';
@@ -264,8 +264,19 @@ export default function App() {
   // Οι ειδοποιήσεις (αύριο εορτή / νηστεία), σε κάθε άνοιγμα και σε κάθε αλλαγή της ρύθμισης: στην εφαρμογή κινητού
   // γράφονται ξανά για τις επόμενες 60 ημέρες· στον browser η εγγραφή στον server του Web Push (μόνο όταν αλλάξει).
   useEffect(() => {
-    if (canNotify) void syncNotifications(settings.notify).catch(() => undefined);
-  }, [settings.notify]);
+    if (canNotify) void syncNotifications(settings.notify, settings.notifyHour).catch(() => undefined);
+  }, [settings.notify, settings.notifyHour]);
+  // Πάτημα σε ειδοποίηση (εφαρμογή κινητού): η σελίδα της ημέρας της, στη θέση ό,τι φαίνεται (και ανοιχτού διαλόγου).
+  useEffect(
+    () =>
+      onNotificationTap((path) => {
+        if (window.location.pathname !== path) window.history.pushState(null, '', path);
+        setDialog(null);
+        setManual(null);
+        setRoute(parseRoute(path));
+      }),
+    [],
+  );
 
   // Η σελίδα κυλά μέσα στο ScrollArea (shadcn/ui), όχι στο παράθυρο.
   const scroller = useRef<HTMLDivElement>(null);
