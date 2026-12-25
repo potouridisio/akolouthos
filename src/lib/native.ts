@@ -102,6 +102,27 @@ export async function saveFile(blob: Blob, name: string): Promise<'browser' | 'd
   return 'shared';
 }
 
+/**
+ * Κοινοποίηση συνδέσμου: το μενού της συσκευής (εφαρμογή, ή browser σε οθόνη αφής). «unavailable»: δεν υπάρχει (υπολογιστής),
+ * ο σύνδεσμος αντιγράφεται από όποιον την κάλεσε.
+ */
+export async function shareLink(title: string, url: string, touch: boolean): Promise<'done' | 'unavailable'> {
+  if (isNative) {
+    const { Share } = await import('@capacitor/share');
+    // (Απορρίπτεται και όταν το μενού κλείσει χωρίς επιλογή.)
+    await Share.share({ title, text: title, url }).catch(() => undefined);
+    return 'done';
+  }
+  if (!touch || typeof navigator.share !== 'function') return 'unavailable';
+  try {
+    await navigator.share({ title, text: title, url });
+    return 'done';
+  } catch (e) {
+    // AbortError: το μενού έκλεισε χωρίς επιλογή.
+    return (e as Error)?.name === 'AbortError' ? 'done' : 'unavailable';
+  }
+}
+
 /** Η έκδοση του Android (0 αν δεν είναι Android). */
 function androidVersion(): number {
   return Number(/Android (\d+)/.exec(navigator.userAgent)?.[1] ?? 0);

@@ -41,7 +41,7 @@ export function isoDate(d: Date): string {
 
 /** «/2026-11-09/orthros/» → Route. Οτιδήποτε άλλο → null. */
 export function parseRoute(pathname: string): Route | null {
-  const m = /^\/(\d{4})-(\d{2})-(\d{2})(?:\/([a-z]+))?\/?$/.exec(pathname);
+  const m = /^\/(\d{4})-(\d{2})-(\d{2})(?:\/([a-z-]+))?\/?$/.exec(pathname);
   if (!m) return null;
   const day = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   if (isoDate(day) !== `${m[1]}-${m[2]}-${m[3]}`) return null;
@@ -57,6 +57,11 @@ export function parseRoute(pathname: string): Route | null {
 export function routePath(date: Date, service: ServiceId | null): string {
   return `/${isoDate(servedDay({ date, service }))}/${service ? `${SERVICE_SLUGS[service]}/` : ''}`;
 }
+
+/** Ο ιστότοπος: οι σύνδεσμοι που μοιράζεται κανείς δείχνουν πάντα εδώ (και από την εφαρμογή κινητού). */
+const SITE = 'https://akolouthos.gr';
+/** Ο πλήρης σύνδεσμος της ακολουθίας της λειτουργικής ημέρας date. */
+export const shareUrl = (date: Date, service: ServiceId): string => SITE + routePath(date, service);
 
 /**
  * Μια στιγμή που αντιστοιχεί στην ακολουθία της λειτουργικής ημέρας: ο Εσπερινός και το Απόδειπνο
@@ -85,7 +90,7 @@ export function routeMoment(date: Date, service: ServiceId): Date {
  * «/nisteia/» → το ημερολόγιο νηστείας. Οτιδήποτε άλλο → null.
  */
 export function parseTodayRoute(pathname: string): ServiceId | 'fast' | null {
-  const m = /^\/([a-z]+)\/?$/.exec(pathname);
+  const m = /^\/([a-z-]+)\/?$/.exec(pathname);
   if (!m) return null;
   if (m[1] === 'nisteia') return 'fast';
   return BY_SLUG[m[1]!] ?? null;
