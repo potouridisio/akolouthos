@@ -49,6 +49,16 @@ describe('Μακάριος ανήρ', () => {
   });
 });
 
+describe('Στίχοι των αποστίχων', () => {
+  it('ολόκληροι, όπως στο Μηναίο: «Εκ γαστρός… κατά την τάξιν Μελχισεδέκ» (26–31/12)', () => {
+    for (const d of [26, 28, 29, 30, 31]) {
+      const blocks = buildService('vespers', buildDay(ymd(2026, 12, d))).sections.flatMap((s) => s.blocks);
+      const verse = blocks.find((b) => b.kind === 'text' && loose(/^Εκ γαστρός προ εωσφόρου/).test(b.text));
+      expect(verse?.text, `${d}/12`).toMatch(loose(/κατά την τάξιν Μελχισεδέκ/));
+    }
+  });
+});
+
 describe('Σειρά απολυτικίων', () => {
   it('Κυριακή: αναστάσιμο πρώτο, του Ναού τελευταίο στη Λειτουργία· στον Εσπερινό χωρίς του Ναού (όπως στο DCS)', () => {
     const ctx = buildDay(ymd(2026, 11, 29), { church: nikolaos });
@@ -517,7 +527,8 @@ describe('μυστικές ευχές', () => {
     };
     expect([verses(2026, 12, 13), verses(2026, 12, 20), verses(2027, 6, 6)]).toEqual([2, 2, 2]);
     expect([verses(2026, 12, 12), verses(2026, 12, 15), verses(2026, 12, 14)]).toEqual([1, 1, 1]);
-    expect([verses(2026, 12, 26), verses(2027, 1, 7), verses(2027, 3, 15), verses(2027, 3, 22), verses(2027, 6, 11), verses(2027, 6, 21)]).toEqual([3, 3, 2, 3, 3, 3]);
+    // (26/12: δύο στίχοι, όπως στο Μηναίο.)
+    expect([verses(2026, 12, 26), verses(2027, 1, 7), verses(2027, 3, 15), verses(2027, 3, 22), verses(2027, 6, 11), verses(2027, 6, 21)]).toEqual([2, 3, 2, 3, 3, 3]);
     // Κυριακή εσπέρας: καμία ενότητα «Κάθισμα» μόνο για να πει ότι δε στιχολογείται.
     expect(buildService('vespers', buildDay(ymd(2026, 12, 7))).sections.some((s) => s.id === 'kathisma')).toBe(false);
     // Η Ευχή του Αγίου Εφραίμ: η οδηγία των 12 μετανοιών ανάμεσα στα δύο «Ναι, Κύριε βασιλεύ».
