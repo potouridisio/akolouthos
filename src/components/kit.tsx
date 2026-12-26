@@ -37,7 +37,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 
 /**
  * Κοινά δομικά στοιχεία UI πάνω στο shadcn/ui (Radix), ώστε όλα να έχουν ίδια ύψη, γωνίες και αποστάσεις:
- * χειριστήρια h-10 (ή h-8) με rounded-lg · κάρτες rounded-2xl · κενά πολλαπλάσια του 8px · εικονίδια Phosphor.
+ * ό,τι πατιέται ή ανοίγει (κουμπιά, chips, tabs, tips, tooltips, λίστες και οι επιλογές τους) rounded-lg · κάρτες/παράθυρα rounded-2xl · κενά πολλαπλάσια του 8px · εικονίδια Phosphor.
  */
 
 /** Ενιαία κίνηση για κάθε αλλαγή κατάστασης (χρώμα, σκιά, μετακίνηση). */
@@ -226,7 +226,7 @@ export const SECTION_TITLE = 'font-display text-sm font-semibold text-ink';
 export const LABEL = 'font-display text-sm font-medium text-ink-soft';
 export const VALUE = 'text-sm font-semibold text-ink';
 export const NOTE = 'text-xs text-ink-soft';
-/** Επιλεγμένο στοιχείο (ακολουθία, chip, ναός): ανοιχτό πετρόλ με λεπτό περίγραμμα, ίδιο παντού. */
+/** Επιλεγμένο στοιχείο (ακολουθία, ενότητα, ναός): ανοιχτό πετρόλ με λεπτό περίγραμμα, ίδιο παντού. */
 /** Εστίαση για στοιχεία που έχουν ήδη δικό τους δακτύλιο (περίγραμμα ως ring): ίδια με την καθολική (3px γύρω). */
 export const FOCUS = 'outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30';
 export const SELECTED = 'bg-gold-bg text-brand ring-1 ring-brand';
@@ -343,7 +343,7 @@ export const TIP_SIDE = {
 
 /** Η κοινή εμφάνιση των δικών μας tooltip (ίδια με του shadcn): δεν κληρονομεί πλάγια/έντονα/μέγεθος από το κείμενο γύρω. */
 export const TIP_CLASS =
-  'pointer-events-none absolute left-0 z-30 flex w-max max-w-64 flex-col gap-1 rounded-md bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md transition-[opacity,scale,translate,visibility] duration-150';
+  'pointer-events-none absolute left-0 z-30 flex w-max max-w-64 flex-col gap-1 rounded-lg bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md transition-[opacity,scale,translate,visibility] duration-150';
 
 export function TapTip({
   title,

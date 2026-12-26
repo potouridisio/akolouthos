@@ -3,7 +3,6 @@ import { dataVersion, subscribeData } from './data/imported';
 import { isNative, setStatusBarDark } from './lib/native';
 import { canNotify, onNotificationTap, syncNotifications } from './lib/notifications';
 import { createPortal } from 'react-dom';
-import { Button as UIButton } from '@/components/ui/button';
 import type { Block, ServiceId, ServiceVariant } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES, servicesOn } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
@@ -28,7 +27,7 @@ import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { Button, FOCUS, HEADING, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
+import { Button, FOCUS, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Kbd, KbdGroup } from './components/ui/kbd';
 import { Separator } from './components/ui/separator';
@@ -273,7 +272,7 @@ export default function App() {
 
   // Η σελίδα κυλά μέσα στο ScrollArea (shadcn/ui), όχι στο παράθυρο.
   const scroller = useRef<HTMLDivElement>(null);
-  /** Η ενότητα του τελευταίου άλματος (chip/βέλη): ενεργή ώσπου να κυλήσει κανείς μόνος του. */
+  /** Η ενότητα του τελευταίου άλματος (από chip): ενεργή ώσπου να κυλήσει κανείς μόνος του. */
   const jumpLock = useRef<string | null>(null);
   const scrollPageTo = (top: number, smooth = false) => {
     const el = scroller.current;
@@ -361,6 +360,8 @@ export default function App() {
   // Η μπάρα: μεγάλη στη θέση της (όχι sticky). Μόλις φύγει από την οθόνη, εμφανίζεται από πάνω μικρή και sticky.
   const [compact, setCompact] = useState(false);
   const compactNow = useRef(false);
+  // Η γραμμή προόδου κάτω από τη μικρή μπάρα (απευθείας στο DOM: αλλάζει σε κάθε κύλιση).
+  const progress = useRef<HTMLDivElement>(null);
 
   const visible = useMemo(
     () =>
@@ -396,7 +397,7 @@ export default function App() {
       if (top < line - 12) prev = i;
     }
     // Scroll-spy: η τελευταία ενότητα που έχει περάσει τη γραμμή ανάγνωσης (για το ενεργό chip), με την ίδια ανοχή.
-    // Μετά από άλμα (chip ή βέλη) μένει ενεργή η ενότητα του άλματος, ώσπου να κυλήσει κανείς μόνος του:
+    // Μετά από άλμα (από chip) μένει ενεργή η ενότητα του άλματος, ώσπου να κυλήσει κανείς μόνος του:
     // η ενότητα μπορεί να σταθεί λίγο κάτω από τη γραμμή (στρογγυλοποίηση, ή τέλος της σελίδας).
     let section: string | null = jumpLock.current;
     if (!section)
@@ -449,6 +450,13 @@ export default function App() {
         const on = compactNow.current ? stuck : top >= largeEnd + 160;
         compactNow.current = on;
         setCompact(on);
+        // Πόσο από την ακολουθία έχει διαβαστεί: από το τέλος της μεγάλης μπάρας ώς το τέλος του κειμένου.
+        const text = document.querySelector<HTMLElement>('main');
+        if (progress.current && text && sc) {
+          const last = text.getBoundingClientRect().bottom + top - sc.getBoundingClientRect().bottom;
+          const done = last > largeEnd ? Math.min(1, Math.max(0, (top - largeEnd) / (last - largeEnd))) : 1;
+          progress.current.style.transform = `scaleX(${done})`;
+        }
         // Πλωτά κουμπιά: μαζί με τη μικρή μπάρα, εκτός όταν φαίνεται το υποσέλιδο (που έχει τις ίδιες ενέργειες).
         const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
         const footerVisible = !!footer && !!sc && footer.getBoundingClientRect().top < sc.getBoundingClientRect().bottom;
@@ -616,7 +624,7 @@ export default function App() {
                     ? setVariantPick({ key: variantKey, value: o.value as ServiceVariant })
                     : setArtoPick({ key: variantKey, value: o.value === 'with' })
                 }
-                className={`min-h-8 cursor-pointer rounded-md px-1 text-sm font-medium leading-tight text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
+                className={`min-h-8 cursor-pointer rounded-lg px-1 text-sm font-medium leading-tight text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
               >
                 {o.label}
               </button>
@@ -643,21 +651,23 @@ export default function App() {
     );
   };
 
-  /** PDF της ακολουθίας, ίδιο στη μεγάλη και στη μικρή μπάρα. */
-  const pdfButton = (
-    <UIButton
-      type="button"
-      variant="ghost"
-      size="xs"
-      onClick={() => void downloadPdf()}
-      disabled={pdfBusy}
-      aria-label="Λήψη σε PDF"
-      className="-mr-1.5 flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100"
-    >
-      {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
-      <span className="max-sm:hidden">Λήψη σε PDF</span>
-    </UIButton>
+  /** Οι ενότητες ως chips, ίδιες στη μεγάλη και στη μικρή μπάρα. (Πριν από την πρώτη ενότητα: ενεργή η πρώτη.) */
+  const chips = (
+    <SectionChips
+      sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
+      activeId={nav.section ?? visible[0]?.s.id ?? null}
+      onJump={jumpToSection}
+    />
   );
+  // Εσπερινός/Απόδειπνο: ανήκουν στην επόμενη ημέρα. Η εξήγηση όταν η ημέρα τους διαφέρει από την κεφαλίδα
+  // (σήμερα το απόγευμα). Αλλιώς μόνο πότε τελούνται.
+  const memoryNote =
+    service.id === 'vespers' || service.id === 'compline'
+      ? ctx.date.getTime() !== heroDate.getTime()
+        ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι’ αυτό η μνήμη διαφέρει από την κεφαλίδα.`
+        : `${servedOnText(service.id, ctx.date)}.`
+      : undefined;
+  const memory = ctx.commemorations.join(' · ');
 
   return (
     <TooltipProvider delayDuration={700}>
@@ -679,54 +689,36 @@ export default function App() {
         />
 
         <div className="mx-auto w-full max-w-3xl flex-1">
-        {/* Σταθερή μπάρα ανάγνωσης: ακολουθία, ενότητα, βιβλίο, και οι ενότητες για γρήγορο άλμα. */}
         <div ref={readingStart} aria-hidden="true" />
-        {/* Η μπάρα ανάγνωσης (ακολουθία, μνήμη, PDF, βιβλίο, ενότητες) σε δύο μορφές, με το ίδιο περιεχόμενο: μεγάλη στη θέση
-            της, στη ροή της σελίδας (όχι sticky), και μικρή, sticky, που εμφανίζεται από πάνω μόλις η μεγάλη φύγει από την
-            οθόνη. Χωρίς αλλαγή μεγέθους με την κύλιση. (Πολλαπλάσια του 4: μικρή 12 + 24 + 8 + 32 + 20 = 96px. Μεγάλη στο
-            κινητό 40 + 24 + 8 + 32 + 40 = 144px, σε μεγάλη οθόνη 64 + 24 + 8 + 32 + 64 = 192px.) */}
-        <div ref={bar} className="relative px-4 pb-10 pt-10 sm:pb-16 sm:pt-16 print:hidden">
-          {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω
-              Separator λίγο πέρα από το κείμενο (32px σε κάθε πλευρά, στο κινητό από άκρη σε άκρη), χωρίς σβήσιμο. */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-paper sm:-inset-x-24" />
+        {/* Η μπάρα ανάγνωσης σε δύο μορφές. Μεγάλη, στη θέση της (κυλά με τη σελίδα): στο κέντρο, όπως οι τίτλοι των ενοτήτων,
+            η ακολουθία, η μνήμη και το PDF, και από κάτω οι ενότητες. Μικρή (sticky), που εμφανίζεται από πάνω μόλις η μεγάλη
+            φύγει από την οθόνη: μόνο οι ενότητες.
+            (Ύψη και κενά πολλαπλάσια του 8. Μεγάλη, ίδια σε κάθε οθόνη: 32 + τίτλος 32 + 8 + μνήμη 24 + 16 + PDF 40 + 24
+            + chips 32 + 32 = 240px. Μικρή: 16 + 32 + 16 = 64px.) */}
+        <div ref={bar} className="relative px-4 py-8 print:hidden">
+          {/* Separator λίγο πέρα από το κείμενο (στο κινητό από άκρη σε άκρη). */}
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
             <Separator />
           </div>
-          {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, και δεξιά το PDF. (Το βιβλίο
-              είναι στο πλαίσιο κάθε μεταβλητού.)
-              Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
-          <div className="mb-2 flex h-6 items-center gap-4">
-            <div className="flex min-w-0 flex-1 items-center gap-2">
-              <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
-              <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
-              {/* Η μνήμη κόβεται με «…». Ολόκληρη στο tooltip (hover ή πάτημα στο κινητό). */}
-              <TapTip
-                title="Μνήμη"
-                // Η μνήμη στο tooltip μόνο όταν κόβεται με «…». Η εξήγηση (Εσπερινός/Απόδειπνο) πάντα.
-                text={ctx.commemorations.join(' · ')}
-                onlyIfTruncated
-                note={
-                  // Εσπερινός/Απόδειπνο: ανήκουν στην επόμενη ημέρα. Η εξήγηση όταν η ημέρα τους διαφέρει από την κεφαλίδα
-                  // (σήμερα το απόγευμα). Αλλιώς μόνο πότε τελούνται.
-                  service.id === 'vespers' || service.id === 'compline'
-                    ? ctx.date.getTime() !== heroDate.getTime()
-                      ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι’ αυτό η μνήμη διαφέρει από την κεφαλίδα.`
-                      : `${servedOnText(service.id, ctx.date)}.`
-                    : undefined
-                }
-              >
-                <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{ctx.commemorations.join(' · ')}</span>
+          <h2 className="truncate text-center font-display text-2xl font-bold leading-8">{service.title}</h2>
+          {/* Η μνήμη πάντα σε μία γραμμή (24px, και όταν λείπει): ίδιο ύψος μπάρας κάθε ημέρα. Ό,τι δε χωρά κόβεται με «…» και
+              φαίνεται ολόκληρο στο tooltip (hover ή πάτημα στο κινητό). Η εξήγηση (Εσπερινός/Απόδειπνο) πάντα. */}
+          <div className="mt-2 flex h-6 justify-center">
+            {memory && (
+              <TapTip title="Μνήμη" text={memory} onlyIfTruncated note={memoryNote}>
+                <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{memory}</span>
               </TapTip>
-            </div>
-            {/* PDF της ακολουθίας: τέρμα δεξιά, στο ίδιο χρώμα με τη μνήμη, ευθυγραμμισμένο με την άκρη της στήλης (-mr). Στο κινητό μόνο το εικονίδιο
-                (δε χωρά η φράση). */}
-            {pdfButton}
+            )}
           </div>
-          <SectionChips
-            sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
-            activeId={nav.section}
-            onJump={jumpToSection}
-          />
+          <div className="mt-4 flex h-10 justify-center">
+            <Button onClick={() => void downloadPdf()} disabled={pdfBusy} className="disabled:opacity-100">
+              {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
+              Λήψη σε PDF
+            </Button>
+          </div>
+          <nav aria-label="Ενότητες" className="mt-6">
+            {chips}
+          </nav>
         </div>
         {createPortal(
           // Έξω από την περιοχή κύλισης (portal), όπως τα πλωτά: σταθερή πάνω, με μετάβαση στην εμφάνιση.
@@ -736,49 +728,14 @@ export default function App() {
             // (pt-safe: κάτω από τη γραμμή κατάστασης του κινητού, στην εφαρμογή και σε εγκατεστημένη PWA.)
             className={`fixed inset-x-0 top-0 z-20 bg-paper pt-[env(safe-area-inset-top,0px)] transition duration-200 print:hidden ${compact ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'}`}
           >
-            <div className="relative mx-auto max-w-3xl px-4 pb-5 pt-3">
-              {/* Φόντο στο χρώμα της σελίδας (λίγο φαρδύτερο από τη στήλη, ώστε να καλύπτει το κείμενο από κάτω), και από κάτω
-                  Separator λίγο πέρα από το κείμενο (32px σε κάθε πλευρά, στο κινητό από άκρη σε άκρη), χωρίς σβήσιμο. */}
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-paper sm:-inset-x-24" />
+            <nav data-part="compact-bar" aria-label="Ενότητες" className="relative mx-auto h-16 max-w-3xl px-4 py-4">
+              {/* Από κάτω Separator, και πάνω του η πρόοδος της ανάγνωσης. */}
               <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
                 <Separator />
+                <div ref={progress} style={{ transform: 'scaleX(0)' }} className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-brand" />
               </div>
-              {/* Μία γραμμή (ύψος 24px), κεντραρισμένα κάθετα με Separator ανάμεσα: ακολουθία (έντονα), μνήμη, και δεξιά το PDF. (Το βιβλίο
-              είναι στο πλαίσιο κάθε μεταβλητού.)
-                  Ποτέ δεύτερη σειρά: ό,τι δεν χωρά κόβεται με «…» και φαίνεται ολόκληρο στο hover. */}
-              <div className="mb-2 flex h-6 items-center gap-4">
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className={`flex-none ${HEADING} leading-6 max-sm:text-base`}>{service.title}</span>
-              <Separator orientation="vertical" className="self-center data-[orientation=vertical]:h-4" />
-                  {/* Η μνήμη κόβεται με «…». Ολόκληρη στο tooltip (hover ή πάτημα στο κινητό). */}
-                  <TapTip
-                    title="Μνήμη"
-                    // Η μνήμη στο tooltip μόνο όταν κόβεται με «…». Η εξήγηση (Εσπερινός/Απόδειπνο) πάντα.
-                    text={ctx.commemorations.join(' · ')}
-                    onlyIfTruncated
-                    note={
-                      // Εσπερινός/Απόδειπνο: ανήκουν στην επόμενη ημέρα. Η εξήγηση όταν η ημέρα τους διαφέρει από την κεφαλίδα
-                      // (σήμερα το απόγευμα). Αλλιώς μόνο πότε τελούνται.
-                      service.id === 'vespers' || service.id === 'compline'
-                        ? ctx.date.getTime() !== heroDate.getTime()
-                          ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι’ αυτό η μνήμη διαφέρει από την κεφαλίδα.`
-                          : `${servedOnText(service.id, ctx.date)}.`
-                        : undefined
-                    }
-                  >
-                    <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{ctx.commemorations.join(' · ')}</span>
-                  </TapTip>
-                </div>
-                {/* PDF της ακολουθίας: τέρμα δεξιά, στο ίδιο χρώμα με τη μνήμη, ευθυγραμμισμένο με την άκρη της στήλης (-mr). Στο κινητό μόνο το εικονίδιο
-                    (δε χωρά η φράση). */}
-                {pdfButton}
-              </div>
-              <SectionChips
-                sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
-                activeId={nav.section}
-                onJump={jumpToSection}
-              />
-            </div>
+              {chips}
+            </nav>
           </div>,
           document.body,
         )}
@@ -802,7 +759,7 @@ export default function App() {
                   aria-checked={service.variant === o.value}
                   data-state={service.variant === o.value ? 'active' : 'inactive'}
                   onClick={() => setVariantPick({ key: variantKey, value: o.value })}
-                  className={`h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
+                  className={`h-8 cursor-pointer rounded-lg text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
                 >
                   {o.label}
                 </button>

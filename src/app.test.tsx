@@ -63,6 +63,21 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     });
   }
 
+  it('οι ενότητες είναι ίδιες στη μεγάλη και στη μικρή μπάρα, και το πάτημα τονίζει την ίδια και στις δύο', async () => {
+    localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: '2026-11-29T07:00' }));
+    const { container } = render(<App />);
+    const bars = [...document.querySelectorAll('nav[aria-label="Ενότητες"]')];
+    expect(bars).toHaveLength(2);
+    const active = () => bars.map((n) => [...n.querySelectorAll('[aria-current]')].map((x) => x.textContent));
+    const first = bars[0]!.querySelectorAll('button');
+    expect(first).toHaveLength(container.querySelectorAll('[data-section]').length);
+    expect(bars[1]!.textContent).toBe(bars[0]!.textContent);
+    await act(async () => {
+      fireEvent.click(first[3]!);
+    });
+    expect(active()).toEqual([[first[3]!.textContent], [first[3]!.textContent]]);
+  });
+
   it('ο {BISHOP} αντικαθίσταται (με κενό για το όνομα)', () => {
     localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: '2026-11-29T07:00' }));
     const { container } = render(<App />);

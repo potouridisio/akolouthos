@@ -19,7 +19,7 @@ const FEAST_CHURCH = 'feast:';
 
 /** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
 const TAB =
-  'h-8 cursor-pointer rounded-md text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand';
+  'h-8 cursor-pointer rounded-lg text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand';
 /** Περιεχόμενο καρτέλας: με το δικό του ύψος (η σύντομη «Ανάγνωση» δεν κρατά το ύψος του «Περιεχομένου» ούτε κυλά).
     Μένει στη σελίδα (forceMount) και κρύβεται όταν δεν είναι ενεργό. */
 const PANEL = 'flex flex-col gap-6 outline-none data-[state=inactive]:hidden';
