@@ -58,11 +58,6 @@ export function routePath(date: Date, service: ServiceId | null): string {
   return `/${isoDate(servedDay({ date, service }))}/${service ? `${SERVICE_SLUGS[service]}/` : ''}`;
 }
 
-/** Ο ιστότοπος: οι σύνδεσμοι που μοιράζεται κανείς δείχνουν πάντα εδώ (και από την εφαρμογή κινητού). */
-const SITE = 'https://akolouthos.gr';
-/** Ο πλήρης σύνδεσμος της ακολουθίας της λειτουργικής ημέρας date. */
-export const shareUrl = (date: Date, service: ServiceId): string => SITE + routePath(date, service);
-
 /**
  * Μια στιγμή που αντιστοιχεί στην ακολουθία της λειτουργικής ημέρας: ο Εσπερινός και το Απόδειπνο
  * το προηγούμενο απόγευμα/βράδυ, ο Όρθρος το πρωί, η Λειτουργία πριν το μεσημέρι, η Παράκληση το απόγευμα.

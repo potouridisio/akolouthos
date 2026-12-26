@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRoute, routeMoment, routeOn, routePath, servedDay, shareUrl } from './route';
+import { parseRoute, routeMoment, routeOn, routePath, servedDay } from './route';
 import { liturgicalDate } from '../typikon';
 
 describe('διευθύνσεις ημέρας/ακολουθίας', () => {
@@ -20,11 +20,6 @@ describe('διευθύνσεις ημέρας/ακολουθίας', () => {
     expect(routePath(d, 'liturgy')).toBe('/2027-01-06/leitourgia/');
     expect(routePath(d, null)).toBe('/2027-01-06/');
     for (const s of ['matins', 'hours', 'liturgy', 'vespers', 'compline', 'paraklesis'] as const) expect(parseRoute(routePath(d, s))).toEqual({ date: d, service: s });
-  });
-
-  it('ο σύνδεσμος της κοινοποίησης: η ημέρα που τελείται η ακολουθία', () => {
-    expect(shareUrl(new Date(2026, 11, 28), 'vespers')).toBe('https://akolouthos.gr/2026-12-27/esperinos/');
-    expect(shareUrl(new Date(2026, 11, 24), 'hours')).toBe('https://akolouthos.gr/2026-12-24/megales-ores/');
   });
 
   it('η στιγμή κάθε ακολουθίας ανήκει στη λειτουργική ημέρα της διεύθυνσης', () => {

@@ -20,7 +20,6 @@ import {
   MagnifyingGlass,
   MoonStars,
   MusicNotes,
-  ShareNetwork,
   SunDim,
   SunHorizon,
   X,
@@ -69,7 +68,6 @@ export const IconMusic = ph(MusicNotes);
 export const IconFast = ph(ForkKnife);
 export const IconInfo = ph(Info);
 export const IconPdf = ph(FilePdf);
-export const IconShare = ph(ShareNetwork);
 export const IconSpinner = ph(CircleNotch);
 /** Οδηγία για τους πιστούς. */
 export const IconTip = ph(Lightbulb);

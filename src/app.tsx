@@ -1,6 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { dataVersion, subscribeData } from './data/imported';
-import { isNative, setStatusBarDark, shareLink } from './lib/native';
+import { isNative, setStatusBarDark } from './lib/native';
 import { canNotify, onNotificationTap, syncNotifications } from './lib/notifications';
 import { createPortal } from 'react-dom';
 import { Button as UIButton } from '@/components/ui/button';
@@ -11,7 +11,7 @@ import { isCovered } from './lib/coverage';
 import { readPosition, restorable, snippet, writePosition } from './lib/reading-position';
 import { useKeepAwake } from './hooks/use-keep-awake';
 import { r } from './data/build';
-import { isoDate, parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, shareUrl, type Route } from './lib/route';
+import { isoDate, parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
 import { useSettings } from './hooks/use-settings';
 import { useNow } from './hooks/use-now';
 import { useNearestChurch } from './hooks/use-nearest-church';
@@ -28,7 +28,7 @@ import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { Button, FOCUS, HEADING, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconShare, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
+import { Button, FOCUS, HEADING, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Kbd, KbdGroup } from './components/ui/kbd';
 import { Separator } from './components/ui/separator';
@@ -224,13 +224,6 @@ export default function App() {
     } finally {
       setPdfBusy(false);
     }
-  };
-  // Κοινοποίηση της ακολουθίας που φαίνεται, με σύνδεσμο που δείχνει πάντα αυτή την ημέρα (και όταν εδώ είναι η σημερινή).
-  const share = async () => {
-    const title = `${SERVICE_NAMES[service.id]} · ${formatLong(servedDay({ date: ctx.date, service: service.id }))}`;
-    const url = shareUrl(ctx.date, service.id);
-    if ((await shareLink(title, url, COARSE)) === 'done') return;
-    showToast((await copyText(url)) ? 'Ο σύνδεσμος αντιγράφηκε' : 'Δεν ήταν δυνατή η αντιγραφή');
   };
   const code = SERVICE_CODES[service.id];
 
@@ -650,21 +643,20 @@ export default function App() {
     );
   };
 
-  /** Οι ενέργειες της μπάρας (ίδιες στη μεγάλη και στη μικρή): κοινοποίηση (όχι σε ημέρα χωρίς κείμενα) και PDF. */
-  const BAR_ACTION = 'flex-none gap-1 px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100';
-  const barActions = (
-    <div className="-mr-1.5 flex flex-none items-center gap-1 self-center">
-      {isCovered(ctx.date) && (
-        <UIButton type="button" variant="ghost" size="xs" onClick={() => void share()} aria-label="Κοινοποίηση" className={BAR_ACTION}>
-          <IconShare className="size-4" />
-          <span className="max-sm:hidden">Κοινοποίηση</span>
-        </UIButton>
-      )}
-      <UIButton type="button" variant="ghost" size="xs" onClick={() => void downloadPdf()} disabled={pdfBusy} aria-label="Λήψη σε PDF" className={BAR_ACTION}>
-        {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
-        <span className="max-sm:hidden">Λήψη σε PDF</span>
-      </UIButton>
-    </div>
+  /** PDF της ακολουθίας, ίδιο στη μεγάλη και στη μικρή μπάρα. */
+  const pdfButton = (
+    <UIButton
+      type="button"
+      variant="ghost"
+      size="xs"
+      onClick={() => void downloadPdf()}
+      disabled={pdfBusy}
+      aria-label="Λήψη σε PDF"
+      className="-mr-1.5 flex-none gap-1 self-center px-1.5 text-xs font-normal text-ink-soft disabled:opacity-100"
+    >
+      {pdfBusy ? <IconSpinner className="size-4 animate-spin" /> : <IconPdf className="size-4" />}
+      <span className="max-sm:hidden">Λήψη σε PDF</span>
+    </UIButton>
   );
 
   return (
@@ -726,9 +718,9 @@ export default function App() {
                 <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{ctx.commemorations.join(' · ')}</span>
               </TapTip>
             </div>
-            {/* Κοινοποίηση και PDF της ακολουθίας: τέρμα δεξιά, στο ίδιο χρώμα με τη μνήμη, ευθυγραμμισμένο με την άκρη της στήλης (-mr). Στο κινητό μόνο τα εικονίδια
-                (δε χωρούν οι φράσεις). */}
-            {barActions}
+            {/* PDF της ακολουθίας: τέρμα δεξιά, στο ίδιο χρώμα με τη μνήμη, ευθυγραμμισμένο με την άκρη της στήλης (-mr). Στο κινητό μόνο το εικονίδιο
+                (δε χωρά η φράση). */}
+            {pdfButton}
           </div>
           <SectionChips
             sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
@@ -777,9 +769,9 @@ export default function App() {
                     <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{ctx.commemorations.join(' · ')}</span>
                   </TapTip>
                 </div>
-                {/* Κοινοποίηση και PDF της ακολουθίας: τέρμα δεξιά, στο ίδιο χρώμα με τη μνήμη, ευθυγραμμισμένο με την άκρη της στήλης (-mr). Στο κινητό μόνο τα εικονίδια
-                    (δε χωρούν οι φράσεις). */}
-                {barActions}
+                {/* PDF της ακολουθίας: τέρμα δεξιά, στο ίδιο χρώμα με τη μνήμη, ευθυγραμμισμένο με την άκρη της στήλης (-mr). Στο κινητό μόνο το εικονίδιο
+                    (δε χωρά η φράση). */}
+                {pdfButton}
               </div>
               <SectionChips
                 sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
