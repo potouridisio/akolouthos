@@ -39,15 +39,15 @@ export function findMatches(sections: { blocks: readonly Block[] }[], query: str
     let foldStart = -1;
     s.blocks.forEach((b, bi) => {
       // (Όπως στη σελίδα: τα διαδοχικά κείμενα με το ίδιο «fold» είναι ένα κλειστό κομμάτι.)
-      const fold = b.kind === 'var' || b.kind === 'choice' ? undefined : b.fold;
+      const fold = b.kind === 'choice' ? undefined : b.fold;
       const prev = s.blocks[bi - 1];
-      const prevFold = !prev || prev.kind === 'var' || prev.kind === 'choice' ? undefined : prev.fold;
+      const prevFold = !prev || prev.kind === 'choice' ? undefined : prev.fold;
       if (fold && fold !== prevFold) foldStart = bi;
       if (b.kind === 'var') {
         (b.text ? substitute(b.text).split('\n') : []).forEach((l, line) => {
           // («[[Ο Ειρμός]] κείμενο»: η κόκκινη επικεφαλίδα δεν είναι μέρος του κειμένου.)
           const text = l.replace(/^\[\[(.+?)\]\]\s*/, '$1 · ');
-          if (findKey(text).includes(q)) out.push({ si, bi, line, text });
+          if (findKey(text).includes(q)) out.push({ si, bi, line, ...(fold ? { fold: foldStart } : {}), text });
         });
       } else if (b.kind !== 'choice') {
         const text = substitute(b.text);

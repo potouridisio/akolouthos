@@ -123,13 +123,17 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   // στις εορτές «Στιχολογούμεν του, Μακάριος ανήρ, την α΄ στάσιν», το Σάββατο εσπέρας «το πρώτον Κάθισμα του
   // Ψαλτηρίου», και η μικρή συναπτή με το «Ότι σον το κράτος». Στον απλό Εσπερινό από τα Ειρηνικά στο «Κύριε εκέκραξα».
   // (Όχι στον Εσπερινό της Αποκαθηλώσεως, Μ. Παρασκευή εσπέρας: μετά τα Ειρηνικά το «Κύριε εκέκραξα», φυλλάδες.)
+  // Κλειστό: σπάνια διαβάζεται στις ενορίες (όπως οι Βασιλικοί ψαλμοί στον Όρθρο).
   const holyFridayEve = ctx.offset === -1;
-  if (!paschalStart && withEntrance && !holyFridayEve && !dcsDay(ctx)?.presanctified) {
+  if (!paschalStart && withEntrance && !holyFridayEve && !dcsDay(ctx)?.presanctified && !withoutPsalter(ctx, full)) {
     const label = isSatEve ? 'Κάθισμα α΄ του Ψαλτηρίου' : 'Μακάριος ανήρ · α΄ στάσις';
     sections.push({
       id: 'kathisma',
       title: isSatEve ? 'Κάθισμα του Ψαλτηρίου' : 'Μακάριος ανήρ',
-      blocks: [v(label, ref('Ψαλτήριον', 'Κάθισμα α΄'), kathismaText(1, isSatEve ? undefined : 1), { role: 'X' }), ...smallLitany(EKPH.dominion)],
+      blocks: [
+        v(label, ref('Ψαλτήριον', 'Κάθισμα α΄'), kathismaText(1, isSatEve ? undefined : 1), { role: 'X', fold: isSatEve ? 'Ψαλμοί 1 έως 8' : 'Ψαλμοί 1 έως 3' }),
+        ...smallLitany(EKPH.dominion),
+      ],
     });
   }
 
@@ -352,6 +356,27 @@ function markLordIHaveCried(blocks: Block[], ctx: DayContext): Block[] {
   return bright ? marked : foldBeforeStichera(marked);
 }
 
+/** Μέγα προκείμενο («Τίς Θεός μέγας», «Μη αποστρέψης»…): δεν είναι της ημέρας και έχει πάνω από έναν στίχο. */
+function isGreatProkeimenon(items: DcsItem[]): boolean {
+  const first = items.findIndex((x) => x.kind === 'refrain');
+  if (first < 0 || VESPERS_PROKEIMENA.some((p) => looseEquals(p.text, items[first]!.text ?? ''))) return false;
+  return items.slice(first).filter((x) => x.kind === 'verse').length > 1;
+}
+
+/**
+ * Μέγας Εσπερινός «άνευ Ψαλτηρίου» (Δίπτυχα, Τυπικόν και φυλλάδες 2020–21, με το ίδιο ημερολόγιο): ό,τι έχει μέγα
+ * προκείμενο (το απόγευμα δεσποτικής εορτής, π.χ. 25/12 και 6/1, και οι Κυριακές εσπέρας της Τεσσαρακοστής), και οι
+ * εορτές παρακάτω.
+ */
+const NO_PSALTER_DATES = new Set(['12-31', '01-14', '03-25', '03-26']);
+/** Ημέρες από το Πάσχα: Μ. Δευτέρα, Μεσοπεντηκοστή και Απόδοση, Ανάληψη και Απόδοση, Πεντηκοστή. */
+const NO_PSALTER_OFFSETS = new Set([-6, 24, 31, 39, 47, 49]);
+function withoutPsalter(ctx: DayContext, full: { bk: string; items: DcsItem[] }[] | undefined): boolean {
+  // (Σταθερή εορτή που πέφτει Κυριακή: το Σάββατο εσπέρας έχει το κάθισμά του.)
+  if (NO_PSALTER_OFFSETS.has(ctx.offset) || (!ctx.isSunday && NO_PSALTER_DATES.has(isoDate(ctx.date).slice(5)))) return true;
+  return !!full?.some((p) => p.bk === '03' && isGreatProkeimenon(p.items));
+}
+
 /**
  * Το προκείμενο της ημέρας (και σε Μέγα Εσπερινό καθημερινής): τρεις φορές με έναν στίχο («ψάλλουν εναλλάξ εκ τρίτου…
  * μετά του στίχου αυτού», Δίπτυχα §7), δηλαδή δύο φορές, ο πρώτος στίχος, και πάλι (ενορία, 8, 9 και 14/12/2026).
@@ -362,8 +387,7 @@ function dailyProkeimenon(items: DcsItem[], saturdayEvening: boolean): DcsItem[]
   const first = items.findIndex((x) => x.kind === 'refrain');
   const verse = items.findIndex((x, i) => i > first && x.kind === 'verse');
   if (first < 0 || verse < 0) return items;
-  const great = !VESPERS_PROKEIMENA.some((p) => looseEquals(p.text, items[first]!.text ?? '')) && items.slice(verse + 1).some((x) => x.kind === 'verse');
-  if (saturdayEvening || great) return items;
+  if (saturdayEvening || isGreatProkeimenon(items)) return items;
   let end = verse + 1;
   while (end < items.length && (items[end]!.kind === 'refrain' || items[end]!.kind === 'verse')) end++;
   const refrain = items[first]!;

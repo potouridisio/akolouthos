@@ -535,7 +535,7 @@ export default function App() {
   // ακολουθία). Στο PDF τυπώνονται όλα.
   const renderBlocks = (blocks: { b: Block; bi: number }[], si: number) => {
     const out: ReactNode[] = [];
-    const foldOf = (b: Block) => (b.kind === 'var' || b.kind === 'choice' ? undefined : b.fold);
+    const foldOf = (b: Block) => (b.kind === 'choice' ? undefined : b.fold);
     for (let i = 0; i < blocks.length; ) {
       const { b, bi } = blocks[i]!;
       const fold = foldOf(b);

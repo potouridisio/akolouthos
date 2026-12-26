@@ -31,6 +31,24 @@ function stichCount(service: Service, sectionId: string): number {
   return (end < 0 ? blocks : blocks.slice(0, end)).filter((b) => b.kind === 'var').length;
 }
 
+describe('Μακάριος ανήρ', () => {
+  const kathisma = (y: number, m: number, d: number) => buildService('vespers', buildDay(ymd(y, m, d))).sections.find((s) => s.id === 'kathisma');
+
+  it('κλειστό, με τη μικρή συναπτή ανοιχτή', () => {
+    for (const [d, fold] of [[kathisma(2026, 11, 30), 'Ψαλμοί 1 έως 3'], [kathisma(2026, 11, 29), 'Ψαλμοί 1 έως 8']] as const) {
+      expect(d?.blocks[0]).toMatchObject({ kind: 'var', fold });
+      expect(d?.blocks.slice(1).some((b) => b.kind !== 'choice' && b.fold)).toBe(false);
+    }
+  });
+
+  it('δε στιχολογείται όπου το ορίζουν τα Δίπτυχα και το Τυπικό', () => {
+    const none = [[2026, 12, 26], [2026, 12, 31], [2027, 1, 7], [2027, 1, 14], [2027, 3, 15], [2027, 3, 22], [2027, 3, 25], [2027, 3, 26], [2027, 4, 26], [2027, 5, 26], [2027, 6, 2], [2027, 6, 10], [2027, 6, 11], [2027, 6, 18], [2027, 6, 20], [2027, 6, 21]] as const;
+    for (const [y, m, d] of none) expect(kathisma(y, m, d), `${d}/${m}/${y}`).toBeUndefined();
+    const some = [[2026, 11, 9], [2026, 12, 9], [2027, 1, 1], [2027, 1, 18], [2027, 2, 2], [2027, 4, 25], [2027, 5, 9], [2027, 6, 29]] as const;
+    for (const [y, m, d] of some) expect(kathisma(y, m, d), `${d}/${m}/${y}`).toBeDefined();
+  });
+});
+
 describe('Σειρά απολυτικίων', () => {
   it('Κυριακή: αναστάσιμο πρώτο, του Ναού τελευταίο στη Λειτουργία· στον Εσπερινό χωρίς του Ναού (όπως στο DCS)', () => {
     const ctx = buildDay(ymd(2026, 11, 29), { church: nikolaos });

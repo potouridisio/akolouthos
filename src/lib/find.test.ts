@@ -23,6 +23,10 @@ describe('findMatches', () => {
     expect(findMatches(sections, 'θεοσ').map((m) => [m.si, m.bi])).toEqual([[0, 0]]);
     expect(findMatches(sections, 'ε')).toEqual([]);
   });
+  it('βρίσκει και κλειστό μεταβλητό (Μακάριος ανήρ), για να το ανοίξει', () => {
+    const closed = { ...v('Μακάριος ἀνήρ\nὉ δεύτερος'), fold: 'Ψαλμοί 1 έως 3' } as Block;
+    expect(findMatches([{ blocks: [closed] }], 'δευτερος')).toEqual([{ si: 0, bi: 0, line: 1, fold: 0, text: 'Ὁ δεύτερος' }]);
+  });
 });
 
 describe('findSnippet', () => {
