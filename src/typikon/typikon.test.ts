@@ -59,6 +59,25 @@ describe('Στίχοι των αποστίχων', () => {
   });
 });
 
+describe('Στίχοι Τριωδίου και Πεντηκοσταρίου', () => {
+  const verses = (id: 'vespers' | 'matins', m: number, d: number) =>
+    buildService(id, buildDay(ymd(2027, m, d))).sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'text' || b.kind === 'var' ? [(b.text ?? '').replaceAll('\n', ' ')] : []));
+
+  it('προκείμενα του Όρθρου ολόκληρα: β΄, δ΄ και πλ. β΄ ήχος', () => {
+    expect(verses('matins', 5, 16).some((t) => loose(/επί σοι ήλπισα.*και ρύσαί με/).test(t))).toBe(true);
+    expect(verses('matins', 5, 30).some((t) => loose(/εν τοις ωσίν ημών ηκούσαμεν.*εν ημέραις αρχαίαις/).test(t))).toBe(true);
+    expect(verses('matins', 6, 13).some((t) => loose(/Ο ποιμαίνων τον Ισραήλ.*τον Ιωσήφ/).test(t))).toBe(true);
+  });
+
+  it('εβδομάδα του Θωμά: «Επαίνει, Ιερουσαλήμ» και «Ότι ενίσχυσε» στα απόστιχα των Αίνων (11–14/5)', () => {
+    for (const d of [11, 12, 13, 14]) {
+      const all = verses('matins', 5, d);
+      expect(all.some((t) => loose(/^Επαίνει, Ιερουσαλήμ/).test(t)), `${d}/5`).toBe(true);
+      expect(all.some((t) => loose(/^Ότι ενίσχυσε τους μοχλούς/).test(t)), `${d}/5`).toBe(true);
+    }
+  });
+});
+
 describe('Σειρά απολυτικίων', () => {
   it('Κυριακή: αναστάσιμο πρώτο, του Ναού τελευταίο στη Λειτουργία· στον Εσπερινό χωρίς του Ναού (όπως στο DCS)', () => {
     const ctx = buildDay(ymd(2026, 11, 29), { church: nikolaos });
