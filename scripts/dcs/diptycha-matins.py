@@ -139,6 +139,8 @@ def mesodia(day):
             bare(seg[hs[-1]]['text'])[:60] == bare(seg[hs[-2]]['text'])[:60] or day == '2027-06-26'):
         del seg[hs[-1]]
     if day in SAME and not any(i['kind'] in ('glorybothnow', 'bothnow') for i in seg):
+        # (Το «(δίς)» της φυλλάδας είναι ακριβώς αυτό: μία φορά, «Δόξα. Καὶ νῦν.» και πάλι το ίδιο.)
+        seg[-1]['text'] = re.sub(r'\s*\(δίς\)$', '', seg[-1]['text'])
         seg += [dict(GB), {**copy.deepcopy(seg[-1]), 'label': 'Το αυτό'}]
     for a, b, d, bk, start, name in FEAST:
         if a <= day <= b:
