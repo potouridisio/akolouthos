@@ -651,14 +651,6 @@ export default function App() {
     );
   };
 
-  /** Οι ενότητες ως chips, ίδιες στη μεγάλη και στη μικρή μπάρα. (Πριν από την πρώτη ενότητα: ενεργή η πρώτη.) */
-  const chips = (
-    <SectionChips
-      sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
-      activeId={nav.section ?? visible[0]?.s.id ?? null}
-      onJump={jumpToSection}
-    />
-  );
   // Εσπερινός/Απόδειπνο: ανήκουν στην επόμενη ημέρα. Η εξήγηση όταν η ημέρα τους διαφέρει από την κεφαλίδα
   // (σήμερα το απόγευμα). Αλλιώς μόνο πότε τελούνται.
   const memoryNote =
@@ -691,10 +683,10 @@ export default function App() {
         <div className="mx-auto w-full max-w-3xl flex-1">
         <div ref={readingStart} aria-hidden="true" />
         {/* Η μπάρα ανάγνωσης σε δύο μορφές. Μεγάλη, στη θέση της (κυλά με τη σελίδα): στο κέντρο, όπως οι τίτλοι των ενοτήτων,
-            η ακολουθία, η μνήμη και το PDF, και από κάτω οι ενότητες. Μικρή (sticky), που εμφανίζεται από πάνω μόλις η μεγάλη
-            φύγει από την οθόνη: μόνο οι ενότητες.
-            (Ύψη και κενά πολλαπλάσια του 8. Μεγάλη, ίδια σε κάθε οθόνη: 32 + τίτλος 32 + 8 + μνήμη 24 + 16 + PDF 40 + 24
-            + chips 32 + 32 = 240px. Μικρή: 16 + 32 + 16 = 64px.) */}
+            η ακολουθία, η μνήμη και το PDF. Μικρή (sticky), που εμφανίζεται από πάνω αφού η μεγάλη φύγει από την οθόνη:
+            μόνο οι ενότητες ως chips.
+            (Ύψη και κενά πολλαπλάσια του 8. Μεγάλη, ίδια σε κάθε οθόνη: 32 + τίτλος 32 + 8 + μνήμη 24 + 24 + PDF 40 + 32
+            = 192px. Μικρή: 16 + 32 + 16 = 64px.) */}
         <div ref={bar} className="relative px-4 py-8 print:hidden">
           {/* Separator λίγο πέρα από το κείμενο (στο κινητό από άκρη σε άκρη). */}
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
@@ -710,15 +702,12 @@ export default function App() {
               </TapTip>
             )}
           </div>
-          <div className="mt-4 flex h-10 justify-center">
+          <div className="mt-6 flex h-10 justify-center">
             <Button onClick={() => void downloadPdf()} disabled={pdfBusy} className="disabled:opacity-100">
               {pdfBusy ? <IconSpinner className="animate-spin" /> : <IconPdf />}
               Λήψη σε PDF
             </Button>
           </div>
-          <nav aria-label="Ενότητες" className="mt-6">
-            {chips}
-          </nav>
         </div>
         {createPortal(
           // Έξω από την περιοχή κύλισης (portal), όπως τα πλωτά: σταθερή πάνω, με μετάβαση στην εμφάνιση.
@@ -734,7 +723,12 @@ export default function App() {
                 <Separator />
                 <div ref={progress} style={{ transform: 'scaleX(0)' }} className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-brand" />
               </div>
-              {chips}
+              {/* (Πριν από την πρώτη ενότητα: ενεργή η πρώτη.) */}
+              <SectionChips
+                sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
+                activeId={nav.section ?? visible[0]?.s.id ?? null}
+                onJump={jumpToSection}
+              />
             </nav>
           </div>,
           document.body,
