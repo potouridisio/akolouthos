@@ -51,7 +51,7 @@ function FooterLink({ href, onClick, children }: { href?: string; onClick?: () =
  */
 export function Footer({ onService, onFast, onChurch, onSettings, storeBadge = false }: Props) {
   return (
-    <footer data-part="footer" className="mt-16 border-t border-line bg-paper-2 print:hidden">
+    <footer data-part="footer" className="mt-16 border-t border-line bg-paper-2 pb-[env(safe-area-inset-bottom,0px)] print:hidden">
       <div className="mx-auto grid max-w-3xl gap-8 px-4 py-12 sm:grid-cols-[2fr_1fr_1fr]">
         <div>
           <p className="flex items-center gap-2 font-display text-lg font-bold">

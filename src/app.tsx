@@ -800,6 +800,10 @@ export default function App() {
         <Footer onService={openToday} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} storeBadge={!isNative} />
       </div>
     </ScrollArea>
+    {/* Οι ζώνες του συστήματος στο κινητό (ώρα πάνω, κουμπιά πλοήγησης κάτω) είναι διάφανες: από πίσω φόντο, αλλιώς το κείμενο
+        και τα κουμπιά της σελίδας μπλέκονται μαζί τους. (Κάτω από τις μπάρες ανάγνωσης, z-20. Χωρίς ζώνες: ύψος 0.) */}
+    <div aria-hidden="true" data-part="system-bar" className="pointer-events-none fixed inset-x-0 top-0 z-10 h-[env(safe-area-inset-top,0px)] bg-card print:hidden" />
+    <div aria-hidden="true" data-part="system-bar" className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-[env(safe-area-inset-bottom,0px)] bg-paper print:hidden" />
     </TooltipProvider>
   );
 }
