@@ -891,3 +891,21 @@ describe('Σύντομη μνήμη', () => {
     expect(shortMemory(['Κυριακή του Τελώνου και του Φαρισαίου · Αρχή του Τριωδίου'])).toBe('Κυριακή του Τελώνου και του Φαρισαίου');
   });
 });
+
+describe('Κυριακή μετά τη Χριστού Γέννηση και τροπάριο μετά τη Δοξολογία', () => {
+  const texts = (id: ServiceId, y: number, m: number, d: number) =>
+    buildService(id, buildDay(ymd(y, m, d))).sections.flatMap((s) => s.blocks).map((b) => ('text' in b ? (b.text ?? '') : '')).join('\n');
+
+  it('«Σήμερον σωτηρία» σε α΄ ως δ΄ ήχο, «Αναστάς εκ του μνήματος» σε βαρύ και πλαγίους', () => {
+    const last = (y: number, m: number, d: number) => buildService('matins', buildDay(ymd(y, m, d))).sections.find((s) => s.id === 'doxology')!.blocks.at(-1);
+    for (const [y, m, d] of [[2026, 11, 29], [2026, 12, 20], [2027, 1, 24], [2027, 5, 30]] as const)
+      expect(last(y, m, d), `${d}/${m}`).toMatchObject({ text: expect.stringMatching(loose(/^Σήμερον σωτηρία/)) });
+    for (const [y, m, d] of [[2026, 11, 15], [2026, 12, 27], [2027, 1, 3], [2027, 4, 18], [2027, 6, 27]] as const)
+      expect(last(y, m, d), `${d}/${m}`).toMatchObject({ text: expect.stringMatching(loose(/^Αναστάς εκ του μνήματος/)) });
+  });
+
+  it('27/12/2026: στίχοι Ιακώβου και Δαυίδ στο συναξάρι, ειδικό αλληλουιάριο', () => {
+    expect(texts('matins', 2026, 12, 27)).toMatch(loose(/Συ τέκτονος παις[^]*Τον Δαυΐδ εύρον/));
+    expect(texts('liturgy', 2026, 12, 27)).toMatch(loose(/Μνήσθητι, Κύριε, του Δαυΐδ/));
+  });
+});
