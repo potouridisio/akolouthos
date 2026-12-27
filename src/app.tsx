@@ -11,6 +11,7 @@ import { readPosition, restorable, snippet, writePosition } from './lib/reading-
 import { useKeepAwake } from './hooks/use-keep-awake';
 import { r } from './data/build';
 import { isoDate, parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
+import { useLenis } from './hooks/use-lenis';
 import { useSettings } from './hooks/use-settings';
 import { useNow } from './hooks/use-now';
 import { useNearestChurch } from './hooks/use-nearest-church';
@@ -260,12 +261,17 @@ export default function App() {
 
   // Η σελίδα κυλά μέσα στο ScrollArea (shadcn/ui), όχι στο παράθυρο.
   const scroller = useRef<HTMLDivElement>(null);
+  const lenis = useLenis(scroller);
   /** Η ενότητα του τελευταίου άλματος (από chip): ενεργή ώσπου να κυλήσει κανείς μόνος του. */
   const jumpLock = useRef<string | null>(null);
   const scrollPageTo = (top: number, smooth = false) => {
     const el = scroller.current;
     if (!el) return;
-    if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+    if (lenis.current) {
+      // (Νέες διαστάσεις πριν από το άλμα: η ακολουθία μπορεί μόλις να άλλαξε.)
+      lenis.current.resize();
+      lenis.current.scrollTo(top, smooth ? { duration: 0.8 } : { immediate: true, force: true });
+    } else if (typeof el.scrollTo === 'function') el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
     else el.scrollTop = top;
   };
 
@@ -740,7 +746,7 @@ export default function App() {
         <FloatingBar
           reading={reading}
           scroller={scroller}
-          fontScale={settings.fontScale}
+          lenis={lenis}
           paused={!!dialog}
           onSearch={() => openDialog('search')}
           onSettings={() => openDialog('settings')}

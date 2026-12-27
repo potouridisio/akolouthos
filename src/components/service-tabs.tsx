@@ -1,3 +1,4 @@
+import { useLenis } from '../hooks/use-lenis';
 import { useEffect, useRef, useState, type JSX } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
@@ -75,6 +76,8 @@ interface ChipsProps {
 /** Λίστα ενοτήτων (πλοήγηση): όλες ίδιες, τονισμένη μόνο η τρέχουσα. */
 export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
   const bar = useRef<HTMLDivElement>(null);
+  // (Μόνο για τη μετακίνηση στο ενεργό chip: ο τροχός δεν κυλά τη λωρίδα.)
+  const lenis = useLenis(bar, { orientation: 'horizontal', smoothWheel: false });
   const [edges, setEdges] = useState({ left: false, right: true });
   useEffect(() => {
     const el = bar.current;
@@ -95,9 +98,12 @@ export function SectionChips({ sections, activeId, onJump }: ChipsProps) {
     const container = bar.current;
     if (!el || !container) return;
     const left = el.offsetLeft - container.clientWidth / 2 + el.clientWidth / 2;
-    if (typeof container.scrollTo === 'function') container.scrollTo({ left, behavior: 'smooth' });
+    if (lenis.current) {
+      lenis.current.resize();
+      lenis.current.scrollTo(left, { duration: 0.8 });
+    } else if (typeof container.scrollTo === 'function') container.scrollTo({ left, behavior: 'smooth' });
     else container.scrollLeft = left;
-  }, [activeId]);
+  }, [activeId, lenis]);
 
   // Οριζόντια κύλιση: με την αφή (μόνη της) και με σύρσιμο του ποντικιού. Όχι με τον τροχό: κυλά πάντα τη σελίδα.
   // Σύρσιμο με το ποντίκι: πάτημα και κίνηση αριστερά-δεξιά. Αν σύρθηκε, το chip κάτω από
