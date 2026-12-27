@@ -909,3 +909,25 @@ describe('Κυριακή μετά τη Χριστού Γέννηση και τρ
     expect(texts('liturgy', 2026, 12, 27)).toMatch(loose(/Μνήσθητι, Κύριε, του Δαυΐδ/));
   });
 });
+
+describe('Αλληλουιάριο της Λειτουργίας', () => {
+  const readings = (iso: string) => DCS_DAYS[iso]!.liturgy!.readings!;
+
+  it('με τους στίχους του κάθε ημέρα που έχει αναγνώσματα', () => {
+    const missing = Object.entries(DCS_DAYS).flatMap(([iso, d]) => {
+      const rd = d?.liturgy?.readings ?? [];
+      const i = rd.findIndex((x) => x.kind === 'refrain' && looseStarts(x.text ?? '', 'Αλληλούϊα'));
+      return i >= 0 && rd[i + 1]?.kind !== 'verse' ? [iso] : [];
+    });
+    expect(missing).toEqual([]);
+  });
+
+  it('Τετάρτη «Ανάστηθι, Κύριε»· Κυριακή με εορτή του ήχου· απόδοση Μεσοπεντηκοστής της εορτής', () => {
+    const has = (iso: string, re: RegExp) => expect(readings(iso).map((x) => x.text ?? '').join('\n'), iso).toMatch(loose(re));
+    has('2026-11-04', /Ανάστηθι, Κύριε, εις την ανάπαυσίν σου/);
+    has('2026-11-08', /Ο κατοικών εν βοηθεία του Υψίστου/);
+    has('2026-12-06', /Επακούσαι σου Κύριος εν ημέρα θλίψεως/);
+    has('2027-06-02', /Μέγας ο Κύριος ημών/);
+    has('2027-06-02', /Ινατί, ο Θεός, απώσω εις τέλος/);
+  });
+});
