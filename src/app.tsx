@@ -2,11 +2,11 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useS
 import { dataVersion, subscribeData } from './data/imported';
 import { isNative, setStatusBarDark } from './lib/native';
 import { canNotify, onNotificationTap, syncNotifications } from './lib/notifications';
-import { createPortal } from 'react-dom';
 import type { Block, ServiceId, ServiceVariant } from './data/types';
 import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES, servicesOn } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
 import { isCovered } from './lib/coverage';
+import { createReadingStore } from './lib/reading-state';
 import { readPosition, restorable, snippet, writePosition } from './lib/reading-position';
 import { useKeepAwake } from './hooks/use-keep-awake';
 import { r } from './data/build';
@@ -16,31 +16,26 @@ import { useNow } from './hooks/use-now';
 import { useNearestChurch } from './hooks/use-nearest-church';
 import { isOrthodoxChurch } from './lib/overpass';
 import { Header } from './components/header';
-import { SectionChips, ServiceTabs } from './components/service-tabs';
+import { MemoryLine } from './components/memory-line';
+import { ServiceTabs } from './components/service-tabs';
 import { Section } from './components/section';
 import { TextBlock } from './components/text-block';
 import { TipLine } from './components/tip-line';
 import { VariableBlock } from './components/variable-block';
 import { FastCalendar } from './components/fast-calendar';
+import { CompactBar } from './components/compact-bar';
+import { FloatingBar } from './components/floating-bar';
 import { Footer } from './components/footer';
 import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { Button, FOCUS, IconChevron, MOTION, IconPdf, IconSearch, IconSettings, IconSpinner, IS_MAC, COARSE, TapTip } from './components/kit';
+import { Button, FOCUS, IconChevron, MOTION, IconPdf, IconSpinner } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
-import { Kbd, KbdGroup } from './components/ui/kbd';
 import { Separator } from './components/ui/separator';
 import { sameSpeaker } from './typikon/tips';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
-
-interface VarTarget {
-  id: string;
-  sectionIndex: number;
-  label: string;
-  book: string;
-}
 
 const READING_LINE = 0.35;
 
@@ -58,10 +53,6 @@ type DialogState = { dialog: boolean; under: string; moved?: boolean };
 
 
 
-/** Πλωτό κουμπί: στον υπολογιστή εικονίδιο και κείμενο σε μία γραμμή (40px)· στο κινητό, μέσα στην κάτω μπάρα, το εικονίδιο πάνω
- *  από το κείμενο, χωρίς δικό του πλαίσιο. */
-const FLOAT_BTN =
-  'h-10 shadow-lg dark:bg-card dark:hover:bg-accent max-sm:h-auto max-sm:w-full max-sm:flex-col max-sm:gap-1 max-sm:border-0 max-sm:bg-transparent max-sm:py-2 max-sm:text-sm max-sm:shadow-none max-sm:dark:bg-transparent max-sm:dark:hover:bg-accent';
 
 export default function App() {
   const [settings, update] = useSettings();
@@ -165,13 +156,9 @@ export default function App() {
   // Τα κλειστά κομμάτια που άνοιξε κάποιος (π.χ. οι στίχοι πριν από τα στιχηρά): «ακολουθία-ημέρα-ενότητα-κείμενο».
   const [openFolds, setOpenFolds] = useState<ReadonlySet<string>>(() => new Set());
   const [toast, setToast] = useState<string | null>(null);
-  const [nav, setNav] = useState<{ next: number; prev: number; section: string | null }>({
-    next: 0,
-    prev: -1,
-    section: null,
-  });
+  // Ενεργή ενότητα και μπάρες: αλλάζουν στην κύλιση, χωρίς να ξανασχεδιάζεται η ακολουθία.
+  const [reading] = useState(createReadingStore);
 
-  const minuteKey = Math.floor(now.getTime() / 60_000);
   // Κάθε φορά που φορτώνεται ένα κομμάτι των βιβλίων (Μηναίο ανά μήνα, Τριώδιο, Πεντηκοστάριο), η ακολουθία ξαναχτίζεται.
   const dataVer = useSyncExternalStore(subscribeData, dataVersion);
   // Η παραλλαγή που διάλεξε ο χρήστης (π.χ. πανηγυρική), μόνο για εκείνη την ακολουθία της ημέρας· αλλιώς η προεπιλογή.
@@ -183,8 +170,9 @@ export default function App() {
   const artoklasia = artoPick?.key === variantKey ? artoPick.value : undefined;
   const { ctx, service: built } = useMemo(
     () => composeAt(serviceId, now, { church: settings.church, variant, artoklasia }),
+    // (variantKey: η ακολουθία και η λειτουργική ημέρα. Όχι η ώρα: ξαναχτιζόταν κάθε λεπτό, και κολλούσε η κύλιση.)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [serviceId, minuteKey, route?.date.getTime(), settings.church, dataVer, variant, artoklasia],
+    [variantKey, settings.church, dataVer, variant, artoklasia],
   );
   // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το GOA Digital Chant Stand): καμία ακολουθία, μόνο ενημέρωση.
   const service = useMemo(() => {
@@ -352,13 +340,7 @@ export default function App() {
     }, 500);
   }, []);
 
-  // Πλωτά κουμπιά (κάτω): εμφανίζονται μαζί με τη μικρή (sticky) μπάρα και κρύβονται όταν φαίνεται το υποσέλιδο (που έχει
-  // τις ίδιες ενέργειες), με μετάβαση.
-  const floating = useRef<HTMLDivElement>(null);
-  const [floatOn, setFloatOn] = useState(false);
-  const showFloatingSettings = floatOn;
   // Η μπάρα: μεγάλη στη θέση της (όχι sticky). Μόλις φύγει από την οθόνη, εμφανίζεται από πάνω μικρή και sticky.
-  const [compact, setCompact] = useState(false);
   const compactNow = useRef(false);
   // Η γραμμή προόδου κάτω από τη μικρή μπάρα (απευθείας στο DOM: αλλάζει σε κάθε κύλιση).
   const progress = useRef<HTMLDivElement>(null);
@@ -375,28 +357,13 @@ export default function App() {
     [service],
   );
 
-  // Πλοήγηση (κάτω κουμπιά): ανά ενότητα της ακολουθίας.
-  const targets: VarTarget[] = useMemo(() => visible.map(({ s, si }) => ({ id: `sec-${si}`, sectionIndex: si, label: s.title, book: '' })), [visible]);
+  const chips = useMemo(() => visible.map(({ s }) => ({ id: s.id, title: s.title })), [visible]);
 
-  const targetElement = useCallback((t: VarTarget): HTMLElement | null => document.getElementById(t.id), []);
-
-  // Μέτρηση θέσης: επόμενο/προηγούμενο μεταβλητό, ενεργή ενότητα
+  // Μέτρηση θέσης: η ενεργή ενότητα.
   const measure = useCallback(() => {
     const line = window.innerHeight * READING_LINE;
-    let next = targets.length;
-    let prev = -1;
-    for (let i = 0; i < targets.length; i++) {
-      const el = targetElement(targets[i]!);
-      if (!el) continue;
-      const top = el.getBoundingClientRect().top;
-      // (Ανοχή: μετά από μετάβαση η ενότητα κάθεται πάνω στη γραμμή, δεν μετρά ούτε ως προηγούμενη ούτε ως επόμενη.)
-      if (top > line + 12) {
-        next = i;
-        break;
-      }
-      if (top < line - 12) prev = i;
-    }
-    // Scroll-spy: η τελευταία ενότητα που έχει περάσει τη γραμμή ανάγνωσης (για το ενεργό chip), με την ίδια ανοχή.
+    // Scroll-spy: η τελευταία ενότητα που έχει περάσει τη γραμμή ανάγνωσης (για το ενεργό chip).
+    // (Ανοχή: μετά από μετάβαση η ενότητα κάθεται πάνω στη γραμμή.)
     // Μετά από άλμα (από chip) μένει ενεργή η ενότητα του άλματος, ώσπου να κυλήσει κανείς μόνος του:
     // η ενότητα μπορεί να σταθεί λίγο κάτω από τη γραμμή (στρογγυλοποίηση, ή τέλος της σελίδας).
     let section: string | null = jumpLock.current;
@@ -405,10 +372,10 @@ export default function App() {
         if (el.getBoundingClientRect().top <= line + 12) section = el.dataset.section ?? null;
         else break;
       }
-    setNav((n) =>
-      n.next === next && n.prev === prev && n.section === section ? n : { next, prev, section },
-    );
-  }, [targets, targetElement]);
+    reading.set({ section });
+    // (visible: άλλη ακολουθία, νέα μέτρηση.)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, reading]);
 
   // Πάτημα έξω από τα κείμενα: φεύγει το «είμαι εδώ» (το τονισμένο κομμάτι).
   useEffect(() => {
@@ -419,6 +386,37 @@ export default function App() {
     document.addEventListener('click', clear);
     return () => document.removeEventListener('click', clear);
   }, []);
+
+  // Πόσο από την ακολουθία έχει διαβαστεί: από το τέλος της μεγάλης μπάρας ώς το τέλος του κειμένου (όσο φαίνεται:
+  // τα κλειστά κομμάτια δε μετρούν). Στην κύλιση ακολουθεί αμέσως, στην αλλαγή ύψους με μετάβαση.
+  const textHeight = useRef(0);
+  const animateUntil = useRef(0);
+  const updateProgress = useCallback(() => {
+    const line = progress.current;
+    const sc = scroller.current;
+    const text = document.querySelector<HTMLElement>('main');
+    if (!line || !sc || !text) return;
+    const top = sc.scrollTop;
+    const start = (readingStart.current?.offsetTop ?? 0) + (bar.current?.offsetHeight ?? 0);
+    const last = text.getBoundingClientRect().bottom + top - sc.getBoundingClientRect().bottom;
+    const done = last > start ? Math.min(1, Math.max(0, (top - start) / (last - start))) : 1;
+    // (Πλάτος και όχι scaleX: το transform σε κίνηση ζωγραφίζεται σε δικό του επίπεδο και άλλαζε το πάχος της γραμμής.)
+    // Άλλαξε το ύψος: μετάβαση, που δεν τη διακόπτει η μικρή κύλιση που κάνει τότε μόνος του ο browser.
+    if (text.offsetHeight !== textHeight.current) {
+      textHeight.current = text.offsetHeight;
+      animateUntil.current = performance.now() + 200;
+    }
+    line.style.transition = performance.now() < animateUntil.current ? 'width 200ms' : 'none';
+    line.style.width = `${done * 100}%`;
+  }, []);
+  // Αλλάζει το ύψος του κειμένου χωρίς κύλιση: ανοίγει/κλείνει κομμάτι, με ή χωρίς αρτοκλασία, άλλη ακολουθία.
+  useEffect(() => {
+    const text = document.querySelector<HTMLElement>('main');
+    if (!text) return;
+    const ro = new ResizeObserver(() => updateProgress());
+    ro.observe(text);
+    return () => ro.disconnect();
+  }, [updateProgress]);
 
   const raf = useRef(0);
   // Κύλιση από τον χρήστη (τροχός, αφή, πλήκτρα, μπάρα): τέλος του «κλειδώματος» μετά από άλμα.
@@ -435,6 +433,7 @@ export default function App() {
     };
   }, []);
   useEffect(() => {
+    const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
     const onScroll = () => {
       cancelAnimationFrame(raf.current);
       raf.current = requestAnimationFrame(() => {
@@ -449,18 +448,10 @@ export default function App() {
         // αναβόσβημα γύρω από το όριο.
         const on = compactNow.current ? stuck : top >= largeEnd + 160;
         compactNow.current = on;
-        setCompact(on);
-        // Πόσο από την ακολουθία έχει διαβαστεί: από το τέλος της μεγάλης μπάρας ώς το τέλος του κειμένου.
-        const text = document.querySelector<HTMLElement>('main');
-        if (progress.current && text && sc) {
-          const last = text.getBoundingClientRect().bottom + top - sc.getBoundingClientRect().bottom;
-          const done = last > largeEnd ? Math.min(1, Math.max(0, (top - largeEnd) / (last - largeEnd))) : 1;
-          progress.current.style.transform = `scaleX(${done})`;
-        }
+        updateProgress();
         // Πλωτά κουμπιά: μαζί με τη μικρή μπάρα, εκτός όταν φαίνεται το υποσέλιδο (που έχει τις ίδιες ενέργειες).
-        const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
         const footerVisible = !!footer && !!sc && footer.getBoundingClientRect().top < sc.getBoundingClientRect().bottom;
-        setFloatOn(on && !footerVisible);
+        reading.set({ compact: on, floating: on && !footerVisible });
         rememberPosition();
       });
     };
@@ -472,7 +463,7 @@ export default function App() {
       el?.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [measure, rememberPosition]);
+  }, [measure, rememberPosition, updateProgress, reading]);
 
   function scrollToEl(el: HTMLElement | null, smooth = true) {
     if (!el) return;
@@ -516,7 +507,7 @@ export default function App() {
   const lockTo = (sectionId: string | undefined) => {
     if (!sectionId) return;
     jumpLock.current = sectionId;
-    setNav((n) => (n.section === sectionId ? n : { ...n, section: sectionId }));
+    reading.set({ section: sectionId });
   };
 
   const jumpToSection = (sectionId: string) => {
@@ -651,15 +642,20 @@ export default function App() {
     );
   };
 
-  // Εσπερινός/Απόδειπνο: ανήκουν στην επόμενη ημέρα. Η εξήγηση όταν η ημέρα τους διαφέρει από την κεφαλίδα
-  // (σήμερα το απόγευμα). Αλλιώς μόνο πότε τελούνται.
-  const memoryNote =
-    service.id === 'vespers' || service.id === 'compline'
-      ? ctx.date.getTime() !== heroDate.getTime()
-        ? `${service.id === 'vespers' ? 'Ο Εσπερινός' : 'Το Απόδειπνο'} ανήκει στην επόμενη ημέρα (${formatLong(ctx.date)}), γι’ αυτό η μνήμη διαφέρει από την κεφαλίδα.`
-        : `${servedOnText(service.id, ctx.date)}.`
-      : undefined;
-  const memory = ctx.commemorations.join(' · ');
+
+  // Τα κείμενα ξανασχεδιάζονται μόνο όταν αλλάζει κάτι δικό τους (όχι με το ρολόι, τα παράθυρα κ.λπ.).
+  const texts = useMemo(
+    () =>
+      visible.map(({ s, si, blocks }) => (
+        <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-section={s.id} data-book={service.fixedBook}>
+          <Section id={`title-${si}`} title={s.title}>
+            {renderBlocks(blocks, si)}
+          </Section>
+        </div>
+      )),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [visible, openFolds, here, settings.checkMode, openDialog, variantKey],
+  );
 
   return (
     <TooltipProvider delayDuration={700}>
@@ -693,14 +689,9 @@ export default function App() {
             <Separator />
           </div>
           <h2 className="truncate text-center font-display text-2xl font-bold leading-8">{service.title}</h2>
-          {/* Η μνήμη πάντα σε μία γραμμή (24px, και όταν λείπει): ίδιο ύψος μπάρας κάθε ημέρα. Ό,τι δε χωρά κόβεται με «…» και
-              φαίνεται ολόκληρο στο tooltip (hover ή πάτημα στο κινητό). Η εξήγηση (Εσπερινός/Απόδειπνο) πάντα. */}
+          {/* Η μνήμη πάντα σε μία γραμμή (24px, και όταν λείπει): ίδιο ύψος μπάρας κάθε ημέρα. */}
           <div className="mt-2 flex h-6 justify-center">
-            {memory && (
-              <TapTip title="Μνήμη" text={memory} onlyIfTruncated note={memoryNote}>
-                <span className="min-w-0 truncate text-sm leading-6 text-ink-soft">{memory}</span>
-              </TapTip>
-            )}
+            <MemoryLine commemorations={ctx.commemorations} className="text-sm" />
           </div>
           <div className="mt-6 flex h-10 justify-center">
             <Button onClick={() => void downloadPdf()} disabled={pdfBusy} className="disabled:opacity-100">
@@ -709,30 +700,7 @@ export default function App() {
             </Button>
           </div>
         </div>
-        {createPortal(
-          // Έξω από την περιοχή κύλισης (portal), όπως τα πλωτά: σταθερή πάνω, με μετάβαση στην εμφάνιση.
-          <div
-            aria-hidden={!compact}
-            inert={!compact}
-            // (pt-safe: κάτω από τη γραμμή κατάστασης του κινητού, στην εφαρμογή και σε εγκατεστημένη PWA.)
-            className={`fixed inset-x-0 top-0 z-20 bg-paper pt-[env(safe-area-inset-top,0px)] transition duration-200 print:hidden ${compact ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'}`}
-          >
-            <nav data-part="compact-bar" aria-label="Ενότητες" className="relative mx-auto h-16 max-w-3xl px-4 py-4">
-              {/* Από κάτω Separator, και πάνω του η πρόοδος της ανάγνωσης. */}
-              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 sm:-inset-x-4">
-                <Separator />
-                <div ref={progress} style={{ transform: 'scaleX(0)' }} className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-brand" />
-              </div>
-              {/* (Πριν από την πρώτη ενότητα: ενεργή η πρώτη.) */}
-              <SectionChips
-                sections={visible.map(({ s }) => ({ id: s.id, title: s.title }))}
-                activeId={nav.section ?? visible[0]?.s.id ?? null}
-                onJump={jumpToSection}
-              />
-            </nav>
-          </div>,
-          document.body,
-        )}
+        <CompactBar reading={reading} progress={progress} sections={chips} onJump={jumpToSection} />
 
         <main className="px-4 pb-6 pt-6 text-base leading-7 print:p-0">
           {/* Μόνο στην εκτύπωση/PDF: η ακολουθία, η ημέρα και η μνήμη. */}
@@ -765,56 +733,18 @@ export default function App() {
               {n}
             </p>
           ))}
-          {visible.map(({ s, si, blocks }) => (
-            <div key={`${service.id}-${s.id}`} id={`sec-${si}`} data-section={s.id} data-book={service.fixedBook}>
-              <Section id={`title-${si}`} title={s.title}>
-                {renderBlocks(blocks, si)}
-              </Section>
-            </div>
-          ))}
+          {texts}
         </main>
 
 
-        {/* Κουμπιά κάτω, μόλις φύγει η μεγάλη μπάρα: αναζήτηση αριστερά, ρυθμίσεις δεξιά (μόνο ό,τι χρειάζεται κανείς ενώ
-            διαβάζει· το PDF είναι στη μπάρα). Με κείμενο: στο κινητό μπάρα με δύο ίσα κουμπιά, το
-            εικονίδιο πάνω από το κείμενο, στον υπολογιστή πλωτά χωριστά. */}
-        <div
-          ref={floating}
-          aria-hidden={!showFloatingSettings}
-          // (Στο κινητό: μπάρα απ' άκρη σ' άκρη, ίδια με την πάνω sticky: χρώμα της σελίδας και Separator, εδώ από πάνω. Ίδιο
-          // κενό πάνω και κάτω (12px, όσο το pt-3 της πάνω μπάρας), και από κάτω μόνο η περιοχή της home bar.)
-          className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 max-sm:border-t max-sm:bg-paper max-sm:pb-[env(safe-area-inset-bottom,0px)] ${showFloatingSettings ? 'translate-y-0 opacity-100 max-sm:pointer-events-auto' : 'translate-y-4 opacity-0'}`}
-        >
-          <div className="mx-auto max-w-3xl px-4 pb-4 max-sm:pt-1 max-sm:pb-1">
-            <div className="grid grid-cols-2 items-end gap-2 max-sm:gap-1">
-              <Button
-                onClick={() => openDialog('search')}
-                aria-keyshortcuts="Control+F Meta+F"
-                tabIndex={showFloatingSettings ? 0 : -1}
-                className={`${FLOAT_BTN} justify-self-start ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-              >
-                <IconSearch />
-                <span>Αναζήτηση</span>
-                {/* Η συντόμευση (μόνο με πληκτρολόγιο, όχι στην αφή ούτε σε στενή οθόνη): Kbd/KbdGroup του shadcn. */}
-                {!COARSE && (
-                  <KbdGroup className="ml-1 max-sm:hidden">
-                    <Kbd>{IS_MAC ? '⌘' : 'Ctrl'}</Kbd>
-                    <span>+</span>
-                    <Kbd>F</Kbd>
-                  </KbdGroup>
-                )}
-              </Button>
-              <Button
-                onClick={() => openDialog('settings')}
-                tabIndex={showFloatingSettings ? 0 : -1}
-                className={`${FLOAT_BTN} justify-self-end ${showFloatingSettings ? 'pointer-events-auto' : ''}`}
-              >
-                <IconSettings />
-                <span>Ρυθμίσεις</span>
-              </Button>
-            </div>
-          </div>
-        </div>
+        <FloatingBar
+          reading={reading}
+          scroller={scroller}
+          fontScale={settings.fontScale}
+          paused={!!dialog}
+          onSearch={() => openDialog('search')}
+          onSettings={() => openDialog('settings')}
+        />
 
         {toast && (
           <div className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex justify-center">

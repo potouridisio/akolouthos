@@ -18,8 +18,12 @@ import {
   Info,
   MapPin,
   MagnifyingGlass,
+  Minus,
   MoonStars,
   MusicNotes,
+  Pause,
+  Play,
+  Plus,
   SunDim,
   SunHorizon,
   X,
@@ -68,6 +72,11 @@ export const IconMusic = ph(MusicNotes);
 export const IconFast = ph(ForkKnife);
 export const IconInfo = ph(Info);
 export const IconPdf = ph(FilePdf);
+/** Αυτόματη κύλιση: έναρξη/παύση, πιο αργά/πιο γρήγορα. */
+export const IconPlay = ph(Play);
+export const IconPause = ph(Pause);
+export const IconMinus = ph(Minus);
+export const IconPlus = ph(Plus);
 export const IconSpinner = ph(CircleNotch);
 /** Οδηγία για τους πιστούς. */
 export const IconTip = ph(Lightbulb);
@@ -351,7 +360,7 @@ export function TapTip({
   children,
   inline = false,
   onlyIfTruncated = false,
-  note,
+  passive = false,
   className,
 }: {
   /** Τίτλος του tooltip. Χωρίς τίτλο φαίνεται μόνο το κείμενο. */
@@ -362,24 +371,20 @@ export function TapTip({
   inline?: boolean;
   /** Μόνο όταν το κείμενο (το στοιχείο .truncate) κόβεται με «…» ή δεν φαίνεται (π.χ. μόνο εικονίδιο στο κινητό). */
   onlyIfTruncated?: boolean;
-  /** Εξήγηση που φαίνεται πάντα (με onlyIfTruncated το text φαίνεται μόνο όταν κόβεται). */
-  note?: ReactNode;
+  /** Μέσα σε κουμπί με δική του ενέργεια: μόνο με hover, το πάτημα μένει του κουμπιού. */
+  passive?: boolean;
   className?: string;
 }) {
   // (Ανοίγει με πάτημα μόνο στην αφή, ένα τη φορά. Στον υπολογιστή με hover.)
   const { open, setOpen, toggle } = useTapTip();
   // Χωρίς tooltip όταν το κείμενο φαίνεται ολόκληρο (μετριέται στο hover/εστίαση/πάτημα).
   const [skip, setSkip] = useState(false);
-  const [full, setFull] = useState(false);
   const measureSkip = () => {
     if (!onlyIfTruncated) return false;
     const t = root.current?.querySelector<HTMLElement>('.truncate');
     const full = !!t && t.offsetParent !== null && t.scrollWidth <= t.clientWidth;
-    setFull(full);
-    // Χωρίς tooltip μόνο αν δεν έχει τίποτα να πει: το κείμενο φαίνεται ολόκληρο και δεν υπάρχει εξήγηση.
-    const none = full && !note;
-    setSkip(none);
-    return none;
+    setSkip(full);
+    return full;
   };
   const root = useRef<HTMLSpanElement>(null);
   const tip = useRef<HTMLSpanElement>(null);
@@ -407,7 +412,7 @@ export function TapTip({
       ro.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onlyIfTruncated, text, note]);
+  }, [onlyIfTruncated, text]);
   // Στο πάτημα (κινητό): μέτρηση αφού εμφανιστεί.
   useLayoutEffect(() => {
     if (open) place();
@@ -415,6 +420,9 @@ export function TapTip({
   }, [open]);
   return (
     <span ref={root} onMouseEnter={place} className={cn('group/tip relative min-w-0', inline ? 'mx-1 inline-flex align-middle' : 'flex', className)}>
+      {passive ? (
+        <span className="flex w-full min-w-0 items-center gap-2">{children}</span>
+      ) : (
       <button
         type="button"
         aria-expanded={open}
@@ -430,6 +438,7 @@ export function TapTip({
       >
         {children}
       </button>
+      )}
       {!skip && (
       <span
         ref={tip}
@@ -442,14 +451,8 @@ export function TapTip({
           open ? 'visible translate-y-0 scale-100 opacity-100' : `invisible ${TIP_SIDE[pos?.side ?? 'top'].from} scale-95 opacity-0`,
         )}
       >
-        {/* Ο τίτλος μαζί με το κείμενο που περιγράφει. Αν φαίνεται μόνο η εξήγηση (note), χωρίς τίτλο. */}
-        {!(onlyIfTruncated && full) && (
-          <>
-            {title && <span className="font-semibold">{title}</span>}
-            <span className="opacity-80">{text}</span>
-          </>
-        )}
-        {note && <span className="opacity-80">{note}</span>}
+        {title && <span className="font-semibold">{title}</span>}
+        <span className="opacity-80">{text}</span>
       </span>
       )}
     </span>

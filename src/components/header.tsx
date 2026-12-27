@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { ComponentType } from 'react';
 import { Card } from '@/components/ui/card';
-import { BADGE, Button, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, VALUE } from './kit';
+import { BADGE, Button, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, TapTip, VALUE } from './kit';
 
-import { dayMonth, eothinonName, fastFor, startOfDay, toneName, weekdayName } from '../calendar';
+import { dayMonth, dayMonthShort, eothinonName, fastFor, startOfDay, toneName, weekdayName } from '../calendar';
 import type { DayContext } from '../typikon';
+import { MemoryLine } from './memory-line';
 import type { Service } from '../data/types';
 
 interface Props {
@@ -37,9 +38,12 @@ function Fact({ icon: Icon, caption, children, onClick, part, busy = false }: { 
       <span className="flex h-5 flex-none items-center">
         <Icon className="text-brand" />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1 hyphens-auto">
-        <span className={`${LABEL} leading-5`}>{caption}</span>
-        <span className={`leading-5 ${VALUE}`}>{children}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className={`truncate ${LABEL} leading-5`}>{caption}</span>
+        {/* Η τιμή πάντα σε μία γραμμή: ό,τι δε χωρά κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
+        <TapTip text={children} onlyIfTruncated passive={!!onClick}>
+          <span className={`min-w-0 truncate leading-5 ${VALUE}`}>{children}</span>
+        </TapTip>
       </span>
     </>
   );
@@ -71,6 +75,35 @@ function Fact({ icon: Icon, caption, children, onClick, part, busy = false }: { 
  * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία, περίοδος, ναός) και οι ακολουθίες της ως πλακίδια.
  * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
  */
+/** Η ημέρα πάντα σε μία γραμμή, με τα ίδια γράμματα: αν δε χωρά («Παρασκευή 25 Σεπτεμβρίου» στο κινητό), σύντομος ο μήνας. */
+function DayTitle({ day }: { day: Date }) {
+  const title = useRef<HTMLHeadingElement>(null);
+  const full = useRef<HTMLSpanElement>(null);
+  const [short, setShort] = useState(false);
+  const text = `${weekdayName(day)} ${dayMonth(day)}`;
+  useLayoutEffect(() => {
+    const h = title.current;
+    const f = full.current;
+    if (!h || !f) return;
+    const measure = () => setShort(f.getBoundingClientRect().width > h.getBoundingClientRect().width);
+    measure();
+    // (Και όταν φορτώσει η γραμματοσειρά ή γυρίσει η οθόνη.)
+    const ro = new ResizeObserver(measure);
+    ro.observe(h);
+    ro.observe(f);
+    return () => ro.disconnect();
+  }, [text]);
+  return (
+    <h1 ref={title} className="relative whitespace-nowrap font-display text-3xl font-bold leading-tight sm:text-4xl">
+      <span className="text-brand">{weekdayName(day)}</span> <span>{short ? dayMonthShort(day) : dayMonth(day)}</span>
+      {/* Αόρατο, μόνο για μέτρηση: το πλάτος με ολόκληρο τον μήνα. */}
+      <span aria-hidden="true" className="invisible absolute inset-0 overflow-hidden">
+        <span ref={full} data-text={text} className="inline-block before:content-[attr(data-text)]" />
+      </span>
+    </h1>
+  );
+}
+
 export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onFast, onChurch, churchSearching = false, onSettings }: Props) {
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const fastToday = fastFor(startOfDay(now));
@@ -84,11 +117,20 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
             <Logo className="size-9" />
             Ακόλουθος
           </p>
-          {onSettings && (
-            <IconButton onClick={onSettings} aria-label="Ρυθμίσεις">
-              <IconSettings />
-            </IconButton>
-          )}
+          <div className="flex flex-none items-center gap-2">
+            {/* Στο κινητό το «Σήμερα» εδώ: δίπλα στην ημερομηνία την έσπαγε σε δύο γραμμές. (Κάτω από 360px μόνο το εικονίδιο.) */}
+            {pinned && (
+              <Button data-part="today" aria-label="Σήμερα" onClick={onToday} className="sm:hidden">
+                <IconToday />
+                <span className="max-[359px]:hidden">Σήμερα</span>
+              </Button>
+            )}
+            {onSettings && (
+              <IconButton onClick={onSettings} aria-label="Ρυθμίσεις">
+                <IconSettings />
+              </IconButton>
+            )}
+          </div>
         </div>
       </div>
 
@@ -98,16 +140,14 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
       <div className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
       {/* Επικεφαλίδα: η ημέρα σε μία γραμμή («Τρίτη 1 Δεκεμβρίου»), από κάτω οι μνήμες. Δεξιά η επιστροφή στο σήμερα. */}
       <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl">
-            <span className="text-brand">{weekdayName(now)}</span> <span className="whitespace-nowrap">{dayMonth(now)}</span>
-          </h1>
-          {ctx.commemorations.length > 0 && <p className="mt-2 text-base leading-snug text-ink-soft">{ctx.commemorations.join(' · ')}</p>}
+        <div className="min-w-0 flex-1">
+          <DayTitle day={now} />
+          <MemoryLine commemorations={ctx.commemorations} className="mt-2 text-base" />
         </div>
         {testMode && <span className={`mt-2 flex-none ${BADGE}`}>δοκιμή</span>}
-        {/* Άλλη ημέρα από τη σημερινή: δεξιά του τίτλου «Σήμερα» (χωρίς νέα γραμμή που αλλάζει τη διάταξη). */}
+        {/* Άλλη ημέρα από τη σημερινή: δεξιά του τίτλου «Σήμερα» (στο κινητό πάνω, δίπλα στις ρυθμίσεις). */}
         {pinned && (
-          <Button data-part="today" onClick={onToday} className="mt-0.5 flex-none sm:mt-1">
+          <Button data-part="today" onClick={onToday} className="flex-none max-sm:hidden sm:mt-1">
             <IconToday />
             Σήμερα
           </Button>

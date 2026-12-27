@@ -64,6 +64,12 @@ export function dayMonth(d: Date): string {
   return `${d.getDate()} ${monthGen(d)}`;
 }
 
+const MONTHS_SHORT = ['Ιαν.', 'Φεβ.', 'Μαρ.', 'Απρ.', 'Μαΐου', 'Ιουν.', 'Ιουλ.', 'Αυγ.', 'Σεπ.', 'Οκτ.', 'Νοε.', 'Δεκ.'];
+/** «25 Σεπ.»: όπου δε χωρά ολόκληρος ο μήνας. */
+export function dayMonthShort(d: Date): string {
+  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
+}
+
 /** «Κυριακή 29 Νοεμβρίου 2026» */
 /** Πότε τελείται μια ακολουθία της ημέρας date, αν τελείται την παραμονή της (Εσπερινός, Απόδειπνο). */
 export function servedOnText(serviceId: string, date: Date): string | undefined {

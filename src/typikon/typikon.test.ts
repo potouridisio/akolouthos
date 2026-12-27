@@ -9,6 +9,7 @@ import { isoDate } from '../lib/route';
 import { PATRON_DAYS } from '../data/patron';
 import { splitParts } from './split';
 import {
+  shortMemory,
   SERVICE_ORDER,
   apolytikiaPicks,
   buildDay,
@@ -867,5 +868,15 @@ describe('Απόλυση: ο Άγιος της ημέρας', () => {
     // Χωρίς Ναό: «του αγίου (του ναού)», όπως στα βιβλία· με Ναό ο Άγιός του.
     expect(dismissalText(buildDay(ymd(2026, 12, 15)), 'vespers')).toMatch(loose(/πατέρων ημών· του αγίου \(του ναού\)· των αγίων και δικαίων/));
     expect(dismissalText(buildDay(ymd(2026, 12, 15), { church: nikolaos }), 'vespers')).not.toMatch(loose(/\(του ναού\)/));
+  });
+});
+
+describe('Σύντομη μνήμη', () => {
+  it('η κύρια μνήμη, χωρίς μεθέορτα, δεύτερες μνήμες και προσφωνήσεις', () => {
+    const nativity = 'Μεθέορτα: Η κατά σάρκα Γέννησις του Κυρίου και Θεού και Σωτήρος ημών Ιησού Χριστού';
+    expect(shortMemory([nativity])).toBe('Μεθέορτα: Η κατά σάρκα Γέννησις του Κυρίου');
+    expect(shortMemory([nativity, 'Η Σύναξις της Υπεραγίας Θεοτόκου'])).toBe('Η Σύναξις της Υπεραγίας Θεοτόκου');
+    expect(shortMemory(['Μνήμη του Αγίου Ιερομάρτυρος Κλήμεντος Αγκύρας, και του Αγίου Μάρτυρος Αγαθαγγέλου'])).toBe('Του Αγίου Ιερομάρτυρος Κλήμεντος Αγκύρας');
+    expect(shortMemory(['Κυριακή του Τελώνου και του Φαρισαίου · Αρχή του Τριωδίου'])).toBe('Κυριακή του Τελώνου και του Φαρισαίου');
   });
 });

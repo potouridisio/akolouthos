@@ -109,6 +109,18 @@ export function shortName(f: Feast): string {
   return f.name.split(' · ')[0] ?? f.name;
 }
 
+/** Η κύρια μνήμη της ημέρας, σύντομα: η πρώτη εκτός από τα μεθέορτα (αν υπάρχει άλλη), χωρίς τις επόμενες μνήμες και τις
+ *  τυπικές προσφωνήσεις («Μεθέορτα: Η κατά σάρκα Γέννησις του Κυρίου»). */
+export function shortMemory(commemorations: string[]): string {
+  const main = commemorations.find((c) => !/^(Μεθέορτα|Απόδοση)/.test(c)) ?? commemorations[0] ?? '';
+  const short = main
+    .replace(/\s*(·|, και (?=(του|της|των|η|μνήμη) )).*$/i, '')
+    .replace(' και Θεού και Σωτήρος ημών Ιησού Χριστού', '')
+    .replace(/^Μνήμη /, '')
+    .replace(/\.$/, '');
+  return short.charAt(0).toUpperCase() + short.slice(1);
+}
+
 // ───────────── Παραπομπές ─────────────
 
 export function ref(book: string, ...path: string[]): Ref {
