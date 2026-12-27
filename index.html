@@ -52,8 +52,29 @@
         "image": "https://akolouthos.gr/og-image.png"
       }
     </script>
+    <script>
+      // Με JavaScript, όσο φορτώνει η εφαρμογή φαίνεται το spinner και όχι το στατικό κείμενο· αν αποτύχει η φόρτωσή της, εμφανίζεται ξανά.
+      document.documentElement.classList.add('js');
+      addEventListener('error', (e) => e.target.tagName === 'SCRIPT' && document.documentElement.classList.remove('js'), true);
+      // Το θέμα των ρυθμίσεων (use-settings.ts) πριν από την πρώτη εμφάνιση, ώστε να μην αλλάζει το φόντο στη φόρτωση.
+      try {
+        const { theme } = JSON.parse(localStorage.getItem('analogion.settings.v1') ?? '{}');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
     <style>
-      /* Στατικό περιεχόμενο (μέχρι να φορτώσει η εφαρμογή). */
+      /* Το φόντο (--paper) από την αρχή, πριν φορτωθεί το styles.css. */
+      html { background: var(--paper, #f7f7f4); }
+      @media (prefers-color-scheme: dark) { html:not([data-theme='light']) { background: var(--paper, #151b1c); } }
+      html[data-theme='dark'] { background: var(--paper, #151b1c); }
+      /* Στατικό περιεχόμενο (μηχανές αναζήτησης, χωρίς JavaScript). */
+      .js .ssr, .boot { display: none; }
+      .js .boot { display: flex; position: fixed; inset: 0; align-items: center; justify-content: center; color: var(--ink-soft, #5c6a6c); }
+      /* Η κίνηση εδώ και όχι με «animate-spin»: γυρίζει από την αρχή, πριν φορτωθεί το styles.css. */
+      .boot div { width: 24px; height: 24px; opacity: 0; will-change: transform; animation: boot-spin 1s linear infinite, boot-in .4s ease-out .3s forwards; }
+      .boot svg { display: block; }
+      @keyframes boot-in { to { opacity: .5; } }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
       .ssr { max-width: 42rem; margin: 0 auto; padding: 2rem 1rem; font-family: system-ui, sans-serif; color: #1c2628; background: #f8f7f3; line-height: 1.55; }
       .ssr h1, .ssr h2 { font-family: system-ui, sans-serif; color: #1f4e5a; }
       .ssr h3 { font-size: 1rem; margin: 1.2em 0 .3em; color: #1f4e5a; }
@@ -75,7 +96,12 @@
           καθίσουμε, πότε κάνουμε το σταυρό μας. Κάθε ακολουθία κατεβαίνει και σε PDF, για εκτύπωση. Λειτουργεί και χωρίς σύνδεση στο διαδίκτυο.
         </p>
       </main>
-    <!--/ssr--></div>
+    <!--/ssr-->
+      <!-- Το IconSpinner του kit (Phosphor Spinner), μέχρι την πρώτη εμφάνιση της εφαρμογής. -->
+      <div class="boot" role="status" aria-label="Φόρτωση">
+        <div><svg width="24" height="24" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M136,32V64a8,8,0,0,1-16,0V32a8,8,0,0,1,16,0Zm37.25,58.75a8,8,0,0,0,5.66-2.35l22.63-22.62a8,8,0,0,0-11.32-11.32L167.6,77.09a8,8,0,0,0,5.65,13.66ZM224,120H192a8,8,0,0,0,0,16h32a8,8,0,0,0,0-16Zm-45.09,47.6a8,8,0,0,0-11.31,11.31l22.62,22.63a8,8,0,0,0,11.32-11.32ZM128,184a8,8,0,0,0-8,8v32a8,8,0,0,0,16,0V192A8,8,0,0,0,128,184ZM77.09,167.6,54.46,190.22a8,8,0,0,0,11.32,11.32L88.4,178.91A8,8,0,0,0,77.09,167.6ZM72,128a8,8,0,0,0-8-8H32a8,8,0,0,0,0,16H64A8,8,0,0,0,72,128ZM65.78,54.46A8,8,0,0,0,54.46,65.78L77.09,88.4A8,8,0,0,0,88.4,77.09Z" /></svg></div>
+      </div>
+    </div>
     <noscript><p class="ssr"><strong>Για να χρησιμοποιήσετε την εφαρμογή, ενεργοποιήστε τη JavaScript.</strong></p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

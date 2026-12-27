@@ -6,7 +6,6 @@ import {
   CaretRight,
   CaretUp,
   CaretDown,
-  CircleNotch,
   Church,
   Cross,
   FilePdf,
@@ -29,6 +28,7 @@ import {
   X,
   ArrowCounterClockwise,
   type Icon as PhIcon,
+  Spinner,
   type IconProps,
 } from '@phosphor-icons/react';
 import { Button as UIButton } from '@/components/ui/button';
@@ -77,7 +77,7 @@ export const IconPlay = ph(Play);
 export const IconPause = ph(Pause);
 export const IconMinus = ph(Minus);
 export const IconPlus = ph(Plus);
-export const IconSpinner = ph(CircleNotch);
+export const IconSpinner = ph(Spinner);
 /** Οδηγία για τους πιστούς. */
 export const IconTip = ph(Lightbulb);
 
