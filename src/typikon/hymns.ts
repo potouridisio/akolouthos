@@ -347,6 +347,25 @@ const TITLES = new Set(['Αγιου', 'Αγιων', 'Αγιας', 'Οσιου', 
 
 const RISEN = 'Ὁ ἀναστὰς ἐκ νεκρῶν, Χριστὸς ὁ ἀληθινὸς Θεὸς ἡμῶν';
 const CHRIST = 'Χριστὸς ὁ ἀληθινὸς Θεὸς ἡμῶν';
+/** Κυριακή μετά την Ανάληψη (των Αγίων Πατέρων): το «Ο αναστάς» προηγείται, όπως στις φυλλάδες. */
+const RISEN_ASCENDED =
+  'Ὁ ἀναστὰς ἐκ νεκρῶν καὶ ἐν δόξῃ ἀναληφθεὶς ἀφ᾽ ἡμῶν εἰς τοὺς οὐρανούς, καὶ ἐν δεξιᾷ καθίσας τοῦ Θεοῦ καὶ Πατρός, Χριστὸς ὁ ἀληθινὸς Θεὸς ἡμῶν';
+/** Εορτές που, όταν πέσουν Κυριακή, αφήνουν έξω τα αναστάσιμα: η απόλυση μένει μόνο της εορτής. */
+const DESPOTIC = new Set(['12-25', '01-06', '08-06']);
+
+/**
+ * Η αρχή της απόλυσης της εορτής· την Κυριακή (στα μεθέορτα, και στην Περιτομή, την Υπαπαντή και τον Ευαγγελισμό που πέφτουν
+ * Κυριακή) με το «καὶ ἀναστὰς ἐκ νεκρῶν» (Δίπτυχα 2026, 27/12· φυλλάδες 2010–2023).
+ */
+function festalStartOf(ctx: DayContext): string | undefined {
+  const own = ctx.feasts.main?.dismissalStart;
+  const start = own ?? ctx.feasts.afterfeast?.feast.dismissalStart;
+  if (!start || !ctx.isSunday) return start;
+  if (ctx.offset === 42) return RISEN_ASCENDED;
+  // (Βαΐων, Πάσχα, Πεντηκοστή: έχουν τη δική τους.)
+  if (own && (ctx.feasts.main === ctx.feasts.movable || DESPOTIC.has(isoDate(ctx.date).slice(5)))) return start;
+  return start.replace(`, ${CHRIST}`, `, καὶ ἀναστὰς ἐκ νεκρῶν, ${CHRIST}`);
+}
 const CHRYSOSTOM = 'τοῦ ἐν ἁγίοις πατρὸς ἡμῶν Ἰωάννου, Ἀρχιεπισκόπου Κωνσταντινουπόλεως, τοῦ Χρυσοστόμου';
 
 // Μεγάλη Εβδομάδα: η αρχή της απόλυσης κατά ακολουθία, όπως στις φυλλάδες της Εκκλησίας της Ελλάδος
@@ -379,8 +398,7 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
   let start =
     festalStart ??
     holyWeekStart(ctx, service) ??
-    f.main?.dismissalStart ??
-    f.afterfeast?.feast.dismissalStart ??
+    festalStartOf(ctx) ??
     (ctx.isSunday || easterPeriod ? RISEN : CHRIST);
   // Απόδειπνο: χωρίς τα ειδικά των εορτών· «Ο αναστάς» μόνο το Σάββατο εσπέρας και την παραμονή του Σαββάτου του
   // Λαζάρου (όπως στο DCS).

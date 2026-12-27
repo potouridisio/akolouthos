@@ -216,6 +216,17 @@ describe('Απόλυσις', () => {
   });
   it('Χριστούγεννα: ειδική αρχή', () => {
     expect(looseStarts(dismissalText(buildDay(ymd(2026, 12, 25)), 'vespers'), 'Ο εν σπηλαίω γεννηθείς')).toBe(true);
+    // Κυριακή μέσα στην εορτή: και το αναστάσιμο· όχι όταν η ίδια η Δεσποτική εορτή πέφτει Κυριακή, ούτε τις καθημερινές.
+    const start = (y: number, m: number, d: number) => dismissalText(buildDay(ymd(y, m, d)), 'vespers').split(loose(/, ταις πρεσβείαις/))[0]!;
+    expect(start(2026, 12, 27)).toMatch(loose(/^Ο εν σπηλαίω .* σωτηρίαν, και αναστάς εκ νεκρών, Χριστός ο αληθινός Θεός ημών$/));
+    for (const [y, m, d] of [[2026, 1, 11], [2026, 2, 8], [2026, 8, 9], [2027, 1, 10], [2027, 2, 7], [2027, 8, 8]] as const) {
+      expect(start(y, m, d)).toMatch(loose(/^Ο εν .*, και αναστάς εκ νεκρών, Χριστός/));
+    }
+    for (const [y, m, d] of [[2026, 12, 28], [2027, 3, 25], [2022, 12, 25], [2026, 4, 5], [2026, 5, 31]] as const) {
+      expect(start(y, m, d)).not.toMatch(loose(/αναστάς/));
+    }
+    expect(start(2026, 5, 24)).toMatch(loose(/^Ο αναστάς εκ νεκρών και εν δόξη αναληφθείς/));
+    expect(start(2027, 3, 25)).toMatch(loose(/^Ο δι᾽ ημάς τους ανθρώπους/));
   });
   it('Άγιος της ημέρας', () => {
     expect(dismissalText(buildDay(ymd(2026, 11, 30)), 'matins')).toMatch(loose(/Ανδρέου του Πρωτοκλήτου, ου και την μνήμην/));
