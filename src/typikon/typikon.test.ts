@@ -397,6 +397,16 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
     const clean = buildService('compline', buildDay(ymd(2027, 3, 16)));
     expect(JSON.stringify(clean.sections.find((s) => s.id === 'gospel') ?? null)).toMatch(loose(/Εκ του κατά Λουκάν/));
   });
+  it('Χαιρετισμοί: μία απόλυση και στο τέλος «Την ωραιότητα», ήχος γ΄ (φυλλάδες)', () => {
+    for (const [m, d] of [[3, 20], [3, 27], [4, 3], [4, 10], [4, 17]] as const) {
+      const b = buildService('compline', buildDay(ymd(2027, m, d))).sections.flatMap((s) => s.blocks);
+      const texts = b.map((x) => (x.kind === 'choice' ? '' : (x.text ?? '')));
+      expect(texts.filter((x) => loose(/^Χριστός ο αληθινός Θεός ημών/).test(x))).toHaveLength(1);
+      expect(texts.filter((x) => loose(/^Ευλόγησον\.$/).test(x))).toHaveLength(1);
+      expect(b.at(-3)).toMatchObject({ role: 'X', tone: 'Ήχος γ΄', text: expect.stringMatching(loose(/^Την ωραιότητα/)) });
+    }
+  });
+
   it('Μικρό Απόδειπνο Κυριακής εσπέρας της Σαρακοστής: η Ευχή του Αγίου Εφραίμ, όπως στο αρχικό κείμενο', () => {
     const end = (d: Date) => JSON.stringify(buildService('compline', buildDay(d)).sections.find((s) => s.id === 'end') ?? null);
     expect(end(ymd(2027, 3, 22))).toMatch(loose(/Κύριε και Δέσποτα της ζωής μου/));

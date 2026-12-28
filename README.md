@@ -104,8 +104,6 @@ src/
 
 ## Πηγές
 
-- **Κείμενα και τάξη των ακολουθιών ανά ημέρα** (με άδεια): [GOA Digital Chant Stand](https://dcs.goarch.org/) της
-  Ιεράς Αρχιεπισκοπής Αμερικής, με τις μνημονεύσεις και τις συνήθειες των ναών της Ελλάδας.
 - **Ψαλτήριο**: [Greek Liturgical Texts](https://glt.goarch.org/misc/Psaltirion.html) της Αρχιεπισκοπής Αμερικής.
 - **Σταθερά κείμενα**: Ωρολόγιον το Μέγα.
 - **Ναοί**: δεδομένα © συντελεστές του [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).

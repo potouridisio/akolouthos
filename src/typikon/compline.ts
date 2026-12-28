@@ -35,7 +35,7 @@ import {
   GC_TROPARIA_MON_WED,
   GC_TROPARIA_TUE_THU,
 } from '../data/great-compline';
-import { SC_DOXOLOGY, SC_END, SC_PRAYERS, SC_START } from '../data/small-compline';
+import { SC_DOXOLOGY, SC_END, SC_LAST_SALUTATIONS, SC_PRAYERS, SC_START } from '../data/small-compline';
 import { PASCHAL_COMPLINE, PASCHAL_COMPLINE_END } from '../data/paschal-compline';
 import { textBlocks, dayTexts } from './day-texts';
 import { ref, type DayContext } from './context';
@@ -63,18 +63,25 @@ export function buildCompline(ctx: DayContext): Service {
   const texts = dayTexts(ctx)?.compline;
   // Κυριακή έως Τετάρτη εσπέρας της Μ. Εβδομάδας.
   const holyWeekEvening = ctx.offset >= -6 && ctx.offset <= -3;
+  // Οι Χαιρετισμοί, Παρασκευή εσπέρας της Α΄ έως Ε΄ εβδομάδας (η ημέρα είναι το Σάββατο).
+  const salutations = [-43, -36, -29, -22, -15].includes(ctx.offset);
   if (texts?.middle?.length) {
+    const end = withEphrem(texts.guardian ? SC_END : withoutGuardian(SC_END), texts.ephrem);
+    // Το «Δόξα… Κύριε, ελέησον… Ευλόγησον» είναι αμέσως πριν από την απόλυση: μετά το Ευαγγέλιο, όπου υπάρχει.
+    const cut = texts.gospel?.length ? end.length - 3 : end.length;
     const sections: Section[] = [
       { id: 'start', title: 'Αρχή · Ψαλμοί 50, 69, 142 · Δοξολογία · Πιστεύω', blocks: SC_START },
       { id: 'canon', title: 'Τα της ημέρας', blocks: textBlocks(texts.middle, 'Απόδειπνο', 'Τροπάριον') },
-      { id: 'end', title: 'Κύριε, ελέησον (μ΄) · Ευχαί', blocks: withEphrem(texts.guardian ? SC_END : withoutGuardian(SC_END), texts.ephrem) },
+      { id: 'end', title: 'Κύριε, ελέησον (μ΄) · Ευχαί', blocks: end.slice(0, cut) },
       ...gospel(texts.gospel),
       {
         id: 'dismissal',
         title: 'Απόλυσις',
         blocks: [
+          ...end.slice(cut),
           v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, 'compline'), { role: 'I' }),
           ...SC_PRAYERS,
+          ...(salutations ? SC_LAST_SALUTATIONS : []),
           // Μ. Εβδομάδα: στη συγχώρηση το σταυροθεοτοκίον «Σφαγήν σου» κάθε εσπέρα (Τριώδιον).
           ...(holyWeekEvening ? GC_LAST_TUE_THU : []),
           t('Δι᾽ εὐχῶν τῶν ἁγίων πατέρων ἡμῶν, Κύριε Ἰησοῦ Χριστέ, ὁ Θεὸς ἡμῶν, ἐλέησον καὶ σῶσον ἡμᾶς.', 'I'),
