@@ -1,31 +1,28 @@
-// PDF μιας ακολουθίας, φτιαγμένο από την εφαρμογή με PDFKit (όχι εκτύπωση του browser), με την εμφάνιση της σελίδας.
-// Φορτώνεται μόνο όταν ζητηθεί (import()), ώστε να μη βαραίνει την εφαρμογή.
-import PDFDocument from 'pdfkit';
-import interRegular from '@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf?url';
-import interItalic from '@expo-google-fonts/inter/400Regular_Italic/Inter_400Regular_Italic.ttf?url';
-import interSemi from '@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf?url';
-import manropeBold from '@expo-google-fonts/manrope/700Bold/Manrope_700Bold.ttf?url';
-import { PDF_OPTIONS, pdfFileName, renderServicePdf, type ServicePdfInput } from './pdf-doc';
+// PDF μιας ακολουθίας, φτιαγμένο από την εφαρμογή (όχι εκτύπωση του browser), με την εμφάνιση της σελίδας.
+// Φορτώνεται μόνο όταν ζητηθεί (import()), ώστε να μη βαραίνει την εφαρμογή. Χτίζεται στο παρασκήνιο (pdf.worker.ts).
+import { pdfFileName, type ServicePdfInput } from './pdf-doc';
+import type { PdfReply } from './pdf.worker';
 import { saveFile } from './native';
 
-let fonts: Promise<ArrayBuffer[]> | null = null;
-const loadFonts = () => (fonts ??= Promise.all([interRegular, interItalic, interSemi, manropeBold].map(async (u) => (await fetch(u)).arrayBuffer())));
+let worker: Worker | null = null;
+
+/** Μία λήψη τη φορά (το κουμπί είναι κλειδωμένο ώσπου να τελειώσει). */
+const buildPdf = (opts: ServicePdfInput) =>
+  new Promise<Blob>((resolve, reject) => {
+    const w = (worker ??= new Worker(new URL('./pdf.worker.ts', import.meta.url), { type: 'module' }));
+    w.onmessage = (e: MessageEvent<PdfReply>) => (e.data ? resolve(e.data) : reject(new Error('PDF')));
+    // (Δε φορτώθηκε ο ίδιος ο worker, π.χ. χωρίς δίκτυο: καινούργιος στην επόμενη λήψη.)
+    w.onerror = () => {
+      w.terminate();
+      worker = null;
+      reject(new Error('PDF worker'));
+    };
+    w.postMessage(opts);
+  });
 
 /** Φτιάχνει και κατεβάζει το PDF της ακολουθίας («Όρθρος · Τρίτη 1 Δεκεμβρίου 2026.pdf»). */
 export async function downloadServicePdf(opts: ServicePdfInput) {
-  const [regular, italic, bold, manrope] = await loadFonts();
-  // Η Inter ως προεπιλογή: το browser build του PDFKit δεν έχει τη Helvetica, που ζητά αλλιώς στην αρχή.
-  const doc = new PDFDocument({ ...PDF_OPTIONS, font: regular, info: { ...PDF_OPTIONS.info, Title: `${opts.service.title} · ${opts.day}` } });
-  doc.registerFont('Inter', regular);
-  doc.registerFont('Inter-Italic', italic);
-  doc.registerFont('Inter-Bold', bold);
-  doc.registerFont('Manrope', manrope);
-  const chunks: Uint8Array[] = [];
-  doc.on('data', (c: Uint8Array) => chunks.push(c));
-  const done = new Promise<void>((resolve) => doc.on('end', () => resolve()));
-  renderServicePdf(doc, opts);
-  doc.end();
-  await done;
+  const blob = await buildPdf(opts);
   // (Στον browser λήψη, στην εφαρμογή κινητού στις «Λήψεις» ή, σε παλιό Android, μενού κοινοποίησης.)
-  return saveFile(new Blob(chunks as BlobPart[], { type: 'application/pdf' }), pdfFileName(opts));
+  return saveFile(blob, pdfFileName(opts));
 }
