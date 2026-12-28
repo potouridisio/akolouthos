@@ -16,7 +16,6 @@ import {
   MORE_HONORABLE_READ,
   ALL_MY_HOPE,
   MOST_GLORIOUS,
-  readDoxology,
   HEAVENLY_KING,
   trisagionPrayers,
 } from '../data/horologion';
@@ -36,7 +35,7 @@ import {
   GC_TROPARIA_MON_WED,
   GC_TROPARIA_TUE_THU,
 } from '../data/great-compline';
-import { SC_END, SC_PRAYERS, SC_START } from '../data/small-compline';
+import { SC_DOXOLOGY, SC_END, SC_PRAYERS, SC_START } from '../data/small-compline';
 import { PASCHAL_COMPLINE, PASCHAL_COMPLINE_END } from '../data/paschal-compline';
 import { dcsBlocks, dcsDay } from './dcs';
 import { ref, type DayContext } from './context';
@@ -137,7 +136,7 @@ export function buildCompline(ctx: DayContext): Service {
     {
       id: 'doxology',
       title: 'Δοξολογία · Σύμβολο της Πίστεως',
-      blocks: [r('Δοξολογία (αναγνωστική)'), ...readDoxology('νυκτί').map((s) => t(s, 'An')), t(CREED_TEXT, 'An')],
+      blocks: [r('Δοξολογία (αναγνωστική)'), t(SC_DOXOLOGY, 'An'), t(CREED_TEXT, 'An')],
     },
     {
       id: 'kontakio',
