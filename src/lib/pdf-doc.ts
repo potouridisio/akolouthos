@@ -57,9 +57,31 @@ type Doc = any;
 /** Όνομα αρχείου: «Όρθρος · Τρίτη 1 Δεκεμβρίου 2026.pdf». */
 export const pdfFileName = (opts: ServicePdfInput) => `${opts.service.title} · ${opts.day}.pdf`;
 
+/**
+ * Χαρακτήρες που δεν έχει καμία γραμματοσειρά του PDF (στην εφαρμογή τους δίνει ο browser από άλλη): το στίγμα «Ϛ» γίνεται
+ * «ΣΤ», έτη με «Ϟ» ή «Ϡ» γράφονται με τον αριθμό της παρένθεσής τους, η τελεία «∙» γίνεται άνω τελεία.
+ */
+export const printable = (s: string) =>
+  s
+    .replace(/͵[Α-Ωα-ω\u03da-\u03e1]*[\u03de\u03e0][Α-Ωα-ω\u03da-\u03e1]*΄?\s*\((\d{4})\)/g, '$1')
+    .replace(/\u03da/g, 'ΣΤ')
+    .replace(/\u2219/g, '·')
+    .replace(/\u00ad/g, '');
+
+/** Το printable σε όλα τα κείμενα της ακολουθίας (οι κανονικές εκφράσεις των οδηγιών μένουν όπως είναι). */
+const printableAll = <T>(v: T): T => {
+  if (typeof v === 'string') return printable(v) as T;
+  if (Array.isArray(v)) return v.map(printableAll) as T;
+  if (v && typeof v === 'object' && !(v instanceof RegExp)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, printableAll(x)])) as T;
+  return v;
+};
+
+/** Η γραμματοσειρά ενός τίτλου: η Manrope δεν έχει πολυτονικά, οπότε οι πολυτονικοί γράφονται ολόκληροι με Inter. */
+export const titleFont = (t: string) => (/[\u1f00-\u1fff]/.test(t.normalize('NFC')) ? 'Inter-Bold' : 'Manrope');
+
 /** Σχεδιάζει όλη την ακολουθία στο doc (A4, bufferPages: true). */
 export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
-  const { service, day, commemorations } = opts;
+  const { service, day, commemorations } = printableAll(opts);
   const sub = (s: string) => substitute(s);
   const bottom = PAGE.h - PAGE.bottom;
   let y = PAGE.m;
@@ -100,10 +122,10 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     });
   };
   /** Υπότιτλος (π.χ. «Ψαλμός 50»): πεζά, έντονα, σε petrol, όπως στην εφαρμογή. */
-  const SUB = { font: 'Manrope', size: 10.5 };
-  const subtitleH = (t: string, width: number) => doc.font(SUB.font).fontSize(SUB.size).heightOfString(t, { width, lineGap: 2 });
+  const SUB_SIZE = 10.5;
+  const subtitleH = (t: string, width: number) => doc.font(titleFont(t)).fontSize(SUB_SIZE).heightOfString(t, { width, lineGap: 2 });
   const subtitle = (t: string, x: number, top: number, width: number) =>
-    doc.font(SUB.font).fontSize(SUB.size).fillColor(C.brand).text(t, x, top, { width, lineGap: 2 });
+    doc.font(titleFont(t)).fontSize(SUB_SIZE).fillColor(C.brand).text(t, x, top, { width, lineGap: 2 });
   /** Ετικέτα σε στρογγυλεμένο πλαίσιο (BADGE): επιστρέφει το πλάτος. */
   const badge = (text: string, x: number, top: number, fill: string, color: string, size = 8) => {
     doc.font('Inter-Bold').fontSize(size);
@@ -137,7 +159,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       .restore();
     doc.font('Manrope').fontSize(12).fillColor(C.ink).text('Ακόλουθος', PAGE.m + s + 8, y + 4, { lineBreak: false });
     y += s + 22;
-    write(service.title, PAGE.m, 'Manrope', 24, C.ink, W, 2);
+    write(service.title, PAGE.m, titleFont(service.title), 24, C.ink, W, 2);
     y += 4;
     write(day, PAGE.m, 'Inter-Bold', 11, C.brand, W);
     if (opts.servedOn) write(opts.servedOn, PAGE.m, 'Inter-Italic', 10, C.inkSoft, W);
@@ -407,8 +429,8 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     ensure(90);
     y += si === 0 ? 24 : 40;
     // Τίτλος ενότητας στο κέντρο, με περισσότερο κενό από κάτω (όπως στην εφαρμογή).
-    doc.font('Manrope').fontSize(15).fillColor(C.ink).text(s.title, PAGE.m, y, { width: W, lineGap: 2, align: 'center' });
-    y += height(s.title, 'Manrope', 15, W, 2) + 20;
+    doc.font(titleFont(s.title)).fontSize(15).fillColor(C.ink).text(s.title, PAGE.m, y, { width: W, lineGap: 2, align: 'center' });
+    y += height(s.title, titleFont(s.title), 15, W, 2) + 20;
     s.blocks.forEach((b, bi) => {
       // Η οδηγία πάντα πριν από το κομμάτι (και πριν από τυπική διάταξη, π.χ. «Δόξα… Και νυν…»).
       if (b.tip) tipLine(b.tip.text);
