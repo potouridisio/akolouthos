@@ -118,9 +118,9 @@ for date, day in sorted(data['days'].items()):
     az = None
     for p in full:
         items = p['items']
-        if any(x.get('src') == 'sy.me' and x.get('stichoi') for x in items):
+        if any(x.get('source') == 'synaxarion' and x.get('stichoi') for x in items):
             continue
-        idx = [i for i, x in enumerate(items) if x.get('kind') == 'read' and x.get('src') == 'sy.me']
+        idx = [i for i, x in enumerate(items) if x.get('kind') == 'read' and x.get('source') == 'synaxarion']
         if not idx:
             continue
         az = az if az is not None else az_synaxarion(date[5:])
@@ -130,12 +130,12 @@ for date, day in sorted(data['days'].items()):
             line = items[i]['text']
             best = max(az, key=lambda m: difflib.SequenceMatcher(None, bare(mono(m[0])), bare(line)).ratio())
             if best[1] and difflib.SequenceMatcher(None, bare(mono(best[0])), bare(line)).ratio() >= 0.6:
-                items[i + 1:i + 1] = [{'kind': 'read', 'text': v, 'src': 'sy.me', 'stichoi': True} for v in best[1]]
+                items[i + 1:i + 1] = [{'kind': 'read', 'text': v, 'source': 'synaxarion', 'stichoi': True} for v in best[1]]
                 changed['stichoi'] += 1
     # 2. Το εφύμνιο μετά το Κοντάκιο και τον Οίκο.
     for p in full:
         items = p['items']
-        if any(x.get('src') == 'ephymnion' for x in items):
+        if any(x.get('source') == 'ephymnion' for x in items):
             continue
         k = next((i for i, x in enumerate(items) if x.get('kind') == 'hymn' and (x.get('label') or '').startswith('Κοντάκιον')), None)
         o = next((i for i, x in enumerate(items) if k is not None and i > k and x.get('kind') == 'hymn' and (x.get('label') or '').startswith('Ο Οίκος')), None)
@@ -144,7 +144,7 @@ for date, day in sorted(data['days'].items()):
         e = ephymnion(items[k]['text'], items[o]['text'])
         if not e:
             continue
-        rep = lambda: {'kind': 'refrain', 'text': e, 'role': 'X', 'src': 'ephymnion'}
+        rep = lambda: {'kind': 'refrain', 'text': e, 'role': 'X', 'source': 'ephymnion'}
         items.insert(o + 1, rep())
         items.insert(k + 1, rep())
         changed['ephymnion'] += 1
@@ -159,7 +159,7 @@ for date, day in sorted(data['days'].items()):
         continue
     toks = None
     for p in full:
-        if p['bk'] != '10':
+        if p['section'] != 'exaposteilaria':
             continue
         for x in p['items']:
             if x.get('kind') != 'hymn' or not (x.get('label') or '').startswith('Προεόρτ'):

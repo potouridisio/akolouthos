@@ -22,13 +22,13 @@ def full(day):
     return DAYS[day]['matins']['full']
 
 
-def part(day, bk):
-    return next(p['items'] for p in full(day) if p['bk'] == bk)
+def part(day, section):
+    return next(p['items'] for p in full(day) if p['section'] == section)
 
 
-def item(day, bk, start, **kw):
+def item(day, section, start, **kw):
     """Αντίγραφο του ύμνου μιας άλλης ημέρας από την αρχή του."""
-    i = next(i for i in part(day, bk) if i['kind'] == 'hymn' and bare(i['text']).startswith(bare(start)))
+    i = next(i for i in part(day, section) if i['kind'] == 'hymn' and bare(i['text']).startswith(bare(start)))
     i = {**copy.deepcopy(i), **kw}
     return {k: v for k, v in i.items() if v is not None}
 
@@ -60,12 +60,12 @@ def page(path, start):
     raise SystemExit(f'Δεν βρέθηκε: {start}')
 
 
-def replace(day, bk, start, *new):
-    its = part(day, bk)
+def replace(day, section, start, *new):
+    its = part(day, section)
     k = next((k for k, i in enumerate(its) if i['kind'] == 'hymn' and bare(i['text']).startswith(bare(start))), None)
     if k is None:
         # (Δεύτερη εκτέλεση: το νέο κείμενο υπάρχει ήδη.)
-        assert not new or any(bare(i.get('text')) == bare(new[0]['text']) for i in its), (day, bk, start)
+        assert not new or any(bare(i.get('text')) == bare(new[0]['text']) for i in its), (day, section, start)
         return
     its[k:k + 1] = new
     done[day] += 1
@@ -99,10 +99,10 @@ GB = {'kind': 'glorybothnow'}
 G, N = {'kind': 'glory'}, {'kind': 'bothnow'}
 # Το κάθισμα της εορτής αντί θεοτοκίου στις καθημερινές του Πεντηκοσταρίου: (από, έως, ημέρα, βιβλίο, αρχή, όνομα).
 FEAST = [
-    ('2027-05-10', '2027-05-15', '2027-05-09', '03', 'Ἰδών μου τὴν πλευράν', 'Της Εορτής'),
+    ('2027-05-10', '2027-05-15', '2027-05-09', 'kathismata', 'Ἰδών μου τὴν πλευράν', 'Της Εορτής'),
     ('2027-05-17', '2027-05-20', '2027-05-16', 'canon-1', 'Τῶν Μαθητῶν σου ὁ χορός', 'Των Μυροφόρων'),
     ('2027-05-22', '2027-05-22', '2027-05-16', 'canon-1', 'Τῶν Μαθητῶν σου ὁ χορός', 'Των Μυροφόρων'),
-    ('2027-05-24', '2027-05-24', '2027-05-24', '03', 'Πάρεσιν εὕραντο', 'Του Παραλύτου'),
+    ('2027-05-24', '2027-05-24', '2027-05-24', 'kathismata', 'Πάρεσιν εὕραντο', 'Του Παραλύτου'),
     ('2027-05-27', '2027-06-01', '2027-05-26', 'canon-1', 'Τῆς σοφίας τὸ ὕδωρ', 'Της Εορτής'),
     ('2027-06-03', '2027-06-05', '2027-05-30', 'canon-1', 'Ἀγαλλιάσθω οὐρανός', 'Της Σαμαρείτιδος'),
     ('2027-06-07', '2027-06-08', '2027-06-06', 'canon-1', 'Ὁ τῶν ὅλων Δεσπότης', 'Του Τυφλού'),
@@ -142,9 +142,9 @@ def mesodia(day):
         # (Το «(δίς)» της φυλλάδας είναι ακριβώς αυτό: μία φορά, «Δόξα. Καὶ νῦν.» και πάλι το ίδιο.)
         seg[-1]['text'] = re.sub(r'\s*\(δίς\)$', '', seg[-1]['text'])
         seg += [dict(GB), {**copy.deepcopy(seg[-1]), 'label': 'Το αυτό'}]
-    for a, b, d, bk, start, name in FEAST:
+    for a, b, d, section, start, name in FEAST:
         if a <= day <= b:
-            new = item(d, bk, start, label=name)
+            new = item(d, section, start, label=name)
             n = next((k for k, i in enumerate(seg) if i['kind'] in ('glorybothnow', 'bothnow')), None)
             seg = seg[:n] if n is not None else seg
             seg += [dict(N if any(i['kind'] == 'glory' for i in seg) else GB), new]
@@ -155,45 +155,45 @@ def mesodia(day):
 
 def theotokia(day, *new):
     """Τα «Καὶ νῦν» των δύο πρώτων καθισμάτων."""
-    its = part(day, '03')
+    its = part(day, 'kathismata')
     for k, n in zip([k for k, i in enumerate(its) if i['kind'] == 'bothnow'], new):
         if bare(its[k + 1]['text']) != bare(n['text']):
             its[k + 1] = n
             done[day] += 1
 
 
-def first_canon(day, donor, saint, rename=None, bks=('canon-1', 'canon-2', '09')):
+def first_canon(day, donor, saint, rename=None, sections=('canon-1', 'canon-2', 'ninth-ode')):
     """Στη θέση του α΄ κανόνα της ημέρας (έως τον κανόνα saint) ο α΄ κανόνας της ημέρας donor, με τους ειρμούς του."""
     head = re.compile(r'Ωδή .΄\. Ο Ειρμός$')
 
-    def odes(d, bk):
-        its = part(d, bk)
+    def odes(d, section):
+        its = part(d, section)
         return [(i['label'], k) for k, i in enumerate(its) if head.match(str(i.get('label')))]
 
-    def cut(d, bk, k, names):
-        its = part(d, bk)
+    def cut(d, section, k, names):
+        its = part(d, section)
         n = next(n for n in range(k + 1, len(its)) if its[n].get('label') in names)
         return n - 1 if its[n - 1]['kind'] in ('verse', 'glory') else n
-    for bk in bks:
-        for lab, k in reversed(odes(day, bk)):
-            src = next(n for m, n in odes(donor, bk) if m == lab)
-            b = cut(donor, bk, src, ('Του Αγίου', 'Των Αγίων', 'Του Οσίου Ονουφρίου'))
-            new = copy.deepcopy(part(donor, bk)[src:b])
-            its = part(day, bk)
+    for section in sections:
+        for lab, k in reversed(odes(day, section)):
+            src = next(n for m, n in odes(donor, section) if m == lab)
+            b = cut(donor, section, src, ('Του Αγίου', 'Των Αγίων', 'Του Οσίου Ονουφρίου'))
+            new = copy.deepcopy(part(donor, section)[src:b])
+            its = part(day, section)
             if bare(its[k]['text']) == bare(new[0]['text']):
                 continue
-            its[k:cut(day, bk, k, saint) if saint else k + 1] = new
+            its[k:cut(day, section, k, saint) if saint else k + 1] = new
             done[day] += 1
 
 
 def days():
-    plain = lambda d, new: (copy.deepcopy([i for i in part(d, '03') if i['kind'] != 'say']) + new)
+    plain = lambda d, new: (copy.deepcopy([i for i in part(d, 'kathismata') if i['kind'] != 'say']) + new)
     # 8/11 και 6/12 (Κυριακές): τα αναστάσιμα με τα δικά τους Δόξα και θεοτοκία, και μετά τα δύο καθίσματα του Αγίου.
     for day, src, a, b, c, name in (
             ('2026-11-08', '2027-01-03', 'Τὰ Χερουβίμ', 'Τῶν οὐρανίων ἀρχηγοί', 'Θεοχαρίτωτε', 'Των Ασωμάτων'),
             ('2026-12-06', '2027-01-31', 'Τῶν πιστῶν προΐστασαι', 'Προστάτης θερμότατος', 'Ταχὺ δέξαι', 'Του Αγίου')):
-        new = [item(day, '03', a, label=f'Κάθισμα Γ΄. {name}'), dict(G), item(day, '03', b, label=name), dict(N), item(day, '03', c)]
-        its = part(day, '03')
+        new = [item(day, 'kathismata', a, label=f'Κάθισμα Γ΄. {name}'), dict(G), item(day, 'kathismata', b, label=name), dict(N), item(day, 'kathismata', c)]
+        its = part(day, 'kathismata')
         want = plain(src, new)
         if its != want:
             its[:] = want
@@ -212,13 +212,13 @@ def days():
 
     # 22/11
     B = '2020/2020-11-22*.txt'
-    theotokia('2026-11-22', item('2026-11-20', '03', 'Αἰνέσατε παρθένοι', label='Της Εορτής'), item('2026-11-20', '03', 'Δαυῒδ προοδοποίησον', label='Της Εορτής'))
+    theotokia('2026-11-22', item('2026-11-20', 'kathismata', 'Αἰνέσατε παρθένοι', label='Της Εορτής'), item('2026-11-20', 'kathismata', 'Δαυῒδ προοδοποίησον', label='Της Εορτής'))
     dik = hymn('Της Εορτής', 'α΄', 'Τον τάφον σου Σωτήρ', booklet(B, 'Δικαίων ὁ καρπός'))
     set_meso('2026-11-22', [dik, dict(GB), {**dik, 'label': 'Το αυτό'}])
-    replace('2026-11-22', '10', 'Ἣν πάλαι προκατήγγειλε', hymn('Της Εορτής', 'γ΄', 'Εν πνεύματι τω ιερώ', booklet(B, 'Ἡ δάμαλις ἡ ἄμωμος')))
+    replace('2026-11-22', 'exaposteilaria', 'Ἣν πάλαι προκατήγγειλε', hymn('Της Εορτής', 'γ΄', 'Εν πνεύματι τω ιερώ', booklet(B, 'Ἡ δάμαλις ἡ ἄμωμος')))
     for day, start in (('2026-11-22', 'Ὁ καθαρώτατος ναός'), ('2026-11-25', 'Ὁ καθαρώτατος ναός'), ('2027-05-25', 'Τὴν ψυχήν μου Κύριε'), ('2027-06-24', 'Ὅτε καταβὰς τὰς γλώσσας')):
         # Μετά την ϛ΄ μόνο το κοντάκιο και ο οίκος του Αγίου (ή τα αναστάσιμα).
-        its = part(day, '08k')
+        its = part(day, 'kontakion')
         if bare(its[0]['text']).startswith(bare(start)):
             kontakion = its[0]
             n = next(k for k in range(1, len(its)) if str(its[k].get('label')).startswith('Κοντάκιον'))
@@ -233,28 +233,28 @@ def days():
     B = '2020/2020-12-27*.txt'
     theotokia('2026-12-27', hymn('Της Εορτής', 'α΄', 'Του λίθου σφραγισθέντος', booklet(B, 'Ὁ θρόνῳ πυριμόρφῳ')), hymn('Της Εορτής', 'δ΄', 'Κατεπλάγη Ιωσήφ', booklet(B, 'Ὁ ἀχώρητος παντί')))
     M, W = 'Τοις Μαθηταίς συνέλθωμεν', 'Γυναίκες ακουτίσθητε'
-    replace('2026-12-27', '10', 'Στέφανος σοι', hymn('Του Αγίου Στεφάνου', 'β΄', M, booklet(B, 'Ὁ πλήρης θείας χάριτος')))
-    replace('2026-12-27', '10', 'Ἐπεσκέψατο ἡμᾶς', hymn('Της Εορτής', 'β΄', M, booklet(B, 'Ὁ τῷ Πατρὶ καὶ Πνεύματι')))
-    replace('2027-01-03', '10', 'Πῶς ῥεῖθρά σε', hymn('Προεόρτιον', 'γ΄', 'Εν πνεύματι τω ιερώ', booklet('2021/2021-01-03*.txt', 'Τὴν Βηθλεὲμ ἀφέμενοι')))
-    replace('2027-01-17', '10', 'Ἐν σώματι διατελῶν', hymn('Του Οσίου', 'β΄', W, booklet('2021/2021-01-17*.txt', 'Καινὴν ὁδὸν καὶ ἄτριπτον')))
-    replace('2027-02-07', '10', 'Ἐν πνεύματι τῷ ἱερῷ', hymn('Της Εορτής', 'β΄', W, booklet('2021/2021-02-07*.txt', 'Πληρῶν σου τὴν ἀπό')))
+    replace('2026-12-27', 'exaposteilaria', 'Στέφανος σοι', hymn('Του Αγίου Στεφάνου', 'β΄', M, booklet(B, 'Ὁ πλήρης θείας χάριτος')))
+    replace('2026-12-27', 'exaposteilaria', 'Ἐπεσκέψατο ἡμᾶς', hymn('Της Εορτής', 'β΄', M, booklet(B, 'Ὁ τῷ Πατρὶ καὶ Πνεύματι')))
+    replace('2027-01-03', 'exaposteilaria', 'Πῶς ῥεῖθρά σε', hymn('Προεόρτιον', 'γ΄', 'Εν πνεύματι τω ιερώ', booklet('2021/2021-01-03*.txt', 'Τὴν Βηθλεὲμ ἀφέμενοι')))
+    replace('2027-01-17', 'exaposteilaria', 'Ἐν σώματι διατελῶν', hymn('Του Οσίου', 'β΄', W, booklet('2021/2021-01-17*.txt', 'Καινὴν ὁδὸν καὶ ἄτριπτον')))
+    replace('2027-02-07', 'exaposteilaria', 'Ἐν πνεύματι τῷ ἱερῷ', hymn('Της Εορτής', 'β΄', W, booklet('2021/2021-02-07*.txt', 'Πληρῶν σου τὴν ἀπό')))
 
     # 7/3: χωρίς το θεοτοκίο ανάμεσα στα μεσώδια του Τριωδίου.
     its = part('2027-03-07', 'canon-1')
     its[:] = [i for i in its if not str(i.get('text')).startswith('Τὸν πάντων ποιητήν')]
     # 3/4
-    replace('2027-04-03', '03', 'Ἀπόστολοι, Μάρτυρες', item('2027-05-17', '03', 'Σὲ τὸν περιβάλλοντα', label='Κάθισμα Α΄', book=None, melody=None))
-    replace('2027-04-03', '03', 'Μήτηρ ἁγία, ἡ τοῦ ἀφράστου', item('2027-01-31', '03', 'Πάντα ὑπὲρ ἔννοιαν', label='Θεοτοκίον'))
+    replace('2027-04-03', 'kathismata', 'Ἀπόστολοι, Μάρτυρες', item('2027-05-17', 'kathismata', 'Σὲ τὸν περιβάλλοντα', label='Κάθισμα Α΄', book=None, melody=None))
+    replace('2027-04-03', 'kathismata', 'Μήτηρ ἁγία, ἡ τοῦ ἀφράστου', item('2027-01-31', 'kathismata', 'Πάντα ὑπὲρ ἔννοιαν', label='Θεοτοκίον'))
 
     # 17/4 (Ακάθιστος): το κάθισμα πριν από τον κανόνα, μία φορά μετά τη γ΄ ωδή, και ο γ΄ ύμνος των αίνων.
     day = '2027-04-17'
     st = item(day, 'canon-1', 'Ὁ μέγας Στρατηγός')
     set_meso(day, [st])
-    if not any(p['bk'] == '03' for p in full(day)):
-        k = next(k for k, p in enumerate(full(day)) if p['bk'] == '02')
-        full(day).insert(k + 1, {'bk': '03', 'items': [{**st, 'label': 'Κάθισμα Α΄'}, dict(GB), {**st, 'label': 'Το αυτό'}]})
+    if not any(p['section'] == 'kathismata' for p in full(day)):
+        k = next(k for k, p in enumerate(full(day)) if p['section'] == 'god-is-the-lord')
+        full(day).insert(k + 1, {'section': 'kathismata', 'items': [{**st, 'label': 'Κάθισμα Α΄'}, dict(GB), {**st, 'label': 'Το αυτό'}]})
         shift(day, k + 1)
-    its = part(day, '11')
+    its = part(day, 'lauds')
     hs = [k for k, i in enumerate(its) if i['kind'] == 'hymn']
     if bare(its[hs[2]]['text']).startswith(bare('Κεκρυμμένον')):
         its[hs[2]] = its[hs[3]]
@@ -263,7 +263,7 @@ def days():
 
     # Μεγάλη Δευτέρα–Πέμπτη: το εξαποστειλάριο ως ύμνος με το όνομα και τον ήχο του.
     for day in ('2027-04-26', '2027-04-27', '2027-04-28', '2027-04-29'):
-        for i in part(day, '09'):
+        for i in part(day, 'ninth-ode'):
             if i['kind'] == 'say' and i['text'].startswith('Τὸν νυμφῶνά σου βλέπω'):
                 i.update(kind='hymn', label='Εξαποστειλάριον', tone='γ΄', melody='Αυτόμελον', book='Τριώδιον')
                 done[day] += 1
@@ -284,30 +284,30 @@ def days():
             done[day] += 1
     # 25/12 και 25/4 (Κυριακή των Βαΐων): η υπακοή μετά τη γ΄ ωδή, όχι (και) πριν από τον κανόνα.
     for day in ('2026-12-25', '2027-04-25'):
-        its = part(day, '08')
+        its = part(day, 'psalm-50')
         n = len(its)
         its[:] = [i for i in its if not str(i.get('label')).startswith('Υπακοή')]
         done[day] += n - len(its)
     set_meso('2027-04-25', [{**hymn('Υπακοή', 'πλ. β΄', None, booklet('2021/2021-04-25*.txt', 'Μετὰ κλάδων ὑμνήσαντες'), 'Τριώδιον'), 'role': 'An'}], 'Υπακοή')
 
     # 21/5
-    its = part('2027-05-21', '03')
+    its = part('2027-05-21', 'kathismata')
     for n, (start, d, mel) in enumerate((('Πρὸς τὸ μνῆμά σου', '2027-05-19', 'Ευσπλαγχνίας υπάρχουσα'), ('Τὰ μύρα Σωτήρ', '2027-05-20', 'Τα άνω ζητών'))):
         ks = [k for k, i in enumerate(its) if i['kind'] == 'glorybothnow']
-        new = item(d, '03', start, label='Των Μυροφόρων', tone='β΄', melody=mel)
+        new = item(d, 'kathismata', start, label='Των Μυροφόρων', tone='β΄', melody=mel)
         if bare(its[ks[n + 1] + 1]['text']) != bare(new['text']):
             its[ks[n + 1] + 1] = new
             done['2027-05-21'] += 1
-    replace('2027-05-21', '11', 'Μετὰ φόβου ἦλθον', hymn('Των Μυροφόρων', 'β΄', None, booklet('2021/2021-05-21*.txt', 'Μυροφόροι γυναῖκες, τῷ τάφῳ'), 'Πεντηκοστάριον'))
+    replace('2027-05-21', 'lauds', 'Μετὰ φόβου ἦλθον', hymn('Των Μυροφόρων', 'β΄', None, booklet('2021/2021-05-21*.txt', 'Μυροφόροι γυναῖκες, τῷ τάφῳ'), 'Πεντηκοστάριον'))
 
     # 25/5: του Παραλύτου (της προηγούμενης Κυριακής), όχι της Μεσοπεντηκοστής.
     day = '2027-05-25'
-    par = item('2027-05-24', '03', 'Πάρεσιν εὕραντο', label='Του Παραλύτου')
-    its = part(day, '03')
+    par = item('2027-05-24', 'kathismata', 'Πάρεσιν εὕραντο', label='Του Παραλύτου')
+    its = part(day, 'kathismata')
     if any(str(i.get('text')).startswith('Σὲ τὴν μεσιτεύσασαν') for i in its):
         rest = [i for i in its if i['kind'] == 'say']
-        its[:] = [item(day, '03', 'Ἐκ γῆς ἀνατείλασα'), dict(GB), par, item(day, '03', 'Ἀναδοθεῖσα'), dict(GB), item(day, '03', 'Ῥῆμα Παράλυτον'),
-                  item(day, '03', 'Ὁ Ἡρῴδης Πρόδρομε'), dict(GB),
+        its[:] = [item(day, 'kathismata', 'Ἐκ γῆς ἀνατείλασα'), dict(GB), par, item(day, 'kathismata', 'Ἀναδοθεῖσα'), dict(GB), item(day, 'kathismata', 'Ῥῆμα Παράλυτον'),
+                  item(day, 'kathismata', 'Ὁ Ἡρῴδης Πρόδρομε'), dict(GB),
                   hymn('Του Παραλύτου', 'δ΄', 'Επεφάνης σήμερον', 'Ὡς Θεὸς καὶ Κύριος ἐξαναστήσας, τὸν ποτὲ Παράλυτον, εἰπὼν τό· Ἆρον τὸν σαυτοῦ κράβατον, Λόγε, διέγειρον '
                        'κἀμέ, ἐν πταίσμασι πολλοῖς κατακείμενον.', 'Πεντηκοστάριον')] + rest
         done[day] += 1
@@ -319,19 +319,19 @@ def days():
     first_canon(day, '2027-05-24', ('Του Προδρόμου',))
     its = part(day, 'canon-1')
     its[:] = [i for i in its if not re.match('Τῆς Ἑορτῆς τῆς νομικῆς|Τῆς σοφίας τὸ ὕδωρ', i.get('text') or '')]
-    for bk in ('canon-1', 'canon-2', '09'):
-        for i in part(day, bk):
+    for section in ('canon-1', 'canon-2', 'ninth-ode'):
+        for i in part(day, section):
             if i.get('label') == 'Της εορτής':
                 i['label'] = 'Του Παραλύτου'
 
     # 14/6 και 16/6: ο β΄ κανόνας της Αναλήψεως πριν από του Αγίου.
     first_canon('2027-06-14', '2027-06-12', ('Του Προφήτου',))
-    if not any(str(i.get('label')).startswith(('Της Αναλήψεως', 'Της εορτής')) for i in part('2027-06-16', '09')):
-        first_canon('2027-06-16', '2027-06-12', ('Του Αγίου',), bks=('09',))
+    if not any(str(i.get('label')).startswith(('Της Αναλήψεως', 'Της εορτής')) for i in part('2027-06-16', 'ninth-ode')):
+        first_canon('2027-06-16', '2027-06-12', ('Του Αγίου',), sections=('ninth-ode',))
 
     # 24/6
     day = '2027-06-24'
-    its = part(day, '03')
+    its = part(day, 'kathismata')
     P = 'glt/pages/texts/Pen/p53.html'
     for n, (start, mel) in enumerate((('Ἰδοὺ προφητικαὶ', None), ('Ἡ τοῦ Πνεύματος αἴγλη', None))):
         ks = [k for k, i in enumerate(its) if i['kind'] == 'glorybothnow']
@@ -341,14 +341,14 @@ def days():
             its[ks[n + 1] + 1] = new
             done[day] += 1
     if day in KONT:
-        set_meso(day, [KONT[day], item(day, 'canon-1', 'Ὥσπερ ἥλιος φαιδρός', label='Του Προδρόμου'), dict(GB), item('2027-06-21', '03', 'Ἡ τοῦ Πνεύματος πηγή', label='Της Εορτής')])
+        set_meso(day, [KONT[day], item(day, 'canon-1', 'Ὥσπερ ἥλιος φαιδρός', label='Του Προδρόμου'), dict(GB), item('2027-06-21', 'kathismata', 'Ἡ τοῦ Πνεύματος πηγή', label='Της Εορτής')])
     if not any(i.get('label') == 'Του Προδρόμου' for i in part(day, 'canon-2')):
-        for bk in ('canon-1', 'canon-2', '09'):
-            for i in part(day, bk):
+        for section in ('canon-1', 'canon-2', 'ninth-ode'):
+            for i in part(day, section):
                 if i.get('label') == 'Της εορτής':
                     i['label'] = 'Του Προδρόμου'
         first_canon(day, '2027-06-22', None)
-    replace(day, '11', 'Βασιλεῦ οὐράνιε', item('2027-06-21', '11', 'Ἐν τοῖς Προφήταις ἀνήγγειλας', label='Της Εορτής'))
+    replace(day, 'lauds', 'Βασιλεῦ οὐράνιε', item('2027-06-21', 'lauds', 'Ἐν τοῖς Προφήταις ἀνήγγειλας', label='Της Εορτής'))
 
 
 KONT = {}
@@ -364,8 +364,8 @@ def at(its, start):
     return next((k for k, i in enumerate(its) if i['kind'] == 'hymn' and bare(i['text']).startswith(bare(start))), None)
 
 
-def relabel(day, bk, start, **kw):
-    i = part(day, bk)[at(part(day, bk), start)]
+def relabel(day, section, start, **kw):
+    i = part(day, section)[at(part(day, section), start)]
     if any(i.get(k) != v for k, v in kw.items()):
         i.update(kw)
         done[day] += 1
@@ -374,27 +374,27 @@ def relabel(day, bk, start, **kw):
 def ninth():
     """Θ΄ ωδή: ο κανόνας της εορτής ή του Αγίου όπου έλειπε, και τα ονόματα και οι ήχοι όπως στις άλλες ωδές."""
     # Μεθέορτα της Μεσοπεντηκοστής: ο α΄ κανόνας της εορτής πριν από του Αγίου.
-    mid = [item('2027-05-26', '09', 'Λίθος ἀχειρότμητος', label='Ωδή θ΄. Ο Ειρμός', tone='δ΄')]
+    mid = [item('2027-05-26', 'ninth-ode', 'Λίθος ἀχειρότμητος', label='Ωδή θ΄. Ο Ειρμός', tone='δ΄')]
     for start, lab, v in (('Νέαν καὶ καινήν', 'Της εορτής', GLORY_GOD), ('Σύ μου τὸ θνητόν', 'Της εορτής', GLORY_GOD), ('Ὡς ῥίζαν', 'Θεοτοκίον', 'Ὑπεραγία Θεοτόκε, σῶσον ἡμᾶς.')):
-        mid += [VERSE(v), item('2027-05-26', '09', start, label=lab, tone='δ΄')]
+        mid += [VERSE(v), item('2027-05-26', 'ninth-ode', start, label=lab, tone='δ΄')]
     for day in ('2027-05-27', '2027-05-28', '2027-05-29', '2027-06-01'):
-        its = part(day, '09')
+        its = part(day, 'ninth-ode')
         if at(its, 'Νέαν καὶ καινήν') is None:
             k = next(k for k, i in enumerate(its) if i.get('label') == 'Ωδή θ΄. Ο Ειρμός')
             its[k:k + 1] = copy.deepcopy(mid)
             done[day] += 1
     # 7/2: της Υπαπαντής.
-    day, its = '2027-02-07', part('2027-02-07', '09')
+    day, its = '2027-02-07', part('2027-02-07', 'ninth-ode')
     if at(its, 'Τοῖς πρὶν νεογνῶν') is None:
         k = at(its, 'Ναὸς καὶ θρόνος ὤφθης') + 1
-        f = lambda start: item('2027-02-02', '09', start, label='Της εορτής', tone='γ΄')
+        f = lambda start: item('2027-02-02', 'ninth-ode', start, label='Της εορτής', tone='γ΄')
         its[k:k] = [VERSE(GLORY_GOD), f('Τοῖς πρὶν νεογνῶν'), dict(G), f('Ἀπέδωκάς μοι'), dict(N), f('Ἱεροπρεπῶς ἀνθωμολογεῖτο')]
         done[day] += 1
     # 23/11 και 24/11: ο κανόνας του α΄ Αγίου.
     for day, before, verses, name, real, starts in (
             ('2026-11-23', 'Ἴδε λαμπρὰ πανήγυρις', ('Μίαν τρισυπόστατον', 'Ἔχων πρὸς Θεὸν', 'Νέμοις μοι τὴν ἄφθονον'), 'Του Αγίου Αμφιλοχίου', 'Του Αγίου Γρηγορίου', 'Ἀδὰμ μὲν ἀπόγονος'),
             ('2026-11-24', 'Τὸν προορισθέντα', ('Ἰδοὺ σε χοροὶ', 'Ὥριμὸν σε βότρυν', 'Σοφίας καὶ χάριτος', 'Ἡ θεοφεγγὴς'), 'Του Αγίου Κλήμεντος', 'Του Αγίου Πέτρου', 'Φέρεις ἐν ἀγκάλαις')):
-        its = part(day, '09')
+        its = part(day, 'ninth-ode')
         if at(its, starts) is None:
             for i in its:
                 if i.get('label') == name:
@@ -406,7 +406,7 @@ def ninth():
             done[day] += 1
     # 24/12 και 5/1: το τριώδιο είναι των προεορτίων.
     for day in ('2026-12-24', '2027-01-05'):
-        its = part(day, '09')
+        its = part(day, 'ninth-ode')
         for k, i in enumerate(its):
             if i.get('label') == 'Του Αγίου':
                 i['label'] = 'Προεόρτιον'
@@ -414,7 +414,7 @@ def ninth():
                 if its[k - 1].get('text') == SAINT:
                     its[k - 1]['text'] = GLORY_GOD
     tone = None
-    for i in part('2027-01-05', '09'):
+    for i in part('2027-01-05', 'ninth-ode'):
         if i['kind'] != 'hymn':
             continue
         tone = 'α΄' if i['text'].startswith('Ἀπόῤῥητον') else 'β΄' if i.get('label') == 'Της Οσίας' else 'βαρύς' if i.get('label') in ('Των Αγίων', 'Των Μαρτύρων') else tone
@@ -437,10 +437,10 @@ def ninth():
     relabel('2027-03-31', 'canon-1', 'Ἰδοὺ αἱ προῤῥήσεις', label='Θεοτοκίον')
     relabel('2027-06-25', 'canon-1', 'Ὁ νεύματι πάντα', label='Θεοτοκίον')
     for day in ('2027-06-12', '2027-06-14', '2027-06-16'):
-        relabel(day, '09', 'Ὢ τῶν δωρεῶν', label='Της εορτής')
+        relabel(day, 'ninth-ode', 'Ὢ τῶν δωρεῶν', label='Της εορτής')
     # Πεντηκοστή: ο ειρμός της θ΄ ωδής μία φορά.
     for day in ('2027-06-22', '2027-06-24'):
-        its = part(day, '09')
+        its = part(day, 'ninth-ode')
         k = next((k for k, i in enumerate(its) if i.get('label') == 'Της εορτής' and i['text'].startswith('Μὴ τῆς φθορᾶς')), None)
         if k:
             del its[k - 1:k + 1]
@@ -458,7 +458,7 @@ def tidy():
                     out[-1] = dict(GB)
                 elif i['kind'] == q.get('kind') == 'verse' and i['text'] == q['text']:
                     pass
-                elif p['bk'] == '09' and q.get('label') == 'Ο Ειρμός' and str(i.get('label')).startswith('Ο Ειρμός. ') and bare(i['text']) == bare(q['text']):
+                elif p['section'] == 'ninth-ode' and q.get('label') == 'Ο Ειρμός' and str(i.get('label')).startswith('Ο Ειρμός. ') and bare(i['text']) == bare(q['text']):
                     out[-1] = i
                 else:
                     out.append(i)
@@ -488,12 +488,12 @@ def main():
             p['items'] = [i for i in p['items'] if not (i['kind'] == 'hymn' and RUBRIC.match(i['text']))]
             done['οδηγίες ως ύμνοι'] += n - len(p['items'])
             for i in p['items']:
-                if p['bk'] == 'canon-1' and i.get('label') == 'Κάθισμα' and re.match(r'Τὴν ἀπαρχὴν τῶν Ἐθνῶν|Ὅτε τῇ Ἐπιφανείᾳ σου', i['text']):
+                if p['section'] == 'canon-1' and i.get('label') == 'Κάθισμα' and re.match(r'Τὴν ἀπαρχὴν τῶν Ἐθνῶν|Ὅτε τῇ Ἐπιφανείᾳ σου', i['text']):
                     i['label'] = 'Υπακοή'
     days()
     ninth()
     for day in sorted(DAYS):
-        if any(p['bk'] == 'canon-1' for p in (DAYS[day].get('matins') or {}).get('full', [])):
+        if any(p['section'] == 'canon-1' for p in (DAYS[day].get('matins') or {}).get('full', [])):
             mesodia(day)
     tidy()
     print({k: v for k, v in done.items() if v} or 'καμία αλλαγή')

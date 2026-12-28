@@ -75,7 +75,7 @@ const likeness = (a, b) => {
 };
 
 for (const [day, [count, gone]] of Object.entries(REMOVE)) {
-  const part = data.days[day].matins.full.find((p) => p.bk === '06');
+  const part = data.days[day].matins.full.find((p) => p.section === 'synaxarion');
   if (part.items.length !== count) {
     console.log(`${day}: ήδη διορθωμένη`);
     continue;
@@ -95,7 +95,7 @@ for (const [day, [count, gone]] of Object.entries(REMOVE)) {
   part.items = kept;
 }
 
-const typo = data.days['2026-12-28'].matins.full.find((p) => p.bk === '06').items.find((x) => x.text?.includes('στέγοντα'));
+const typo = data.days['2026-12-28'].matins.full.find((p) => p.section === 'synaxarion').items.find((x) => x.text?.includes('στέγοντα'));
 if (typo) typo.text = typo.text.replace('στέγοντα', 'στέργοντα');
 
 if (WRITE) fs.writeFileSync(TEXTS, JSON.stringify(data));

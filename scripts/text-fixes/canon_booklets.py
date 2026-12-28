@@ -178,7 +178,7 @@ def parse(lines, default, book_of, log=None, one_name=True):
                 new_canon('', True)
             continue
         if o and st['mode'] == 'kata':
-            # Οι καταβασίες (τις έχει το '07'/'09')· ώς το «Ἐκ τῶν κανόνων ἡ θ´ ᾠδή» ή θ΄ ωδή κανόνα.
+            # Οι καταβασίες (τις έχει το 'katavasiai'/'ninth-ode')· ώς το «Ἐκ τῶν κανόνων ἡ θ´ ᾠδή» ή θ΄ ωδή κανόνα.
             if re.search(r'[Κκ]αταβασ', x) or not re.search(r'θ', o.group(1)) or canon_name(x) is None:
                 continue
         if re.match(r'Καταβασία|Μεγαλυνάρια|Εἶτα οἱ δύο εἱρμοὶ', x) or r and re.match(r'[ᾨᾠ]δὴ θ´\. Μεγαλ', x):

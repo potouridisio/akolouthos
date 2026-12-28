@@ -117,11 +117,11 @@ def clear(c, strict):
     return g if n / tot >= 0.75 or (n / tot >= 0.55 and n >= 3 * second) else None
 
 
-dcs = json.load(open(os.path.join(ROOT, '.cache/texts.json'), encoding='utf-8'))
+texts = json.load(open(os.path.join(ROOT, '.cache/texts.json'), encoding='utf-8'))
 out, stat = {}, collections.Counter()
 FIX = os.path.join(HERE, 'alleluia-fixes.json')
 prev = json.load(open(FIX, encoding='utf-8')) if os.path.exists(FIX) else {}
-for date, day in sorted(dcs['days'].items()):
+for date, day in sorted(texts['days'].items()):
     rd = (day.get('liturgy') or {}).get('readings') or []
     refs = [x for x in rd if x['kind'] == 'refrain' and 'Αλληλούϊα' not in x['text']]
     if not refs:

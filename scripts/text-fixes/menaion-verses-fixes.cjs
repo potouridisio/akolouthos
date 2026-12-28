@@ -23,24 +23,24 @@ const SOUND = [
 
 /** Ημέρα, ακολουθία, σελιδοδείκτης των αποστίχων, στίχος. */
 const FIXES = [
-  ['2026-11-03', 'vespers', '05', SAINTS],
-  ['2026-11-11', 'vespers', '05', SAINTS],
-  ['2026-12-17', 'vespers', '05', SAINTS],
-  ['2026-12-26', 'vespers', '05', NATIVITY],
-  ['2026-12-28', 'vespers', '05', NATIVITY],
-  ['2026-12-28', 'matins', '12', NATIVITY],
-  ['2026-12-29', 'vespers', '05', NATIVITY],
-  ['2026-12-29', 'matins', '12', SAINTS],
-  ['2026-12-30', 'vespers', '05', NATIVITY],
-  ['2026-12-30', 'matins', '12', NATIVITY],
-  ['2026-12-31', 'vespers', '05', NATIVITY],
-  ['2027-01-22', 'vespers', '05', SOUND],
-  ['2027-01-22', 'matins', '12', SAINTS],
+  ['2026-11-03', 'vespers', 'aposticha', SAINTS],
+  ['2026-11-11', 'vespers', 'aposticha', SAINTS],
+  ['2026-12-17', 'vespers', 'aposticha', SAINTS],
+  ['2026-12-26', 'vespers', 'aposticha', NATIVITY],
+  ['2026-12-28', 'vespers', 'aposticha', NATIVITY],
+  ['2026-12-28', 'matins', 'doxology', NATIVITY],
+  ['2026-12-29', 'vespers', 'aposticha', NATIVITY],
+  ['2026-12-29', 'matins', 'doxology', SAINTS],
+  ['2026-12-30', 'vespers', 'aposticha', NATIVITY],
+  ['2026-12-30', 'matins', 'doxology', NATIVITY],
+  ['2026-12-31', 'vespers', 'aposticha', NATIVITY],
+  ['2027-01-22', 'vespers', 'aposticha', SOUND],
+  ['2027-01-22', 'matins', 'doxology', SAINTS],
 ];
 
 let done = 0;
-for (const [date, service, bk, [from, to]] of FIXES) {
-  const items = data.days[date][service].full.filter((p) => p.bk === bk).flatMap((p) => p.items);
+for (const [date, service, section, [from, to]] of FIXES) {
+  const items = data.days[date][service].full.filter((p) => p.section === section).flatMap((p) => p.items);
   const text = (x) => x.text?.normalize('NFC');
   if (items.some((x) => x.kind === 'verse' && text(x) === to.normalize('NFC'))) continue;
   const hits = items.filter((x) => x.kind === 'verse' && text(x) === from.normalize('NFC'));

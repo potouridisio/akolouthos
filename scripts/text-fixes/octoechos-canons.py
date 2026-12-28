@@ -324,7 +324,7 @@ if __name__ == '__main__':
         d = D.date.fromisoformat(date)
         tone = week_tone(d)
         full = day.get('matins', {}).get('full') or []
-        blocks = {p.get('bk'): p for p in full}
+        blocks = {p.get('section'): p for p in full}
         if d.weekday() == 6 or tone is None or 'canon-1' not in blocks:
             continue
         hymns = [x for p in full for x in p['items'] if x.get('kind') == 'hymn']
@@ -332,12 +332,12 @@ if __name__ == '__main__':
             skipped['ήδη'] += 1
             continue
         # Προεόρτια/μεθέορτα και εορταζόμενοι Άγιοι (Μεγάλη Δοξολογία): μόνο του Μηναίου.
-        canon_labels = {x.get('label') for p in full if p.get('bk', '').startswith('canon') for x in p['items']}
+        canon_labels = {x.get('label') for p in full if p.get('section', '').startswith('canon') for x in p['items']}
         if canon_labels & {'Προεόρτιον', 'Μεθέορτον', 'Της Εορτής'}:
             skipped['προεόρτια/μεθέορτα'] += 1
             continue
         # Η Δοξολογία χύμα («Σοὶ δόξα πρέπει…»), όχι η Μεγάλη, και κανόνες Αγίου (όχι Δεσποτικής εορτής).
-        dox = next((x.get('text', '') for x in blocks.get('12', {}).get('items', []) if x.get('text')), '')
+        dox = next((x.get('text', '') for x in blocks.get('doxology', {}).get('items', []) if x.get('text')), '')
         if not bare(dox).startswith('σοιδοξαπρεπει'):
             skipped['Μεγάλη Δοξολογία'] += 1
             continue
@@ -349,7 +349,7 @@ if __name__ == '__main__':
         if not any(re.match(r'(Του|Της|Των) ', l or '') for l in canon_labels):
             skipped['όχι κανόνας Αγίου'] += 1
             continue
-        god = ' '.join(x.get('text', '') for x in blocks.get('02', {}).get('items', []))
+        god = ' '.join(x.get('text', '') for x in blocks.get('god-is-the-lord', {}).get('items', []))
         if 'Ἀλληλούϊα' in god or 'Αλληλούια' in god:
             skipped['Αλληλούια'] += 1
             continue
@@ -374,7 +374,7 @@ if __name__ == '__main__':
         skip = ('Νεκρώσιμον',) if d.weekday() == 5 and menaion > 1 else ()
         tname = TONE_NAMES[tone - 1]
         # Οι ωδές ζ΄–η΄ που λείπουν (19/12/2026: χωρίς το «Αἰνοῦμεν»): από το Μηναίο, μετά το Συναξάριο.
-        if 'canon-2' not in blocks and '07' not in blocks and '06' in blocks:
+        if 'canon-2' not in blocks and 'katavasiai' not in blocks and 'synaxarion' in blocks:
             mo, mt = menaion_odes(date[5:], r'.')
             if mo.get('ζ') and mo.get('η'):
                 heirmos = next((t for k, t in mo['η'] if k == 'heirmos'), None)
@@ -382,14 +382,14 @@ if __name__ == '__main__':
                 for o in 'ζη':
                     items += [{'kind': 'hymn', 'label': f'Ωδή {ODE_NAME[o]}. Ο Ειρμός', 'tone': mt, 'text': next(t for k, t in mo[o] if k == 'heirmos'), 'book': 'Μηναίον', 'role': 'X'}]
                     items += last_canon_items(o, mo, mt)
-                i6 = full.index(blocks['06'])
-                full[i6 + 1:i6 + 1] = [{'bk': 'canon-2', 'items': items}, {'bk': '07', 'items': [
+                i6 = full.index(blocks['synaxarion'])
+                full[i6 + 1:i6 + 1] = [{'section': 'canon-2', 'items': items}, {'section': 'katavasiai', 'items': [
                     {'kind': 'verse', 'text': 'Αἰνοῦμεν, εὐλογοῦμεν καὶ προσκυνοῦμεν τὸν Κύριον.'},
                     {'kind': 'hymn', 'label': f'Ωδή η΄. Ο Ειρμός. Ήχος {mt}', 'text': heirmos, 'book': 'Μηναίον', 'role': 'X'}]}]
-                blocks = {p.get('bk'): p for p in full}
+                blocks = {p.get('section'): p for p in full}
         n = 0
-        for bk, odes in (('canon-1', 'αγδεϛ'), ('canon-2', 'ζη'), ('09', 'θ')):
-            p = blocks.get(bk)
+        for section, odes in (('canon-1', 'αγδεϛ'), ('canon-2', 'ζη'), ('ninth-ode', 'θ')):
+            p = blocks.get(section)
             if not p:
                 continue
             for o in odes:

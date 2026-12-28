@@ -19,7 +19,7 @@ const data = JSON.parse(fs.readFileSync(TEXTS, 'utf8'));
 
 /** Τα απολυτίκια μιας ημέρας: από τον πρώτο ώς τον τελευταίο ύμνο, με τα «Δόξα» και «Και νυν» ανάμεσα. */
 function hymnsOf(date) {
-  const items = data.days[date].vespers.full.find((p) => p.bk === '09').items;
+  const items = data.days[date].vespers.full.find((p) => p.section === 'apolytikia').items;
   // (Μετά το own-apolytikia.cjs: τα απολυτίκια του Μηναίου.)
   const common = data.days[date].vespers.apolytikionChoice?.common;
   if (common) return common.items;

@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEXTS = os.path.join(HERE, '..', '..', '.cache/texts.json')
 src = open(os.path.join(HERE, 'alleluia.py'), encoding='utf-8').read()
 lib = {'__file__': os.path.join(HERE, 'alleluia.py')}
-exec(compile(src[:src.index('dcs = json.load')], 'alleluia.py', 'exec'), lib)  # (μόνο η ανάγνωση των φυλλάδων)
+exec(compile(src[:src.index('texts = json.load')], 'alleluia.py', 'exec'), lib)  # (μόνο η ανάγνωση των φυλλάδων)
 words = lib['words']
 
 
@@ -113,9 +113,9 @@ def main():
         if rd[i - 1]['kind'] == 'heading':
             continue
         rd[i:i + 1] = [
-            {'kind': 'heading', 'text': f'Αλληλουιάριον. Ήχος {t}', 'role': 'X', 'src': 'prokeimenon'},
-            {**rd[i], 'src': 'liturgical.verses'},
-            *({'kind': 'verse', 'text': v, 'src': 'liturgical.verses'} for v in vs),
+            {'kind': 'heading', 'text': f'Αλληλουιάριον. Ήχος {t}', 'role': 'X', 'source': 'prokeimenon'},
+            {**rd[i], 'source': 'verses'},
+            *({'kind': 'verse', 'text': v, 'source': 'verses'} for v in vs),
         ]
         done += 1
         print(d, t, '|', ' / '.join(vs))

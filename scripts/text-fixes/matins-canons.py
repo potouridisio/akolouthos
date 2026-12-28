@@ -40,7 +40,7 @@ PEN = 'tsvetnaja-triod-na-grecheskom-jazyke/%d.html'
 
 def find_litany():
     """Η μικρή συναπτή όπως υπάρχει ήδη στην εφαρμογή (μία καθημερινή με κανόνες)."""
-    items = next(p for p in DAYS['2026-12-16']['matins']['full'] if p['bk'] == 'canon-1')['items']
+    items = next(p for p in DAYS['2026-12-16']['matins']['full'] if p['section'] == 'canon-1')['items']
     i = next(i for i, x in enumerate(items) if x['kind'] == 'say')
     j = next(j for j in range(len(items) - 1, 0, -1) if items[j]['kind'] == 'say')
     return copy.deepcopy({'γ': items[i:i + 8], 'ϛ': items[j - 7:j + 1]})
@@ -292,10 +292,10 @@ def is_kont(i):
 
 
 def take_kontakion(full):
-    """Κοντάκιο και οίκος (με τα εφύμνιά τους) από το '05' ή το '08', και η συναπτή πριν από αυτά."""
+    """Κοντάκιο και οίκος (με τα εφύμνιά τους) από το 'anavathmoi' ή το 'psalm-50', και η συναπτή πριν από αυτά."""
     out = []
     for p in full:
-        if p['bk'] not in ('start', '05', '08'):
+        if p['section'] not in ('start', 'anavathmoi', 'psalm-50'):
             continue
         its = p['items']
         i = next((i for i, x in enumerate(its) if is_kont(x)), None)
@@ -353,7 +353,7 @@ def share_kontakia(day, meso, kont, before):
 
 
 def theta_hymns(items):
-    """Τα τροπάρια κανόνα που έχει ήδη το '09' (χωρίς καταβασίες και τον τελικό ειρμό)."""
+    """Τα τροπάρια κανόνα που έχει ήδη το 'ninth-ode' (χωρίς καταβασίες και τον τελικό ειρμό)."""
     return {i['text'][:40] for i in items if i['kind'] == 'hymn' and not re.search(r'Καταβασία|^Ο Ειρμός\. Ήχος', i.get('label', ''))}
 
 
@@ -384,9 +384,9 @@ def endings(day, odes):
 
 
 def clear_old(day, full):
-    """Μ. Εβδομάδα και Διακαινήσιμος: οι ωδές και οι καταβασίες που είχε ήδη η εφαρμογή μέσα στο '08' και στο '07'
+    """Μ. Εβδομάδα και Διακαινήσιμος: οι ωδές και οι καταβασίες που είχε ήδη η εφαρμογή μέσα στο 'psalm-50' και στο 'katavasiai'
     (τις βάζει τώρα η σύνθεση)· το συναξάριο που ήταν ανάμεσά τους μένει, στη θέση του."""
-    for p in [p for p in full if p['bk'] in ('07', '08')]:
+    for p in [p for p in full if p['section'] in ('katavasiai', 'psalm-50')]:
         k = next((k for k, i in enumerate(p['items']) if re.match('Ωδή', i.get('label', ''))), None)
         if k is None:
             continue
@@ -394,7 +394,7 @@ def clear_old(day, full):
         a = next((n for n, i in enumerate(rest) if i['kind'] == 'read'), None)
         if a is not None:
             b = next((n for n in range(a, len(rest)) if rest[n].get('label', '').startswith('Ωδή')), len(rest))
-            full.insert(full.index(p) + 1, {'bk': '06', 'items': rest[a:b]})
+            full.insert(full.index(p) + 1, {'section': 'synaxarion', 'items': rest[a:b]})
         p['items'] = p['items'][:k]
     full[:] = [p for p in full if p['items']]
 
@@ -406,11 +406,11 @@ def install(day, odes, meso, theta=True):
     tabs = (DAYS[day].get('menaionApolytikia') or {})
     tabs = [e for e in (tabs.get('matins') if isinstance(tabs, dict) else None) or []]
     owners = [full[e['part']] for e in tabs]
-    old = {p['bk']: p for p in full}
+    old = {p['section']: p for p in full}
     meso = full_repeats(meso)
-    kont = old['08k']['items'] if '08k' in old else take_kontakion(full)
+    kont = old['kontakion']['items'] if 'kontakion' in old else take_kontakion(full)
     meso, kont = share_kontakia(day, meso, kont, old['canon-1']['items'] if 'canon-1' in old else [])
-    full[:] = [p for p in full if p['bk'] not in ('canon-1', 'canon-2', '08k')]
+    full[:] = [p for p in full if p['section'] not in ('canon-1', 'canon-2', 'kontakion')]
     odes = {o: tidy(v) for o, v in odes.items()}
     if day in HOLY + BRIGHT:
         clear_old(day, full)
@@ -419,7 +419,7 @@ def install(day, odes, meso, theta=True):
         # Από γ΄ η υπακοή (και, όταν συμψάλλεται άγιος, το κοντάκιο του Πάσχα)· αφ’ ς΄ το κοντάκιο με τον οίκο.
         for p in full:
             k = next((k for k, i in enumerate(p['items']) if i.get('label', '').startswith('Υπακοή')), None)
-            if p['bk'] != 'canon-1' and k is not None:
+            if p['section'] != 'canon-1' and k is not None:
                 yp = [p['items'].pop(k)]
                 g = kont_groups(kont)
                 if len(g) > 1:
@@ -437,7 +437,7 @@ def install(day, odes, meso, theta=True):
     if c1 and any(odes.get(o) for o in 'δεϛ'):
         if day not in BRIGHT:
             c1 += copy.deepcopy(LITANY['γ'])
-        seen = {B.bare(i['text'])[:60] for p in full if p['bk'] in ('02', '03') for i in p['items'] if i['kind'] == 'hymn'}
+        seen = {B.bare(i['text'])[:60] for p in full if p['section'] in ('god-is-the-lord', 'kathismata') for i in p['items'] if i['kind'] == 'hymn'}
         if meso and not all(B.bare(i['text'])[:60] in seen for i in meso if i['kind'] == 'hymn'):
             c1 += [{'kind': 'heading', 'text': 'Υπακοή' if day in BRIGHT else 'Κάθισμα'}] + meso
     c1 += [x for o in 'δεϛ' for x in odes.get(o, [])]
@@ -445,31 +445,31 @@ def install(day, odes, meso, theta=True):
         c1 += copy.deepcopy(LITANY['ϛ'])
     c2 = odes.get('ζ', []) + odes.get('η', [])
 
-    def at(*bks):
-        return next((k for b in bks for k, p in enumerate(full) if p['bk'] == b), None)
+    def at(*sections):
+        return next((k for b in sections for k, p in enumerate(full) if p['section'] == b), None)
 
-    if sunday and at('07') is not None and at('08') is not None and at('08') > at('07'):
-        # Το Ευαγγέλιο (με την εισαγωγή του από το '07') και ο Ψαλμός 50 πριν από τους κανόνες (Δίπτυχα §38).
-        p7, p8 = full[at('07')], full[at('08')]
+    if sunday and at('katavasiai') is not None and at('psalm-50') is not None and at('psalm-50') > at('katavasiai'):
+        # Το Ευαγγέλιο (με την εισαγωγή του από το 'katavasiai') και ο Ψαλμός 50 πριν από τους κανόνες (Δίπτυχα §38).
+        p7, p8 = full[at('katavasiai')], full[at('psalm-50')]
         g = next((k for k, x in enumerate(p7['items']) if x['kind'] == 'say' and re.match(r'Τοῦ Κυρίου δεηθῶμεν', x['text'])), None)
         if g is not None:
             p8['items'] = p7['items'][g:] + p8['items']
             p7['items'] = p7['items'][:g]
         full.remove(p8)
-        full.insert(at('06', '07'), p8)
-    full[at('06', '07', '09'):at('06', '07', '09')] = ([{'bk': 'canon-1', 'items': c1}] if c1 else []) + ([{'bk': '08k', 'items': kont}] if kont else [])
+        full.insert(at('synaxarion', 'katavasiai'), p8)
+    full[at('synaxarion', 'katavasiai', 'ninth-ode'):at('synaxarion', 'katavasiai', 'ninth-ode')] = ([{'section': 'canon-1', 'items': c1}] if c1 else []) + ([{'section': 'kontakion', 'items': kont}] if kont else [])
     if c2:
-        full.insert(at('07', '09'), {'bk': 'canon-2', 'items': c2})
+        full.insert(at('katavasiai', 'ninth-ode'), {'section': 'canon-2', 'items': c2})
     th = odes.get('θ')
-    if th and theta and any(x['kind'] == 'say' and x['text'].startswith('Τὴν τιμιωτέραν') for x in full[at('09')]['items']):
+    if th and theta and any(x['kind'] == 'say' and x['text'].startswith('Τὴν τιμιωτέραν') for x in full[at('ninth-ode')]['items']):
         # (Χωρίς «Τιμιωτέρα», σε εορτές με μεγαλυνάρια: η θ΄ της εφαρμογής είναι ήδη πλήρης.)
-        its = full[at('09')]['items']
+        its = full[at('ninth-ode')]['items']
         a = max((k for k, x in enumerate(its) if x['kind'] == 'say' and x['text'].startswith('Τὴν τιμιωτέραν')), default=-1)
         b = next((k for k in range(a + 1, len(its)) if its[k]['kind'] == 'say' or re.search(r'Καταβασία|^Ο Ειρμός\. Ήχος', its[k].get('label', ''))), len(its))
         its[a + 1:b] = th
-    if day not in ('2027-04-30', '2027-05-01'):  # (Εκεί το '09' έχει και τα Εγκώμια.)
+    if day not in ('2027-04-30', '2027-05-01'):  # (Εκεί το 'ninth-ode' έχει και τα Εγκώμια.)
         for p in full:
-            if p['bk'] == '09':
+            if p['section'] == 'ninth-ode':
                 p['items'] = [x for x in p['items'] if x['kind'] != 'hymn' or re.search('Μεγαλυν', x['label']) or tidy([copy.deepcopy(x)])]
     for e, p in zip(tabs, owners):
         e['part'] = next((k for k, q in enumerate(full) if q is p), e['part'])
@@ -554,7 +554,7 @@ def sunday_octo(tone):
 def ninth_of(day):
     """Η θ΄ ωδή της εορτής από την ημέρα της, χωρίς τα μεγαλυνάρια: [(ειρμός, ήχος, [τροπάρια]), …] ανά κανόνα."""
     out, seen, last = [], set(), None
-    for i in next(p for p in DAYS[day]['matins']['full'] if p['bk'] == '09')['items']:
+    for i in next(p for p in DAYS[day]['matins']['full'] if p['section'] == 'ninth-ode')['items']:
         key = B.bare(i.get('text', ''))[:50]
         if i['kind'] != 'hymn' or key in seen or re.search('Καταβασία|Μεγαλυνάρια', i.get('label', '')):
             continue
@@ -684,7 +684,7 @@ def by_booklet(day, f):
     meso = [{a: b for a, b in i.items() if not a.startswith('_')} for i in r['meso'] if i['kind'] != 'litany']
     if day == PROPAT:
         propatoron(odes, meso)
-    p9 = next((p for p in DAYS[day]['matins']['full'] if p['bk'] == '09'), None)
+    p9 = next((p for p in DAYS[day]['matins']['full'] if p['section'] == 'ninth-ode'), None)
     n = sum(i['kind'] == 'hymn' for i in odes.get('θ', []))
     head = lambda v: any(i['kind'] == 'heading' for i in v)
     install(day, odes, meso, theta=n >= 3 and not head(odes['θ']) and (len(theta_hymns(p9['items'])) <= n or head(p9['items'])) if p9 else False)
@@ -748,7 +748,7 @@ ANASTASIMA = {}
 for day in DAYS:
     for p in (DAYS[day].get('matins') or {}).get('full') or []:
         its = p['items']
-        k = next((k for k, i in enumerate(its) if i.get('label') == 'Κοντάκιον Αναστάσιμον'), None) if p['bk'] in ('05', '08', '08k', 'canon-1') else None
+        k = next((k for k, i in enumerate(its) if i.get('label') == 'Κοντάκιον Αναστάσιμον'), None) if p['section'] in ('anavathmoi', 'psalm-50', 'kontakion', 'canon-1') else None
         if k is not None:
             e = k + 1
             while e < len(its) and (its[e]['kind'] == 'refrain' or its[e].get('label') == 'Ο Οίκος'):
@@ -761,7 +761,7 @@ for o, x in zip('αγδεϛζη', [x[1] for x in BOOK['2021-05-02_kyriakh_pasxa_
 for days in DAYS.values():
     for p in (days.get('matins') or {}).get('full') or []:
         for i in p['items']:
-            if p['bk'] == '07' and i.get('label', '').startswith('Ωδή θ΄'):  # (τυπογραφικό, 8/6: ο ειρμός της η΄)
+            if p['section'] == 'katavasiai' and i.get('label', '').startswith('Ωδή θ΄'):  # (τυπογραφικό, 8/6: ο ειρμός της η΄)
                 i['label'] = i['label'].replace('Ωδή θ΄', 'Ωδή η΄')
             if i.get('label', '').startswith('Κοντάκον'):  # (τυπογραφικό, Παρασκευή της Διακαινησίμου)
                 i['label'] = i['label'].replace('Κοντάκον', 'Κοντάκιον.').replace('. της', '. Της')
@@ -856,7 +856,7 @@ for day in DAYS:
     if day in done:
         continue
     for p in (DAYS[day].get('matins') or {}).get('full') or []:
-        if p['bk'] not in ('canon-1', 'canon-2', '09'):
+        if p['section'] not in ('canon-1', 'canon-2', 'ninth-ode'):
             continue
         p['items'] = tidy(p['items'])
 

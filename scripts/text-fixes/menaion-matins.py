@@ -10,7 +10,7 @@
 #  - κοντάκιο και οίκος του Αγίου μετά των Παίδων· εξαποστειλάρια Προφήτου, Αγίου και προεόρτιο·
 #  - Αίνοι: τα 4 στιχηρά του Αγίου (δ΄ «Ὡς γενναῖον»), Δόξα «Ἑορτὴν χαρμόσυνον», Και νυν «Βηθλεὲμ ἑτοιμάζου»·
 #  - Μεγάλη Δοξολογία και το απολυτίκιο.
-# Τρέχει μετά το octoechos-canons.py και πριν από το polytonic_norm.py. Ξανατρέχει χωρίς διπλά (σημάδι: το bk 05).
+# Τρέχει μετά το octoechos-canons.py και πριν από το polytonic_norm.py. Ξανατρέχει χωρίς διπλά (σημάδι: το κομμάτι anavathmoi).
 # Χρήση: python scripts/text-fixes/menaion-matins.py [--write]
 import copy
 import importlib.util
@@ -33,8 +33,8 @@ data = json.load(open(TEXTS, encoding='utf-8'))
 days = data['days']
 
 
-def part(full, bk):
-    return next((p for p in full if p['bk'] == bk), None)
+def part(full, section):
+    return next((p for p in full if p['section'] == section), None)
 
 
 def find(text_start, svc='matins'):
@@ -138,12 +138,12 @@ for date, day in days.items():
     if not date.endswith('-12-17'):
         continue
     full = day['matins']['full']
-    if part(full, '05'):
+    if part(full, 'anavathmoi'):
         continue
     ref = days[date[:4] + '-12-12']['matins']['full']  # ο εορτάσιμος Ιεράρχης του ίδιου μήνα, για τα σταθερά
 
     # Θεὸς Κύριος
-    b02 = part(full, '02')['items']
+    b02 = part(full, 'god-is-the-lord')['items']
     first = next(i for i, x in enumerate(b02) if x.get('kind') == 'hymn')
     last = max(i for i, x in enumerate(b02) if x.get('kind') == 'hymn')
     vesp = [x for p in day['vespers']['full'] for x in p['items'] if x.get('kind') == 'hymn']
@@ -154,9 +154,9 @@ for date, day in days.items():
     b02[:] = [x for x in b02 if x.get('kind') != 'kathisma']  # (όχι στιχολογία, όπως στις άλλες εορτές)
 
     # Καθίσματα
-    ektenia2 = copy.deepcopy(part(ref, '03')['items'][13:])
+    ektenia2 = copy.deepcopy(part(ref, 'kathismata')['items'][13:])
     assert ektenia2[0]['text'].startswith('Ἔτι καὶ ἔτι') and ektenia2[-1]['text'] == 'Ἀμήν.'
-    part(full, '03')['items'] = [
+    part(full, 'kathismata')['items'] = [
         hymn(menaion('Ἀγάπης τῷ δεσμῷ'), 'Κάθισμα Α΄', 'α΄', 'Τον τάφον σου Σωτήρ'),
         G, hymn(menaion('Οὐκ ἔγνω τὸν Θεόν'), 'Δοξαστικόν', 'α΄', 'Τον τάφον σου Σωτήρ'),
         N, hymn(menaion('Μεγάλως ὁ Θεός'), 'Θεοτοκίον', 'α΄', 'Τον τάφον σου Σωτήρ'),
@@ -166,12 +166,12 @@ for date, day in days.items():
     ] + ektenia2
 
     # Αναβαθμοί, προκείμενον (όπως τη 12/12: «Τὸ στόμα μου»)
-    b05 = {'bk': '05', 'items': copy.deepcopy(part(ref, '05')['items'])}
+    b05 = {'section': 'anavathmoi', 'items': copy.deepcopy(part(ref, 'anavathmoi')['items'])}
     assert bare(b05['items'][7]['text']).startswith(bare('Τὸ στόμα μου λαλήσει'))
-    full.insert(full.index(part(full, '03')) + 1, b05)
+    full.insert(full.index(part(full, 'kathismata')) + 1, b05)
 
     # Ευαγγέλιο, ν΄, ιδιόμελο
-    b08 = copy.deepcopy(part(ref, '08')['items'])
+    b08 = copy.deepcopy(part(ref, 'psalm-50')['items'])
     reads = days[date[:4] + '-11-05']['liturgy']['readings']
     h = next(i for i, x in enumerate(reads) if x.get('text') == 'Λουκ. 11:47 – 54, 12:1')
     b08[0]['text'] = 'Ἐκ τοῦ κατὰ Λουκᾶν ἁγίου Εὐαγγελίου τὸ ἀνάγνωσμα.'
@@ -179,11 +179,11 @@ for date, day in days.items():
     b08[4]['text'] = reads[h + 1]['text']
     assert b08[13]['label'].startswith('Ιδιόμελον')
     b08[13]['text'] = menaion('Ἀγάλλεται σήμερον ἡ Ἐκκλησία')
-    part(full, '08')['items'] = b08
+    part(full, 'psalm-50')['items'] = b08
 
     # Κανόνες
-    for bk in ('canon-1', 'canon-2', '09'):
-        part(full, bk)['items'] = fix_canon(part(full, bk)['items'])
+    for section in ('canon-1', 'canon-2', 'ninth-ode'):
+        part(full, section)['items'] = fix_canon(part(full, section)['items'])
     c1 = part(full, 'canon-1')['items']
     k = next(i for i, x in enumerate(c1) if x.get('kind') == 'heading' and x.get('text') == 'Κάθισμα')
     c1[k + 1]['label'] = 'Του Προφήτου'
@@ -191,32 +191,32 @@ for date, day in days.items():
     c1[k + 4]['label'] = 'Των τριών Παίδων'
     c1[k + 4].pop('melody', None)
     # Καταβασίαι «Χριστὸς γεννᾶται» (όπως 12/12), στην ωδή θ΄ στη θέση του «Ἄξιόν ἐστιν»
-    part(full, '07')['items'] = copy.deepcopy(part(ref, '07')['items'])
-    b09 = part(full, '09')['items']
+    part(full, 'katavasiai')['items'] = copy.deepcopy(part(ref, 'katavasiai')['items'])
+    b09 = part(full, 'ninth-ode')['items']
     ax = next(i for i, x in enumerate(b09) if (x.get('text') or '').startswith('Ἄξιόν ἐστιν'))
-    b09[ax] = copy.deepcopy(next(x for x in part(ref, '09')['items'] if 'Καταβασία' in (x.get('label') or '')))
+    b09[ax] = copy.deepcopy(next(x for x in part(ref, 'ninth-ode')['items'] if 'Καταβασία' in (x.get('label') or '')))
     # Μεγαλυνάριο: ως την ωδή θ΄ λέγεται «Τὴν τιμιωτέραν» (όπως 12/12, χωρίς τον τελευταίο στίχο εκεί)
 
     # Κοντάκιο και οίκος του Αγίου
-    k8 = part(full, '08k')['items']
+    k8 = part(full, 'kontakion')['items']
     ref_k = 'Τὸ κοινὸν κλέος, νῦν Διονύσιον.'
     k8 += [
         hymn(menaion('Ἑορτάζει σήμερον, τῶν Ζακυνθίων'), 'Κοντάκιον του Αγίου', 'γ΄', 'Η Παρθένος σήμερον'),
-        {'kind': 'refrain', 'role': 'X', 'src': 'ephymnion', 'text': ref_k},
+        {'kind': 'refrain', 'role': 'X', 'source': 'ephymnion', 'text': ref_k},
         hymn(menaion('Σιγησάτωσαν, ἤδη σιγησάτωσαν'), 'Ο Οίκος', 'γ΄', 'Η Παρθένος σήμερον'),
-        {'kind': 'refrain', 'role': 'X', 'src': 'ephymnion', 'text': ref_k},
+        {'kind': 'refrain', 'role': 'X', 'source': 'ephymnion', 'text': ref_k},
     ]
     assert all(bare(x['text']).endswith(bare(ref_k)) for x in k8[-4::2])
 
     # Εξαποστειλάρια
-    b10 = part(full, '10')['items']
+    b10 = part(full, 'exaposteilaria')['items']
     b10[1:] = [
         hymn(menaion('Ἡ Ζάκυνθος καὶ Αἴγινα'), 'Του Αγίου', 'β΄', 'Γυναίκες ακουτίσθητε'),
         hymn(menaion('Ἡ Οἰκουμένη χόρευε', fix=[('μέτ᾽', 'μετ᾽')]), 'Προεόρτιον', 'β΄', 'Γυναίκες ακουτίσθητε'),
     ]
 
     # Αίνοι
-    b11 = copy.deepcopy(part(ref, '11')['items'])
+    b11 = copy.deepcopy(part(ref, 'lauds')['items'])
     st = [i for i, x in enumerate(b11) if x.get('kind') == 'hymn']
     assert len(st) == 6
     for i, s in zip(st[:4], ('Κατὰ χρέος συνέλθωμεν', 'Θησαυρὸς ὃν κεκτήμεθα', 'Τῆς Αἰγίνης τὸ ποίμνιον', 'Ἐντολῶν τοῦ Κυρίου σου')):
@@ -226,13 +226,13 @@ for date, day in days.items():
     dox = dox.replace('τόν θαυματουργὸν', 'τὸν θαυματουργὸν').replace('θαυμαστός Κύριος', 'θαυμαστὸς Κύριος')
     b11[st[4]] = hymn(dox, 'Δοξαστικόν', 'πλ. δ΄')
     b11[st[5]] = hymn(find('Βηθλεὲμ ἑτοιμάζου, εὐτρεπιζέσθω', 'vespers')['text'], 'Προεόρτιον', 'πλ. δ΄')
-    part(full, '11')['items'] = b11
+    part(full, 'lauds')['items'] = b11
 
     # Μεγάλη Δοξολογία και το απολυτίκιο
-    b12 = copy.deepcopy(part(ref, '12')['items'])
+    b12 = copy.deepcopy(part(ref, 'doxology')['items'])
     assert b12[-1]['label'] == 'Απολυτίκιον'
     b12[-1] = copy.deepcopy(ap1)
-    part(full, '12')['items'] = b12
+    part(full, 'doxology')['items'] = b12
     done.append(date)
 
 print('Εορτάσιμος Όρθρος:', ', '.join(done) or '—')

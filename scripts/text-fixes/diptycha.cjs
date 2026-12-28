@@ -17,29 +17,29 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 const isTitle = (x) => x.kind === 'say' && /τὸ ἀνάγνωσμα\.$/.test(x.text);
 const isGospelStart = (x) => x.kind === 'say' && /Ἀκούσωμεν τοῦ ἁγίου Εὐαγγελίου/.test(x.text ?? '');
 
-/** Βάζει την περικοπή στον Απόστολο (src le.ep) ή στο Ευαγγέλιο (le.go). */
-function setReading(readings, src, reading, date) {
+/** Βάζει την περικοπή στον Απόστολο (source apostle) ή στο Ευαγγέλιο (gospel). */
+function setReading(readings, source, reading, date) {
   const split = readings.findIndex(isGospelStart);
-  const part = src === 'le.ep' ? readings.slice(0, split) : readings.slice(split);
+  const part = source === 'apostle' ? readings.slice(0, split) : readings.slice(split);
   const title = part.find(isTitle);
-  const label = part.find((x) => x.kind === 'heading' && x.src === src);
-  const text = part.find((x) => x.kind !== 'heading' && x.src === src);
-  if (split < 0 || !title || !label || !text) throw new Error(`${date}: δεν βρέθηκε το ανάγνωσμα ${src}`);
+  const label = part.find((x) => x.kind === 'heading' && x.source === source);
+  const text = part.find((x) => x.kind !== 'heading' && x.source === source);
+  if (split < 0 || !title || !label || !text) throw new Error(`${date}: δεν βρέθηκε το ανάγνωσμα ${source}`);
   title.text = reading.title;
   label.text = reading.label;
   text.text = reading.text;
 }
 
 /** Βάζει την αναφορά πάνω από το κείμενο, όπου λείπει ή είναι λάθος. */
-function setLabel(items, src, label, textStart) {
-  const heading = items.find((x) => x.kind === 'heading' && x.src === src);
+function setLabel(items, source, label, textStart) {
+  const heading = items.find((x) => x.kind === 'heading' && x.source === source);
   if (heading) {
     heading.text = label;
     return;
   }
-  const i = items.findIndex((x) => x.src === src || (x.text ?? '').startsWith(textStart));
+  const i = items.findIndex((x) => x.source === source || (x.text ?? '').startsWith(textStart));
   if (i < 0) throw new Error(`δεν βρέθηκε το κείμενο για «${label}»`);
-  items.splice(i, 0, { kind: 'heading', text: label, src });
+  items.splice(i, 0, { kind: 'heading', text: label, source });
 }
 
 let changed = 0;
@@ -55,13 +55,13 @@ for (const [date, fix] of Object.entries(DAYS)) {
       lit.readings.splice(lit.readings.findIndex(isGospelStart), Infinity, ...old.slice(old.findIndex(isGospelStart)));
     }
   }
-  if (fix.apostle) setReading(lit.readings, 'le.ep', fix.apostle, date);
-  if (fix.gospel) setReading(lit.readings, 'le.go', fix.gospel, date);
-  if (fix.apostleLabel) setLabel(lit.readings, 'le.ep', fix.apostleLabel);
-  if (fix.gospelLabel) setLabel(lit.readings, 'le.go', fix.gospelLabel);
+  if (fix.apostle) setReading(lit.readings, 'apostle', fix.apostle, date);
+  if (fix.gospel) setReading(lit.readings, 'gospel', fix.gospel, date);
+  if (fix.apostleLabel) setLabel(lit.readings, 'apostle', fix.apostleLabel);
+  if (fix.gospelLabel) setLabel(lit.readings, 'gospel', fix.gospelLabel);
   if (fix.matinsGospelLabel) {
     const part = day.matins.full.find((p) => p.items.some((x) => isTitle(x)));
-    setLabel(part.items, 'le.go', fix.matinsGospelLabel, 'Εἶπεν ὁ Κύριος');
+    setLabel(part.items, 'gospel', fix.matinsGospelLabel, 'Εἶπεν ὁ Κύριος');
   }
   if (fix.communionHymn) lit.communionHymn = fix.communionHymn;
   if (fix.feastApolytikion) {
@@ -120,7 +120,7 @@ for (const [date, day] of Object.entries(data.days)) {
 for (const [date, day] of Object.entries(data.days)) {
   const readings = day.liturgy?.readings ?? [];
   if (!readings.some((x) => x.text === 'Καθολικῆς Α΄ Ἐπιστολῆς Ἰωάννου τὸ ἀνάγνωσμα.')) continue;
-  const label = readings.find((x) => x.kind === 'heading' && x.src === 'le.ep');
+  const label = readings.find((x) => x.kind === 'heading' && x.source === 'apostle');
   if (label?.text.startsWith('Ιωάν.')) {
     label.text = `Α΄ ${label.text}`;
     changed++;

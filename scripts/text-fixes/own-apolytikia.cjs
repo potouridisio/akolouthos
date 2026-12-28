@@ -22,12 +22,12 @@ const THEOTOKIA = JSON.parse(fs.readFileSync(path.join(__dirname, 'theotokia.jso
 const key = (s) => s.normalize('NFD').replace(/[^\p{L}]/gu, '').toLowerCase().replace(/ς/g, 'σ');
 const isTheotokion = (x) => /^Θεοτοκίον/.test(x?.label ?? '');
 const isHymn = (x) => x?.kind === 'hymn';
-const full = (svc, bk) => (svc?.full ?? []).filter((p) => p.bk === bk);
+const full = (svc, section) => (svc?.full ?? []).filter((p) => p.section === section);
 
 /** Τα θεοτοκία όπως είναι ήδη γραμμένα στην εφαρμογή (ίδιο κείμενο παντού). */
 const written = new Map();
 for (const d of Object.values(data.days))
-  for (const p of [...full(d.vespers, '09'), ...full(d.matins, '02'), ...full(d.matins, '12')])
+  for (const p of [...full(d.vespers, 'apolytikia'), ...full(d.matins, 'god-is-the-lord'), ...full(d.matins, 'doxology')])
     for (const x of p.items) if (isHymn(x) && isTheotokion(x)) written.set(key(x.text).slice(0, 60), x);
 
 /** Το θεοτοκίο του νέου ήχου, στην ίδια θέση του πίνακα με το τωρινό. */
@@ -121,19 +121,19 @@ for (const day of OWN) {
 
   // Ό,τι είχε αλλάξει προηγούμενη εκτέλεση, πάλι όπως στο Μηναίο.
   const before = d.menaionApolytikia;
-  // (dcs: όπως ήταν πριν από τις διορθώσεις των Διπτύχων του diptycha-vespers.py, π.χ. 19/12.)
-  for (const m of before?.matins ?? []) d.matins.full[m.part].items.splice(m.at, m.count, ...(m.dcs ?? m.items));
+  // (original: όπως ήταν πριν από τις διορθώσεις των Διπτύχων του diptycha-vespers.py, π.χ. 19/12.)
+  for (const m of before?.matins ?? []) d.matins.full[m.part].items.splice(m.at, m.count, ...(m.original ?? m.items));
   if (before?.liturgy.antiphon3) d.liturgy.antiphons[2] = before.liturgy.antiphon3;
-  if (before?.liturgy.entrance) d.liturgy.entrance = before.liturgy.entranceDcs ?? before.liturgy.entrance;
+  if (before?.liturgy.entrance) d.liturgy.entrance = before.liturgy.entranceOriginal ?? before.liturgy.entrance;
   if (!weekday) {
-    for (const p of [...full(d.matins, '02'), ...full(d.matins, '12')]) markMenaion(day, p.items);
+    for (const p of [...full(d.matins, 'god-is-the-lord'), ...full(d.matins, 'doxology')]) markMenaion(day, p.items);
     markMenaion(day, d.liturgy?.antiphons?.[2]?.items ?? d.liturgy?.antiphons?.[2]);
     markMenaion(day, d.liturgy?.entrance);
   }
   const menaion = structuredClone({ matins: d.matins?.full ?? [], liturgy: d.liturgy ?? {} });
 
   // Εσπερινός
-  const part = full(d.vespers, '09')[0];
+  const part = full(d.vespers, 'apolytikia')[0];
   const [a, b] = [part.items.findIndex(isHymn), part.items.map(isHymn).lastIndexOf(true) + 1];
   const other = d.vespers.apolytikionChoice;
   if (!weekday) markMenaion(day, other?.common?.items ?? part.items);
@@ -150,12 +150,12 @@ for (const day of OWN) {
   }
 
   // Όρθρος
-  for (const [bk, what] of [['02', 'Θεὸς Κύριος'], ['12', 'τέλος']]) {
+  for (const [section, what] of [['god-is-the-lord', 'Θεὸς Κύριος'], ['doxology', 'τέλος']]) {
     let count = 0;
-    for (const p of full(d.matins, bk)) {
+    for (const p of full(d.matins, section)) {
       if (weekday) {
-        const [s, e] = range(p.items, bk === '02' ? 0 : endOfMatins(p.items));
-        p.items.splice(s, e - s, ...only(day, p.items.slice(s, e), bk === '02', what));
+        const [s, e] = range(p.items, section === 'god-is-the-lord' ? 0 : endOfMatins(p.items));
+        p.items.splice(s, e - s, ...only(day, p.items.slice(s, e), section === 'god-is-the-lord', what));
         count++;
       } else {
         const m = swap(day, p.items, what);

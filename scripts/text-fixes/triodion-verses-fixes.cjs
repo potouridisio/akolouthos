@@ -51,17 +51,17 @@ const FATHERS_2 = [
 const SOULS_2 = ['Θαυμαστὸς ὁ Θεὸς ἐν τοῖς ἁγίοις αὐτοῦ.', 'Αἱ ψυχαὶ αὐτῶν ἐν ἀγαθοῖς αὐλισθήσονται.'];
 const SOULS_1 = ['Αἱ ψυχαὶ αὐτῶν ἐν ἀγαθοῖς αὐλισθήσονται.', 'Μακάριοι οὓς ἐξελέξω καὶ προσελάβου, Κύριε.'];
 
-const each = (dates, service, bk, ...verses) => dates.flatMap((d) => verses.map((v) => [d, service, bk, v]));
+const each = (dates, service, section, ...verses) => dates.flatMap((d) => verses.map((v) => [d, service, section, v]));
 /** Ημέρα, ακολουθία, σελιδοδείκτης, στίχος. */
 const FIXES = [
-  ...each(['2026-12-06', '2027-01-31', '2027-03-28', '2027-05-16'], 'matins', '05', TONE_2),
-  ...each(['2026-12-20', '2027-02-14', '2027-04-11', '2027-05-30'], 'matins', '05', TONE_4),
-  ...each(['2026-11-08', '2027-01-03', '2027-02-28', '2027-06-13'], 'matins', '05', TONE_6),
-  ...each(['2027-03-22', '2027-04-05', '2027-04-19', '2027-05-08'], 'vespers', '03', WINGS),
-  ...each(['2027-05-07'], 'vespers', '03', HELPER),
-  ...each(['2027-05-11', '2027-05-12', '2027-05-13', '2027-05-14'], 'matins', '12', THOMAS_1, THOMAS_2),
-  ...each(['2027-06-03', '2027-06-04', '2027-06-05'], 'matins', '12', SAMARITAN),
-  ...each(['2027-06-14'], 'vespers', '05', FATHERS_1, FATHERS_2),
+  ...each(['2026-12-06', '2027-01-31', '2027-03-28', '2027-05-16'], 'matins', 'anavathmoi', TONE_2),
+  ...each(['2026-12-20', '2027-02-14', '2027-04-11', '2027-05-30'], 'matins', 'anavathmoi', TONE_4),
+  ...each(['2026-11-08', '2027-01-03', '2027-02-28', '2027-06-13'], 'matins', 'anavathmoi', TONE_6),
+  ...each(['2027-03-22', '2027-04-05', '2027-04-19', '2027-05-08'], 'vespers', 'prokeimenon', WINGS),
+  ...each(['2027-05-07'], 'vespers', 'prokeimenon', HELPER),
+  ...each(['2027-05-11', '2027-05-12', '2027-05-13', '2027-05-14'], 'matins', 'doxology', THOMAS_1, THOMAS_2),
+  ...each(['2027-06-03', '2027-06-04', '2027-06-05'], 'matins', 'doxology', SAMARITAN),
+  ...each(['2027-06-14'], 'vespers', 'aposticha', FATHERS_1, FATHERS_2),
 ];
 
 const nfc = (s) => s?.normalize('NFC');
@@ -74,15 +74,15 @@ function fix(items, [from, to], where) {
   hits[0].text = to;
   done++;
 }
-const itemsOf = (date, service, bk) => data.days[date][service].full.filter((p) => p.bk === bk).flatMap((p) => p.items);
+const itemsOf = (date, service, section) => data.days[date][service].full.filter((p) => p.section === section).flatMap((p) => p.items);
 
-for (const [date, service, bk, verse] of FIXES) {
-  fix(itemsOf(date, service, bk), verse, `${date} ${service}`);
+for (const [date, service, section, verse] of FIXES) {
+  fix(itemsOf(date, service, section), verse, `${date} ${service}`);
   // Ο Εσπερινός κρατά απόστιχα και προκείμενο και σε δικά τους πεδία.
-  const own = service === 'vespers' && data.days[date].vespers[bk === '05' ? 'aposticha' : 'prokeimenon'];
+  const own = service === 'vespers' && data.days[date].vespers[section === 'aposticha' ? 'aposticha' : 'prokeimenon'];
   if (Array.isArray(own) && own.some((x) => nfc(x.text) === nfc(verse[0]))) fix(own, verse, `${date} πεδίο`);
 }
-const souls = itemsOf('2027-06-19', 'matins', '12');
+const souls = itemsOf('2027-06-19', 'matins', 'doxology');
 if (souls.some((x) => nfc(x.text) === nfc(SOULS_2[0]))) {
   fix(souls, SOULS_1, '2027-06-19');
   fix(souls, SOULS_2, '2027-06-19');
@@ -101,10 +101,10 @@ const spell = (json, name) =>
     if (n) console.log(`${name}: «${from}» → «${to}»`, n);
     return s.split(from).join(to);
   }, json);
-const dcs = spell(JSON.stringify(data), 'dcs');
+const fixed = spell(JSON.stringify(data), 'texts');
 const before = fs.readFileSync(PSALTER, 'utf8');
 const psalter = spell(before, 'psalter');
 if (WRITE) {
-  fs.writeFileSync(TEXTS, dcs);
+  fs.writeFileSync(TEXTS, fixed);
   if (psalter !== before) fs.writeFileSync(PSALTER, psalter);
 }

@@ -15,7 +15,7 @@ const WRITE = process.argv.includes('--write');
 const TEXTS = path.join(__dirname, '../../.cache/texts.json');
 const data = JSON.parse(fs.readFileSync(TEXTS, 'utf8'));
 
-const part = (full, bk) => full.find((p) => p.bk === bk);
+const part = (full, section) => full.find((p) => p.section === section);
 const page = (mmdd) => tokens(fs.readFileSync(path.join(DIR, `${mmdd}.html`), 'utf8'));
 /** Το κείμενο του Μηναίου που αρχίζει έτσι (μονοτονικό). */
 const black = (toks, start) => {
@@ -30,13 +30,13 @@ const done = [];
 // ───────────── 17/12: Άγιος Διονύσιος ─────────────
 {
   const full = data.days['2026-12-17'].vespers.full;
-  const b02 = part(full, '02').items;
+  const b02 = part(full, 'entrance').items;
   if (!b02.some((x) => x.kind === 'say' && /^Σοφία\. Ορθοί/.test(x.text))) {
     const toks = page('12-17');
     // Είσοδος
     b02.unshift(say('D', 'Σοφία. Ορθοί.'));
     // Κύριε εκέκραξα: στίχοι ι΄, του Προφήτου γ΄, των Παίδων γ΄, του Αγίου δ΄. Και νυν το Προεόρτιον του Μηναίου.
-    const b01 = part(full, '01');
+    const b01 = part(full, 'lord-i-have-cried');
     const saint = ['Δεῦτε, ὁ χορὸς Αἰγινητῶν', 'Ἔφης, Παγκρατίῳ', 'Ὅτε, σοῦ τὸ πνεῦμα', 'Ὤφθης, ἡγουμένῳ'].map((s) =>
       hymn(black(toks, s), 'Του Αγίου', 'β΄', 'Ότε, εκ του ξύλου σε νεκρόν'),
     );
@@ -55,11 +55,11 @@ const done = [];
       ['Παροιμιών το ανάγνωσμα.', 'Παροιμ. ι΄ 31 – 32 · ια΄ 1 – 12', 'Στόμα δικαίου'],
       ['Σοφίας Σολομώντος το ανάγνωσμα.', 'Σολ. δ΄ 7 – 15', 'Δίκαιος ἐὰν φθάσῃ'],
     ];
-    part(full, '03').items.push(
-      ...readings.flatMap(([t, h, s]) => [say('An', t), say('D', 'Σοφία. Πρόσχωμεν.'), { kind: 'heading', text: h, src: 'le.pr' }, { kind: 'read', text: black(toks, s), role: 'An', src: 'le.pr' }]),
+    part(full, 'prokeimenon').items.push(
+      ...readings.flatMap(([t, h, s]) => [say('An', t), say('D', 'Σοφία. Πρόσχωμεν.'), { kind: 'heading', text: h, source: 'prophecy' }, { kind: 'read', text: black(toks, s), role: 'An', source: 'prophecy' }]),
     );
     // Εκτενής· τα απόστιχα σε δικό τους μέρος (για τη Λιτή πριν από αυτά)
-    const b04 = part(full, '04');
+    const b04 = part(full, 'fervent-litany');
     b04.items.unshift({ kind: 'ektenia' });
     const iApo = b04.items.findIndex((x) => x.kind === 'hymn');
     const apo = b04.items.splice(iApo);
@@ -68,9 +68,9 @@ const done = [];
     apo.splice(
       gi,
       0,
-      { kind: 'verse', text: 'Τίμιος εναντίον Κυρίου ο θάνατος των οσίων αυτού.', src: 'liturgical.verses' },
+      { kind: 'verse', text: 'Τίμιος εναντίον Κυρίου ο θάνατος των οσίων αυτού.', source: 'verses' },
       hymn(black(toks, 'Ἄνθος ἐκ γῆς Ζακύνθου'), 'Απόστιχα. Του Αγίου', 'πλ. α΄', 'Χαίροις ασκητικών'),
-      { kind: 'verse', text: 'Οι ιερείς σου ενδύσονται δικαιοσύνην, και οι όσιοί σου αγαλλιάσονται.', src: 'liturgical.verses' },
+      { kind: 'verse', text: 'Οι ιερείς σου ενδύσονται δικαιοσύνην, και οι όσιοί σου αγαλλιάσονται.', source: 'verses' },
       hymn(black(toks, 'Ἔστερξας συμπαθῶς'), 'Απόστιχα. Του Αγίου', 'πλ. α΄', 'Χαίροις ασκητικών'),
     );
     const ati = apo.findIndex((x, i) => i > 0 && apo[i - 1].kind === 'bothnow');
@@ -85,9 +85,9 @@ const done = [];
       const label = h.label === 'Ιδιόμελον' ? 'Στιχηρά ιδιόμελα' : /Θεοτοκίον/.test(h.label) ? 'Προεόρτιον' : h.label;
       lite.push(hymn(mono(h.text), label, h.tone));
     }
-    full.splice(full.indexOf(b04) + 1, 0, { bk: 'lite', items: lite }, { bk: '05', items: apo });
+    full.splice(full.indexOf(b04) + 1, 0, { section: 'litia', items: lite }, { section: 'aposticha', items: apo });
     // Απολυτίκια: των Παίδων και του Προφήτου, του Αγίου· Δόξα Και νυν Θεοτοκίον του α΄ ήχου.
-    const b09 = part(full, '09').items;
+    const b09 = part(full, 'apolytikia').items;
     const ap = b09.findIndex((x) => x.kind === 'hymn' && /^Μεγάλα τα της πίστεως/.test(x.text));
     b09.splice(ap + 1, 0, hymn(mono('Τῆς Ζακύνθου τὸν γόνον καὶ Αἰγίνης τὸν πρόεδρον, τὸν φρουρὸν μονῆς τῶν Στροφάδων, Διονύσιον ἅπαντες, τιμήσωμεν συμφώνως οἱ πιστοί, βοῶντες πρὸς αὐτὸν εἰλικρινῶς, σαῖς λιταῖς τοὺς τὴν σὴν μνήμην ἐπιτελοῦντας σῷζε καὶ βοῶντάς σοι· Δόξα τῷ σὲ δοξάσαντι Χριστῷ, δόξα τῷ σὲ θαυμαστώσαντι, δόξα τῷ δωρησαμένῳ σε ἡμῖν, πρέσβυν ἀκοίμητον.'), 'Απολυτίκιον του Αγίου', 'α΄'));
     const th = b09.findIndex((x, i) => i > 0 && b09[i - 1].kind === 'glorybothnow' && x.kind === 'hymn');
@@ -102,20 +102,20 @@ const done = [];
 // ───────────── 19/12: Δίπτυχα ─────────────
 {
   const full = data.days['2026-12-19'].vespers.full;
-  const b02 = part(full, '02').items;
+  const b02 = part(full, 'entrance').items;
   const ei = b02.findIndex((x) => x.kind === 'say' && /^Σοφία\. Ορθοί/.test(x.text));
   if (ei >= 0) {
     b02.splice(ei, 1);
     // Χωρίς Είσοδο, χωρίς την εκτενή μετά τα αναγνώσματα (όπως ο απλός Εσπερινός του αρχικού κειμένου).
-    const b04 = part(full, '04').items;
+    const b04 = part(full, 'fervent-litany').items;
     if (b04[0]?.kind === 'ektenia') b04.shift();
     // Τα απόστιχα: χωρίς το νεκρώσιμο («Πάντα ματαιότης») και τον στίχο πριν από αυτό.
-    const apo = (part(full, '05') ?? part(full, '04')).items;
+    const apo = (part(full, 'aposticha') ?? part(full, 'fervent-litany')).items;
     const ni = apo.findIndex((x) => x.kind === 'hymn' && /^Πάντα ματαιότης/.test(x.text));
     if (ni < 0) throw new Error('19/12: δεν βρέθηκε το νεκρώσιμο');
     apo.splice(apo[ni - 1]?.kind === 'verse' ? ni - 1 : ni, apo[ni - 1]?.kind === 'verse' ? 2 : 1);
     // Απολυτίκια: μόνο «Και τρόπων μέτοχος», Δόξα Και νυν «Το απ' αιώνος».
-    const b09 = part(full, '09').items;
+    const b09 = part(full, 'apolytikia').items;
     const gi = b09.findIndex((x) => x.kind === 'glory');
     const bi = b09.findIndex((x) => x.kind === 'bothnow');
     if (gi < 0 || bi < gi) throw new Error('19/12: απολυτίκια');
@@ -127,7 +127,7 @@ const done = [];
 // ───────────── 1/1: Λιτή του Μεγάλου Βασιλείου ─────────────
 {
   const full = data.days['2027-01-01'].vespers.full;
-  if (!part(full, 'lite')) {
+  if (!part(full, 'litia')) {
     const toks = page('01-01');
     const iLite = toks.findIndex((x) => x.red && /Εἰς τὴν λιτ/i.test(x.red));
     const iApo = toks.findIndex((x, i) => i > iLite && x.red && /Ἀπόστιχα/.test(x.red));
@@ -139,7 +139,7 @@ const done = [];
       const label = feast ? 'Της Εορτής' : h.label === 'Ιδιόμελον' ? 'Στιχηρά ιδιόμελα' : h.label;
       lite.push(hymn(mono(h.text), label, h.tone));
     }
-    full.splice(full.indexOf(part(full, '05')), 0, { bk: 'lite', items: lite });
+    full.splice(full.indexOf(part(full, 'aposticha')), 0, { section: 'litia', items: lite });
     done.push('1/1');
   }
 }
@@ -147,13 +147,13 @@ const done = [];
 // ───────────── 30/6: Σύναξις των Αγίων Αποστόλων ─────────────
 {
   const full = data.days['2027-06-30'].vespers.full;
-  const b01 = part(full, '01').items;
+  const b01 = part(full, 'lord-i-have-cried').items;
   const old = b01.filter((x) => x.kind === 'hymn' && /^Ποίοις/.test(x.text));
   if (old.length) {
     const toks = page('06-30');
     const neu = ['Ἔδωκας καυχήματα', 'Ἔδωκας στηρίγματα', 'Ἔδωκας ὑπόδειγμα'];
     old.forEach((x, i) => Object.assign(x, { text: black(toks, neu[i]), tone: 'δ΄', melody: 'Έδωκας σημείωσιν' }));
-    const apo = part(full, '05').items.filter((x) => x.kind === 'hymn');
+    const apo = part(full, 'aposticha').items.filter((x) => x.kind === 'hymn');
     Object.assign(apo[0], { text: black(toks, 'Οὐρανόθεν τὴν χάριν'), melody: 'Ο εξ υψίστου κληθείς' });
     Object.assign(apo[1], { text: black(toks, 'Ὁ ἐξ ὑψίστου κληθείς') });
     done.push('30/6');

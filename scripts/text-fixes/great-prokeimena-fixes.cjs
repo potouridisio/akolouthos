@@ -9,7 +9,7 @@ const WRITE = process.argv.includes('--write');
 const TEXTS = path.join(__dirname, '../../.cache/texts.json');
 const data = JSON.parse(fs.readFileSync(TEXTS, 'utf8'));
 
-const items = data.days['2026-12-26'].vespers.full.find((p) => p.bk === '03').items;
+const items = data.days['2026-12-26'].vespers.full.find((p) => p.section === 'prokeimenon').items;
 const at = items.findIndex((x) => x.kind === 'verse' && x.text.normalize('NFC').startsWith('Ἐμνήσθην τῶν ἔργων Κυρίου'));
 if (at >= 0) {
   if (items[at + 1]?.kind !== 'refrain') throw new Error('2026-12-26: μετά τον στίχο δεν υπάρχει το προκείμενο');

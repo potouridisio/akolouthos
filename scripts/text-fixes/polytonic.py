@@ -162,7 +162,7 @@ def walk(o, ctx):
     elif isinstance(o, list):
         for v in o: walk(v, ctx)
 d = json.load(open('.cache/texts.json', encoding='utf8'))['days']
-for day, s in d.items(): walk(s, ('dcs',))
+for day, s in d.items(): walk(s, ('original',))
 p_ = json.load(open('src/data/books/psalter.json', encoding='utf8'))
 def walkp(o):
     if isinstance(o, dict):

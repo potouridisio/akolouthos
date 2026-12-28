@@ -16,7 +16,7 @@
 #     25/6/2027 (απόδοση του Γενεσίου του Προδρόμου) «Εὐλογητὸς εἶ», «Προφῆτα καὶ Πρόδρομε», όπως στις 24/6 (Δίπτυχα 2027 σ. 232).
 #  8. 19/12 (Δίπτυχα 2026 σ. 323-324), του Μηναίου: μόνο του Αγίου Ιγνατίου «Καὶ τρόπων μέτοχος» — στο «Θεὸς Κύριος»
 #     «Δόξα, τὸ αὐτό», στη Λειτουργία με του Ναού· όχι το κοινό «Ὁ Μάρτυς σου» του Βονιφατίου (το δικό του στην καρτέλα
-#     του Αγίου). Το προηγούμενο μένει στο dcs / entranceDcs, για να ξανατρέχει το own-apolytikia.cjs.
+#     του Αγίου). Το προηγούμενο μένει στο original / entranceOriginal, για να ξανατρέχει το own-apolytikia.cjs.
 # Χρήση: python scripts/text-fixes/diptycha-vespers.py [--write]   (μετά το diptycha-matins.py, πριν από το polytonic_norm.py)
 import collections, copy, glob, html, json, os, re, sys, unicodedata
 
@@ -32,8 +32,8 @@ def bare(s):
     return re.sub(r'[^α-ω]', '', ''.join(c for c in unicodedata.normalize('NFD', (s or '').lower()) if not unicodedata.combining(c)).replace('ς', 'σ'))
 
 
-def part(day, bk):
-    return next(p['items'] for p in DAYS[day]['vespers']['full'] if p['bk'] == bk)
+def part(day, section):
+    return next(p['items'] for p in DAYS[day]['vespers']['full'] if p['section'] == section)
 
 
 def find(its, start, kind='hymn'):
@@ -70,11 +70,11 @@ def hymn(label, tone, melody, text, book):
     return out
 
 
-def refill(day, bk, hymns):
+def refill(day, section, hymns):
     """Βάζει τους ύμνους στη σειρά, στις θέσεις των ύμνων του αντιγράφου (στίχοι και Δόξα μένουν)."""
-    its = part(day, bk)
+    its = part(day, section)
     slots = [k for k, i in enumerate(its) if i['kind'] == 'hymn']
-    assert len(slots) == len(hymns), (day, bk, len(slots), len(hymns))
+    assert len(slots) == len(hymns), (day, section, len(slots), len(hymns))
     for k, h in zip(slots, hymns):
         its[k] = h
 
@@ -83,11 +83,11 @@ def build(day, model, fills):
     if DAYS[day].get('vespers'):
         return
     DAYS[day]['vespers'] = copy.deepcopy(DAYS[model]['vespers'])
-    for bk, hymns in fills.items():
+    for section, hymns in fills.items():
         if callable(hymns):
             hymns(day)
         else:
-            refill(day, bk, hymns)
+            refill(day, section, hymns)
     done[day] += 1
 
 
@@ -103,8 +103,8 @@ men = [hymn('Στιχηρά του Μηναίου', 'δ΄', 'Ως γενναίο
     'Ὀφθαλμοὺς ἐκκεντούμενοι', 'Σὺν Κλαυδίῳ τιμήσωμεν', 'Οἱ τὸ πάθος τὸ ἅγιον')]
 men.append(hymn('Θεοτοκίον', 'δ΄', 'Ως γενναίον εν Μάρτυσι', booklet('Τὴν σκηνὴν τὴν ἀμόλυντον'), M))
 idio = hymn('Ιδιόμελον. Ήχος πλ. δ΄', None, None, booklet('Ἀτενίσαι τὸ ὄμμα εἰς οὐρανόν'), T)
-aposticha = [idio, copy.deepcopy(idio)] + [copy.deepcopy(i) for i in part('2027-03-29', '05') if i['kind'] == 'hymn'][2:]
-build('2027-04-05', '2027-03-22', {'01': kat + tri + men, '05': aposticha})
+aposticha = [idio, copy.deepcopy(idio)] + [copy.deepcopy(i) for i in part('2027-03-29', 'aposticha') if i['kind'] == 'hymn'][2:]
+build('2027-04-05', '2027-03-22', {'lord-i-have-cried': kat + tri + men, 'aposticha': aposticha})
 
 # 2. Πέμπτη τῆς Τυρινῆς ἑσπέρας (ἦχος βαρὺς τῆς ἑβδομάδος).
 O, FRI, MEN = 'Οκτώηχος', 'glt/pages/texts/Och/Tone7Fri.html', 'azbyka/03-12.html'
@@ -121,22 +121,22 @@ apo = [idio, copy.deepcopy(idio), hymn('Μαρτυρικόν', 'β΄', None, pag
 
 def prokeimenon(day):
     """Προκείμενον τῆς Πέμπτης ἑσπέρας («Ἡ βοήθειά μου»), όπως στην 2027-03-05."""
-    p = next(p for p in DAYS[day]['vespers']['full'] if p['bk'] == '03')
-    p['items'] = copy.deepcopy(part('2027-03-05', '03'))
+    p = next(p for p in DAYS[day]['vespers']['full'] if p['section'] == 'prokeimenon')
+    p['items'] = copy.deepcopy(part('2027-03-05', 'prokeimenon'))
 
 
-build('2027-03-12', '2027-03-10', {'01': stix, '03': prokeimenon, '05': apo})
+build('2027-03-12', '2027-03-10', {'lord-i-have-cried': stix, 'prokeimenon': prokeimenon, 'aposticha': apo})
 
 # 3. Κατανυκτικοί Εσπερινοί.
-its = part('2027-03-15', '01')
+its = part('2027-03-15', 'lord-i-have-cried')
 a, b = find(its, 'Ὅταν λάβω κατὰ νοῦν'), find(its, 'Δάκρυά μοι δὸς ὁ Θεός')
 if a < b:
     its[a], its[b] = its[b], its[a]
     done['2027-03-15'] += 1
-PANTON = next(i for i in part('2027-03-15', '09') if bare(i.get('text')).startswith('παντωνπροστατευεισ'))
+PANTON = next(i for i in part('2027-03-15', 'apolytikia') if bare(i.get('text')).startswith('παντωνπροστατευεισ'))
 PANTON = {**PANTON, 'label': 'Θεοτοκίον', 'tone': 'β΄', 'melody': 'Ότε εκ του ξύλου', 'book': 'Ωρολόγιον'}
 for day in ('2027-03-15', '2027-03-22', '2027-03-29', '2027-04-05', '2027-04-12', '2027-04-19'):
-    its = part(day, '09')
+    its = part(day, 'apolytikia')
     k = find(its, 'Πάντων προστατεύεις')
     if k is not None and its[k] == PANTON:
         continue
@@ -147,9 +147,9 @@ for day in ('2027-03-15', '2027-03-22', '2027-03-29', '2027-04-05', '2027-04-12'
     done[day] += 1
 
 # 4. Μεθεόρτια της Μεσοπεντηκοστής.
-FEAST = next(i for i in part('2027-06-02', '09') if i['kind'] == 'hymn')
+FEAST = next(i for i in part('2027-06-02', 'apolytikia') if i['kind'] == 'hymn')
 for day in ('2027-05-27', '2027-05-28', '2027-05-31', '2027-06-01'):
-    its = part(day, '09')
+    its = part(day, 'apolytikia')
     k = find(its, 'Εὐφραινέσθω τὰ οὐράνια')
     if k is None:
         continue
@@ -164,13 +164,13 @@ for day in ('2027-05-27', '2027-05-28', '2027-05-31', '2027-06-01'):
         done[day] += 1
 
 # 5. Μικρά.
-good = next(i for i in part('2026-12-20', '03') if i['kind'] == 'read' and i['text'].startswith('Εἶπε Μωσῆς πρὸς τοὺς υἱοὺς Ἰσραήλ· Ἴδετε'))
-its = part('2027-06-13', '03')
+good = next(i for i in part('2026-12-20', 'prokeimenon') if i['kind'] == 'read' and i['text'].startswith('Εἶπε Μωσῆς πρὸς τοὺς υἱοὺς Ἰσραήλ· Ἴδετε'))
+its = part('2027-06-13', 'prokeimenon')
 k = find(its, 'Ἔλιπε Μωσῆς', 'read')
 if k is not None:
     its[k] = {**its[k], 'text': good['text']}
     done['2027-06-13'] += 1
-its = part('2027-06-04', '05')
+its = part('2027-06-04', 'aposticha')
 for k in range(len(its) - 1):
     if its[k]['kind'] == 'glory' and its[k + 1]['kind'] == 'glory':
         del its[k]
@@ -182,14 +182,14 @@ for k in range(len(its) - 1):
         del its[k]
         done['2027-06-04'] += 1
         break
-for i in part('2027-04-26', '05'):
+for i in part('2027-04-26', 'aposticha'):
     if '[' in (i.get('text') or ''):
         i['text'] = re.sub(r'\s*[\[\]]\s*', lambda m: ' ' if m.group().strip() == '[' else '', i['text']).replace(' ·', '·')
         done['2027-04-26'] += 1
-LABELS = [('2027-03-16', '01', 'Στιχηρά του Τριωδίου'), ('2027-03-17', '01', 'Στιχηρά του Τριωδίου'),
-          ('2027-03-25', '01', 'Στιχηρά της Εορτής'), ('2027-02-10', '09', 'Απολυτίκιον. Του Ιερομάρτυρος')]
-for day, bk, label in LABELS:
-    for i in part(day, bk):
+LABELS = [('2027-03-16', 'lord-i-have-cried', 'Στιχηρά του Τριωδίου'), ('2027-03-17', 'lord-i-have-cried', 'Στιχηρά του Τριωδίου'),
+          ('2027-03-25', 'lord-i-have-cried', 'Στιχηρά της Εορτής'), ('2027-02-10', 'apolytikia', 'Απολυτίκιον. Του Ιερομάρτυρος')]
+for day, section, label in LABELS:
+    for i in part(day, section):
         if i['kind'] == 'hymn' and not i.get('label'):
             i['label'] = label
             done[day] += 1
@@ -217,7 +217,7 @@ ALPHA = ['Ἅπας ὁ βίος', 'Βάρει συνέχομαι', 'Γέγον�
          'Χεῖρά μοι ἔκτεινον', 'Ψάλλοντα, δέξαι με', 'Ὢ τῆς ἀφάτου σου']
 hymns += [hymn('Στιχηρά Προσόμοια κατ᾽ αλφάβητον. Ποίημα Συμεών του Μεταφραστού', 'δ΄', 'Ήθελον δάκρυσιν εξαλείψαι', at(t), 'Τριώδιον') for t in ALPHA]
 assert len(hymns) == len(verses) == 30
-items = [y for v, h in zip(verses, hymns) for y in ({'kind': 'verse', 'text': v, 'src': 'liturgical.verses'}, copy.deepcopy(h))]
+items = [y for v, h in zip(verses, hymns) for y in ({'kind': 'verse', 'text': v, 'source': 'verses'}, copy.deepcopy(h))]
 items += [{'kind': 'glorybothnow'}, hymn('Θεοτοκίον', 'δ΄', 'Ήθελον δάκρυσιν εξαλείψαι', at('Ὢ τῇ ἀρρήτ').replace('ἀρρήτω ', 'ἀρρήτῳ ').replace('ἀρρ\u1f75τω ', 'ἀρρήτῳ '), 'Τριώδιον')]
 v = data['days']['2027-04-15']['vespers']
 # (Ίδια κείμενα και μετά το polytonic_norm.py.)
@@ -245,7 +245,7 @@ boni = lambda x: bare(x.get('text')).startswith(bare('Ὁ Μάρτυς σου Κ
 for m in ma['matins']:
     if not any(boni(x) for x in m['items']):
         continue
-    m.setdefault('dcs', copy.deepcopy(m['items']))
+    m.setdefault('original', copy.deepcopy(m['items']))
     ign = next(x for x in m['items'] if bare(x.get('text')).startswith(bare('Καὶ τρόπων μέτοχος')))
     k = next(i for i, x in enumerate(m['items']) if boni(x))
     if m['part'] == 0:
@@ -255,7 +255,7 @@ for m in ma['matins']:
     done['2026-12-19'] += 1
 lit = ma['liturgy']
 if any(boni(x) for x in lit.get('entrance', [])):
-    lit.setdefault('entranceDcs', copy.deepcopy(lit['entrance']))
+    lit.setdefault('entranceOriginal', copy.deepcopy(lit['entrance']))
     lit['entrance'] = [x for x in lit['entrance'] if not boni(x)]
     done['2026-12-19'] += 1
 

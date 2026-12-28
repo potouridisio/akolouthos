@@ -44,7 +44,7 @@ def sunday(d):
     ent = lit['entrance']
     if any((i.get('label') or '').startswith('Υπακοή') for i in ent):
         return
-    hyp = next(i for p in full if p['bk'] == '04' for i in p['items'] if (i.get('label') or '').startswith('Υπακοή'))
+    hyp = next(i for p in full if p['section'] == 'evlogitaria' for i in p['items'] if (i.get('label') or '').startswith('Υπακοή'))
     last = ent.pop()
     assert last['label'].startswith('Κοντάκιον')
     ent.append({**hyp, 'role': 'X'})
@@ -62,7 +62,7 @@ def main():
     for day, d in sorted(data['days'].items()):
         full = (d.get('matins') or {}).get('full', [])
         for p in full:
-            if p['bk'] == '09':
+            if p['section'] == 'ninth-ode':
                 ninth(p['items'])
             for i in p['items']:
                 t = i.get('text') or ''

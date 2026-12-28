@@ -51,7 +51,7 @@ def main():
             its, new = p['items'], []
             for k, i in enumerate(its):
                 new.append(i)
-                if i.get('src') != 'sy.me' or i.get('stichoi') or (k + 1 < len(its) and its[k + 1].get('stichoi')) or re.match(r'Ταῖς |Τῇ αὐτῶν|Τῇ αὐτοῦ|Δι’|Διʼ', i['text']):
+                if i.get('source') != 'synaxarion' or i.get('stichoi') or (k + 1 < len(its) and its[k + 1].get('stichoi')) or re.match(r'Ταῖς |Τῇ αὐτῶν|Τῇ αὐτοῦ|Δι’|Διʼ', i['text']):
                     continue
                 names, all_ = words(i['text'])
                 best = None
@@ -66,7 +66,7 @@ def main():
                     best = None  # (οι στίχοι είναι του νεομάρτυρος Γεωργίου, της επόμενης μνήμης)
                 if best:
                     n += 1
-                    new += [{'kind': 'read', 'text': x, 'src': 'sy.me', 'stichoi': True} for x in best[2]]
+                    new += [{'kind': 'read', 'text': x, 'source': 'synaxarion', 'stichoi': True} for x in best[2]]
                 log.append((day, i['text'], best))
             p['items'] = new
     for day, t, b in log:

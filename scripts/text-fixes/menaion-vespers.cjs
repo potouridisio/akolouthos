@@ -100,11 +100,11 @@ for (const [date, day] of Object.entries(data.days)) {
   const iApo = toks.findIndex((x, i) => i > iLite && x.red && /Εἰς τὸν Στίχ/.test(x.red));
   if (iApo < 0) continue;
   const apo = hymns(toks.slice(iApo));
-  const aposticha = full.find((p) => p.bk === '05');
+  const aposticha = full.find((p) => p.section === 'aposticha');
   if (!aposticha) continue;
-  const dcsHymns = aposticha.items.filter((x) => x.kind === 'hymn');
+  const ownHymns = aposticha.items.filter((x) => x.kind === 'hymn');
   // Η ίδια ακολουθία: ένας τουλάχιστον ύμνος των αποστίχων ίδιος (αρχή του κειμένου).
-  const same = dcsHymns.some((x) => apo.some((h) => key(h.text).slice(0, 30) === key(x.text ?? '').slice(0, 30)));
+  const same = ownHymns.some((x) => apo.some((h) => key(h.text).slice(0, 30) === key(x.text ?? '').slice(0, 30)));
   if (!same) {
     if (iLite > 0) report.skipped.push(date);
     continue;
@@ -116,7 +116,7 @@ for (const [date, day] of Object.entries(data.days)) {
   const dDox = bi >= 0 ? aposticha.items.slice(0, bi).reverse().find((x) => x.kind === 'hymn') : null;
   const iDox = dDox ? apo.findIndex((h) => key(h.text).slice(0, 30) === key(dDox.text ?? '').slice(0, 30)) : -1;
   // (και ένα από τα απόστιχα πριν από αυτό ίδιο: τα απόστιχα του Μηναίου, όχι άλλο μέρος της σελίδας)
-  const sameApo = iDox > 0 && apo.slice(0, iDox).some((h) => dcsHymns.some((x) => x !== dDox && key(h.text).slice(0, 30) === key(x.text ?? '').slice(0, 30)));
+  const sameApo = iDox > 0 && apo.slice(0, iDox).some((h) => ownHymns.some((x) => x !== dDox && key(h.text).slice(0, 30) === key(x.text ?? '').slice(0, 30)));
   const menTheo = sameApo && apo[iDox + 1] && /Θεοτοκίον/.test(apo[iDox + 1].label) ? apo[iDox + 1] : null;
   const both = apo.some((h) => h.label === 'Σταυροθεοτοκίον'); // Θεοτοκίον και Σταυροθεοτοκίον: κατά την ημέρα, όπως το αρχικό κείμενο.
   if (menTheo && !both && dTheo && dTheo.label === 'Θεοτοκίον' && dTheo.book === 'Οκτώηχος' && key(menTheo.text).slice(0, 30) !== key(dTheo.text ?? '').slice(0, 30)) {
@@ -125,8 +125,8 @@ for (const [date, day] of Object.entries(data.days)) {
     if (menTheo.tone) dTheo.tone = menTheo.tone;
   }
   // 1. Λιτή: μόνο με Είσοδο, και μία φορά.
-  const entrance = full.some((p) => p.bk === '02' && p.items.some((x) => x.kind === 'say' && /^Σοφία\. Ορθοί/.test(x.text ?? '')));
-  if (iLite > 0 && entrance && !full.some((p) => p.bk === 'lite')) {
+  const entrance = full.some((p) => p.section === 'entrance' && p.items.some((x) => x.kind === 'say' && /^Σοφία\. Ορθοί/.test(x.text ?? '')));
+  if (iLite > 0 && entrance && !full.some((p) => p.section === 'litia')) {
     const lite = hymns(toks.slice(iLite, iApo));
     if (lite.length) {
       const items = [];
@@ -136,7 +136,7 @@ for (const [date, day] of Object.entries(data.days)) {
         if (/Θεοτοκίον/.test(h.label)) items.push({ kind: lite.some((x) => x.label === 'Δοξαστικόν') ? 'bothnow' : 'glorybothnow' });
         items.push({ kind: 'hymn', label: h.label === 'Ιδιόμελον' ? 'Στιχηρά ιδιόμελα' : h.label === 'Δόξα Και νυν' ? 'Δοξαστικόν' : h.label, tone: h.tone ?? undefined, book: 'Μηναίον', role: 'X', text: mono(h.text) });
       }
-      full.splice(full.indexOf(aposticha), 0, { bk: 'lite', items });
+      full.splice(full.indexOf(aposticha), 0, { section: 'litia', items });
       report.lite.push(`${date}: ${lite.length}`);
     }
   }

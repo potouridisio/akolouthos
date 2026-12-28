@@ -20,17 +20,17 @@ const COUPLETS = [
 const data = JSON.parse(fs.readFileSync(TEXTS, 'utf8'));
 for (const [day, d] of Object.entries(data.days)) {
   if (new Date(`${day}T12:00:00Z`).getUTCDay() !== 0) continue;
-  const items = (d.matins?.full ?? []).flatMap((p) => p.items.map((x) => ({ bk: p.bk, x })));
+  const items = (d.matins?.full ?? []).flatMap((p) => p.items.map((x) => ({ section: p.section, x })));
   const hypakoe = items.find(({ x }) => /^Υπακοή\. Ήχος/.test(x.label ?? ''))?.x.label;
   if (!hypakoe || !/πλ\.|βαρύς/.test(hypakoe)) continue;
-  for (const { bk, x } of items) {
-    if (bk !== '12' || !x.text?.normalize('NFC').startsWith('Σήμερον σωτηρία τῷ κόσμῳ')) continue;
+  for (const { section, x } of items) {
+    if (section !== 'doxology' || !x.text?.normalize('NFC').startsWith('Σήμερον σωτηρία τῷ κόσμῳ')) continue;
     x.text = RISEN;
     console.log(day, hypakoe);
   }
 }
 
-const syn = data.days['2026-12-27'].matins.full.find((p) => p.bk === '06').items;
+const syn = data.days['2026-12-27'].matins.full.find((p) => p.section === 'synaxarion').items;
 const last = syn.findIndex((x) => x.text?.normalize('NFC').startsWith('Ὡς ἐκλεγέντα φύλακα ταύτης'));
 if (last < 0) throw new Error('Δε βρέθηκε ο στίχος του Ιωσήφ');
 if (!syn[last + 1].stichoi) {
@@ -45,13 +45,13 @@ if (readings[al - 1].kind !== 'heading') {
   readings.splice(
     al,
     1,
-    { kind: 'heading', text: 'Αλληλουιάριον. Ήχος β΄. Ψαλμός 131', role: 'X', src: 'prokeimenon', book: 'Μηναίον' },
-    { ...readings[al], src: 'menaion.verses' },
-    { kind: 'verse', text: 'Μνήσθητι, Κύριε, τοῦ Δαυῒδ καὶ πάσης τῆς πρᾳότητος αὐτοῦ.', src: 'menaion.verses' },
+    { kind: 'heading', text: 'Αλληλουιάριον. Ήχος β΄. Ψαλμός 131', role: 'X', source: 'prokeimenon', book: 'Μηναίον' },
+    { ...readings[al], source: 'menaion-verses' },
+    { kind: 'verse', text: 'Μνήσθητι, Κύριε, τοῦ Δαυῒδ καὶ πάσης τῆς πρᾳότητος αὐτοῦ.', source: 'menaion-verses' },
     {
       kind: 'verse',
       text: 'Ὤμοσε Κύριος τῷ Δαυῒδ ἀλήθειαν καὶ οὐ μὴ ἀθετήσει αὐτήν· ἐκ καρποῦ τῆς κοιλίας σου θήσομαι ἐπὶ τοῦ θρόνου σου.',
-      src: 'menaion.verses',
+      source: 'menaion-verses',
     },
   );
   console.log('2026-12-27: αλληλουιάριο');

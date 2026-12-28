@@ -31,14 +31,14 @@ for (const [date, fix] of Object.entries(FIXES)) {
   }
   if (fix.alleluia) {
     const i = rd.findIndex((x) => x.kind === 'refrain' && x.text === ALLELUIA);
-    if (i < 0 || rd[i - 1]?.src === 'prokeimenon') continue; // (ήδη)
+    if (i < 0 || rd[i - 1]?.source === 'prokeimenon') continue; // (ήδη)
     const tone = mono(`Ήχος ${fix.alleluia.tone}`).replace(/´/g, '΄');
     rd.splice(
       i,
       1,
-      { kind: 'heading', text: `Αλληλουιάριον. ${tone}`, role: 'X', src: 'prokeimenon' },
-      { kind: 'refrain', text: ALLELUIA, role: 'X', src: 'liturgical.verses' },
-      ...fix.alleluia.verses.map((t) => ({ kind: 'verse', text: mono(t), src: 'liturgical.verses' })),
+      { kind: 'heading', text: `Αλληλουιάριον. ${tone}`, role: 'X', source: 'prokeimenon' },
+      { kind: 'refrain', text: ALLELUIA, role: 'X', source: 'verses' },
+      ...fix.alleluia.verses.map((t) => ({ kind: 'verse', text: mono(t), source: 'verses' })),
     );
     al++;
   }

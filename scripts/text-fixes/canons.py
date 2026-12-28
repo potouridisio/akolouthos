@@ -470,7 +470,7 @@ for date, day in data['days'].items():
     if d.weekday() == 6 or movable(d):
         continue
     full = day.get('matins', {}).get('full')
-    if not full or any(p.get('bk', '').startswith('canon') for p in full):
+    if not full or any(p.get('section', '').startswith('canon') for p in full):
         continue
     az = az_canon(date[5:], day)
     if az and date[5:] in canons:
@@ -505,14 +505,14 @@ for date, day in data['days'].items():
     first = [it for o in 'αβγδεϛ' if o in c for it in items_of(o, c[o])]
     second = [it for o in 'ζη' if o in c for it in items_of(o, c[o])]
     ninth = items_of('θ', c['θ']) if 'θ' in c else []
-    new = full[:i50] + [{'bk': p50['bk'], 'items': p50['items'][:k]}, {'bk': 'canon-1', 'items': first}]
+    new = full[:i50] + [{'section': p50['section'], 'items': p50['items'][:k]}, {'section': 'canon-1', 'items': first}]
     if p50['items'][k:]:
-        new.append({'bk': p50['bk'] + 'k', 'items': p50['items'][k:]})
+        new.append({'section': 'kontakion', 'items': p50['items'][k:]})
     rest = full[i50 + 1:]
-    i7 = next((i for i, p in enumerate(rest) if p.get('bk') == '07'), None)
+    i7 = next((i for i, p in enumerate(rest) if p.get('section') == 'katavasiai'), None)
     if second and i7 is not None:
-        rest = rest[:i7] + [{'bk': 'canon-2', 'items': second}] + rest[i7:]
-    i9 = next((i for i, p in enumerate(rest) if p.get('bk') == '09'), None)
+        rest = rest[:i7] + [{'section': 'canon-2', 'items': second}] + rest[i7:]
+    i9 = next((i for i, p in enumerate(rest) if p.get('section') == 'ninth-ode'), None)
     if ninth and i9 is not None:
         its = rest[i9]['items']
         h = max((i for i, x in enumerate(its) if x.get('kind') == 'hymn' and re.search(r'Ειρμός', x.get('label', ''))), default=None)
