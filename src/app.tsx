@@ -717,23 +717,6 @@ export default function App() {
               {ctx.commemorations.length > 0 && ` · ${ctx.commemorations.join(' · ')}`}
             </p>
           </div>
-          {service.variants && (
-            <div role="radiogroup" aria-label="Ακολουθία" className="mb-2 grid grid-cols-2 gap-1 rounded-lg border bg-card p-1 print:hidden">
-              {service.variants.map((o) => (
-                <button
-                  key={o.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={service.variant === o.value}
-                  data-state={service.variant === o.value ? 'active' : 'inactive'}
-                  onClick={() => setVariantPick({ key: variantKey, value: o.value })}
-                  className={`h-8 cursor-pointer rounded-lg text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
-          )}
           {service.notes.map((n) => (
             <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">
               {n}

@@ -81,8 +81,5 @@ export const looseStarts = (text: string | undefined, prefix: string) => literal
 /** Ίδιο κείμενο (με ή χωρίς τόνους και πνεύματα); */
 export const looseEquals = (text: string | undefined, other: string) => literal(other, true, true).test(text ?? '');
 
-/** Περιέχει το κείμενο αυτή τη φράση (με ή χωρίς τόνους και πνεύματα); */
-export const looseIncludes = (text: string | undefined, part: string) => literal(part, false, false).test(text ?? '');
-
 /** Το κείμενο χωρίς τόνους, πνεύματα, υπογεγραμμένες και διαλυτικά (π.χ. για σύγκριση στα tests). */
 export const unaccented = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');

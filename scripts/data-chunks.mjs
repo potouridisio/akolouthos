@@ -12,8 +12,27 @@ const DCS = 'virtual:dcs/';
 /** Κρατά μόνο τα κλειδιά που περνούν το φίλτρο. */
 const pick = (obj, keep) => Object.fromEntries(Object.entries(obj).filter(([k]) => keep(k)));
 
+/** Κάθε κείμενο μία φορά (το αντίστροφο: src/lib/pack-strings.ts). */
+export function packStrings(data) {
+  const index = new Map();
+  const value = (v) => {
+    if (typeof v === 'string') {
+      if (!index.has(v)) index.set(v, index.size);
+      return index.get(v);
+    }
+    if (typeof v === 'number') {
+      if (!Number.isInteger(v) || v < 0) throw new Error(`packStrings: μόνο ακέραιοι ≥ 0 (${v})`);
+      return -1 - v;
+    }
+    if (Array.isArray(v)) return v.map(value);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, value(x)]));
+    return v;
+  };
+  return [value(data), [...index.keys()]];
+}
+
 export function dataChunks() {
-  const asModule = (value) => `export default JSON.parse(${JSON.stringify(JSON.stringify(value))});`;
+  const asModule = (value) => `export default JSON.parse(${JSON.stringify(JSON.stringify(packStrings(value)))});`;
   return {
     name: 'analogion-data-chunks',
     resolveId(id) {

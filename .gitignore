@@ -16,3 +16,4 @@ dist-app
 
 # Cloudflare Worker (push/): τοπικά αρχεία του wrangler
 .wrangler
+__pycache__

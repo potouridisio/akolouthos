@@ -4,9 +4,9 @@ declare module 'virtual:dcs/index' {
   export const from: string;
   export const to: string;
   /** Ένα import ανά μήνα (YYYY-MM). */
-  export const months: Record<string, () => Promise<{ default: unknown }>>;
+  export const months: Record<string, () => Promise<{ default: import('../lib/pack-strings').Packed }>>;
 }
 declare module 'virtual:dcs/*' {
-  const days: Record<string, unknown>;
+  const days: import('../lib/pack-strings').Packed;
   export default days;
 }

@@ -7,8 +7,9 @@
 
 import { months as DCS_MONTHS } from 'virtual:dcs/index';
 import { GLORY_BOTH_NOW } from '../build';
+import { type Packed, unpackStrings } from '../../lib/pack-strings';
 
-type Loader = () => Promise<{ default: unknown }>;
+type Loader = () => Promise<{ default: Packed }>;
 
 /**
  * Λεξικό που διαβάζεται σύγχρονα αλλά τα δεδομένα του είναι σε κομμάτια: κάθε κλειδί ανήκει σε ένα κομμάτι
@@ -54,7 +55,7 @@ function loadChunk(name: string): Promise<void> {
   if (!p) {
     p = LOADERS[name]!()
       .then((m) => {
-        chunks.set(name, m.default);
+        chunks.set(name, unpackStrings(m.default));
         version++;
         listeners.forEach((l) => l());
       })
@@ -95,15 +96,26 @@ export function dataVersion(): number {
   return version;
 }
 
-/** Τα κομμάτια του DCS που χρειάζεται μια ημέρα: ο μήνας της και οι γειτονικοί (Εσπερινός της επομένης κ.λπ.). */
+const chunkOf = (d: Date) => `dcs-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+
+/**
+ * Τα κομμάτια που χρειάζεται μια ημέρα: ο μήνας της, και ο γειτονικός μόνο στην αρχή ή στο τέλος του μήνα (Εσπερινός της
+ * επομένης κ.λπ.). Ό,τι άλλο χρειαστεί (π.χ. προεόρτια) ζητείται μόνο του.
+ */
 export function dataFor(date: Date): string[] {
-  const out: string[] = [];
-  for (const d of [-1, 0, 1]) {
-    const m = new Date(date.getFullYear(), date.getMonth() + d, 1);
-    const name = `dcs-${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`;
-    if (name in LOADERS) out.push(name);
+  const names = [-1, 0, 1].map((n) => chunkOf(new Date(date.getFullYear(), date.getMonth(), date.getDate() + n)));
+  return [...new Set(names)].filter((n) => n in LOADERS);
+}
+
+/**
+ * Κατεβάζει από πριν τους γειτονικούς μήνες, ώστε η αλλαγή ημέρας να είναι άμεση. Δεν ειδοποιεί κανέναν: η ακολουθία που
+ * φαίνεται δεν ξαναχτίζεται.
+ */
+export function prefetchAround(date: Date): void {
+  for (const n of [-1, 1]) {
+    const name = chunkOf(new Date(date.getFullYear(), date.getMonth() + n, 1));
+    if (name in LOADERS && !chunks.has(name)) void LOADERS[name]!().catch(() => undefined);
   }
-  return out;
 }
 
 // ───────────── Ψαλτήριο (λειτουργικό) ─────────────
@@ -183,11 +195,6 @@ export interface DcsDay {
   memory?: string;
   vespers?: {
     full?: { bk: string; items: DcsItem[] }[];
-    /**
-     * Η πανηγυρική ακολουθία (όπου πανηγυρίζει ο Άγιος), δίπλα στην ακολουθία του Μηναίου: προεπιλεγμένη στον Ναό του
-     * Αγίου (feastId του Ναού, ή keywords: ομάδες ριζών που υπάρχουν όλες στο όνομά του). Βλ. scripts/dcs/panegyric.cjs.
-     */
-    panegyric?: { title: string; feastId?: string; keywords?: string[][]; full: { bk: string; items: DcsItem[] }[] };
     /**
      * Επιλογή μόνο στα απολυτίκια: ετικέτες [της ημέρας, του Αγίου] και τα απολυτίκια του Αγίου. Δεύτερος Άγιος της ημέρας
      * (scripts/dcs/alt-apolytikia), ή δικό του απολυτίκιο αντί κοινού (own, scripts/dcs/own-apolytikia). Προεπιλογή η ακολουθία της ημέρας, όπως στα

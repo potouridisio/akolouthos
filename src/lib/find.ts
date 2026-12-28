@@ -30,11 +30,16 @@ export interface FindMatch {
 /** Από πόσα γράμματα ξεκινά η αναζήτηση. */
 export const FIND_MIN = 2;
 
-/** Τα σημεία της ακολουθίας με τη φράση, με τη σειρά. */
-export function findMatches(sections: { blocks: readonly Block[] }[], query: string): FindMatch[] {
-  const q = findKey(query);
-  if (q.length < FIND_MIN) return [];
-  const out: FindMatch[] = [];
+type Sections = readonly { blocks: readonly Block[] }[];
+
+/** Τα κείμενα κάθε ακολουθίας έτοιμα για αναζήτηση: το findKey όλων γίνεται μία φορά, όχι σε κάθε γράμμα. */
+const prepared = new WeakMap<Sections, { key: string; match: FindMatch }[]>();
+
+function searchable(sections: Sections): { key: string; match: FindMatch }[] {
+  const ready = prepared.get(sections);
+  if (ready) return ready;
+  const out: { key: string; match: FindMatch }[] = [];
+  const add = (match: FindMatch) => out.push({ key: findKey(match.text), match });
   sections.forEach((s, si) => {
     let foldStart = -1;
     s.blocks.forEach((b, bi) => {
@@ -47,15 +52,25 @@ export function findMatches(sections: { blocks: readonly Block[] }[], query: str
         (b.text ? substitute(b.text).split('\n') : []).forEach((l, line) => {
           // («[[Ο Ειρμός]] κείμενο»: η κόκκινη επικεφαλίδα δεν είναι μέρος του κειμένου.)
           const text = l.replace(/^\[\[(.+?)\]\]\s*/, '$1 · ');
-          if (findKey(text).includes(q)) out.push({ si, bi, line, ...(fold ? { fold: foldStart } : {}), text });
+          add({ si, bi, line, ...(fold ? { fold: foldStart } : {}), text });
         });
       } else if (b.kind !== 'choice') {
         const text = substitute(b.text);
-        if (findKey(text).includes(q)) out.push({ si, bi, ...(fold ? { fold: foldStart } : {}), text });
+        add({ si, bi, ...(fold ? { fold: foldStart } : {}), text });
       }
     });
   });
+  prepared.set(sections, out);
   return out;
+}
+
+/** Τα σημεία της ακολουθίας με τη φράση, με τη σειρά. */
+export function findMatches(sections: Sections, query: string): FindMatch[] {
+  const q = findKey(query);
+  if (q.length < FIND_MIN) return [];
+  return searchable(sections)
+    .filter((x) => x.key.includes(q))
+    .map((x) => x.match);
 }
 
 /** Πόσοι χαρακτήρες πριν από τη φράση στο απόσπασμα, και πόσοι συνολικά. */

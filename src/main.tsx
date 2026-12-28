@@ -8,17 +8,21 @@ import '@fontsource-variable/manrope/wght.css';
 import 'lenis/dist/lenis.css';
 import './styles.css';
 import App from './app';
-import { dataFor, ensureData } from './data/imported';
+import { dataFor, ensureData, prefetchAround } from './data/imported';
+import { parseRoute } from './lib/route';
 
-/** Πριν από την πρώτη εμφάνιση: τα κείμενα του DCS για σήμερα (και τους γειτονικούς μήνες). */
-function initialData(): string[] {
-  return dataFor(new Date());
-}
+/** Η ημέρα που θα φανεί πρώτη: της διεύθυνσης («/2026-11-09/orthros/»), αλλιώς η σημερινή. */
+const firstDay = parseRoute(window.location.pathname)?.date ?? new Date();
 
-void ensureData(initialData()).finally(() =>
+/** Όταν ησυχάσει ο browser (το Safari δεν έχει requestIdleCallback). */
+const whenIdle = (run: () => void) => ('requestIdleCallback' in window ? window.requestIdleCallback(run) : setTimeout(run, 2000));
+
+// Πριν από την πρώτη εμφάνιση μόνο τα κείμενα της ημέρας· οι γειτονικοί μήνες μετά.
+void ensureData(dataFor(firstDay)).finally(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />
     </StrictMode>,
-  ),
-);
+  );
+  whenIdle(() => prefetchAround(firstDay));
+});

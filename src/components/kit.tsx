@@ -4,8 +4,6 @@ import {
   CalendarDots,
   CaretLeft,
   CaretRight,
-  CaretUp,
-  CaretDown,
   Church,
   Cross,
   FilePdf,
@@ -58,8 +56,6 @@ export const IconChurch = ph(Church);
 /** Μνημόνευση Αγίων (κοντινές μονές). */
 export const IconSettings = ph(Gear);
 export const IconSearch = ph(MagnifyingGlass);
-export const IconFindPrev = ph(CaretUp);
-export const IconFindNext = ph(CaretDown);
 export const IconClose = ph(X);
 export const IconChevron = ph(CaretRight);
 export const IconChevronLeft = ph(CaretLeft);

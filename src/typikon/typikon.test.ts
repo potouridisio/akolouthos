@@ -720,15 +720,8 @@ describe('Μνήμη της ημέρας', () => {
   }, 60_000);
 });
 
-describe('Πανηγυρική ακολουθία', () => {
+describe('Επιλογή απολυτικίων στον Εσπερινό', () => {
   const texts = (s: Service) => s.sections.flatMap((x) => x.blocks).map((b) => b.text ?? '');
-  it('Πουθενά πλήρης πανηγυρική ακολουθία (ούτε η 17/12): όλοι οι Άγιοι με σημείωση του Τυπικού στο ίδιο επίπεδο', () => {
-    for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1))
-      expect([isoDate(date), buildService('vespers', buildDay(date)).variants]).toEqual([isoDate(date), undefined]);
-    // Ούτε στον Ναό του Αγίου Διονυσίου.
-    const church = { ...nikolaos, name: 'Ιερός Ναός Αγίου Διονυσίου Ζακύνθου', feastId: undefined };
-    expect(buildService('vespers', buildDay(ymd(2026, 12, 17), { church })).variants).toBeUndefined();
-  }, 120_000);
   it.each([
     [2026, 12, 16, ['Προφήτου Αγγαίου', 'Αγίου Μοδέστου'], /^Θείων έργων σου/, /^Ράβδον δυνάμεως/, true, 'Άγιος Μόδεστος', 'Του Μηναίου'],
     [2027, 2, 19, ['Αποστόλου Αρχίππου', 'Αγίας Φιλοθέης'], /^Αθηναίων η πόλις/, /^Χαίρε,? πύλη Κυρίου/, true, 'Αγία Φιλοθέη', 'Της ημέρας'],
@@ -740,8 +733,7 @@ describe('Πανηγυρική ακολουθία', () => {
     const day = ymd(y, m, d);
     const build = (o: Parameters<typeof buildService>[2], b?: Parameters<typeof buildDay>[1]) => splitParts(buildService('vespers', buildDay(day, b), o));
     const [men, sec] = [build({ variant: 'menaion' }), build({ variant: 'panegyric' })];
-    // Όχι πάνω στην ακολουθία: καρτέλες στην αρχή της ενότητας των απολυτικίων, χωρίς σημείωση.
-    expect(men.variants).toBeUndefined();
+    // Καρτέλες στην αρχή της ενότητας των απολυτικίων, χωρίς σημείωση στην ακολουθία.
     expect(sec.notes).toEqual(men.notes);
     const part = (sv: typeof men) => sv.sections.find((s) => s.title === 'Απολυτίκια')!.blocks;
     const hymns = (sv: typeof men) => part(sv).flatMap((b) => (b.kind === 'var' ? [b.text!] : []));

@@ -97,16 +97,8 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
     sections.push({ id: 'peace-litany', title: 'Τα Ειρηνικά', blocks: greatLitany() });
   }
 
-  // Η πανηγυρική ακολουθία, όπου υπάρχει: επιλογή, προεπιλεγμένη στον Ναό του Αγίου (αλλού η ακολουθία του Μηναίου).
-  const pan = dcs?.panegyric;
-  const chosen: ServiceVariant | undefined = pan ? (variant ?? (isPatronChurch(ctx, pan) ? 'panegyric' : 'menaion')) : undefined;
-  const choice = pan
-    ? { variants: [{ value: 'menaion' as const, label: 'Του Μηναίου' }, { value: 'panegyric' as const, label: 'Πανηγυρική' }], variant: chosen }
-    : {};
-
   // Οι ημέρες του DCS: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο DCS, σε ενότητες ανά σελιδοδείκτη.
-  const full = chosen === 'panegyric' ? pan!.full : dcs?.full;
-  if (chosen === 'panegyric') notes.push(pan!.title);
+  const full = dcs?.full;
   // Επιλογή μόνο στα απολυτίκια, με καρτέλες πριν από αυτά: ο δεύτερος Άγιος της ημέρας (προεπιλεγμένος στον Ναό του), ή
   // το δικό του απολυτίκιο του Αγίου αντί του κοινού του Μηναίου. Προεπιλογή του Μηναίου (common, όπου υπάρχει), όπως στα
   // Δίπτυχα 2026 και 2027.
@@ -173,7 +165,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       else sections.push({ id, title, blocks: done });
     });
     if (withEntrance && !holyFridayEve) withArtoklasia(sections, artoklasia);
-    return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes, ...choice };
+    return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
   }
 
   // 4. Ψαλμοί 140 και 141, και τα στιχηρά (με τους στίχους τους) όπως στο DCS. Οι ρόλοι όπως στο DCS: ο χορός τους δύο

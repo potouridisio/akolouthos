@@ -14,7 +14,16 @@ export default defineConfig(({ isSsrBuild, mode }) => ({
   base,
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   // Τα λειτουργικά κείμενα είναι μέρος του κώδικα (το Μηναίο, το Τριώδιο και το Πεντηκοστάριο σε χωριστά κομμάτια).
-  build: { chunkSizeWarningLimit: 25000, ...(mode === 'app' ? { outDir: 'dist-app' } : {}) },
+  build: {
+    chunkSizeWarningLimit: 25000,
+    rollupOptions: {
+      output: {
+        // Τα πρόσθετα του Capacitor (μόνο για την εφαρμογή κινητού) χωριστά, ώστε να μην αποθηκεύονται από τον browser.
+        chunkFileNames: (c) => (c.moduleIds.length && c.moduleIds.every((id) => /[\\/]@capacitor[\\/]/.test(id)) ? 'assets/native/[name]-[hash].js' : 'assets/[name]-[hash].js'),
+      },
+    },
+    ...(mode === 'app' ? { outDir: 'dist-app' } : {}),
+  },
   plugins: [
     dataChunks(),
     react(),
@@ -50,7 +59,8 @@ export default defineConfig(({ isSsrBuild, mode }) => ({
         // (ttf: οι γραμματοσειρές του PDF, για λήψη PDF και χωρίς σύνδεση.)
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,ttf}'],
         // Οι στατικές σελίδες ανά ημέρα είναι για τις μηχανές αναζήτησης· η εφαρμογή χωρίς σύνδεση δεν τις χρειάζεται.
-        globIgnores: ['**/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/**', '404.html', 'og-image.png'],
+        // Ούτε τα πρόσθετα της εφαρμογής κινητού και οι γραμματοσειρές άλλων αλφαβήτων.
+        globIgnores: ['**/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/**', '404.html', 'og-image.png', 'assets/native/**', '**/*-{cyrillic,cyrillic-ext,vietnamese}-*.woff2'],
         // Τα λειτουργικά κείμενα (και τα κομμάτια των βιβλίων) αποθηκεύονται όλα, στο παρασκήνιο, για χρήση χωρίς δίκτυο.
         maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,
         navigateFallback: 'index.html',
