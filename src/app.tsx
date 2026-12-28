@@ -302,30 +302,39 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [service, readingKey]);
   const saveTimer = useRef(0);
+  const savePosition = useCallback(() => {
+    if (restoreTo.current) return;
+    const sc = scroller.current;
+    if (!sc) return;
+    // Στην κεφαλίδα (πριν από το κείμενο): καμία θέση.
+    if (sc.scrollTop <= (readingStart.current?.offsetTop ?? 0)) return writePosition(null);
+    const line = window.innerHeight * READING_LINE;
+    let at: HTMLElement | null = null;
+    for (const n of document.querySelectorAll<HTMLElement>('main [data-code]')) {
+      if (n.getBoundingClientRect().top <= line) at = n;
+      else break;
+    }
+    if (!at?.dataset.code) return;
+    writePosition({
+      key: readingKeyRef.current,
+      code: at.dataset.code,
+      text: snippet(at.textContent ?? ''),
+      offset: line - at.getBoundingClientRect().top,
+      at: Date.now(),
+    });
+  }, []);
   const rememberPosition = useCallback(() => {
     window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => {
-      if (restoreTo.current) return;
-      const sc = scroller.current;
-      if (!sc) return;
-      // Στην κεφαλίδα (πριν από το κείμενο): καμία θέση.
-      if (sc.scrollTop <= (readingStart.current?.offsetTop ?? 0)) return writePosition(null);
-      const line = window.innerHeight * READING_LINE;
-      let at: HTMLElement | null = null;
-      for (const n of document.querySelectorAll<HTMLElement>('main [data-code]')) {
-        if (n.getBoundingClientRect().top <= line) at = n;
-        else break;
-      }
-      if (!at?.dataset.code) return;
-      writePosition({
-        key: readingKeyRef.current,
-        code: at.dataset.code,
-        text: snippet(at.textContent ?? ''),
-        offset: line - at.getBoundingClientRect().top,
-        at: Date.now(),
-      });
-    }, 500);
-  }, []);
+    saveTimer.current = window.setTimeout(savePosition, 500);
+  }, [savePosition]);
+  // Και μόλις κρυφτεί η εφαρμογή: στη συνεχή αυτόματη κύλιση η παύση των 500ms δεν έρχεται ποτέ.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') savePosition();
+    };
+    document.addEventListener('visibilitychange', onHide);
+    return () => document.removeEventListener('visibilitychange', onHide);
+  }, [savePosition]);
 
   // Η μπάρα: μεγάλη στη θέση της (όχι sticky). Μόλις φύγει από την οθόνη, εμφανίζεται από πάνω μικρή και sticky.
   const compactNow = useRef(false);
@@ -394,7 +403,9 @@ export default function App() {
       animateUntil.current = performance.now() + 200;
     }
     line.style.transition = performance.now() < animateUntil.current ? 'width 200ms' : 'none';
-    line.style.width = `${done * 100}%`;
+    // (Σε δέκατα του 1%, κάτω από ένα pixel: με όλα τα δεκαδικά, κάθε καρέ της κύλισης ζητούσε νέα διάταξη χωρίς να φαίνεται αλλαγή.)
+    const width = `${Math.round(done * 1000) / 10}%`;
+    if (line.style.width !== width) line.style.width = width;
   }, []);
   // Αλλάζει το ύψος του κειμένου χωρίς κύλιση: ανοίγει/κλείνει κομμάτι, με ή χωρίς αρτοκλασία, άλλη ακολουθία.
   useEffect(() => {
