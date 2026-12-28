@@ -332,7 +332,7 @@ def days():
     # 24/6
     day = '2027-06-24'
     its = part(day, 'kathismata')
-    P = 'glt/pages/texts/Pen/p53.html'
+    P = 'greek-texts/pages/texts/Pen/p53.html'
     for n, (start, mel) in enumerate((('Ἰδοὺ προφητικαὶ', None), ('Ἡ τοῦ Πνεύματος αἴγλη', None))):
         ks = [k for k, i in enumerate(its) if i['kind'] == 'glorybothnow']
         old = its[ks[n + 1] + 1]

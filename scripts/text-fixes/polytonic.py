@@ -1,7 +1,7 @@
 # Πολυτονισμός των κειμένων της εφαρμογής από πολυτονικές πηγές, χωρίς να αλλάζει λέξη ή στίξη:
 # 1) ευθυγράμμιση λέξη προς λέξη με το απόσπασμα της πηγής (4-grams → περιοχή → difflib),
 # 2) για όσες λέξεις μείνουν: λεξικό μονοτονική μορφή → πολυτονική, μόνο αν είναι μονοσήμαντο στις πηγές.
-# Πηγές (εκτός git): .cache/uoa (φυλλάδες), .cache/glt, .cache/azbyka (Μηναίο), .cache/azbyka-books (Απόστολος,
+# Πηγές (εκτός git): .cache/uoa (φυλλάδες), .cache/greek-texts, .cache/azbyka (Μηναίο), .cache/azbyka-books (Απόστολος,
 # Ευαγγέλιο, Ψαλτήριο, Ωρολόγιο, Οκτώηχος, Τριώδιο, Πεντηκοστάριο). Χειρόγραφες μορφές: polytonic_overrides.py.
 # Χρήση (από τη ρίζα του repo): python -I scripts/text-fixes/polytonic.py .cache/polytonic.json
 #   → για κάθε κείμενο η πολυτονική μορφή και όσες λέξεις έμειναν χωρίς (πρέπει να είναι καμία). Μετά: polytonic_apply.py
@@ -75,7 +75,7 @@ def build():
     docs = []
     for f in glob.glob('.cache/uoa/blocks/**/*.json', recursive=True):
         docs.append(' \n '.join(b.get('x', '') for b in json.load(open(f, encoding='utf8'))))
-    for f in (glob.glob('.cache/glt/pages/**/*.htm*', recursive=True) + glob.glob('.cache/azbyka/*.html')
+    for f in (glob.glob('.cache/greek-texts/pages/**/*.htm*', recursive=True) + glob.glob('.cache/azbyka/*.html')
               + glob.glob('.cache/azbyka-books/**/*.html', recursive=True)):
         docs.append(page_text(f))
 

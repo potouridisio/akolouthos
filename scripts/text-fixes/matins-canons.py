@@ -600,7 +600,7 @@ def propatoron(odes, meso):
     """Κυριακή των Προπατόρων: μετά τον αναστάσιμο και οι κανόνες της Θεοτόκου (Παρακλητική) και των Τριών Παίδων (Μηναίο),
     και μετά τον αναστάσιμο οίκο το κάθισμα «Ὑμνήσωμεν πιστοί», όπως ψάλθηκαν στην ενορία (13/12/2026)."""
     tone = tone_of(D.date.fromisoformat(PROPAT))
-    nfc = lambda f: unicodedata.normalize('NFC', open(os.path.join(ROOT, '.cache/glt', f), encoding='utf-8', errors='replace').read())
+    nfc = lambda f: unicodedata.normalize('NFC', open(os.path.join(ROOT, '.cache/greek-texts', f), encoding='utf-8', errors='replace').read())
     fix = {'ὁραθὲντα': 'ὁραθέντα', 'Ἱεσσαί': 'Ἰεσσαί', 'ἑπτώχευσας': 'ἐπτώχευσας', 'θεοϋπόστατος,σάρξ': 'θεοϋπόστατος, σάρξ', 'λαος ὑπερ': 'λαὸς ὑπερ',
            'Υἱὸν σε ': 'Υἱόν σε ', 'Δανιὴλ σε ': 'Δανιήλ σε ', 'νοός καθ': 'νοὸς καθ', 'πνευματικόν προσ': 'πνευματικὸν προσ', '•': '·'}
 
@@ -625,9 +625,9 @@ def propatoron(odes, meso):
             theo[cur].append(x)
     # Το εφύμνιο («Εὐλογητὸς εἶ…», «Εὐλογοῦμεν…») ανήκει στο ίδιο τροπάριο.
     theo = {o: [clean(t) for t in re.split(r'(?<=[.;]) (?!Εὐλογ)', ' '.join(v))] for o, v in theo.items()}
-    glt = nfc('propat/p.txt').split('\n')
+    psalmody = nfc('propat/p.txt').split('\n')
     kids, cur = {}, None
-    for n, x in enumerate(glt):
+    for n, x in enumerate(psalmody):
         m = re.match(r"Κανών α', ᾨδὴ (.)', τῶν Ἁγίων τριῶν Παίδων", x)
         if m or x.startswith('Ὁ Κανὼν τῶν Ἁγίων τριῶν Παίδων'):
             cur, lab = (m[1].replace('ς', 'ϛ') if m else 'α'), 'Των Αγίων Τριών Παίδων'
@@ -653,8 +653,8 @@ def propatoron(odes, meso):
             if (i.get('label'), o) in mel:
                 i['melody'] = mel.pop((i['label'], o))
         v[at:at] = add
-    k = next(k for k, x in enumerate(glt) if x.startswith('Ὑμνήσωμεν πιστοί'))
-    meso.append({**hymn('Κάθισμα', 'α΄', K.clean(glt[k]), 'Μηναίον'), 'melody': 'Τον τάφον σου Σωτήρ'})
+    k = next(k for k, x in enumerate(psalmody) if x.startswith('Ὑμνήσωμεν πιστοί'))
+    meso.append({**hymn('Κάθισμα', 'α΄', K.clean(psalmody[k]), 'Μηναίον'), 'melody': 'Τον τάφον σου Σωτήρ'})
 
 
 def by_booklet(day, f):

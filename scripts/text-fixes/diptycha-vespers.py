@@ -107,13 +107,13 @@ aposticha = [idio, copy.deepcopy(idio)] + [copy.deepcopy(i) for i in part('2027-
 build('2027-04-05', '2027-03-22', {'lord-i-have-cried': kat + tri + men, 'aposticha': aposticha})
 
 # 2. Πέμπτη τῆς Τυρινῆς ἑσπέρας (ἦχος βαρὺς τῆς ἑβδομάδος).
-O, FRI, MEN = 'Οκτώηχος', 'glt/pages/texts/Och/Tone7Fri.html', 'azbyka/03-12.html'
+O, FRI, MEN = 'Οκτώηχος', 'greek-texts/pages/texts/Och/Tone7Fri.html', 'azbyka/03-12.html'
 stix = [hymn('Στιχηρά Σταυρώσιμα', 'βαρύς', 'Ουκ έτι κωλυόμεθα', page(FRI, s), O) for s in ('Ἵνα Θεὸν τὸν ἄνθρωπον', 'Ὅτε Σταυρῷ σε δῆμος')]
 stix.append(hymn('Της Θεοτόκου', 'βαρύς', 'Σήμερον γρηγορεί ο Ιούδας', page(FRI, 'Κλῖνόν μοι τὸ φιλάγαθον'), O))
 stix += [hymn('Του Αγίου', 'πλ. δ΄', 'Ω του παραδόξου θαύματος', page(MEN, s), M) for s in (
     'Πάτερ θέοφρον Θεόφανες, θεοφανείας', 'Πάτερ θέοφρον Θεόφανες, ὑπερορίας', 'Ὄντως ἀμοιβὰς τῶν πόνων σου')]
 stix.append(hymn('Σταυροθεοτοκίον', 'πλ. δ΄', 'Ω του παραδόξου θαύματος', page(MEN, 'Σὲ καθηλούμενον βλέπουσα'), M))
-TRI = 'glt/pages/texts/Tri/t51.html'
+TRI = 'greek-texts/pages/texts/Tri/t51.html'
 idio = hymn('Ιδιόμελον. Ήχος β΄', None, None, page(TRI, 'Ὁ τοῦ Κυρίου Σταυρός'), T)
 apo = [idio, copy.deepcopy(idio), hymn('Μαρτυρικόν', 'β΄', None, page(TRI, 'Οἱ τὴν ἐπίγειον ἀπόλαυσιν'), T),
        hymn('Σταυροθεοτοκίον', 'β΄', 'Ότε εκ του ξύλου', page(TRI, 'Βότρυν, τὸν παμπέπειρον'), T)]
@@ -199,7 +199,7 @@ def tri(path):
     raw = open(os.path.join(ROOT, '.cache', path), encoding='utf-8', errors='replace').read()
     lines = [re.sub(r'\s+', ' ', l).strip() for l in html.unescape(re.sub(r'<[^>]+>', '\n', raw)).splitlines()]
     return [l.replace("'", '᾽') for l in lines if l]
-T17 = tri('glt/pages/texts/Tri/t17.html')
+T17 = tri('greek-texts/pages/texts/Tri/t17.html')
 def at(start):
     return next(l for l in T17 if len(l) > 60 and bare(l).startswith(bare(start)))
 STD = [x for p in data['days']['2026-11-02']['vespers']['full'] for x in p['items'] if x['kind'] == 'verse']
