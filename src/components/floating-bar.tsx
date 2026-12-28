@@ -1,18 +1,23 @@
 import type Lenis from 'lenis';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { SPEEDS, startAutoScroll } from '../lib/auto-scroll';
 import { type ReadingStore, useReading } from '../lib/reading-state';
 import { Button, COARSE, IconButton, IconMinus, IconPause, IconPlay, IconPlus, IconSearch, IconSettings, IS_MAC } from './kit';
 import { Kbd, KbdGroup } from './ui/kbd';
 
-const LAST = SPEEDS.length - 1;
-const DEFAULT_LEVEL = SPEEDS.indexOf(20);
-const SPEED_KEY = 'analogion.scroll-speed';
+/** Αυτόματη κύλιση: κάθε πόσα δευτερόλεπτα ανεβαίνει το κείμενο, από την πιο αργή στην πιο γρήγορη. */
+const INTERVALS = [15, 12.5, 10, 7.5, 5, 2.5];
+const LAST = INTERVALS.length - 1;
+/** Κάθε ανέβασμα: πόσες γραμμές και σε πόσα δευτερόλεπτα. */
+const STEP_LINES = 4;
+const GLIDE_SECONDS = 1;
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const DEFAULT_LEVEL = INTERVALS.indexOf(5);
+const INTERVAL_KEY = 'analogion.scroll-interval';
 
 function loadLevel(): number {
   try {
-    const level = SPEEDS.indexOf(Number(localStorage.getItem(SPEED_KEY)));
+    const level = INTERVALS.indexOf(Number(localStorage.getItem(INTERVAL_KEY)));
     return level >= 0 ? level : DEFAULT_LEVEL;
   } catch {
     return DEFAULT_LEVEL;
@@ -51,22 +56,23 @@ export function FloatingBar({ reading, scroller, lenis, paused, onSearch, onSett
   const shown = useReading(reading, 'floating') || autoScroll;
   const [scrollLevel, setScrollLevel] = useState(loadLevel);
   // (Σε ref: αλλάζει χωρίς να ξαναρχίζει η κύλιση.)
-  const level = useRef(scrollLevel);
+  const interval = useRef(INTERVALS[scrollLevel]!);
   useEffect(() => {
-    level.current = scrollLevel;
+    interval.current = INTERVALS[scrollLevel]!;
   }, [scrollLevel]);
   const changeSpeed = (d: 1 | -1) => {
     const next = Math.min(LAST, Math.max(0, scrollLevel + d));
     setScrollLevel(next);
     try {
-      localStorage.setItem(SPEED_KEY, String(SPEEDS[next]));
+      localStorage.setItem(INTERVAL_KEY, String(INTERVALS[next]));
     } catch {
       /* ιδιωτική περιήγηση: χωρίς αποθήκευση */
     }
   };
 
-  // Συνεχής αυτόματη κύλιση (lib/auto-scroll). Σταματά με κάθε κίνηση του χρήστη (τροχός, αφή, πάτημα, πλήκτρο), με παράθυρο, και
-  // στο υποσέλιδο.
+  // Αυτόματη κύλιση με στάσεις: το κείμενο μένει ακίνητο όσο διαβάζεται, και κάθε λίγα δευτερόλεπτα ανεβαίνει απαλά λίγες γραμμές.
+  // (Η συνεχής αργή κίνηση κούραζε τα μάτια: ή πηδούσε ανά pixel ή θόλωνε τα γράμματα.) Σταματά με κάθε κίνηση του χρήστη
+  // (τροχός, αφή, πάτημα, πλήκτρο), με παράθυρο, και στο υποσέλιδο.
   useEffect(() => {
     if (paused) setAutoScroll(false);
   }, [paused]);
@@ -75,24 +81,44 @@ export function FloatingBar({ reading, scroller, lenis, paused, onSearch, onSett
     if (!autoScroll || !el) return;
     const footer = document.querySelector<HTMLElement>('[data-part="footer"]');
     const line = parseFloat(getComputedStyle(el.querySelector('main') ?? el).lineHeight) || 28;
+    const distance = Math.round(line * STEP_LINES);
     const atEnd = () =>
       el.scrollTop >= el.scrollHeight - el.clientHeight - 1 || (!!footer && footer.getBoundingClientRect().top < el.getBoundingClientRect().bottom);
-    // (Κίνηση της Lenis που δεν τελείωσε, π.χ. από chip: σταματά εδώ, αλλιώς θα κυλούσαν και οι δύο.)
-    lenis.current?.scrollTo(el.scrollTop, { immediate: true, force: true });
-    // (Μεγαλύτερα γράμματα, ανάλογα πιο γρήγορα: ίδιες γραμμές στο λεπτό.)
-    const halt = startAutoScroll(el, { level: () => level.current, scale: line / 28, atEnd, onEnd: () => setAutoScroll(false) });
+    const glide = () => {
+      if (atEnd()) return setAutoScroll(false);
+      const top = Math.round(el.scrollTop) + distance;
+      if (lenis.current) lenis.current.scrollTo(top, { duration: GLIDE_SECONDS, easing: easeInOut });
+      else el.scrollTo({ top, behavior: 'smooth' });
+    };
+    // Πόσο της στάσης έχει περάσει (0 έως 1): έτσι η αλλαγή ταχύτητας ισχύει αμέσως, και στη μέση της.
+    let waited = 0;
+    let last = performance.now();
+    let id = 0;
+    const step = (now: number) => {
+      // (Το πολύ 0,1s ανά βήμα: όσο η καρτέλα είναι κρυμμένη δεν προχωρά.)
+      waited += Math.min(0.1, Math.max(0, now - last) / 1000) / interval.current;
+      last = now;
+      if (waited >= 1) {
+        waited = 0;
+        glide();
+      }
+      id = requestAnimationFrame(step);
+    };
+    id = requestAnimationFrame(step);
+    // (Το πρώτο ανέβασμα αμέσως: φαίνεται ότι ξεκίνησε.)
+    glide();
     // (Τα πατήματα στην ίδια την κάτω μπάρα δε μετρούν ως κίνηση του χρήστη. Ο τροχός μετρά παντού.)
     const stop = (e: Event) => {
       if (e.type !== 'wheel' && (e.target as Element | null)?.closest?.('[data-autoscroll]')) return;
       // (Αμέσως: ένα ακόμη βήμα θα έκοβε την κύλιση που μόλις ξεκίνησε ο τροχός.)
-      halt();
+      cancelAnimationFrame(id);
       setAutoScroll(false);
     };
     const opts = { passive: true, capture: true } as const;
     const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
     for (const e of events) window.addEventListener(e, stop, opts);
     return () => {
-      halt();
+      cancelAnimationFrame(id);
       for (const e of events) window.removeEventListener(e, stop, opts);
     };
   }, [autoScroll, scroller, lenis]);
