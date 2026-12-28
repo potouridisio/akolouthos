@@ -35,7 +35,7 @@ const BY_SOURCE = {
 };
 /**
  * Ύμνοι που δεν είναι στα παραπάνω βιβλία: απολυτίκια Αγίων από φυλλάδες, εκεί που το Μηναίο δίνει κοινό. Χωρίς βιβλίο στην
- * κάρτα τους (οι πηγές τους: scripts/text-fixes/own-apolytikia.json, alt-apolytikia.cjs).
+ * κάρτα τους (βλ. scripts/text-fixes/own-apolytikia.json, alt-apolytikia.cjs).
  */
 const SUPPLEMENT = 'supplement';
 /** Ό,τι δεν είναι ύμνος και δεν έχει βιβλίο (εκφωνήσεις, απαντήσεις, επικεφαλίδες, σταθερά μέρη). */
