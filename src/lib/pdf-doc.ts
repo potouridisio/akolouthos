@@ -118,6 +118,64 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       else doc.text(p, o);
     });
   };
+  /** Κομμάτι μιας γραμμής (dx: κενό πριν, dy: μετατόπιση προς τα κάτω). */
+  type Seg = { text: string; font: string; size: number; color: string; dx?: number; dy?: number };
+  type Line = Seg[];
+  const lineH = () => doc.font('Inter').fontSize(BODY).currentLineHeight(true) + GAP;
+  const lineWidth = (line: Line) => line.reduce((sum, s) => sum + (s.dx ?? 0) + doc.font(s.font).fontSize(s.size).widthOfString(s.text), 0);
+  /** Σπάει ένα κείμενο (Inter) σε γραμμές, με τη φράση mark έντονη: έτσι μπορεί να συνεχίσει σε άλλη σελίδα. */
+  const layoutLines = (t: string, width: number, mark?: RegExp): Line[] => {
+    const m = mark ? loose(new RegExp(mark.source)).exec(t) : null;
+    const from = m ? m.index : t.length;
+    const to = m ? from + m[0].length : t.length;
+    const seg = (a: number, b: number, bold: boolean): Line =>
+      b > a ? [{ text: t.slice(a, b), font: bold ? 'Inter-Bold' : 'Inter', size: BODY, color: bold ? C.brandSoft : C.ink }] : [];
+    const segs = (a: number, b: number): Line => [
+      ...seg(a, Math.min(b, from), false),
+      ...seg(Math.max(a, from), Math.min(b, to), true),
+      ...seg(Math.max(a, to), b, false),
+    ];
+    const lines: Line[] = [];
+    let offset = 0;
+    for (const para of t.split('\n')) {
+      let start = -1;
+      let end = 0;
+      let used = 0;
+      for (const word of para.matchAll(/[^ ]+/g)) {
+        const a = offset + word.index;
+        const b = a + word[0].length;
+        const more = start < 0 ? 0 : lineWidth(segs(end, b));
+        if (start >= 0 && used + more <= width) used += more;
+        else {
+          if (start >= 0) lines.push(segs(start, end));
+          start = a;
+          used = lineWidth(segs(a, b));
+        }
+        end = b;
+      }
+      if (start >= 0) lines.push(segs(start, end));
+      offset += para.length + 1;
+    }
+    return lines;
+  };
+  const drawLines = (lines: Line[], x: number, top: number) => {
+    const lh = lineH();
+    lines.forEach((line, i) => {
+      let lx = x;
+      for (const s of line) {
+        lx += s.dx ?? 0;
+        doc.font(s.font).fontSize(s.size).fillColor(s.color).text(s.text, lx, top + i * lh + (s.dy ?? 0), { lineBreak: false });
+        lx += doc.widthOfString(s.text);
+      }
+    });
+  };
+  /** Πόσες από τις total γραμμές χωρούν σε ύψος space (τουλάχιστον μία). Δε μένει μία μόνη της για την επόμενη σελίδα. */
+  const fitLines = (total: number, space: number, lh: number) => {
+    const n = Math.max(1, Math.floor((space + GAP) / lh));
+    if (n >= total) return total;
+    return total - n === 1 && n > 2 ? n - 1 : n;
+  };
+
   /** Υπότιτλος (π.χ. «Ψαλμός 50»): πεζά, έντονα, σε petrol, όπως στην εφαρμογή. */
   const SUB = { font: 'Manrope', size: 10.5 };
   const subtitleH = (t: string, width: number) => doc.font(SUB.font).fontSize(SUB.size).heightOfString(t, { width, lineGap: 2 });
@@ -184,28 +242,30 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     const t = sub(b.text);
     const x = PAGE.m + 28;
     const w = W - 28;
-    const h = height(t, 'Inter', BODY, w);
-    ensure(Math.min(h, 80) + 8);
-    if (b.role && !continued) roleMark(b.role, PAGE.m, y);
-    let extra = 0;
-    // Ο ήχος (π.χ. το «Δόξα» πριν από Δοξαστικό): στο πλάι του κειμένου, όπως στην εφαρμογή (στην τελευταία του σειρά).
-    if (b.tone) {
-      doc.font('Inter').fontSize(BODY);
-      const lines = Math.max(1, Math.round(h / height('Α', 'Inter', BODY, w)));
-      const words = t.split(' ');
-      let line = '';
-      for (const word of words) line = doc.widthOfString(`${line} ${word}`.trim()) > w ? word : `${line} ${word}`.trim();
-      const lineH = height('Α', 'Inter', BODY, w);
-      let lx = x + doc.widthOfString(line) + 8;
-      let ly = y + (lines - 1) * lineH + 1.5;
-      doc.font('Inter-Italic').fontSize(8.5);
-      // (Αν δε χωρά δίπλα στην τελευταία σειρά: από κάτω.)
-      if (lx + doc.widthOfString(b.tone) > x + w) (lx = x), (ly += lineH), (extra = lineH);
-      doc.fillColor(C.brand).text(b.tone, lx, ly, { lineBreak: false });
-    }
     // Η φράση της οδηγίας (π.χ. όπου κάνουμε το σταυρό) στο χρώμα της οδηγίας, όπως στην εφαρμογή.
-    drawMarked(t, x, y, w, 'Inter', BODY, C.ink, b.tip?.mark, 'Inter-Bold');
-    y += height(t, 'Inter', BODY, w) + extra;
+    let lines = layoutLines(t, w, b.tip?.mark);
+    // Ο ήχος (π.χ. το «Δόξα» πριν από Δοξαστικό): δίπλα στην τελευταία σειρά, όπως στην εφαρμογή. Αν δε χωρά, από κάτω.
+    if (b.tone) {
+      doc.font('Inter-Italic').fontSize(8.5);
+      const tone = { text: b.tone, font: 'Inter-Italic', size: 8.5, color: C.brand, dy: 1.5 };
+      const last = lines[lines.length - 1];
+      const lastW = last ? lineWidth(last) : 0;
+      doc.font('Inter-Italic').fontSize(8.5);
+      if (last && lastW + 8 + doc.widthOfString(b.tone) <= w) last.push({ ...tone, dx: 8 });
+      else lines.push([tone]);
+    }
+    const lh = lineH();
+    ensure(Math.min(lines.length * lh, 80) + 8);
+    if (b.role && !continued) roleMark(b.role, PAGE.m, y);
+    // Μεγάλο κείμενο: όσες γραμμές χωρούν, και οι υπόλοιπες στην επόμενη σελίδα.
+    for (;;) {
+      const n = fitLines(lines.length, bottom - y, lh);
+      drawLines(lines.slice(0, n), x, y);
+      y += n * lh;
+      lines = lines.slice(n);
+      if (!lines.length) break;
+      newPage();
+    }
     y += 7;
   };
 
@@ -221,7 +281,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       const items = varItems(b);
       let n = 0;
       while (n < items.length - 1 && items[n]!.keep) n++;
-      return 4 + 2 * PAD + items.slice(0, n + 1).reduce((h, it) => h + it.h, 0);
+      return 4 + 2 * PAD + items.slice(0, n + 1).reduce((h, it) => h + (it.split && it.h > CARD_MAX ? 80 : it.h), 0);
     }
     if (b.kind !== 'rubric') return leadH(blocks, i + 1);
     const t = sub(b.text);
@@ -322,7 +382,10 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   const PAD = 14;
   // after: το κενό κάτω από το κομμάτι (δεν μετρά στο τελευταίο της κάρτας: ίδιο κενό πάνω και κάτω).
   // keep: ετικέτα ή υπότιτλος, που μένει στην ίδια σελίδα με το επόμενο κομμάτι.
-  type Item = { h: number; after?: number; keep?: boolean; draw: (top: number) => void };
+  // split: κείμενο μεγαλύτερο από μία σελίδα, που σπάει σε όσες γραμμές χωρούν στο ύψος space και στις υπόλοιπες.
+  type Item = { h: number; after?: number; keep?: boolean; draw: (top: number) => void; split?: (space: number) => [Item, Item] | null };
+  /** Το ύψος που χωρά μια κάρτα σε μια ολόκληρη σελίδα. */
+  const CARD_MAX = bottom - PAGE.m - 2 * PAD;
 
   /** Τα κομμάτια ενός μεταβλητού, με το ύψος τους. */
   const varItems = (b: Extract<Block, { kind: 'var' }>): Item[] => {
@@ -365,14 +428,20 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       prev = role;
       const x = PAGE.m + pad + 28;
       const w = iw - 28;
-      return {
-        h: height(t, 'Inter', BODY, w) + 5,
+      const lh = lineH();
+      const item = (lines: Line[], first: boolean): Item => ({
+        h: lines.length * lh + 5,
         after: 5,
-        draw: (top: number) => {
-          if (mark) roleMark(role!, PAGE.m + pad, top);
-          drawMarked(t, x, top, w, 'Inter', BODY, C.ink, markRe, 'Inter-Bold');
+        draw: (top) => {
+          if (mark && first) roleMark(role!, PAGE.m + pad, top);
+          drawLines(lines, x, top);
         },
-      };
+        split: (space) => {
+          const n = fitLines(lines.length, space, lh);
+          return n < 3 || n >= lines.length ? null : [item(lines.slice(0, n), first), item(lines.slice(n), false)];
+        },
+      });
+      return item(layoutLines(t, w, markRe), true);
     };
     if (lines.length) {
       lines.forEach((l, i) => {
@@ -442,6 +511,13 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       let h = pad;
       let j = i;
       while (j < items.length && y + h + items[j]!.h - (items[j]!.after ?? 0) + pad <= bottom) h += items[j++]!.h;
+      // Κείμενο μεγαλύτερο από μία σελίδα (π.χ. μεγάλο Ευαγγέλιο): αρχίζει εδώ και συνεχίζει στην επόμενη.
+      const long = items[j];
+      const parts = long?.split && long.h > CARD_MAX ? long.split(bottom - y - h - pad) : null;
+      if (parts) {
+        items.splice(j, 1, ...parts);
+        h += items[j++]!.h;
+      }
       // Η ετικέτα και οι υπότιτλοι όχι στο τέλος της σελίδας: μαζί με την επόμενη στροφή στην επόμενη.
       if (j < items.length) {
         let k = j;

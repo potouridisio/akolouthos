@@ -7,18 +7,28 @@ import { PDF_OPTIONS, pdfFileName, printable, renderServicePdf } from './pdf-doc
 type Req = ((id: string) => any) & { resolve: (id: string) => string };
 const nodeImport = (id: string) => import(/* @vite-ignore */ id);
 
-/** Οι τίτλοι (Manrope) που γράφτηκαν τελευταίοι σε μια σελίδα, χωρίς το κείμενό τους. */
-export function orphanTitles(doc: any, render: () => void): string[] {
+/** Τίτλοι (Manrope) που γράφτηκαν τελευταίοι σε μια σελίδα, και κείμενα που πέφτουν πάνω στο υποσέλιδο. */
+function layoutErrors(doc: any, render: () => void): string[] {
   let font = '';
+  let size = 0;
   let last = { font: '', text: '' };
-  const orphans: string[] = [];
+  const errors: string[] = [];
+  const setSize = doc.fontSize.bind(doc);
   const setFont = doc.font.bind(doc);
   const write = doc.text.bind(doc);
   doc.font = (f: string, ...a: unknown[]) => ((font = f), setFont(f, ...a));
-  doc.text = (t: string, ...a: unknown[]) => ((last = { font, text: t }), write(t, ...a));
-  doc.on('pageAdded', () => last.font === 'Manrope' && orphans.push(last.text));
+  doc.fontSize = (n: number) => ((size = n), setSize(n));
+  doc.text = (t: string, x: any, top: any, o: any) => {
+    last = { font, text: t };
+    write(t, x, top, o);
+    // (7,5: το ίδιο το υποσέλιδο, που αρχίζει 44 στιγμές από το τέλος της σελίδας.)
+    const end = o?.lineBreak === false ? top + doc.currentLineHeight() : doc.y;
+    if (size !== 7.5 && end > doc.page.height - 44) errors.push(`υποσέλιδο: ${t.slice(0, 60)}`);
+    return doc;
+  };
+  doc.on('pageAdded', () => last.font === 'Manrope' && errors.push(`μόνος τίτλος: ${last.text}`));
   render();
-  return orphans;
+  return errors;
 }
 
 describe('PDF ακολουθίας', () => {
@@ -61,10 +71,10 @@ describe('PDF ακολουθίας', () => {
     const chunks: Uint8Array[] = [];
     doc.on('data', (c: Uint8Array) => chunks.push(c));
     const done = new Promise<void>((r) => doc.on('end', () => r()));
-    const orphans = orphanTitles(doc, () => renderServicePdf(doc, input));
+    const errors = layoutErrors(doc, () => renderServicePdf(doc, input));
     doc.end();
     await done;
-    expect(orphans).toEqual([]);
+    expect(errors).toEqual([]);
     const size = chunks.reduce((n, c) => n + c.length, 0);
     const buf = new Uint8Array(size);
     let o = 0;
