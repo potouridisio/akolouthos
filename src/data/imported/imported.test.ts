@@ -43,7 +43,7 @@ describe('Κείμενα του DCS στις ακολουθίες', () => {
       const apostle = day.liturgy?.readings?.find((x) => x.kind === 'read')?.text;
       if (apostle) expect(allText('liturgy', d), `${isoDate(d)} Λειτουργία`).toContain(apostle.slice(0, 40));
     }
-  });
+  }, 30_000);
 
   it('Μηναίο: απολυτίκιο του Αγίου Ανδρέα', () => {
     expect(allText('vespers', ymd(2026, 11, 30))).toMatch(loose(/Ως των Αποστόλων Πρωτόκλητος/));

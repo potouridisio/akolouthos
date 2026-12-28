@@ -1,5 +1,12 @@
 import type { Service } from '../data/types';
-import { PARAKLESIS_GREAT, PARAKLESIS_GREAT_END, PARAKLESIS_SMALL, PARAKLESIS_SMALL_END } from '../data/paraklesis';
+import {
+  METAMORPHOSIS_MEGALYNARION,
+  PARAKLESIS_END,
+  PARAKLESIS_EXAPOSTEILARIA,
+  PARAKLESIS_GREAT,
+  PARAKLESIS_SMALL,
+  PARAKLESIS_THEOTOKIA,
+} from '../data/paraklesis';
 import { v } from '../data/build';
 import { dismissalText } from './hymns';
 import { inRangeMMDD } from '../calendar';
@@ -41,7 +48,10 @@ export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = parakles
     notes.push('Δεκαπενταύγουστος: εναλλάξ ο Μικρός και ο Μέγας Παρακλητικός Κανών. Τις Κυριακές και στις 6 Αυγούστου ο Μέγας.');
   }
   const src = kind === 'great' ? PARAKLESIS_GREAT : PARAKLESIS_SMALL;
-  const end = kind === 'great' ? PARAKLESIS_GREAT_END : PARAKLESIS_SMALL_END;
+  // Μόνο ό,τι ψάλλεται την ημέρα αυτή, χωρίς οδηγίες για άλλες περιόδους: τον Δεκαπενταύγουστο τα Εξαποστειλάρια αντί των
+  // Θεοτοκίων, και το Μεγαλυνάριον της Μεταμορφώσεως ως την απόδοσή της.
+  const end = [...(inRangeMMDD(ctx.date, '08-01', '08-14') ? PARAKLESIS_EXAPOSTEILARIA : PARAKLESIS_THEOTOKIA), ...PARAKLESIS_END];
+  const metamorphosis = inRangeMMDD(ctx.date, '08-06', '08-13');
   const last = src[src.length - 1]!;
   return {
     id: 'paraklesis',
@@ -49,7 +59,12 @@ export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = parakles
     fixedBook: 'Ωρολόγιον',
     // (Χωρίς υπότιτλο που επαναλαμβάνει τον τίτλο της ενότητας, π.χ. «Ψαλμός 142».)
     sections: [
-      ...src.slice(0, -1).map((sec) => ({ ...sec, blocks: sec.blocks.filter((b, i) => !(i === 0 && b.kind === 'rubric' && b.text.trim() === sec.title.trim())) })),
+      ...src.slice(0, -1).map((sec) => ({
+        ...sec,
+        blocks: sec.blocks
+          .filter((b, i) => !(i === 0 && b.kind === 'rubric' && b.text.trim() === sec.title.trim()))
+          .flatMap((b) => (metamorphosis && b.kind === 'rubric' && b.text === 'Το Μεγαλυνάριον του Ναού.' ? [...METAMORPHOSIS_MEGALYNARION, b] : [b])),
+      })),
       { ...last, blocks: [...last.blocks, v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, 'vespers'), { role: 'I' }), ...end] },
     ],
     notes,

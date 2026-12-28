@@ -108,13 +108,15 @@ function cut(text: string, list: string[]): string[] {
 /**
  * Σε όλες τις ακολουθίες: όπου ένας ψαλμός («Ψαλμός 103», «Ψαλμός 4»…) δίνεται σε ένα ή σε λίγα μεγάλα κείμενα, στίχο
  * προς στίχο όπως στο Ωρολόγιο, ώστε να φαίνεται παντού το ίδιο. Μόνο κείμενα με τρεις στίχους του ψαλμού και πάνω (όχι
- * ευχές ή τροπάρια μετά από αυτόν)· οι λέξεις μένουν όπως είναι.
+ * ευχές ή τροπάρια μετά από αυτόν)· οι λέξεις μένουν όπως είναι. Ο ψαλμός από τον υπότιτλό του ή, όπου δεν επαναλαμβάνεται
+ * (Παράκλησις), από τον τίτλο της ενότητας.
  */
-export function splitPsalms(blocks: Block[]): Block[] {
+export function splitPsalms(blocks: Block[], title = ''): Block[] {
   const out: Block[] = [];
-  let n: string | undefined;
+  const number = (s: string) => s.match(/^Ψαλμός (\d+)/)?.[1];
+  let n = number(title);
   for (const b of blocks) {
-    if (b.kind === 'rubric') n = b.text.match(/^Ψαλμός (\d+)/)?.[1];
+    if (b.kind === 'rubric') n = number(b.text);
     if (b.kind !== 'text') {
       if (b.kind !== 'rubric') n = undefined;
       out.push(b);

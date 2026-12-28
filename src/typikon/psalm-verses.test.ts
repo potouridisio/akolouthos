@@ -47,6 +47,37 @@ describe('ο Προοιμιακός παντού ίδιος', () => {
   });
 });
 
+describe('ίδια εμφάνιση παντού', () => {
+  it('ο Ν΄ σε στίχους και οι στίχοι με το σήμα «Σ» (όχι «Στίχ.»), και ο ήχος στην κάρτα, σε όλες τις ακολουθίες του έτους', async () => {
+    const { buildDay } = await import('./context');
+    const { buildService, servicesOn } = await import('.');
+    const bad = new Set<string>();
+    for (let i = 0; i < 366; i++) {
+      const d = new Date(2026, 11, 1 + i);
+      const ctx = buildDay(d);
+      for (const id of new Set([...servicesOn(d), 'paraklesis' as const]))
+        for (const s of buildService(id, ctx).sections)
+          for (const b of s.blocks)
+            if (b.kind === 'text' && (b.text.startsWith('Στίχ. ') || /^Ἐλέησόν με, ὁ Θεός, κατὰ[\s\S]*Ῥαντιεῖς/.test(b.text))) bad.add(`${id} ${s.id} ${b.text.slice(0, 40)}`);
+            // Ο ήχος στην κάρτα του ύμνου (ή δίπλα στο κείμενο), ποτέ ως οδηγία πριν από αυτόν.
+            else if (b.kind === 'rubric' && b.text.includes('Ήχος')) bad.add(`${id} ${s.id} ${b.text}`);
+    }
+    expect([...bad]).toEqual([]);
+  }, 60_000);
+
+  it('Παράκλησις: μόνο ό,τι ψάλλεται την ημέρα αυτή', async () => {
+    const { buildDay } = await import('./context');
+    const { buildService } = await import('.');
+    const text = (d: Date) => JSON.stringify(buildService('paraklesis', buildDay(d)).sections);
+    const has = (d: Date) => ['Πάντων προστατεύεις', 'Ἀπόστολοι ἐκ περάτων', 'Θέλων ἐπιδεῖξαι'].map((x) => text(d).includes(x));
+    expect(has(new Date(2026, 11, 28))).toEqual([true, false, false]);
+    expect(has(new Date(2027, 7, 2))).toEqual([false, true, false]); // Μικρός
+    expect(has(new Date(2027, 7, 3))).toEqual([false, true, false]); // Μέγας
+    expect(has(new Date(2027, 7, 6))).toEqual([false, true, true]);
+    expect(text(new Date(2026, 11, 28))).not.toContain('Αυγούστου');
+  });
+});
+
 describe('Μεγάλες Ώρες, Α΄ Ώρα', () => {
   it('Χριστούγεννα και Θεοφάνεια: Τρισάγιον μετά το «Αμήν», όπως στις φυλλάδες· Μ. Παρασκευή με «Βασιλεύ ουράνιε»', async () => {
     const { buildDay } = await import('./context');

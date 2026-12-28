@@ -22,6 +22,12 @@ export function v(
   return block;
 }
 
+/** Ύμνοι του Ωρολογίου σε κάρτα, όπως οι ύμνοι των άλλων βιβλίων: ετικέτα, ήχος και βιβλίο· το αυτόμελο στο `note`. */
+export const hymnCard =
+  (...path: string[]) =>
+  (label: string, tone: string, text: string, extra: Partial<Omit<VariableBlock, 'kind' | 'label' | 'ref' | 'text' | 'tone'>> = {}): VariableBlock =>
+    v(label, { book: 'Ωρολόγιον', path }, text, { ...(tone ? { tone } : {}), role: 'X', ...extra });
+
 /**
  * Πριν από την απόλυση: «Δόξα σοι, ο Θεός, η ελπίς ημών, δόξα σοι», όπως στα φυλλάδια των ενοριών
  * (users.uoa.gr/~nektar/fyllades, Ι.Ν. Αγίου Γεωργίου Κουλούρας Βέροιας), αντί του «Δόξα σοι ο Θεός ημών, δόξα σοι» του DCS.

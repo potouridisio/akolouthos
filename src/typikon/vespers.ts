@@ -197,9 +197,8 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
     // Με έναν στίχο ο χορός ψάλλει το προκείμενο δύο φορές, ο στίχος και πάλι το προκείμενο· με δύο (όλες οι ημέρες)
     // μία φορά πριν από κάθε στίχο και στο τέλος (όπως στα φυλλάδια των ενοριών, π.χ. 24/11/2026).
     const pk = VESPERS_PROKEIMENA[evening]!;
-    entr.push(t('Ἑσπέρας προκείμενον.', 'D'), r(`Προκείμενον. ${toneName(asTone(pk.tone))}.`), t(pk.text, 'X'));
-    if (pk.verses.length === 1) entr.push(t(pk.text, 'X'));
-    for (const verse of pk.verses) entr.push(t(verse, 'St'), t(pk.text, 'X'));
+    const lines = [pk.verses.length === 1 ? `${pk.text} (2)` : pk.text, ...pk.verses.flatMap((verse) => [`Στίχ. ${verse}`, pk.text])];
+    entr.push(t('Ἑσπέρας προκείμενον.', 'D'), v(`Προκείμενον · ${toneName(asTone(pk.tone))}`, ref('Ωρολόγιον', 'Προκείμενον'), lines.join('\n'), { role: 'X' }));
   }
   sections.push({ id: 'entrance', title: 'Η Είσοδος · Φως Ιλαρόν · Προκείμενον', blocks: entr });
 
@@ -225,7 +224,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
 
   // 9. Νυν απολύεις, Τρισάγιο, απολυτίκια
   const apol = lentenEnding
-    ? [r('Απολυτίκια. Ήχος πλ. α΄.'), ...LENTEN_VESPERS_TROPARIA]
+    ? LENTEN_VESPERS_TROPARIA
     : dcs?.apolytikia?.length
       ? dcsBlocks(picked ?? dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον')
       : apolytikiaBlocks(ctx, 'vespers');

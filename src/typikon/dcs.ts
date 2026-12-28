@@ -126,21 +126,25 @@ function card(items: DcsItem[], i: number, place: string, render?: DcsRenderCont
     return { block: v(cite ? `${label} · ${cite}` : label, ref(book, place), lines.join('\n'), who ? { role: who as Role } : {}), next: j };
   }
   // Προκείμενον: ο τίτλος, το προκείμενο και οι στίχοι του.
-  if (x.kind === 'heading' && x.src === 'prokeimenon') {
+  // (Η πηγή το δίνει ως επωδό ή ως ύμνο χωρίς ετικέτα.)
+  if (x.kind === 'heading' && (x.src === 'prokeimenon' || /^Προκείμενον\. Ήχος/.test(x.text ?? ''))) {
     let j = i + 1;
     const lines: string[] = [];
     let src: string | undefined;
     let who: string | undefined = x.role;
-    while (j < items.length && (items[j]!.kind === 'refrain' || items[j]!.kind === 'verse')) {
+    let hymnBook: string | undefined;
+    const isRefrain = (y: DcsItem) => y.kind === 'refrain' || (y.kind === 'hymn' && !y.label && !y.tone);
+    while (j < items.length && (isRefrain(items[j]!) || items[j]!.kind === 'verse')) {
       const y = items[j]!;
       lines.push(y.kind === 'verse' ? `Στίχ. ${y.text ?? ''}` : (y.text ?? ''));
       src ??= y.src;
-      if (y.kind === 'refrain') who ??= y.role;
+      if (isRefrain(y)) who ??= y.role;
+      if (y.kind === 'hymn') hymnBook ??= y.book;
       j++;
     }
     if (!lines.length) return null;
     const label = (x.text ?? 'Προκείμενον').replace(/\. /, ' · ');
-    return { block: v(label, ref(prokeimenonBook(src, place, render, x.book), place), lines.join('\n'), { role: (who ?? 'X') as Role }), next: j };
+    return { block: v(label, ref(hymnBook ?? (x.src ? prokeimenonBook(src, place, render, x.book) : (x.book ?? prokeimenonBook(src, place, render))), place), lines.join('\n'), { role: (who ?? 'X') as Role }), next: j };
   }
   // Συναξάριον: όλες οι παράγραφοι μαζί (Μηναίον, ή του κινητού κύκλου: Τριώδιον, Πεντηκοστάριον).
   if (x.kind === 'read' && (x.src === 'sy.me' || x.src === 'sy.mv')) {

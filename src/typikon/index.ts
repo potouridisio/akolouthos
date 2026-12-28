@@ -93,7 +93,7 @@ export function buildService(id: ServiceId, ctx: DayContext, opts: ServiceOption
 
 /** Οι ψαλμοί παντού στίχο προς στίχο, όπως στο Ωρολόγιο (src/typikon/psalm-verses.ts). */
 function withPsalmVerses(service: Service): Service {
-  return { ...service, sections: service.sections.map((s) => ({ ...s, blocks: splitPsalms(s.blocks) })) };
+  return { ...service, sections: service.sections.map((s) => ({ ...s, blocks: splitPsalms(s.blocks, s.title) })) };
 }
 
 /**
