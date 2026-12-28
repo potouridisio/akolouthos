@@ -104,7 +104,6 @@ src/
 
 ## Πηγές
 
-- **Ψαλτήριο**: [Greek Liturgical Texts](https://glt.goarch.org/misc/Psaltirion.html) της Αρχιεπισκοπής Αμερικής.
 - **Σταθερά κείμενα**: Ωρολόγιον το Μέγα.
 - **Ναοί**: δεδομένα © συντελεστές του [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
 
