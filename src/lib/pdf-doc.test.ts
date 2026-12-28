@@ -7,6 +7,20 @@ import { PDF_OPTIONS, pdfFileName, printable, renderServicePdf } from './pdf-doc
 type Req = ((id: string) => any) & { resolve: (id: string) => string };
 const nodeImport = (id: string) => import(/* @vite-ignore */ id);
 
+/** Οι τίτλοι (Manrope) που γράφτηκαν τελευταίοι σε μια σελίδα, χωρίς το κείμενό τους. */
+export function orphanTitles(doc: any, render: () => void): string[] {
+  let font = '';
+  let last = { font: '', text: '' };
+  const orphans: string[] = [];
+  const setFont = doc.font.bind(doc);
+  const write = doc.text.bind(doc);
+  doc.font = (f: string, ...a: unknown[]) => ((font = f), setFont(f, ...a));
+  doc.text = (t: string, ...a: unknown[]) => ((last = { font, text: t }), write(t, ...a));
+  doc.on('pageAdded', () => last.font === 'Manrope' && orphans.push(last.text));
+  render();
+  return orphans;
+}
+
 describe('PDF ακολουθίας', () => {
   it('γράφει μόνο χαρακτήρες που έχουν οι γραμματοσειρές του', () => {
     expect(printable('Ωδή \u03da΄')).toBe('Ωδή ΣΤ΄');
@@ -47,9 +61,10 @@ describe('PDF ακολουθίας', () => {
     const chunks: Uint8Array[] = [];
     doc.on('data', (c: Uint8Array) => chunks.push(c));
     const done = new Promise<void>((r) => doc.on('end', () => r()));
-    renderServicePdf(doc, input);
+    const orphans = orphanTitles(doc, () => renderServicePdf(doc, input));
     doc.end();
     await done;
+    expect(orphans).toEqual([]);
     const size = chunks.reduce((n, c) => n + c.length, 0);
     const buf = new Uint8Array(size);
     let o = 0;

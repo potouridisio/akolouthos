@@ -209,11 +209,44 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     y += 7;
   };
 
-  const rubric = (b: Extract<Block, { kind: 'rubric' }>, first = false) => {
+  /** Σύντομη τυπική διάταξη χωρίς τελεία: υπότιτλος. */
+  const isHeading = (t: string) => t.length <= 40 && !loose(/[.·;!…]$/).test(t.trim());
+
+  /** Ύψος που χρειάζεται για να αρχίσει το κομμάτι i (χωρίς την οδηγία του). Ο υπότιτλος μετρά μαζί με ό,τι ακολουθεί. */
+  const startH = (blocks: Block[], i: number): number => {
+    const b = blocks[i];
+    if (!b) return 0;
+    if (b.kind === 'text') return Math.min(height(sub(b.text), 'Inter', BODY, W - 28), 80) + 8;
+    if (b.kind === 'var') {
+      const items = varItems(b);
+      let n = 0;
+      while (n < items.length - 1 && items[n]!.keep) n++;
+      return 4 + 2 * PAD + items.slice(0, n + 1).reduce((h, it) => h + it.h, 0);
+    }
+    if (b.kind !== 'rubric') return leadH(blocks, i + 1);
     const t = sub(b.text);
-    const heading = t.length <= 40 && !loose(/[.·;!…]$/).test(t.trim());
-    if (heading) {
-      ensure(60);
+    const gap = i === 0 ? 4 : 26;
+    if (isHeading(t)) return gap + subtitleH(t, W) + 6 + leadH(blocks, i + 1);
+    if (isDoxaHeading(t)) {
+      const split = splitDoxaHeading(t);
+      const said = gap + height(split ? split.said : t, 'Inter', BODY, W) + 8;
+      return split?.title ? said + subtitleH(split.title, W) + 6 + leadH(blocks, i + 1) : said;
+    }
+    return 4 + height(t, 'Inter-Italic', 9.5, W - 24) + 14;
+  };
+  /** Το ίδιο, μαζί με την οδηγία που προηγείται. */
+  const leadH = (blocks: Block[], i: number): number => {
+    const tip = blocks[i]?.tip;
+    return (tip ? tipLayout(tip.text, PAGE.m, W).h + 30 : 0) + startH(blocks, i);
+  };
+  /** Χώρος για κομμάτια που μένουν μαζί (το πολύ μία σελίδα). */
+  const ensureTogether = (h: number) => ensure(Math.min(h, bottom - PAGE.m));
+
+  const rubric = (b: Extract<Block, { kind: 'rubric' }>, blocks: Block[], i: number) => {
+    const t = sub(b.text);
+    const first = i === 0;
+    if (isHeading(t)) {
+      ensureTogether(startH(blocks, i));
       // Υπότιτλος (όπως στην εφαρμογή): πεζά έντονα σε petrol, χωρίς γραμμή. Μεγάλο κενό από το προηγούμενο κείμενο.
       y += first ? 4 : 26;
       subtitle(t, PAGE.m, y, W);
@@ -225,7 +258,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       const split = splitDoxaHeading(t);
       const said = split ? split.said : t;
       const title = split?.title ?? '';
-      ensure(40);
+      ensureTogether(startH(blocks, i));
       y += first ? 4 : 26;
       drawMarked(said, PAGE.m, y, W, 'Inter', BODY, C.ink, DOXA_MARK, 'Inter-Bold');
       y += height(said, 'Inter', BODY, W) + (title ? 8 : 6);
@@ -285,16 +318,21 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     return { h, draw };
   }
 
-  /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο. Αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */
-  const variable = (b: Extract<Block, { kind: 'var' }>) => {
-    const pad = 14;
+  /** Εσωτερικό κενό της κάρτας των μεταβλητών. */
+  const PAD = 14;
+  // after: το κενό κάτω από το κομμάτι (δεν μετρά στο τελευταίο της κάρτας: ίδιο κενό πάνω και κάτω).
+  // keep: ετικέτα ή υπότιτλος, που μένει στην ίδια σελίδα με το επόμενο κομμάτι.
+  type Item = { h: number; after?: number; keep?: boolean; draw: (top: number) => void };
+
+  /** Τα κομμάτια ενός μεταβλητού, με το ύψος τους. */
+  const varItems = (b: Extract<Block, { kind: 'var' }>): Item[] => {
+    const pad = PAD;
     const iw = W - 2 * pad;
-    // after: το κενό κάτω από το κομμάτι (δεν μετρά στο τελευταίο της κάρτας: ίδιο κενό πάνω και κάτω).
-    type Item = { h: number; after?: number; draw: (top: number) => void };
     const items: Item[] = [];
     // Μία σειρά, όπως στην εφαρμογή: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά (κομμένο με «…» αν δε χωρά).
     items.push({
       h: 22,
+      keep: true,
       draw: (top) => {
         const x = PAGE.m + pad;
         const w = badge(b.label, x, top, C.tint, C.brand, 8);
@@ -352,6 +390,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
           const titleH = title ? subtitleH(title, iw) : 0;
           items.push({
             h: (i > 0 ? 22 : 2) + tipH + saidH + titleH + 4,
+            keep: true,
             draw: (top) => {
               let t = top;
               t += i > 0 ? 22 : 2;
@@ -389,7 +428,13 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       );
     }
     if (b.note) items.push(para(b.note, 'Inter-Italic', 8, C.brand, 0));
+    return items;
+  };
 
+  /** Μεταβλητό: λευκό στρογγυλεμένο πλαίσιο. Αν δεν χωρά, συνεχίζει σε νέο πλαίσιο στην επόμενη σελίδα. */
+  const variable = (b: Extract<Block, { kind: 'var' }>) => {
+    const pad = PAD;
+    const items = varItems(b);
     y += 4;
     let i = 0;
     while (i < items.length) {
@@ -397,10 +442,17 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
       let h = pad;
       let j = i;
       while (j < items.length && y + h + items[j]!.h - (items[j]!.after ?? 0) + pad <= bottom) h += items[j++]!.h;
-      // Η ετικέτα όχι μόνη της στο τέλος της σελίδας: μαζί με την πρώτη στροφή στην επόμενη.
-      if (i === 0 && j === 1 && items.length > 1 && y > PAGE.m + 1) j = 0;
+      // Η ετικέτα και οι υπότιτλοι όχι στο τέλος της σελίδας: μαζί με την επόμενη στροφή στην επόμενη.
+      if (j < items.length) {
+        let k = j;
+        while (k > i && items[k - 1]!.keep) k--;
+        // (Αν δε μένει τίποτε άλλο και είμαστε ήδη στην αρχή σελίδας, γράφονται όπως είναι.)
+        if (k > i || y > PAGE.m + 5) {
+          while (j > k) h -= items[--j]!.h;
+        }
+      }
       if (j === i) {
-        if (y > PAGE.m + 1) {
+        if (y > PAGE.m + 5) {
           newPage();
           continue;
         }
@@ -422,18 +474,22 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
   };
 
   service.sections.forEach((s, si) => {
-    // Τίτλος ενότητας: όχι μόνος του στο τέλος της σελίδας.
-    ensure(90);
-    y += si === 0 ? 24 : 40;
+    // Τίτλος ενότητας: στην ίδια σελίδα με την αρχή του κειμένου του.
+    const gap = si === 0 ? 24 : 40;
+    ensureTogether(gap + height(s.title, 'Manrope', 15, W, 2) + 20 + leadH(s.blocks, 0));
+    y += gap;
     // Τίτλος ενότητας στο κέντρο, με περισσότερο κενό από κάτω (όπως στην εφαρμογή).
     doc.font('Manrope').fontSize(15).fillColor(C.ink).text(s.title, PAGE.m, y, { width: W, lineGap: 2, align: 'center' });
     y += height(s.title, 'Manrope', 15, W, 2) + 20;
     s.blocks.forEach((b, bi) => {
       // Η οδηγία πάντα πριν από το κομμάτι (και πριν από τυπική διάταξη, π.χ. «Δόξα… Και νυν…»).
-      if (b.tip) tipLine(b.tip.text);
+      if (b.tip) {
+        ensureTogether(leadH(s.blocks, bi));
+        tipLine(b.tip.text);
+      }
       // Ίδιος ομιλητής με το προηγούμενο: χωρίς σήμα (όπως στην εφαρμογή).
       if (b.kind === 'text') text(b, sameSpeaker(s.blocks[bi - 1], b));
-      else if (b.kind === 'rubric') rubric(b, bi === 0);
+      else if (b.kind === 'rubric') rubric(b, s.blocks, bi);
       // (Η επιλογή, π.χ. «Με/Χωρίς αρτοκλασία», δεν τυπώνεται: τυπώνεται ό,τι διάλεξε ο χρήστης.)
       else if (b.kind === 'var') variable(b);
     });
