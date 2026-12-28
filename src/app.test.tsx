@@ -7,6 +7,7 @@ import { loose } from './lib/greek';
 
 beforeAll(() => {
   window.scrollTo = () => {};
+  Element.prototype.scrollIntoView = () => {};
   if (!window.requestAnimationFrame) {
     window.requestAnimationFrame = (cb: FrameRequestCallback) => window.setTimeout(() => cb(0), 0);
     window.cancelAnimationFrame = (id: number) => window.clearTimeout(id);
@@ -117,6 +118,54 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     expect(fastOn('2026-12-28T07:00')).toContain('Επιτρέπονται όλα');
     expect(fastOn('2026-10-08T07:00')).toContain('Χωρίς νηστεία');
     expect(fastOn('2026-08-10T07:00')).toContain('Θεοτόκου');
+  });
+
+  it('η ημέρα αλλάζει από την ημερομηνία της αρχικής, όχι από τις Ρυθμίσεις', async () => {
+    window.history.replaceState(null, '', '/2026-12-10/orthros/');
+    const { container } = render(<App />);
+    await act(async () => {
+      fireEvent.click(container.querySelector('[data-part="date"]')!);
+    });
+    const day = [...document.querySelectorAll('[data-slot="popover-content"] button')].find((b) => b.textContent === '15')!;
+    await act(async () => {
+      fireEvent.click(day);
+    });
+    expect(window.location.pathname).toBe('/2026-12-15/orthros/');
+    expect(container.querySelector('[data-part="date"]')!.textContent).toContain('15');
+    expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
+    cleanup();
+    window.history.replaceState(null, '', '/rythmiseis/');
+    render(<App />);
+    const dialog = document.querySelector('[role="dialog"]')!.textContent;
+    expect(dialog).toContain('Εορτή του Ναού');
+    expect(dialog).not.toContain('Ημερομηνία');
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('ημέρα χωρίς κείμενα: δείχνει εκείνη την ημέρα με μήνυμα, όχι τη σημερινή ακολουθία', () => {
+    window.history.replaceState(null, '', '/2027-07-05/orthros/');
+    const { container } = render(<App />);
+    expect(container.querySelector('[data-part="date"]')!.textContent).toContain('5 Ιουλίου');
+    expect(container.querySelector('[data-part="uncovered"]')!.textContent).toContain('έως 30 Ιουνίου 2027');
+    expect(container.querySelectorAll('main [data-code]')).toHaveLength(0);
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('παράθυρο «Ναός»: και η εορτή, για ναό που δεν είναι στη λίστα', async () => {
+    window.history.replaceState(null, '', '/naos/');
+    render(<App />);
+    const field = [...document.querySelectorAll('[role="dialog"] button[role="combobox"]')].find((b) => b.textContent === 'Επιλογή Αγίου')!;
+    await act(async () => {
+      fireEvent.click(field);
+    });
+    await act(async () => {
+      fireEvent.click(document.querySelector('[role="option"]')!);
+    });
+    const { church, churchAuto } = JSON.parse(localStorage.getItem('analogion.settings.v1')!);
+    expect(church.id).toMatch(/^feast:/);
+    expect(churchAuto).toBe(false);
+    expect(document.querySelector('[role="dialog"][data-state="open"]')).toBeNull();
+    window.history.replaceState(null, '', '/');
   });
 
   it('οι παλιές ρυθμίσεις (analogio) μεταφέρονται στο νέο κλειδί', () => {

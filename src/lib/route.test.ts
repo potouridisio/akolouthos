@@ -13,6 +13,8 @@ describe('διευθύνσεις ημέρας/ακολουθίας', () => {
     expect(parseRoute('/2026-02-30/')).toBeNull();
     expect(parseRoute('/2026-11-09/xyz/')).toBeNull();
     expect(parseRoute('/')).toBeNull();
+    // Ημέρα χωρίς κείμενα: η ίδια η ημέρα (η εφαρμογή δείχνει μήνυμα), όχι η σημερινή.
+    expect(parseRoute('/2030-07-05/')?.date.getFullYear()).toBe(2030);
   });
 
   it('γράφει και ξαναδιαβάζει την ίδια διεύθυνση', () => {

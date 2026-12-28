@@ -1,9 +1,14 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { ComponentType } from 'react';
+import { el } from 'date-fns/locale';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Calendar } from '@/components/ui/calendar';
 import { Card } from '@/components/ui/card';
-import { BADGE, Button, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, TapTip, VALUE } from './kit';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { BADGE, Button, FOCUS, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconInfo, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, TapTip, VALUE } from './kit';
 
 import { dayMonth, dayMonthShort, eothinonName, fastFor, startOfDay, toneName, weekdayName } from '../calendar';
+import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import type { DayContext } from '../typikon';
 import { MemoryLine } from './memory-line';
 import type { Service } from '../data/types';
@@ -15,6 +20,12 @@ interface Props {
   testMode: boolean;
   /** Η διεύθυνση δείχνει συγκεκριμένη ημέρα (όχι το τώρα). */
   pinned?: boolean;
+  /** Η πραγματική σημερινή ημέρα. */
+  today: Date;
+  /** Άλλη ημέρα, από το ημερολόγιο της ημερομηνίας. */
+  onPickDate: (date: Date) => void;
+  /** Δεν υπάρχουν κείμενα για την ημέρα: μήνυμα κάτω από την ημερομηνία. */
+  uncovered?: boolean;
   /** Επιστροφή στη σημερινή ακολουθία. */
   onToday?: () => void;
   /** Τα πλακίδια των ακολουθιών. */
@@ -71,12 +82,10 @@ function Fact({ icon: Icon, caption, children, onClick, part, busy = false }: { 
   );
 }
 
-/**
- * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία, περίοδος, ναός) και οι ακολουθίες της ως πλακίδια.
- * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
- */
-/** Η ημέρα πάντα σε μία γραμμή, με τα ίδια γράμματα: αν δε χωρά («Παρασκευή 25 Σεπτεμβρίου» στο κινητό), σύντομος ο μήνας. */
-function DayTitle({ day }: { day: Date }) {
+/** Η ημέρα πάντα σε μία γραμμή, με τα ίδια γράμματα: αν δε χωρά («Παρασκευή 25 Σεπτεμβρίου» στο κινητό), σύντομος ο μήνας.
+    Με πάτημα ανοίγει το ημερολόγιο, για άλλη ημέρα. */
+function DayTitle({ day, today, onPick }: { day: Date; today: Date; onPick: (date: Date) => void }) {
+  const [open, setOpen] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const full = useRef<HTMLSpanElement>(null);
   const [short, setShort] = useState(false);
@@ -95,16 +104,47 @@ function DayTitle({ day }: { day: Date }) {
   }, [text]);
   return (
     <h1 ref={title} className="relative whitespace-nowrap font-display text-3xl font-bold leading-tight sm:text-4xl">
-      <span className="text-brand">{weekdayName(day)}</span> <span>{short ? dayMonthShort(day) : dayMonth(day)}</span>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger data-part="date" className={`group cursor-pointer rounded-lg text-left ${FOCUS}`}>
+          <span className="text-brand">{weekdayName(day)}</span> <span>{short ? dayMonthShort(day) : dayMonth(day)}</span>
+          {/* (Πλάτος 20px μαζί με το κενό: μετρά και στο αόρατο κείμενο από κάτω.) */}
+          <IconChevron className={`ml-1 inline size-4 rotate-90 align-middle text-ink-soft group-hover:text-brand ${MOTION}`} />
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" align="start" collisionPadding={16} aria-label="Επιλογή ημέρας">
+          <Calendar
+            mode="single"
+            locale={el}
+            selected={day}
+            defaultMonth={day}
+            today={today}
+            // Μόνο οι ημέρες για τις οποίες έχουμε κείμενα.
+            startMonth={COVERAGE_FROM}
+            endMonth={COVERAGE_TO}
+            disabled={{ before: COVERAGE_FROM, after: COVERAGE_TO }}
+            onSelect={(date) => {
+              // (Πάτημα στην ήδη επιλεγμένη ημέρα: καμία αλλαγή.)
+              if (date) onPick(date);
+              setOpen(false);
+            }}
+          />
+        </PopoverContent>
+      </Popover>
       {/* Αόρατο, μόνο για μέτρηση: το πλάτος με ολόκληρο τον μήνα. */}
       <span aria-hidden="true" className="invisible absolute inset-0 overflow-hidden">
-        <span ref={full} data-text={text} className="inline-block before:content-[attr(data-text)]" />
+        <span ref={full} data-text={text} className="inline-block pr-5 before:content-[attr(data-text)]" />
       </span>
     </h1>
   );
 }
 
-export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onFast, onChurch, churchSearching = false, onSettings }: Props) {
+/** Μία ημέρα με το έτος της («30 Ιουνίου 2027»). */
+const dayMonthYear = (d: Date) => `${dayMonth(d)} ${d.getFullYear()}`;
+
+/**
+ * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία, περίοδος, ναός) και οι ακολουθίες της ως πλακίδια.
+ * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
+ */
+export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, uncovered = false, onToday, tiles, onFast, onChurch, churchSearching = false, onSettings }: Props) {
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const fastToday = fastFor(startOfDay(now));
   const [fastPeriod, fastLevel] = fastToday.label.includes(' · ') ? fastToday.label.split(' · ') : [null, fastToday.label];
@@ -141,7 +181,7 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
       {/* Επικεφαλίδα: η ημέρα σε μία γραμμή («Τρίτη 1 Δεκεμβρίου»), από κάτω οι μνήμες. Δεξιά η επιστροφή στο σήμερα. */}
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <DayTitle day={now} />
+          <DayTitle day={now} today={today} onPick={onPickDate} />
           <MemoryLine commemorations={ctx.commemorations} className="mt-2 text-base" />
         </div>
         {testMode && <span className={`mt-2 flex-none ${BADGE}`}>δοκιμή</span>}
@@ -153,6 +193,16 @@ export function Header({ ctx, now, testMode, pinned = false, onToday, tiles, onF
           </Button>
         )}
       </div>
+
+      {uncovered && (
+        <Alert data-part="uncovered" className="mt-6">
+          <IconInfo />
+          <AlertTitle className="line-clamp-none">Δεν υπάρχουν ακόμη κείμενα για αυτή την ημέρα</AlertTitle>
+          <AlertDescription>
+            Οι ακολουθίες είναι διαθέσιμες από {dayMonthYear(COVERAGE_FROM)} έως {dayMonthYear(COVERAGE_TO)}.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}
       {/* Μία κάρτα με τέσσερα κελιά. Μία λεπτή γραμμή ανάμεσα, όχι διπλή. Τα γωνιακά κελιά έχουν τη στρογγύλευση της κάρτας,

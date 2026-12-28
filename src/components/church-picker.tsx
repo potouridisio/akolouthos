@@ -241,6 +241,38 @@ export function ChurchSelect({ id, current, onSelect }: { id?: string; current: 
   );
 }
 
+/** Αναγνωριστικό του «ναού» που ορίζεται μόνο από την εορτή του. */
+const FEAST_CHURCH = "feast:";
+/** Ο «ναός» είναι μόνο η εορτή του (από το πεδίο «Εορτή του Ναού»). */
+export const isFeastChurch = (c: Church | null) => !!c?.id.startsWith(FEAST_CHURCH);
+
+/**
+ * Ναός που δεν υπάρχει στη λίστα: μόνο η εορτή του (η ίδια λίστα Αγίων με τον «Δεύτερο Άγιο»). Γίνεται ναός με το όνομα της
+ * εορτής, για το απολυτίκιο, το κοντάκιο και τη μνημόνευση στην απόλυση. Με ναό από τη λίστα δε φαίνεται. Το ίδιο στις
+ * Ρυθμίσεις και στο παράθυρο «Ναός».
+ */
+export function ChurchFeastField({ current, onSelect }: { current: Church | null; onSelect: (c: Church | null) => void }) {
+  const feastOnly = isFeastChurch(current);
+  if (current && !feastOnly) return null;
+  return (
+    <FieldLabel label="Εορτή του Ναού">
+      {(id) => (
+        <>
+          <PatronSelect
+            id={id}
+            value={feastOnly ? current?.feastId : undefined}
+            onChange={(feastId) => {
+              const feast = feastById(feastId);
+              onSelect(feast ? { id: `${FEAST_CHURCH}${feast.id}`, name: feast.name, feastId: feast.id, custom: true } : null);
+            }}
+          />
+          <Hint>Αν ο ναός σας δεν είναι στη λίστα, διαλέξτε τον Άγιο ή την εορτή του.</Hint>
+        </>
+      )}
+    </FieldLabel>
+  );
+}
+
 interface Props {
   open?: boolean;
   current: Church | null;
@@ -250,24 +282,28 @@ interface Props {
 
 /** Παράθυρο «Ναός» (από την κεφαλίδα, το υποσέλιδο, το απολυτίκιο του Ναού): η ίδια επιλογή με τις Ρυθμίσεις. */
 export function ChurchPicker({ open = true, current, onSelect, onClose }: Props) {
+  const select = (c: Church | null) => {
+    onSelect(c);
+    if (c) onClose();
+  };
   return (
     <Modal open={open} title="Ναός" onClose={onClose} size="narrow">
+      <div className="flex flex-col gap-6">
       {/* Ετικέτα συνδεδεμένη με το πεδίο, όπως σε όλα τα πεδία των παραθύρων. */}
       <FieldLabel label="Ναός">
         {(id) => (
       <>
         <ChurchSelect
           id={id}
-          current={current}
-          onSelect={(c) => {
-            onSelect(c);
-            if (c) onClose();
-          }}
+          current={isFeastChurch(current) ? null : current}
+          onSelect={select}
         />
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
       </>
         )}
       </FieldLabel>
+      <ChurchFeastField current={current} onSelect={select} />
+      </div>
     </Modal>
   );
 }

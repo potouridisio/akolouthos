@@ -1,21 +1,11 @@
 import { useState } from 'react';
 import { Tabs } from 'radix-ui';
-import { el } from 'date-fns/locale';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Button as UIButton } from '@/components/ui/button';
 import { Modal } from './modal';
-import { Button, Choice, FieldLabel, FOCUS, Hint, IconCalendar, IconClose } from './kit';
-import { ChurchSelect, PatronSelect } from './church-picker';
-import { formatLong, startOfDay } from '../calendar';
-import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
-import { feastById } from '../typikon/church';
+import { Choice, FieldLabel, FOCUS, Hint } from './kit';
+import { ChurchFeastField, ChurchSelect, isFeastChurch, PatronSelect } from './church-picker';
 import type { Settings as S, Theme } from '../hooks/use-settings';
 import { canNotify, NOTIFY_HOURS, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
 import { isNative } from '../lib/native';
-
-/** Αναγνωριστικό του «ναού» που ορίζεται μόνο από την εορτή του. */
-const FEAST_CHURCH = 'feast:';
 
 /** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
 const TAB =
@@ -31,26 +21,14 @@ interface Props {
   open?: boolean;
   settings: S;
   update: (patch: Partial<S>) => void;
-  /** Η ημέρα που φαίνεται (λειτουργική). */
-  day: Date;
-  /** Φαίνεται άλλη ημέρα από τη σημερινή. */
-  pinned: boolean;
-  /** Η πραγματική σημερινή ημέρα (στο ημερολόγιο ανενεργή: ισχύει από προεπιλογή). */
-  today: Date;
-  onPickDate: (date: Date) => void;
-  onToday: () => void;
   onClose: () => void;
-  /** Ανοίγει την επιλογή ναού. */
 }
 
-export function Settings({ open = true, settings, update, day, pinned, today, onPickDate, onToday, onClose }: Props) {
-  const [pickDate, setPickDate] = useState(false);
+export function Settings({ open = true, settings, update, onClose }: Props) {
   const [notifyDenied, setNotifyDenied] = useState<NotificationPermission | null>(null);
-  /** Ο «ναός» είναι μόνο η εορτή του (από το πεδίο «Εορτή του Ναού»). */
-  const feastOnly = !!settings.church?.id.startsWith(FEAST_CHURCH);
   return (
     <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
-      {/* Καρτέλες: «Περιεχόμενο» (ημέρα, ναός), «Ανάγνωση» (εμφάνιση) και, όπου υποστηρίζονται, «Ειδοποιήσεις». Η καθεμιά με
+      {/* Καρτέλες: «Περιεχόμενο» (ναός), «Ανάγνωση» (εμφάνιση) και, όπου υποστηρίζονται, «Ειδοποιήσεις». Η καθεμιά με
           το ύψος της. */}
       <Tabs.Root defaultValue="general">
       <Tabs.List aria-label="Ρυθμίσεις" className={`mb-4 grid gap-1 rounded-lg border bg-card p-1 ${canNotify ? 'grid-cols-3' : 'grid-cols-2'}`}>
@@ -70,102 +48,17 @@ export function Settings({ open = true, settings, update, day, pinned, today, on
           περιεχομένου και βγαίνει από την οθόνη. */}
       <div className="grid grid-cols-[minmax(0,1fr)]">
       <Tabs.Content value="general" forceMount className={PANEL}>
-      <FieldLabel label="Ημερομηνία">
-        {(fieldId) => (
-        <>
-        {/* Μόνο ημέρα: η ακολουθία (Όρθρος, Εσπερινός…) διαλέγεται μετά από τα πλακίδια. */}
-        {/* Ίδιο πεδίο με τον Ναό. Κενό (χωρίς επιλογή) = ακολουθεί τη σημερινή ημέρα. Με επιλεγμένη ημέρα, το Χ την
-            καθαρίζει (και η εφαρμογή επιστρέφει στη σημερινή). */}
-        <Popover open={pickDate} onOpenChange={setPickDate}>
-          <PopoverAnchor asChild>
-            <div className="relative">
-              <PopoverTrigger asChild>
-                <Button id={fieldId} className={`w-full justify-start font-normal ${pinned ? 'pr-12 has-[>svg]:pr-12' : ''}`}>
-                  <IconCalendar className="text-muted-foreground" />
-                  {pinned ? (
-                    <span className="min-w-0 truncate">{formatLong(day)}</span>
-                  ) : (
-                    <span className="min-w-0 truncate text-muted-foreground">Σήμερα</span>
-                  )}
-                </Button>
-              </PopoverTrigger>
-              {pinned && (
-                <UIButton
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Καθαρισμός ημερομηνίας"
-                  onClick={onToday}
-                  className="absolute top-1 right-1 text-muted-foreground"
-                >
-                  <IconClose />
-                </UIButton>
-              )}
-            </div>
-          </PopoverAnchor>
-          <PopoverContent className="w-auto p-0" align="start">
-            <Calendar
-              mode="single"
-              locale={el}
-              // Χωρίς επιλογή, επιλεγμένη είναι η σημερινή (αυτήν ακολουθεί η εφαρμογή). Η σημερινή επιστρέφει στη σημερινή,
-              // όπως το Χ. (Πάτημα στην ήδη επιλεγμένη ημέρα: καμία αλλαγή.)
-              selected={pinned ? day : today}
-              defaultMonth={pinned ? day : today}
-              // Μόνο οι ημέρες για τις οποίες έχουμε κείμενα.
-              startMonth={COVERAGE_FROM}
-              endMonth={COVERAGE_TO}
-              disabled={{ before: COVERAGE_FROM, after: COVERAGE_TO }}
-              onSelect={(date) => {
-                if (date) {
-                  if (startOfDay(date).getTime() === startOfDay(today).getTime()) onToday();
-                  else onPickDate(date);
-                }
-                setPickDate(false);
-              }}
-            />
-          </PopoverContent>
-        </Popover>
-        <Hint>
-          {pinned
-            ? 'Δείχνει την επιλεγμένη ημέρα. Αν την καθαρίσετε, ακολουθεί τη σημερινή.'
-            : 'Ακολουθεί τη σημερινή ημέρα και ώρα.'}
-        </Hint>
-        </>
-        )}
-      </FieldLabel>
-
       <FieldLabel label="Ναός">
         {(fieldId) => (
         <>
         {/* Αναζήτηση με όνομα ή κοντινοί ναοί: το ίδιο στοιχείο με το παράθυρο «Ναός». Επιλογή με το χέρι: ο ναός δεν
             αλλάζει πια αυτόματα. */}
-        <ChurchSelect id={fieldId} current={feastOnly ? null : settings.church} onSelect={(c) => update({ church: c, churchAuto: false })} />
+        <ChurchSelect id={fieldId} current={isFeastChurch(settings.church) ? null : settings.church} onSelect={(c) => update({ church: c, churchAuto: false })} />
         <Hint>Ορίζει το απολυτίκιο, το κοντάκιο και την εορτή του Ναού.</Hint>
         </>
         )}
       </FieldLabel>
-        {/* Ναός που δεν υπάρχει στη λίστα: μόνο η εορτή του (η ίδια λίστα Αγίων με τον «Δεύτερο Άγιο»). Γίνεται ναός με
-            το όνομα της εορτής, για το απολυτίκιο, το κοντάκιο και τη μνημόνευση στην απόλυση. */}
-        {(!settings.church || feastOnly) && (
-          <FieldLabel label="Εορτή του Ναού">
-            {(id) => (
-              <>
-                <PatronSelect
-                  id={id}
-                  value={feastOnly ? settings.church?.feastId : undefined}
-                  onChange={(feastId) => {
-                    const feast = feastById(feastId);
-                    update({
-                      church: feast ? { id: `${FEAST_CHURCH}${feast.id}`, name: feast.name, feastId: feast.id, custom: true } : null,
-                      churchAuto: false,
-                    });
-                  }}
-                />
-                <Hint>Αν ο ναός σας δεν είναι στη λίστα, διαλέξτε τον Άγιο ή την εορτή του.</Hint>
-              </>
-            )}
-          </FieldLabel>
-        )}
+        <ChurchFeastField current={settings.church} onSelect={(church) => update({ church, churchAuto: false })} />
         {/* Ναός με δύο Αγίους (π.χ. Αγίου Παντελεήμονος και Αγίου Χαραλάμπους): ο δεύτερος, από τις εορτές του Μηναίου. */}
         {settings.church && (
           <FieldLabel label="Δεύτερος Άγιος του Ναού">

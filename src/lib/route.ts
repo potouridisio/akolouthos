@@ -2,7 +2,6 @@
 // Η ημερομηνία της διεύθυνσης είναι η ημέρα που ΤΕΛΕΙΤΑΙ η ακολουθία («/2026-11-27/esperinos/»: το βράδυ της 27/11, και
 // ας ανήκει λειτουργικά στις 28/11). Το Route.date μέσα στην εφαρμογή μένει η λειτουργική ημέρα.
 import type { ServiceId } from '../data/types';
-import { isCovered } from './coverage';
 
 export const SERVICE_SLUGS: Record<ServiceId, string> = {
   // Οι διευθύνσεις μένουν ελληνικές (δημόσιες, ήδη σε συνδέσμους και αναζητήσεις).
@@ -48,8 +47,7 @@ export function parseRoute(pathname: string): Route | null {
   if (m[4] && !BY_SLUG[m[4]]) return null;
   const service = m[4] ? BY_SLUG[m[4]]! : null;
   const date = service ? routeOn(day, service).date : day;
-  // Ημέρα χωρίς πηγή: η εφαρμογή πηγαίνει στη σημερινή.
-  if (!isCovered(date)) return null;
+  // (Και ημέρα χωρίς κείμενα: η εφαρμογή δείχνει εκείνη την ημέρα με μήνυμα, όχι τη σημερινή ακολουθία.)
   return { date, service };
 }
 

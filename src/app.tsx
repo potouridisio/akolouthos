@@ -9,7 +9,6 @@ import { isCovered } from './lib/coverage';
 import { createReadingStore } from './lib/reading-state';
 import { readPosition, restorable, snippet, writePosition } from './lib/reading-position';
 import { useKeepAwake } from './hooks/use-keep-awake';
-import { r } from './data/build';
 import { isoDate, parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
 import { useLenis } from './hooks/use-lenis';
 import { useSettings } from './hooks/use-settings';
@@ -49,8 +48,8 @@ const DIALOGS = {
 } as const;
 type Dialog = keyof typeof DIALOGS;
 const dialogAt = (path: string): Dialog | null => (Object.keys(DIALOGS) as Dialog[]).find((d) => DIALOGS[d].path === path) ?? null;
-/** Η εγγραφή του διαλόγου στο ιστορικό: η σελίδα από κάτω, και αν άλλαξε όσο ήταν ανοιχτός. */
-type DialogState = { dialog: boolean; under: string; moved?: boolean };
+/** Η εγγραφή του διαλόγου στο ιστορικό: η σελίδα από κάτω. */
+type DialogState = { dialog: boolean; under: string };
 
 
 
@@ -96,9 +95,8 @@ export default function App() {
   }, []);
   const closeDialog = useCallback(() => {
     const st = window.history.state as DialogState | null;
-    // Ανοίχτηκε από την εφαρμογή και η σελίδα από κάτω δεν άλλαξε: «Πίσω». Αλλιώς (απευθείας άνοιγμα, ή άλλαξε η ημέρα
-    // από τις Ρυθμίσεις) η σελίδα από κάτω, στη θέση του διαλόγου στο ιστορικό.
-    if (st?.dialog && !st.moved) window.history.back();
+    // Ανοίχτηκε από την εφαρμογή: «Πίσω». Αλλιώς (απευθείας άνοιγμα) η σελίδα από κάτω, στη θέση του διαλόγου στο ιστορικό.
+    if (st?.dialog) window.history.back();
     else {
       window.history.replaceState(null, '', (st?.under ?? '/') + window.location.search);
       setDialog(null);
@@ -106,11 +104,7 @@ export default function App() {
   }, []);
   const navigate = useCallback((next: Route | null) => {
     const path = next ? routePath(next.date, next.service) : '/';
-    // Με ανοιχτό διάλογο η διεύθυνση μένει του διαλόγου: αλλάζει μόνο η σελίδα από κάτω (φαίνεται όταν κλείσει).
-    if (dialogAt(window.location.pathname)) {
-      const st = (window.history.state as DialogState | null) ?? { dialog: false, under: '/' };
-      window.history.replaceState({ ...st, under: path, moved: true } satisfies DialogState, '', window.location.pathname + window.location.search);
-    } else if (window.location.pathname !== path) window.history.pushState(null, '', path + window.location.search);
+    if (window.location.pathname !== path) window.history.pushState(null, '', path + window.location.search);
     setRoute(next);
   }, []);
 
@@ -175,22 +169,9 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [variantKey, settings.church, dataVer, variant, artoklasia],
   );
-  // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το αρχικό κείμενο): καμία ακολουθία, μόνο ενημέρωση.
-  const service = useMemo(() => {
-    if (!isCovered(ctx.date))
-      return {
-        ...built,
-        notes: [],
-        sections: [
-          {
-            id: 'no-source',
-            title: 'Δεν υπάρχουν ακόμη κείμενα για αυτή την ημέρα',
-            blocks: [r('Οι ακολουθίες είναι διαθέσιμες για τις ημέρες 1 Νοεμβρίου 2026 – 30 Ιουνίου 2027.')],
-          },
-        ],
-      };
-    return built;
-  }, [built, ctx.date]);
+  // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το αρχικό κείμενο): καμία ακολουθία, μόνο το μήνυμα της κεφαλίδας.
+  const covered = isCovered(ctx.date);
+  const service = useMemo(() => (covered ? built : { ...built, notes: [], sections: [] }), [built, covered]);
   // Η κεφαλίδα δείχνει πάντα την ημέρα τέλεσης (σήμερα ή την επιλεγμένη), όχι τη λειτουργική ημέρα της ακολουθίας:
   // ο Εσπερινός ανήκει στην επόμενη ημέρα, αλλά η κεφαλίδα μένει στη σημερινή (η μπάρα ανάγνωσης δείχνει της ακολουθίας).
   const heroDate = route ? servedDay(route) : startOfDay(liveNow);
@@ -452,7 +433,7 @@ export default function App() {
         const stuck = top >= largeEnd - 1;
         // Η μικρή (sticky) εμφανίζεται λίγο αργότερα (160px μετά), και κρύβεται μόνο όταν ξαναφανεί η μεγάλη: χωρίς
         // αναβόσβημα γύρω από το όριο.
-        const on = compactNow.current ? stuck : top >= largeEnd + 160;
+        const on = covered && (compactNow.current ? stuck : top >= largeEnd + 160);
         compactNow.current = on;
         updateProgress();
         // Πλωτά κουμπιά: μαζί με τη μικρή μπάρα, εκτός όταν φαίνεται το υποσέλιδο (που έχει τις ίδιες ενέργειες).
@@ -469,7 +450,7 @@ export default function App() {
       el?.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [measure, rememberPosition, updateProgress, reading]);
+  }, [measure, rememberPosition, updateProgress, reading, covered]);
 
   function scrollToEl(el: HTMLElement | null, smooth = true) {
     if (!el) return;
@@ -674,7 +655,18 @@ export default function App() {
           now={heroDate}
           testMode={!route && !!settings.testDateTime}
           pinned={otherDay}
-          onToday={() => navigate(null)}
+          today={startOfDay(liveNow)}
+          onPickDate={(date) => {
+            if (settings.testDateTime) update({ testDateTime: null });
+            // Η σημερινή ημέρα: πίσω στο «τώρα» (χωρίς καρφωμένη διεύθυνση).
+            // Αλλιώς η ακολουθία που τελείται εκείνη την ημέρα (ο Εσπερινός της ανήκει λειτουργικά στην επόμενη).
+            navigate(date.getTime() === startOfDay(liveNow).getTime() ? null : routeOn(date, serviceId));
+          }}
+          uncovered={!covered}
+          onToday={() => {
+            if (settings.testDateTime) update({ testDateTime: null });
+            navigate(null);
+          }}
           onFast={() => openDialog('fast')}
           onChurch={() => openDialog('church')}
           churchSearching={churchSearching}
@@ -682,7 +674,8 @@ export default function App() {
           tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} available={servicesOn(route?.date ?? liturgicalDate('matins', liveNow))} />}
         />
 
-        <div className="mx-auto w-full max-w-3xl flex-1">
+        {/* (Χωρίς κείμενα για την ημέρα: κρυμμένη, μένει μόνο η κεφαλίδα με το μήνυμα.) */}
+        <div className={`mx-auto w-full max-w-3xl flex-1 ${covered ? '' : 'invisible h-0 flex-none overflow-hidden'}`}>
         <div ref={readingStart} aria-hidden="true" />
         {/* Η μπάρα ανάγνωσης σε δύο μορφές. Μεγάλη, στη θέση της (κυλά με τη σελίδα): στο κέντρο, όπως οι τίτλοι των ενοτήτων,
             η ακολουθία, η μνήμη και το PDF. Μικρή (sticky), που εμφανίζεται από πάνω αφού η μεγάλη φύγει από την οθόνη:
@@ -756,20 +749,6 @@ export default function App() {
           open={dialog === 'settings'}
             settings={settings}
             update={update}
-            day={heroDate}
-            pinned={otherDay || !!settings.testDateTime}
-            today={liveNow}
-            onPickDate={(date) => {
-              if (settings.testDateTime) update({ testDateTime: null });
-              // Η σημερινή ημέρα: πίσω στο «τώρα» (χωρίς καρφωμένη διεύθυνση).
-              // Αλλιώς η ακολουθία που τελείται εκείνη την ημέρα (ο Εσπερινός της ανήκει λειτουργικά στην επόμενη).
-              navigate(date.getTime() === startOfDay(liveNow).getTime() ? null : routeOn(date, serviceId));
-              // (Οι Ρυθμίσεις μένουν ανοιχτές, όπως σε κάθε άλλη αλλαγή: εφαρμόζονται αμέσως, κλείνουν με το Χ.)
-            }}
-            onToday={() => {
-              update({ testDateTime: null });
-              navigate(null);
-            }}
             onClose={closeDialog}
           />
         <ChurchPicker
