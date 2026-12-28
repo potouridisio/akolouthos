@@ -23,7 +23,7 @@ export interface FastInfo {
 export const LEVEL_TEXT: Record<FastLevel, string> = {
   free: 'Επιτρέπονται όλα',
   none: 'Χωρίς νηστεία',
-  dairy: 'Γαλακτοκομικά, αυγά και ψάρι',
+  dairy: 'Όλα εκτός από κρέας',
   fish: 'Ψάρι, λάδι και κρασί',
   oil: 'Λάδι και κρασί',
   strict: 'Αυστηρή νηστεία',
