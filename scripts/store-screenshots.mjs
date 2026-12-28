@@ -1,13 +1,14 @@
 // Στιγμιότυπα για το Google Play (1080×2400, δηλαδή 360×800 σε κλίμακα 3×) από το build (vite preview), με headless
 // Chrome/Edge μέσω του DevTools Protocol. Χρήση: npm run build && npx vite preview --port 4173 και μετά
 // node scripts/store-screenshots.mjs → docs/store/android/*.png
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const BASE = process.env.BASE ?? 'http://localhost:4173';
-const OUT = 'docs/store/android';
+const OUT = 'docs/store/android'; // (εκτός git)
+mkdirSync(OUT, { recursive: true });
 const browser = [
   process.env.CHROME,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -54,14 +55,14 @@ try {
   for (const s of SHOTS) {
     await send('Page.navigate', { url: `${BASE}/` });
     await sleep(800);
-    await evaluate(`localStorage.setItem('analogion.settings.v1', ${JSON.stringify(JSON.stringify(settings(s.theme)))})`);
+    await evaluate(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('analogion.settings.v1', ${JSON.stringify(JSON.stringify(settings(s.theme)))})`);
     await send('Page.navigate', { url: `${BASE}${s.path}` });
     await sleep(3000);
     // Όπως στην εφαρμογή Android: χωρίς γραμμή κύλισης (ούτε του browser ούτε της ScrollArea).
     await evaluate(`{ const st = document.createElement('style'); st.textContent = 'html, * { scrollbar-width: none !important } ::-webkit-scrollbar { display: none !important } [data-slot=scroll-area-scrollbar] { display: none !important }'; document.head.append(st); }`);
     if (s.section) {
       // Στην ενότητα (κάτω από τη μπάρα της ακολουθίας).
-      await evaluate(`document.querySelector('[data-section="${s.section}"]')?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -230);`);
+      await evaluate(`{ const el = document.querySelector('[data-section="${s.section}"]'); let box = el.parentElement; while (box.scrollHeight <= box.clientHeight || !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement; box.scrollTo({ top: box.scrollTop + el.getBoundingClientRect().top - 88, behavior: 'instant' }); }`);
       await sleep(1200);
     }
     const shot = await send('Page.captureScreenshot', { format: 'png' });

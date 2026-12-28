@@ -17,3 +17,5 @@ dist-app
 # Cloudflare Worker (push/): τοπικά αρχεία του wrangler
 .wrangler
 __pycache__
+# Σημειώσεις και εικόνες για το Google Play: μόνο τοπικά.
+/docs/

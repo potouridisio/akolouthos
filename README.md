@@ -105,7 +105,6 @@ src/
   prerender.ts στατικές σελίδες για τις μηχανές αναζήτησης (με scripts/prerender.mjs)
 push/          ο server των ειδοποιήσεων για τον browser (Cloudflare Worker, βλ. push/README.md)
 android/, ios/ η εφαρμογή κινητού (Capacitor)
-docs/          οδηγός έκδοσης και στοιχεία για το Google Play
 ```
 
 ## Πηγές
@@ -130,6 +129,4 @@ docs/          οδηγός έκδοσης και στοιχεία για το G
 
 ## Εφαρμογή κινητού (Capacitor)
 
-`npm run build:app` φτιάχνει την εφαρμογή στο `dist-app/` και την περνά στα `android/` και `ios/`. 
-- [docs/publishing.md](docs/publishing.md): πώς βγαίνει και ανεβαίνει νέα έκδοση στο Google Play.
-- [docs/store-listing.md](docs/store-listing.md): τα κείμενα και οι δηλώσεις που έχουν δοθεί στο Google Play.
+`npm run build:app` φτιάχνει την εφαρμογή στο `dist-app/` και την περνά στα `android/` και `ios/`.
