@@ -66,7 +66,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -160,7 +160,7 @@
     "labels": ["Του Μηναίου","Έτερον"],
     "keywords": [],
     "items": [
-     {"kind":"hymn","ref":"ordinary/311","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-01.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"octoechos/tone3.3","role":"X","label":"Θεοτοκίον"}
     ],
@@ -172,23 +172,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"horologion/8","label":"Του Προδρόμου"}
@@ -196,7 +196,7 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"horologion/8","role":"X","label":"Του Προδρόμου"},
-    {"kind":"hymn","ref":"ordinary/311","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-01.1","role":"X","label":"Απολυτίκιον. Έτερον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"menaion/11-10.11","role":"X","label":"Κοντάκιον της Ημέρας. Του Προδρόμου"}
    ],
@@ -229,7 +229,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Εις μνημόσυνον αιώνιον έσται δίκαιος. Αλληλούϊα."
   },
@@ -246,9 +246,9 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"ordinary/311","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-01.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/311","role":"X","label":"Το αυτό"},
+      {"kind":"hymn","ref":"supplement/12-01.1","role":"X","label":"Το αυτό"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"octoechos/tone3.3","role":"X","label":"Θεοτοκίον"},
       {"kind":"kathisma","ref":"ordinary/122"},
@@ -588,7 +588,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-01.37","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.46","role":"X","label":"Ο Ειρμός. Ήχος πλ. α΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -666,7 +666,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"ordinary/311","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-01.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"octoechos/tone3.15","role":"X","label":"Θεοτοκίον"},
       {"kind":"ektenia"},
@@ -787,7 +787,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -881,7 +881,7 @@
     "labels": ["Του Μηναίου","Έτερον"],
     "keywords": [],
     "items": [
-     {"kind":"hymn","ref":"ordinary/312","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-02.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"octoechos/tone4.17","role":"X","label":"Θεοτοκίον"}
     ],
@@ -893,23 +893,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"horologion/11","label":"Του Σταυρού"}
@@ -917,7 +917,7 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"horologion/11","role":"X","label":"Του Σταυρού"},
-    {"kind":"hymn","ref":"ordinary/312","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-02.1","role":"X","label":"Απολυτίκιον. Έτερον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"horologion/3","role":"X","label":"Κοντάκιον της Ημέρας. Του Σταυρού"}
    ],
@@ -950,7 +950,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Ποτήριον σωτηρίου λήψομαι και το όνομα Κυρίου επικαλέσομαι. Αλληλούϊα."
   },
@@ -967,9 +967,9 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"ordinary/312","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-02.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/312","role":"X","label":"Το αυτό"},
+      {"kind":"hymn","ref":"supplement/12-02.1","role":"X","label":"Το αυτό"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"octoechos/tone4.17","role":"X","label":"Θεοτοκίον"},
       {"kind":"kathisma","ref":"ordinary/135"},
@@ -1246,7 +1246,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-02.44","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.10","role":"X","label":"Ο Ειρμός. Ήχος δ΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -1325,7 +1325,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"ordinary/312","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-02.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"octoechos/tone4.18","role":"X","label":"Θεοτοκίον"},
       {"kind":"ektenia"},
@@ -1446,7 +1446,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -1540,7 +1540,7 @@
     "labels": ["Του Μηναίου","Έτερον"],
     "keywords": [],
     "items": [
-     {"kind":"hymn","ref":"ordinary/313","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-03.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"octoechos/tone1.2","role":"X","label":"Θεοτοκίον"}
     ],
@@ -1552,23 +1552,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"horologion/4","label":"Των Αποστόλων"}
@@ -1577,7 +1577,7 @@
    "entrance": [
     {"kind":"hymn","ref":"horologion/4","role":"X","label":"Των Αποστόλων"},
     {"kind":"hymn","ref":"menaion/11-05.7","role":"X","label":"Του Αγίου Νικολάου"},
-    {"kind":"hymn","ref":"ordinary/313","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-03.1","role":"X","label":"Απολυτίκιον. Έτερον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"horologion/5","role":"X","label":"Κοντάκιον της Ημέρας. Των Αποστόλων"}
    ],
@@ -1610,7 +1610,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Εις πάσαν την γην εξήλθεν ο φθόγγος αυτών και εις τα πέρατα της οικουμένης τα ρήματα αυτών. Αλληλούϊα."
   },
@@ -1627,9 +1627,9 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"ordinary/313","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-03.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/313","role":"X","label":"Το αυτό"},
+      {"kind":"hymn","ref":"supplement/12-03.1","role":"X","label":"Το αυτό"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"octoechos/tone1.2","role":"X","label":"Θεοτοκίον"},
       {"kind":"kathisma","ref":"ordinary/156"},
@@ -1940,7 +1940,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-03.32","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.14","role":"X","label":"Ο Ειρμός. Ήχος πλ. β΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -2019,7 +2019,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"ordinary/313","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-03.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"octoechos/tone1.3","role":"X","label":"Θεοτοκίον"},
       {"kind":"ektenia"},
@@ -2144,7 +2144,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -2251,7 +2251,7 @@
     "items": [
      {"kind":"hymn","ref":"menaion/12-04.11","role":"X","label":"Απολυτίκιον. Της Αγ. Βαρβάρας"},
      {"kind":"glory"},
-     {"kind":"hymn","ref":"ordinary/315","role":"X","label":"Του Αγ. Ιωάννου"},
+     {"kind":"hymn","ref":"supplement/12-04.1","role":"X","label":"Του Αγ. Ιωάννου"},
      {"kind":"bothnow"},
      {"kind":"hymn","ref":"octoechos/tone3.7","role":"X","label":"Θεοτοκίον"}
     ],
@@ -2263,23 +2263,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/51"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/53"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/54"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/55"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/57"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/58"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/316"},
@@ -2289,7 +2289,7 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"menaion/12-04.11","role":"X","label":"Απολυτίκιον. Της Αγ. Βαρβάρας"},
-    {"kind":"hymn","ref":"ordinary/315","role":"X","label":"Του Αγ. Ιωάννου"},
+    {"kind":"hymn","ref":"supplement/12-04.1","role":"X","label":"Του Αγ. Ιωάννου"},
     {"kind":"church"},
     {"kind":"hymn","ref":"menaion/11-29.4","role":"X","label":"Κοντάκιον"}
    ],
@@ -2322,7 +2322,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Εις μνημόσυνον αιώνιον έσται δίκαιος. Αλληλούϊα."
   },
@@ -2341,7 +2341,7 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"hymn","ref":"menaion/12-04.11","role":"X","label":"Απολυτίκιον. Της Αγ. Βαρβάρας"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/315","role":"X","label":"Του Αγ. Ιωάννου"},
+      {"kind":"hymn","ref":"supplement/12-04.1","role":"X","label":"Του Αγ. Ιωάννου"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"octoechos/tone3.7","role":"X","label":"Θεοτοκίον"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
@@ -2412,9 +2412,9 @@
       {"kind":"heading","ref":"ordinary/76"},
       {"kind":"read","ref":"ordinary/77"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/294","role":"X"},
+      {"kind":"say","ref":"menaion/11-25.58","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/79","role":"X"},
+      {"kind":"say","ref":"horologion/108","role":"X"},
       {"kind":"verse","ref":"verses/49"},
       {"kind":"hymn","ref":"menaion/12-04.18","role":"X","label":"Ιδιόμελον. Ήχος πλ. β΄"},
       {"kind":"say","ref":"ordinary/80","role":"I"},
@@ -2671,7 +2671,7 @@
       {"kind":"hymn","ref":"menaion/12-04.101","role":"X","label":"Του Οσίου"},
       {"kind":"hymn","ref":"menaion/12-04.102","role":"X","label":"Του Οσίου"},
       {"kind":"hymn","ref":"menaion/12-04.103","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/other.40","role":"X","label":"Ωδή θ΄. Καταβασία. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -2735,28 +2735,28 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/100","role":"X"},
-      {"kind":"say","ref":"ordinary/101","role":"X"},
-      {"kind":"say","ref":"ordinary/102","role":"X"},
-      {"kind":"say","ref":"ordinary/103","role":"X"},
-      {"kind":"say","ref":"ordinary/104","role":"X"},
-      {"kind":"say","ref":"ordinary/105","role":"X"},
-      {"kind":"say","ref":"ordinary/106","role":"X"},
-      {"kind":"say","ref":"ordinary/107","role":"X"},
-      {"kind":"say","ref":"ordinary/108","role":"X"},
-      {"kind":"say","ref":"ordinary/109","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/111","role":"X"},
-      {"kind":"say","ref":"ordinary/112","role":"X"},
-      {"kind":"say","ref":"ordinary/113","role":"X"},
-      {"kind":"say","ref":"ordinary/114","role":"X"},
-      {"kind":"say","ref":"ordinary/115","role":"X"},
-      {"kind":"say","ref":"ordinary/116","role":"X"},
-      {"kind":"say","ref":"ordinary/117","role":"X"},
-      {"kind":"say","ref":"ordinary/118","role":"X"},
-      {"kind":"say","ref":"ordinary/119","role":"X"},
+      {"kind":"say","ref":"horologion/110","role":"X"},
+      {"kind":"say","ref":"horologion/111","role":"X"},
+      {"kind":"say","ref":"horologion/112","role":"X"},
+      {"kind":"say","ref":"horologion/113","role":"X"},
+      {"kind":"say","ref":"horologion/114","role":"X"},
+      {"kind":"say","ref":"horologion/115","role":"X"},
+      {"kind":"say","ref":"horologion/116","role":"X"},
+      {"kind":"say","ref":"horologion/117","role":"X"},
+      {"kind":"say","ref":"horologion/118","role":"X"},
+      {"kind":"say","ref":"horologion/119","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/121","role":"X"},
+      {"kind":"say","ref":"horologion/122","role":"X"},
+      {"kind":"say","ref":"horologion/123","role":"X"},
+      {"kind":"say","ref":"horologion/124","role":"X"},
+      {"kind":"say","ref":"horologion/125","role":"X"},
+      {"kind":"say","ref":"horologion/126","role":"X"},
+      {"kind":"say","ref":"horologion/127","role":"X"},
+      {"kind":"say","ref":"horologion/128","role":"X"},
+      {"kind":"say","ref":"horologion/129","role":"X"},
       {"kind":"hymn","ref":"menaion/12-04.11","role":"X","label":"Απολυτίκιον"}
      ]
     }
@@ -2856,7 +2856,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -2976,7 +2976,7 @@
     "labels": ["Του Μηναίου","Έτερον"],
     "keywords": [],
     "items": [
-     {"kind":"hymn","ref":"ordinary/320","role":"X","label":"Απολυτίκιον"},
+     {"kind":"hymn","ref":"supplement/12-05.1","role":"X","label":"Απολυτίκιον"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"octoechos/tone1.4","role":"X","label":"Θεοτοκίον"}
     ],
@@ -2988,32 +2988,32 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/51"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/53"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/54"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/55"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/57"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/58"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/228"},
      {"kind":"verse","ref":"ordinary/321"},
-     {"kind":"hymn","ref":"ordinary/320","role":"X","label":"Απολυτίκιον"}
+     {"kind":"hymn","ref":"supplement/12-05.1","role":"X","label":"Απολυτίκιον"}
     ]
    ],
    "entrance": [
-    {"kind":"hymn","ref":"ordinary/320","role":"X","label":"Απολυτίκιον"},
+    {"kind":"hymn","ref":"supplement/12-05.1","role":"X","label":"Απολυτίκιον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"menaion/11-29.4","role":"X","label":"Κοντάκιον"}
    ],
@@ -3046,7 +3046,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Εις μνημόσυνον αιώνιον έσται δίκαιος. Αλληλούϊα."
   },
@@ -3063,9 +3063,9 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"ordinary/320","role":"X","label":"Απολυτίκιον"},
+      {"kind":"hymn","ref":"supplement/12-05.1","role":"X","label":"Απολυτίκιον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/320","role":"X","label":"Το αυτό"},
+      {"kind":"hymn","ref":"supplement/12-05.1","role":"X","label":"Το αυτό"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"octoechos/tone1.4","role":"X","label":"Θεοτοκίον"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
@@ -3137,9 +3137,9 @@
       {"kind":"heading","ref":"ordinary/76"},
       {"kind":"read","ref":"ordinary/77"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/322","role":"X"},
+      {"kind":"say","ref":"menaion/12-05.108","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/79","role":"X"},
+      {"kind":"say","ref":"horologion/108","role":"X"},
       {"kind":"verse","ref":"verses/49"},
       {"kind":"hymn","ref":"menaion/12-05.22","role":"X","label":"Ιδιόμελον. Ήχος πλ. β΄"},
       {"kind":"say","ref":"ordinary/80","role":"I"},
@@ -3392,7 +3392,7 @@
       {"kind":"hymn","ref":"menaion/12-05.102","role":"X","label":"Του Αγίου Σάββα"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/11-17.50","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/other.40","role":"X","label":"Ωδή θ΄. Καταβασία. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -3456,29 +3456,29 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/100","role":"X"},
-      {"kind":"say","ref":"ordinary/101","role":"X"},
-      {"kind":"say","ref":"ordinary/102","role":"X"},
-      {"kind":"say","ref":"ordinary/103","role":"X"},
-      {"kind":"say","ref":"ordinary/104","role":"X"},
-      {"kind":"say","ref":"ordinary/105","role":"X"},
-      {"kind":"say","ref":"ordinary/106","role":"X"},
-      {"kind":"say","ref":"ordinary/107","role":"X"},
-      {"kind":"say","ref":"ordinary/108","role":"X"},
-      {"kind":"say","ref":"ordinary/109","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/111","role":"X"},
-      {"kind":"say","ref":"ordinary/112","role":"X"},
-      {"kind":"say","ref":"ordinary/113","role":"X"},
-      {"kind":"say","ref":"ordinary/114","role":"X"},
-      {"kind":"say","ref":"ordinary/115","role":"X"},
-      {"kind":"say","ref":"ordinary/116","role":"X"},
-      {"kind":"say","ref":"ordinary/117","role":"X"},
-      {"kind":"say","ref":"ordinary/118","role":"X"},
-      {"kind":"say","ref":"ordinary/119","role":"X"},
-      {"kind":"hymn","ref":"ordinary/320","role":"X","label":"Απολυτίκιον"}
+      {"kind":"say","ref":"horologion/110","role":"X"},
+      {"kind":"say","ref":"horologion/111","role":"X"},
+      {"kind":"say","ref":"horologion/112","role":"X"},
+      {"kind":"say","ref":"horologion/113","role":"X"},
+      {"kind":"say","ref":"horologion/114","role":"X"},
+      {"kind":"say","ref":"horologion/115","role":"X"},
+      {"kind":"say","ref":"horologion/116","role":"X"},
+      {"kind":"say","ref":"horologion/117","role":"X"},
+      {"kind":"say","ref":"horologion/118","role":"X"},
+      {"kind":"say","ref":"horologion/119","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/121","role":"X"},
+      {"kind":"say","ref":"horologion/122","role":"X"},
+      {"kind":"say","ref":"horologion/123","role":"X"},
+      {"kind":"say","ref":"horologion/124","role":"X"},
+      {"kind":"say","ref":"horologion/125","role":"X"},
+      {"kind":"say","ref":"horologion/126","role":"X"},
+      {"kind":"say","ref":"horologion/127","role":"X"},
+      {"kind":"say","ref":"horologion/128","role":"X"},
+      {"kind":"say","ref":"horologion/129","role":"X"},
+      {"kind":"hymn","ref":"supplement/12-05.1","role":"X","label":"Απολυτίκιον"}
      ]
     }
    ]
@@ -3595,7 +3595,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -3726,23 +3726,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/51"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/53"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/54"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/55"},
-     {"kind":"refrain","ref":"ordinary/172"},
+     {"kind":"refrain","ref":"horologion/97"},
      {"kind":"verse","ref":"ordinary/57"},
-     {"kind":"refrain","ref":"ordinary/172"},
+     {"kind":"refrain","ref":"horologion/97"},
      {"kind":"verse","ref":"ordinary/58"},
-     {"kind":"refrain","ref":"ordinary/172"},
+     {"kind":"refrain","ref":"horologion/97"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/173"},
@@ -3790,7 +3790,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Αινείτε τον Κύριον εκ των ουρανών. Αλληλούϊα."
   },
@@ -3846,17 +3846,17 @@
      "section": "evlogitaria",
      "items": [
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/177","role":"X"},
+      {"kind":"say","ref":"horologion/100","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/178","role":"X"},
+      {"kind":"say","ref":"horologion/101","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/179","role":"X"},
+      {"kind":"say","ref":"horologion/102","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/180","role":"X"},
+      {"kind":"say","ref":"horologion/103","role":"X"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/181","role":"X"},
+      {"kind":"say","ref":"horologion/104","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/182","role":"X"},
+      {"kind":"say","ref":"horologion/105","role":"X"},
       {"kind":"say","ref":"ordinary/183","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -3909,7 +3909,7 @@
       {"kind":"heading","ref":"gospel/92"},
       {"kind":"say","ref":"gospel/93","role":"I"},
       {"kind":"say","ref":"ordinary/67","role":"X"},
-      {"kind":"say","ref":"ordinary/186","role":"An"},
+      {"kind":"say","ref":"horologion/106","role":"An"},
       {"kind":"heading","ref":"ordinary/76"},
       {"kind":"say","ref":"ordinary/187","role":"X"},
       {"kind":"read","ref":"ordinary/188"},
@@ -3932,11 +3932,11 @@
       {"kind":"read","ref":"ordinary/205"},
       {"kind":"read","ref":"ordinary/206"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/207","role":"X"},
+      {"kind":"say","ref":"horologion/107","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/79","role":"X"},
+      {"kind":"say","ref":"horologion/108","role":"X"},
       {"kind":"verse","ref":"verses/49"},
-      {"kind":"say","ref":"ordinary/208","role":"X"},
+      {"kind":"say","ref":"horologion/109","role":"X"},
       {"kind":"say","ref":"ordinary/80","role":"I"},
       {"kind":"say","ref":"ordinary/325","role":"I"},
       {"kind":"say","ref":"ordinary/82","role":"I"},
@@ -4164,7 +4164,7 @@
       {"kind":"hymn","ref":"menaion/12-06.63","role":"X","label":"Τριαδικόν"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-06.64","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/other.40","role":"X","label":"Ωδή θ΄. Καταβασία. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -4238,29 +4238,29 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/100","role":"X"},
-      {"kind":"say","ref":"ordinary/101","role":"X"},
-      {"kind":"say","ref":"ordinary/102","role":"X"},
-      {"kind":"say","ref":"ordinary/103","role":"X"},
-      {"kind":"say","ref":"ordinary/104","role":"X"},
-      {"kind":"say","ref":"ordinary/105","role":"X"},
-      {"kind":"say","ref":"ordinary/106","role":"X"},
-      {"kind":"say","ref":"ordinary/107","role":"X"},
-      {"kind":"say","ref":"ordinary/108","role":"X"},
-      {"kind":"say","ref":"ordinary/109","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/111","role":"X"},
-      {"kind":"say","ref":"ordinary/112","role":"X"},
-      {"kind":"say","ref":"ordinary/113","role":"X"},
-      {"kind":"say","ref":"ordinary/114","role":"X"},
-      {"kind":"say","ref":"ordinary/115","role":"X"},
-      {"kind":"say","ref":"ordinary/116","role":"X"},
-      {"kind":"say","ref":"ordinary/117","role":"X"},
-      {"kind":"say","ref":"ordinary/118","role":"X"},
-      {"kind":"say","ref":"ordinary/119","role":"X"},
-      {"kind":"say","ref":"ordinary/304","role":"X"}
+      {"kind":"say","ref":"horologion/110","role":"X"},
+      {"kind":"say","ref":"horologion/111","role":"X"},
+      {"kind":"say","ref":"horologion/112","role":"X"},
+      {"kind":"say","ref":"horologion/113","role":"X"},
+      {"kind":"say","ref":"horologion/114","role":"X"},
+      {"kind":"say","ref":"horologion/115","role":"X"},
+      {"kind":"say","ref":"horologion/116","role":"X"},
+      {"kind":"say","ref":"horologion/117","role":"X"},
+      {"kind":"say","ref":"horologion/118","role":"X"},
+      {"kind":"say","ref":"horologion/119","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/121","role":"X"},
+      {"kind":"say","ref":"horologion/122","role":"X"},
+      {"kind":"say","ref":"horologion/123","role":"X"},
+      {"kind":"say","ref":"horologion/124","role":"X"},
+      {"kind":"say","ref":"horologion/125","role":"X"},
+      {"kind":"say","ref":"horologion/126","role":"X"},
+      {"kind":"say","ref":"horologion/127","role":"X"},
+      {"kind":"say","ref":"horologion/128","role":"X"},
+      {"kind":"say","ref":"horologion/129","role":"X"},
+      {"kind":"say","ref":"horologion/133","role":"X"}
      ]
     }
    ]
@@ -4333,7 +4333,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -4427,7 +4427,7 @@
     "labels": ["Του Μηναίου","Έτερον"],
     "keywords": [],
     "items": [
-     {"kind":"hymn","ref":"ordinary/326","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-07.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"octoechos/tone4.20","role":"X","label":"Θεοτοκίον"}
     ],
@@ -4439,23 +4439,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"horologion/13","label":"Των Ασωμάτων"}
@@ -4463,7 +4463,7 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"horologion/13","role":"X","label":"Των Ασωμάτων"},
-    {"kind":"hymn","ref":"ordinary/326","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-07.1","role":"X","label":"Απολυτίκιον. Έτερον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"menaion/11-02.11","role":"X","label":"Κοντάκιον της Ημέρας. Των Ασωμάτων"}
    ],
@@ -4496,7 +4496,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Ο ποιών τους αγγέλους αυτού πνεύματα και τους λειτουργούς αυτού πυρός φλόγα. Αλληλούϊα."
   },
@@ -4513,9 +4513,9 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"ordinary/326","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-07.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/326","role":"X","label":"Το αυτό"},
+      {"kind":"hymn","ref":"supplement/12-07.1","role":"X","label":"Το αυτό"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"octoechos/tone4.20","role":"X","label":"Θεοτοκίον"},
       {"kind":"kathisma","ref":"ordinary/328"},
@@ -4892,7 +4892,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-07.76","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.24","role":"X","label":"Ο Ειρμός. Ήχος πλ. δ΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -4971,7 +4971,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"ordinary/326","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-07.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"octoechos/tone4.9","role":"X","label":"Θεοτοκίον"},
       {"kind":"ektenia"},
@@ -5088,7 +5088,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -5184,23 +5184,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"horologion/8","label":"Του Προδρόμου"}
@@ -5241,7 +5241,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Εις μνημόσυνον αιώνιον έσται δίκαιος. Αλληλούϊα."
   },
@@ -5537,7 +5537,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-08.91","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.48","role":"X","label":"Ο Ειρμός. Ήχος β΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -5705,7 +5705,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -5798,23 +5798,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/51"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/53"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/54"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/55"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/57"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/58"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/331"},
@@ -5857,7 +5857,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Αγαλλιάσθε, δίκαιοι, εν Κυρίω· τοις ευθέσι πρέπει αίνεσις. Αλληλούϊα."
   },
@@ -6201,7 +6201,7 @@
       {"kind":"hymn","ref":"menaion/12-09.127","role":"X","label":"Της Αγίας"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-09.128","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/other.40","role":"X","label":"Ωδή θ΄. Καταβασία. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -6267,28 +6267,28 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/100","role":"X"},
-      {"kind":"say","ref":"ordinary/101","role":"X"},
-      {"kind":"say","ref":"ordinary/102","role":"X"},
-      {"kind":"say","ref":"ordinary/103","role":"X"},
-      {"kind":"say","ref":"ordinary/104","role":"X"},
-      {"kind":"say","ref":"ordinary/105","role":"X"},
-      {"kind":"say","ref":"ordinary/106","role":"X"},
-      {"kind":"say","ref":"ordinary/107","role":"X"},
-      {"kind":"say","ref":"ordinary/108","role":"X"},
-      {"kind":"say","ref":"ordinary/109","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/111","role":"X"},
-      {"kind":"say","ref":"ordinary/112","role":"X"},
-      {"kind":"say","ref":"ordinary/113","role":"X"},
-      {"kind":"say","ref":"ordinary/114","role":"X"},
-      {"kind":"say","ref":"ordinary/115","role":"X"},
-      {"kind":"say","ref":"ordinary/116","role":"X"},
-      {"kind":"say","ref":"ordinary/117","role":"X"},
-      {"kind":"say","ref":"ordinary/118","role":"X"},
-      {"kind":"say","ref":"ordinary/119","role":"X"},
+      {"kind":"say","ref":"horologion/110","role":"X"},
+      {"kind":"say","ref":"horologion/111","role":"X"},
+      {"kind":"say","ref":"horologion/112","role":"X"},
+      {"kind":"say","ref":"horologion/113","role":"X"},
+      {"kind":"say","ref":"horologion/114","role":"X"},
+      {"kind":"say","ref":"horologion/115","role":"X"},
+      {"kind":"say","ref":"horologion/116","role":"X"},
+      {"kind":"say","ref":"horologion/117","role":"X"},
+      {"kind":"say","ref":"horologion/118","role":"X"},
+      {"kind":"say","ref":"horologion/119","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/121","role":"X"},
+      {"kind":"say","ref":"horologion/122","role":"X"},
+      {"kind":"say","ref":"horologion/123","role":"X"},
+      {"kind":"say","ref":"horologion/124","role":"X"},
+      {"kind":"say","ref":"horologion/125","role":"X"},
+      {"kind":"say","ref":"horologion/126","role":"X"},
+      {"kind":"say","ref":"horologion/127","role":"X"},
+      {"kind":"say","ref":"horologion/128","role":"X"},
+      {"kind":"say","ref":"horologion/129","role":"X"},
       {"kind":"hymn","ref":"menaion/12-09.14","role":"X","label":"Απολυτίκιον"}
      ]
     }
@@ -6364,7 +6364,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -6462,23 +6462,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"horologion/14","label":"Απολυτίκιον. Των Μαρτύρων"}
@@ -6518,7 +6518,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Εις πάσαν την γην εξήλθεν ο φθόγγος αυτών και εις τα πέρατα της οικουμένης τα ρήματα αυτών. Αλληλούϊα."
   },
@@ -6858,7 +6858,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-10.51","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.32","role":"X","label":"Ο Ειρμός. Ήχος α΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -7026,7 +7026,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -7122,23 +7122,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"menaion/12-11.6","label":"Απολυτίκιον. Του Οσίου"}
@@ -7178,7 +7178,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Σωτηρίαν ειργάσω εν μέσω της γης, Χριστέ ο Θεός. Αλληλούϊα."
   },
@@ -7545,7 +7545,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-11.43","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.28","role":"X","label":"Ο Ειρμός. Ήχος πλ. δ΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -7712,7 +7712,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -7822,23 +7822,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/51"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/53"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/54"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/55"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/57"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/58"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/228"},
@@ -7880,7 +7880,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Εις μνημόσυνον αιώνιον έσται δίκαιος. Αλληλούϊα."
   },
@@ -7975,9 +7975,9 @@
       {"kind":"heading","ref":"ordinary/76"},
       {"kind":"read","ref":"ordinary/77"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/219","role":"X"},
+      {"kind":"say","ref":"menaion/11-09.142","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/79","role":"X"},
+      {"kind":"say","ref":"horologion/108","role":"X"},
       {"kind":"verse","ref":"verses/49"},
       {"kind":"hymn","ref":"menaion/12-12.18","role":"X","label":"Ιδιόμελον. Ήχος πλ. β΄"},
       {"kind":"say","ref":"ordinary/80","role":"I"},
@@ -8215,7 +8215,7 @@
       {"kind":"hymn","ref":"menaion/12-12.86","role":"X","label":"Του Αγίου"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-12.87","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/other.40","role":"X","label":"Ωδή θ΄. Καταβασία. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -8279,28 +8279,28 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/100","role":"X"},
-      {"kind":"say","ref":"ordinary/101","role":"X"},
-      {"kind":"say","ref":"ordinary/102","role":"X"},
-      {"kind":"say","ref":"ordinary/103","role":"X"},
-      {"kind":"say","ref":"ordinary/104","role":"X"},
-      {"kind":"say","ref":"ordinary/105","role":"X"},
-      {"kind":"say","ref":"ordinary/106","role":"X"},
-      {"kind":"say","ref":"ordinary/107","role":"X"},
-      {"kind":"say","ref":"ordinary/108","role":"X"},
-      {"kind":"say","ref":"ordinary/109","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/111","role":"X"},
-      {"kind":"say","ref":"ordinary/112","role":"X"},
-      {"kind":"say","ref":"ordinary/113","role":"X"},
-      {"kind":"say","ref":"ordinary/114","role":"X"},
-      {"kind":"say","ref":"ordinary/115","role":"X"},
-      {"kind":"say","ref":"ordinary/116","role":"X"},
-      {"kind":"say","ref":"ordinary/117","role":"X"},
-      {"kind":"say","ref":"ordinary/118","role":"X"},
-      {"kind":"say","ref":"ordinary/119","role":"X"},
+      {"kind":"say","ref":"horologion/110","role":"X"},
+      {"kind":"say","ref":"horologion/111","role":"X"},
+      {"kind":"say","ref":"horologion/112","role":"X"},
+      {"kind":"say","ref":"horologion/113","role":"X"},
+      {"kind":"say","ref":"horologion/114","role":"X"},
+      {"kind":"say","ref":"horologion/115","role":"X"},
+      {"kind":"say","ref":"horologion/116","role":"X"},
+      {"kind":"say","ref":"horologion/117","role":"X"},
+      {"kind":"say","ref":"horologion/118","role":"X"},
+      {"kind":"say","ref":"horologion/119","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/121","role":"X"},
+      {"kind":"say","ref":"horologion/122","role":"X"},
+      {"kind":"say","ref":"horologion/123","role":"X"},
+      {"kind":"say","ref":"horologion/124","role":"X"},
+      {"kind":"say","ref":"horologion/125","role":"X"},
+      {"kind":"say","ref":"horologion/126","role":"X"},
+      {"kind":"say","ref":"horologion/127","role":"X"},
+      {"kind":"say","ref":"horologion/128","role":"X"},
+      {"kind":"say","ref":"horologion/129","role":"X"},
       {"kind":"hymn","ref":"menaion/12-12.11","role":"X","label":"Απολυτίκιον"}
      ]
     }
@@ -8381,7 +8381,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -8481,23 +8481,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/51"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/53"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/54"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/55"},
-     {"kind":"refrain","ref":"ordinary/172"},
+     {"kind":"refrain","ref":"horologion/97"},
      {"kind":"verse","ref":"ordinary/57"},
-     {"kind":"refrain","ref":"ordinary/172"},
+     {"kind":"refrain","ref":"horologion/97"},
      {"kind":"verse","ref":"ordinary/58"},
-     {"kind":"refrain","ref":"ordinary/172"},
+     {"kind":"refrain","ref":"horologion/97"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/173"},
@@ -8545,7 +8545,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Αινείτε τον Κύριον εκ των ουρανών. Αλληλούϊα."
   },
@@ -8596,17 +8596,17 @@
      "section": "evlogitaria",
      "items": [
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/177","role":"X"},
+      {"kind":"say","ref":"horologion/100","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/178","role":"X"},
+      {"kind":"say","ref":"horologion/101","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/179","role":"X"},
+      {"kind":"say","ref":"horologion/102","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/180","role":"X"},
+      {"kind":"say","ref":"horologion/103","role":"X"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/181","role":"X"},
+      {"kind":"say","ref":"horologion/104","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/182","role":"X"},
+      {"kind":"say","ref":"horologion/105","role":"X"},
       {"kind":"say","ref":"ordinary/183","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -8659,7 +8659,7 @@
       {"kind":"heading","ref":"gospel/104"},
       {"kind":"say","ref":"gospel/105","role":"I"},
       {"kind":"say","ref":"ordinary/67","role":"X"},
-      {"kind":"say","ref":"ordinary/186","role":"An"},
+      {"kind":"say","ref":"horologion/106","role":"An"},
       {"kind":"heading","ref":"ordinary/76"},
       {"kind":"say","ref":"ordinary/187","role":"X"},
       {"kind":"read","ref":"ordinary/188"},
@@ -8682,11 +8682,11 @@
       {"kind":"read","ref":"ordinary/205"},
       {"kind":"read","ref":"ordinary/206"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/207","role":"X"},
+      {"kind":"say","ref":"horologion/107","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/79","role":"X"},
+      {"kind":"say","ref":"horologion/108","role":"X"},
       {"kind":"verse","ref":"verses/49"},
-      {"kind":"say","ref":"ordinary/208","role":"X"},
+      {"kind":"say","ref":"horologion/109","role":"X"},
       {"kind":"say","ref":"ordinary/80","role":"I"},
       {"kind":"say","ref":"ordinary/340","role":"I"},
       {"kind":"say","ref":"ordinary/82","role":"I"},
@@ -9011,7 +9011,7 @@
       {"kind":"hymn","ref":"menaion/12-13.77","role":"X","label":"Των Προπατόρων"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-13.78","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/other.40","role":"X","label":"Ωδή θ΄. Καταβασία. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -9085,29 +9085,29 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/100","role":"X"},
-      {"kind":"say","ref":"ordinary/101","role":"X"},
-      {"kind":"say","ref":"ordinary/102","role":"X"},
-      {"kind":"say","ref":"ordinary/103","role":"X"},
-      {"kind":"say","ref":"ordinary/104","role":"X"},
-      {"kind":"say","ref":"ordinary/105","role":"X"},
-      {"kind":"say","ref":"ordinary/106","role":"X"},
-      {"kind":"say","ref":"ordinary/107","role":"X"},
-      {"kind":"say","ref":"ordinary/108","role":"X"},
-      {"kind":"say","ref":"ordinary/109","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/111","role":"X"},
-      {"kind":"say","ref":"ordinary/112","role":"X"},
-      {"kind":"say","ref":"ordinary/113","role":"X"},
-      {"kind":"say","ref":"ordinary/114","role":"X"},
-      {"kind":"say","ref":"ordinary/115","role":"X"},
-      {"kind":"say","ref":"ordinary/116","role":"X"},
-      {"kind":"say","ref":"ordinary/117","role":"X"},
-      {"kind":"say","ref":"ordinary/118","role":"X"},
-      {"kind":"say","ref":"ordinary/119","role":"X"},
-      {"kind":"say","ref":"ordinary/304","role":"X"}
+      {"kind":"say","ref":"horologion/110","role":"X"},
+      {"kind":"say","ref":"horologion/111","role":"X"},
+      {"kind":"say","ref":"horologion/112","role":"X"},
+      {"kind":"say","ref":"horologion/113","role":"X"},
+      {"kind":"say","ref":"horologion/114","role":"X"},
+      {"kind":"say","ref":"horologion/115","role":"X"},
+      {"kind":"say","ref":"horologion/116","role":"X"},
+      {"kind":"say","ref":"horologion/117","role":"X"},
+      {"kind":"say","ref":"horologion/118","role":"X"},
+      {"kind":"say","ref":"horologion/119","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/121","role":"X"},
+      {"kind":"say","ref":"horologion/122","role":"X"},
+      {"kind":"say","ref":"horologion/123","role":"X"},
+      {"kind":"say","ref":"horologion/124","role":"X"},
+      {"kind":"say","ref":"horologion/125","role":"X"},
+      {"kind":"say","ref":"horologion/126","role":"X"},
+      {"kind":"say","ref":"horologion/127","role":"X"},
+      {"kind":"say","ref":"horologion/128","role":"X"},
+      {"kind":"say","ref":"horologion/129","role":"X"},
+      {"kind":"say","ref":"horologion/133","role":"X"}
      ]
     }
    ]
@@ -9180,7 +9180,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -9274,7 +9274,7 @@
     "labels": ["Του Μηναίου","Έτερον"],
     "keywords": [],
     "items": [
-     {"kind":"hymn","ref":"ordinary/341","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-14.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"octoechos/tone3.37","role":"X","label":"Θεοτοκίον"}
     ],
@@ -9286,23 +9286,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"horologion/13","label":"Των Ασωμάτων"}
@@ -9310,7 +9310,7 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"horologion/13","role":"X","label":"Των Ασωμάτων"},
-    {"kind":"hymn","ref":"ordinary/341","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-14.1","role":"X","label":"Απολυτίκιον. Έτερον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"menaion/11-02.11","role":"X","label":"Κοντάκιον της Ημέρας. Των Ασωμάτων"}
    ],
@@ -9343,7 +9343,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Ο ποιών τους αγγέλους αυτού πνεύματα και τους λειτουργούς αυτού πυρός φλόγα. Αλληλούϊα."
   },
@@ -9360,9 +9360,9 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"ordinary/341","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-14.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/341","role":"X","label":"Το αυτό"},
+      {"kind":"hymn","ref":"supplement/12-14.1","role":"X","label":"Το αυτό"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"octoechos/tone3.37","role":"X","label":"Θεοτοκίον"},
       {"kind":"kathisma","ref":"ordinary/328"},
@@ -9713,7 +9713,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-14.44","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.14","role":"X","label":"Ο Ειρμός. Ήχος πλ. β΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -9791,7 +9791,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"ordinary/341","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-14.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"octoechos/tone3.15","role":"X","label":"Θεοτοκίον"},
       {"kind":"ektenia"},
@@ -9914,7 +9914,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -10012,23 +10012,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/51"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/53"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/54"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/55"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/57"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/58"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/217"},
@@ -10068,7 +10068,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Εις μνημόσυνον αιώνιον έσται δίκαιος. Αλληλούϊα."
   },
@@ -10363,7 +10363,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-15.88","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.14","role":"X","label":"Ο Ειρμός. Ήχος πλ. β΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -10425,28 +10425,28 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/100","role":"X"},
-      {"kind":"say","ref":"ordinary/101","role":"X"},
-      {"kind":"say","ref":"ordinary/102","role":"X"},
-      {"kind":"say","ref":"ordinary/103","role":"X"},
-      {"kind":"say","ref":"ordinary/104","role":"X"},
-      {"kind":"say","ref":"ordinary/105","role":"X"},
-      {"kind":"say","ref":"ordinary/106","role":"X"},
-      {"kind":"say","ref":"ordinary/107","role":"X"},
-      {"kind":"say","ref":"ordinary/108","role":"X"},
-      {"kind":"say","ref":"ordinary/109","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/111","role":"X"},
-      {"kind":"say","ref":"ordinary/112","role":"X"},
-      {"kind":"say","ref":"ordinary/113","role":"X"},
-      {"kind":"say","ref":"ordinary/114","role":"X"},
-      {"kind":"say","ref":"ordinary/115","role":"X"},
-      {"kind":"say","ref":"ordinary/116","role":"X"},
-      {"kind":"say","ref":"ordinary/117","role":"X"},
-      {"kind":"say","ref":"ordinary/118","role":"X"},
-      {"kind":"say","ref":"ordinary/119","role":"X"},
+      {"kind":"say","ref":"horologion/110","role":"X"},
+      {"kind":"say","ref":"horologion/111","role":"X"},
+      {"kind":"say","ref":"horologion/112","role":"X"},
+      {"kind":"say","ref":"horologion/113","role":"X"},
+      {"kind":"say","ref":"horologion/114","role":"X"},
+      {"kind":"say","ref":"horologion/115","role":"X"},
+      {"kind":"say","ref":"horologion/116","role":"X"},
+      {"kind":"say","ref":"horologion/117","role":"X"},
+      {"kind":"say","ref":"horologion/118","role":"X"},
+      {"kind":"say","ref":"horologion/119","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/121","role":"X"},
+      {"kind":"say","ref":"horologion/122","role":"X"},
+      {"kind":"say","ref":"horologion/123","role":"X"},
+      {"kind":"say","ref":"horologion/124","role":"X"},
+      {"kind":"say","ref":"horologion/125","role":"X"},
+      {"kind":"say","ref":"horologion/126","role":"X"},
+      {"kind":"say","ref":"horologion/127","role":"X"},
+      {"kind":"say","ref":"horologion/128","role":"X"},
+      {"kind":"say","ref":"horologion/129","role":"X"},
       {"kind":"hymn","ref":"menaion/12-15.9","role":"X","label":"Απολυτίκιον"}
      ]
     }
@@ -10520,7 +10520,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -10593,7 +10593,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"ordinary/344","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"octoechos/tone4.17","role":"X","label":"Θεοτοκίον"},
       {"kind":"ektenia"},
@@ -10616,7 +10616,7 @@
      ["μοδεστ"]
     ],
     "items": [
-     {"kind":"hymn","ref":"ordinary/345","role":"X","label":"Απολυτίκιον. Του Αγίου Μοδέστου"},
+     {"kind":"hymn","ref":"supplement/12-16.2","role":"X","label":"Απολυτίκιον. Του Αγίου Μοδέστου"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"octoechos/tone3.63","role":"X","label":"Θεοτοκίον"}
     ],
@@ -10635,23 +10635,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"horologion/11","label":"Του Σταυρού"}
@@ -10659,7 +10659,7 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"horologion/11","role":"X","label":"Του Σταυρού"},
-    {"kind":"hymn","ref":"ordinary/344","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Έτερον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"horologion/3","role":"X","label":"Κοντάκιον της Ημέρας. Του Σταυρού"}
    ],
@@ -10692,7 +10692,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Ποτήριον σωτηρίου λήψομαι και το όνομα Κυρίου επικαλέσομαι. Αλληλούϊα."
   },
@@ -10709,9 +10709,9 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"ordinary/344","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/344","role":"X","label":"Το αυτό"},
+      {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Το αυτό"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"octoechos/tone4.17","role":"X","label":"Θεοτοκίον"},
       {"kind":"kathisma","ref":"ordinary/135"},
@@ -11039,7 +11039,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-16.40","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.50","role":"X","label":"Ο Ειρμός. Ήχος βαρύς"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -11118,7 +11118,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"ordinary/344","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"octoechos/tone4.18","role":"X","label":"Θεοτοκίον"},
       {"kind":"ektenia"},
@@ -11246,7 +11246,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -11374,23 +11374,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/51"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/53"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/54"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/55"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/57"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/58"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/60"},
@@ -11433,7 +11433,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Εις πάσαν την γην εξήλθεν ο φθόγγος αυτών και εις τα πέρατα της οικουμένης τα ρήματα αυτών. Αλληλούϊα."
   },
@@ -11525,9 +11525,9 @@
       {"kind":"heading","ref":"ordinary/76"},
       {"kind":"read","ref":"ordinary/77"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/219","role":"X"},
+      {"kind":"say","ref":"menaion/11-09.142","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/79","role":"X"},
+      {"kind":"say","ref":"horologion/108","role":"X"},
       {"kind":"verse","ref":"verses/49"},
       {"kind":"hymn","ref":"menaion/12-17.34","role":"X","label":"Ιδιόμελον. Ήχος πλ. β΄"},
       {"kind":"say","ref":"ordinary/80","role":"I"},
@@ -11823,7 +11823,7 @@
       {"kind":"hymn","ref":"menaion/12-17.134","role":"X","label":"Του Αγίου"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-17.135","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/other.40","role":"X","label":"Ωδή θ΄. Καταβασία. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -11887,28 +11887,28 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/100","role":"X"},
-      {"kind":"say","ref":"ordinary/101","role":"X"},
-      {"kind":"say","ref":"ordinary/102","role":"X"},
-      {"kind":"say","ref":"ordinary/103","role":"X"},
-      {"kind":"say","ref":"ordinary/104","role":"X"},
-      {"kind":"say","ref":"ordinary/105","role":"X"},
-      {"kind":"say","ref":"ordinary/106","role":"X"},
-      {"kind":"say","ref":"ordinary/107","role":"X"},
-      {"kind":"say","ref":"ordinary/108","role":"X"},
-      {"kind":"say","ref":"ordinary/109","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/111","role":"X"},
-      {"kind":"say","ref":"ordinary/112","role":"X"},
-      {"kind":"say","ref":"ordinary/113","role":"X"},
-      {"kind":"say","ref":"ordinary/114","role":"X"},
-      {"kind":"say","ref":"ordinary/115","role":"X"},
-      {"kind":"say","ref":"ordinary/116","role":"X"},
-      {"kind":"say","ref":"ordinary/117","role":"X"},
-      {"kind":"say","ref":"ordinary/118","role":"X"},
-      {"kind":"say","ref":"ordinary/119","role":"X"},
+      {"kind":"say","ref":"horologion/110","role":"X"},
+      {"kind":"say","ref":"horologion/111","role":"X"},
+      {"kind":"say","ref":"horologion/112","role":"X"},
+      {"kind":"say","ref":"horologion/113","role":"X"},
+      {"kind":"say","ref":"horologion/114","role":"X"},
+      {"kind":"say","ref":"horologion/115","role":"X"},
+      {"kind":"say","ref":"horologion/116","role":"X"},
+      {"kind":"say","ref":"horologion/117","role":"X"},
+      {"kind":"say","ref":"horologion/118","role":"X"},
+      {"kind":"say","ref":"horologion/119","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/121","role":"X"},
+      {"kind":"say","ref":"horologion/122","role":"X"},
+      {"kind":"say","ref":"horologion/123","role":"X"},
+      {"kind":"say","ref":"horologion/124","role":"X"},
+      {"kind":"say","ref":"horologion/125","role":"X"},
+      {"kind":"say","ref":"horologion/126","role":"X"},
+      {"kind":"say","ref":"horologion/127","role":"X"},
+      {"kind":"say","ref":"horologion/128","role":"X"},
+      {"kind":"say","ref":"horologion/129","role":"X"},
       {"kind":"hymn","ref":"menaion/12-17.25","role":"X","label":"Απολυτίκιον"}
      ]
     }
@@ -11982,7 +11982,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -12076,7 +12076,7 @@
     "labels": ["Του Μηναίου","Έτερον"],
     "keywords": [],
     "items": [
-     {"kind":"hymn","ref":"ordinary/346","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-18.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"octoechos/tone1.50","role":"X","label":"Θεοτοκίον"}
     ],
@@ -12088,23 +12088,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"horologion/11","label":"Του Σταυρού"}
@@ -12112,7 +12112,7 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"horologion/11","role":"X","label":"Του Σταυρού"},
-    {"kind":"hymn","ref":"ordinary/346","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-18.1","role":"X","label":"Απολυτίκιον. Έτερον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"horologion/3","role":"X","label":"Κοντάκιον της Ημέρας. Του Σταυρού"}
    ],
@@ -12145,7 +12145,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Σωτηρίαν ειργάσω εν μέσω της γης, Χριστέ ο Θεός. Αλληλούϊα."
   },
@@ -12162,9 +12162,9 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"ordinary/346","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-18.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/346","role":"X","label":"Το αυτό"},
+      {"kind":"hymn","ref":"supplement/12-18.1","role":"X","label":"Το αυτό"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"octoechos/tone1.50","role":"X","label":"Θεοτοκίον"},
       {"kind":"kathisma","ref":"ordinary/161"},
@@ -12508,7 +12508,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-18.43","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.32","role":"X","label":"Ο Ειρμός. Ήχος α΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -12587,7 +12587,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"ordinary/346","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-18.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"octoechos/tone1.76","role":"X","label":"Θεοτοκίον"},
       {"kind":"ektenia"},
@@ -12710,7 +12710,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -12805,7 +12805,7 @@
     "labels": ["Του Μηναίου","Έτερον"],
     "keywords": [],
     "items": [
-     {"kind":"hymn","ref":"ordinary/348","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-19.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"octoechos/tone3.7","role":"X","label":"Θεοτοκίον"}
     ],
@@ -12817,31 +12817,31 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
-     {"kind":"hymn","ref":"ordinary/348","role":"X","label":"Απολυτίκιον. Έτερον"}
+     {"kind":"hymn","ref":"supplement/12-19.1","role":"X","label":"Απολυτίκιον. Έτερον"}
     ]
    ],
    "entrance": [
-    {"kind":"hymn","ref":"ordinary/348","role":"X","label":"Απολυτίκιον. Έτερον"},
-    {"kind":"hymn","ref":"ordinary/349","role":"X","label":"Του Αγ. Βονιφατίου"},
+    {"kind":"hymn","ref":"supplement/12-19.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-19.2","role":"X","label":"Του Αγ. Βονιφατίου"},
     {"kind":"church"},
     {"kind":"hymn","ref":"triodion/pascha-176.1","role":"X","label":"Κοντάκιον. Των Μαρτύρων"}
    ],
@@ -12874,7 +12874,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Αγαλλιάσθε, δίκαιοι, εν Κυρίω· τοις ευθέσι πρέπει αίνεσις. Αλληλούϊα."
   },
@@ -12890,9 +12890,9 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"ordinary/348","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-19.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/349","role":"X","label":"Του Αγ. Βονιφατίου"},
+      {"kind":"hymn","ref":"supplement/12-19.2","role":"X","label":"Του Αγ. Βονιφατίου"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"octoechos/tone4.1","role":"X","label":"Θεοτοκίον"},
       {"kind":"kathisma","ref":"ordinary/166"},
@@ -13236,7 +13236,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-19.82","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.12","role":"X","label":"Ο Ειρμός. Ήχος δ΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -13317,9 +13317,9 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"ordinary/348","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-19.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/349","role":"X","label":"Του Αγ. Βονιφατίου"},
+      {"kind":"hymn","ref":"supplement/12-19.2","role":"X","label":"Του Αγ. Βονιφατίου"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"octoechos/tone4.13","role":"X","label":"Θεοτοκίον"},
       {"kind":"ektenia"},
@@ -13463,7 +13463,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -13577,23 +13577,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/51"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/53"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/54"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/55"},
-     {"kind":"refrain","ref":"ordinary/172"},
+     {"kind":"refrain","ref":"horologion/97"},
      {"kind":"verse","ref":"ordinary/57"},
-     {"kind":"refrain","ref":"ordinary/172"},
+     {"kind":"refrain","ref":"horologion/97"},
      {"kind":"verse","ref":"ordinary/58"},
-     {"kind":"refrain","ref":"ordinary/172"},
+     {"kind":"refrain","ref":"horologion/97"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/173"},
@@ -13642,7 +13642,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Αινείτε τον Κύριον εκ των ουρανών. Αλληλούϊα."
   },
@@ -13693,17 +13693,17 @@
      "section": "evlogitaria",
      "items": [
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/177","role":"X"},
+      {"kind":"say","ref":"horologion/100","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/178","role":"X"},
+      {"kind":"say","ref":"horologion/101","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/179","role":"X"},
+      {"kind":"say","ref":"horologion/102","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/180","role":"X"},
+      {"kind":"say","ref":"horologion/103","role":"X"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/181","role":"X"},
+      {"kind":"say","ref":"horologion/104","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/182","role":"X"},
+      {"kind":"say","ref":"horologion/105","role":"X"},
       {"kind":"say","ref":"ordinary/183","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -13756,7 +13756,7 @@
       {"kind":"heading","ref":"gospel/120"},
       {"kind":"say","ref":"gospel/121","role":"I"},
       {"kind":"say","ref":"ordinary/67","role":"X"},
-      {"kind":"say","ref":"ordinary/186","role":"An"},
+      {"kind":"say","ref":"horologion/106","role":"An"},
       {"kind":"heading","ref":"ordinary/76"},
       {"kind":"say","ref":"ordinary/187","role":"X"},
       {"kind":"read","ref":"ordinary/188"},
@@ -13779,11 +13779,11 @@
       {"kind":"read","ref":"ordinary/205"},
       {"kind":"read","ref":"ordinary/206"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/207","role":"X"},
+      {"kind":"say","ref":"horologion/107","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/79","role":"X"},
+      {"kind":"say","ref":"horologion/108","role":"X"},
       {"kind":"verse","ref":"verses/49"},
-      {"kind":"say","ref":"ordinary/208","role":"X"},
+      {"kind":"say","ref":"horologion/109","role":"X"},
       {"kind":"say","ref":"ordinary/80","role":"I"},
       {"kind":"say","ref":"ordinary/354","role":"I"},
       {"kind":"say","ref":"ordinary/82","role":"I"},
@@ -14250,7 +14250,7 @@
       {"kind":"hymn","ref":"menaion/12-20.59","role":"X","label":"Των Πατέρων"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-20.60","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/other.40","role":"X","label":"Ωδή θ΄. Καταβασία. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -14323,29 +14323,29 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/100","role":"X"},
-      {"kind":"say","ref":"ordinary/101","role":"X"},
-      {"kind":"say","ref":"ordinary/102","role":"X"},
-      {"kind":"say","ref":"ordinary/103","role":"X"},
-      {"kind":"say","ref":"ordinary/104","role":"X"},
-      {"kind":"say","ref":"ordinary/105","role":"X"},
-      {"kind":"say","ref":"ordinary/106","role":"X"},
-      {"kind":"say","ref":"ordinary/107","role":"X"},
-      {"kind":"say","ref":"ordinary/108","role":"X"},
-      {"kind":"say","ref":"ordinary/109","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/111","role":"X"},
-      {"kind":"say","ref":"ordinary/112","role":"X"},
-      {"kind":"say","ref":"ordinary/113","role":"X"},
-      {"kind":"say","ref":"ordinary/114","role":"X"},
-      {"kind":"say","ref":"ordinary/115","role":"X"},
-      {"kind":"say","ref":"ordinary/116","role":"X"},
-      {"kind":"say","ref":"ordinary/117","role":"X"},
-      {"kind":"say","ref":"ordinary/118","role":"X"},
-      {"kind":"say","ref":"ordinary/119","role":"X"},
-      {"kind":"say","ref":"ordinary/304","role":"X"}
+      {"kind":"say","ref":"horologion/110","role":"X"},
+      {"kind":"say","ref":"horologion/111","role":"X"},
+      {"kind":"say","ref":"horologion/112","role":"X"},
+      {"kind":"say","ref":"horologion/113","role":"X"},
+      {"kind":"say","ref":"horologion/114","role":"X"},
+      {"kind":"say","ref":"horologion/115","role":"X"},
+      {"kind":"say","ref":"horologion/116","role":"X"},
+      {"kind":"say","ref":"horologion/117","role":"X"},
+      {"kind":"say","ref":"horologion/118","role":"X"},
+      {"kind":"say","ref":"horologion/119","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/121","role":"X"},
+      {"kind":"say","ref":"horologion/122","role":"X"},
+      {"kind":"say","ref":"horologion/123","role":"X"},
+      {"kind":"say","ref":"horologion/124","role":"X"},
+      {"kind":"say","ref":"horologion/125","role":"X"},
+      {"kind":"say","ref":"horologion/126","role":"X"},
+      {"kind":"say","ref":"horologion/127","role":"X"},
+      {"kind":"say","ref":"horologion/128","role":"X"},
+      {"kind":"say","ref":"horologion/129","role":"X"},
+      {"kind":"say","ref":"horologion/133","role":"X"}
      ]
     }
    ]
@@ -14418,7 +14418,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -14536,7 +14536,7 @@
     "items": [
      {"kind":"hymn","ref":"menaion/12-20.6","role":"X","label":"Απολυτίκιον. Προεόρτιον"},
      {"kind":"glory"},
-     {"kind":"hymn","ref":"ordinary/356","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-21.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"bothnow"},
      {"kind":"hymn","ref":"menaion/12-20.6","role":"X","label":"Απολυτίκιον. Προεόρτιον"}
     ],
@@ -14548,23 +14548,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"menaion/12-20.6","label":"Απολυτίκιον. Προεόρτιον"}
@@ -14572,7 +14572,7 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"menaion/12-20.6","role":"X","label":"Απολυτίκιον. Προεόρτιον"},
-    {"kind":"hymn","ref":"ordinary/356","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-21.1","role":"X","label":"Απολυτίκιον. Έτερον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"menaion/11-29.4","role":"X","label":"Κοντάκιον"}
    ],
@@ -14605,7 +14605,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Ο ποιών τους αγγέλους αυτού πνεύματα και τους λειτουργούς αυτού πυρός φλόγα. Αλληλούϊα."
   },
@@ -14624,7 +14624,7 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"hymn","ref":"menaion/12-20.6","role":"X","label":"Απολυτίκιον. Προεόρτιον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/356","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-21.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-20.6","role":"X","label":"Απολυτίκιον. Προεόρτιον"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
@@ -14855,7 +14855,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-21.87","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.30","role":"X","label":"Ο Ειρμός. Ήχος δ΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -15069,7 +15069,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -15194,7 +15194,7 @@
     "items": [
      {"kind":"hymn","ref":"menaion/12-20.6","role":"X","label":"Απολυτίκιον. Προεόρτιον"},
      {"kind":"glory"},
-     {"kind":"hymn","ref":"ordinary/357","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-22.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"bothnow"},
      {"kind":"hymn","ref":"menaion/12-20.6","role":"X","label":"Απολυτίκιον. Προεόρτιον"}
     ],
@@ -15206,23 +15206,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"menaion/12-20.6","label":"Απολυτίκιον. Προεόρτιον"}
@@ -15230,7 +15230,7 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"menaion/12-20.6","role":"X","label":"Απολυτίκιον. Προεόρτιον"},
-    {"kind":"hymn","ref":"ordinary/357","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-22.1","role":"X","label":"Απολυτίκιον. Έτερον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"menaion/11-29.4","role":"X","label":"Κοντάκιον"}
    ],
@@ -15263,7 +15263,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Εις μνημόσυνον αιώνιον έσται δίκαιος. Αλληλούϊα."
   },
@@ -15282,7 +15282,7 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"hymn","ref":"menaion/12-20.6","role":"X","label":"Απολυτίκιον. Προεόρτιον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/357","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-22.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-20.6","role":"X","label":"Απολυτίκιον. Προεόρτιον"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
@@ -15583,7 +15583,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-22.119","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.58","role":"X","label":"Ο Ειρμός. Ήχος πλ. δ΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -15799,7 +15799,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -15928,23 +15928,23 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/129"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/130"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/131"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/132"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/133"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"verse","ref":"ordinary/134"},
-     {"kind":"refrain","ref":"ordinary/56"},
+     {"kind":"refrain","ref":"horologion/131"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"hymn","ref":"menaion/12-20.6","label":"Απολυτίκιον. Προεόρτιον"}
@@ -15985,7 +15985,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Ποτήριον σωτηρίου λήψομαι και το όνομα Κυρίου επικαλέσομαι. Αλληλούϊα."
   },
@@ -16326,7 +16326,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-23.141","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.62","role":"X","label":"Ο Ειρμός. Ήχος γ΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -16519,7 +16519,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -16997,7 +16997,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-24.146","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.48","role":"X","label":"Ο Ειρμός. Ήχος β΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -17189,7 +17189,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -17239,7 +17239,7 @@
       {"kind":"say","ref":"ordinary/2","role":"X"},
       {"kind":"say","ref":"ordinary/39","role":"X"},
       {"kind":"refrain","ref":"ordinary/10","role":"X"},
-      {"kind":"refrain","ref":"ordinary/118","role":"X"},
+      {"kind":"refrain","ref":"horologion/128","role":"X"},
       {"kind":"say","ref":"ordinary/363","role":"D"},
       {"kind":"say","ref":"ordinary/364","role":"X"}
      ]
@@ -17279,10 +17279,10 @@
     {
      "section": "great-entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/367","role":"X"},
+      {"kind":"say","ref":"horologion/134","role":"X"},
       {"kind":"say","ref":"ordinary/368","role":"D"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"say","ref":"ordinary/369","role":"X"},
+      {"kind":"say","ref":"horologion/135","role":"X"},
       {"kind":"say","ref":"ordinary/20","role":"D"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/370","role":"D"},
@@ -17337,9 +17337,9 @@
       {"kind":"say","ref":"ordinary/389","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
       {"kind":"say","ref":"ordinary/390","role":"I"},
-      {"kind":"say","ref":"ordinary/391","role":"X"},
+      {"kind":"say","ref":"horologion/136","role":"X"},
       {"kind":"say","ref":"ordinary/392","role":"I"},
-      {"kind":"say","ref":"ordinary/393","role":"X"},
+      {"kind":"say","ref":"horologion/137","role":"X"},
       {"kind":"say","ref":"ordinary/394","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/395","role":"D"},
@@ -17376,16 +17376,16 @@
       {"kind":"say","ref":"ordinary/405","role":"X"},
       {"kind":"say","ref":"ordinary/406","role":"An"},
       {"kind":"say","ref":"ordinary/407","role":"An"},
-      {"kind":"say","ref":"ordinary/408","role":"An"},
+      {"kind":"say","ref":"horologion/138","role":"An"},
       {"kind":"say","ref":"ordinary/409","role":"An"},
-      {"kind":"say","ref":"ordinary/410","role":"An"},
-      {"kind":"say","ref":"ordinary/411","role":"An"},
+      {"kind":"say","ref":"horologion/139","role":"An"},
+      {"kind":"say","ref":"horologion/140","role":"An"},
       {"kind":"say","ref":"ordinary/412","role":"An"},
-      {"kind":"say","ref":"ordinary/408","role":"An"},
+      {"kind":"say","ref":"horologion/138","role":"An"},
       {"kind":"refrain","ref":"verses/262","role":"X"},
       {"kind":"say","ref":"ordinary/413","role":"D"},
       {"kind":"say","ref":"ordinary/414","role":"I"},
-      {"kind":"say","ref":"ordinary/415","role":"X"},
+      {"kind":"say","ref":"horologion/141","role":"X"},
       {"kind":"say","ref":"ordinary/416","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
       {"kind":"say","ref":"ordinary/417","role":"D"},
@@ -17456,7 +17456,7 @@
      {"kind":"read","ref":"ordinary/434"},
      {"kind":"hymn","ref":"menaion/12-24.170","role":"An","label":"Τροπάριον"},
      {"kind":"read","ref":"ordinary/435"},
-     {"kind":"say","ref":"ordinary/436","role":"An"},
+     {"kind":"say","ref":"horologion/142","role":"An"},
      {"kind":"hymn","ref":"menaion/12-24.171","role":"X","label":"Ιδιόμελα"},
      {"kind":"verse","ref":"prokeimena/49","source":"menaion-verses"},
      {"kind":"hymn","ref":"menaion/12-24.172","role":"X","label":"Ιδιόμελα"},
@@ -17521,7 +17521,7 @@
      {"kind":"read","ref":"ordinary/434"},
      {"kind":"hymn","ref":"menaion/12-24.170","role":"An","label":"Τροπάριον"},
      {"kind":"read","ref":"ordinary/435"},
-     {"kind":"say","ref":"ordinary/448","role":"An"},
+     {"kind":"say","ref":"horologion/143","role":"An"},
      {"kind":"hymn","ref":"menaion/12-24.176","role":"X","label":"Ιδιόμελα"},
      {"kind":"verse","ref":"prokeimena/51","source":"menaion-verses"},
      {"kind":"hymn","ref":"menaion/12-24.177","role":"X","label":"Ιδιόμελα"},
@@ -17583,7 +17583,7 @@
      {"kind":"read","ref":"ordinary/434"},
      {"kind":"hymn","ref":"menaion/12-24.170","role":"An","label":"Τροπάριον"},
      {"kind":"read","ref":"ordinary/435"},
-     {"kind":"say","ref":"ordinary/459","role":"An"},
+     {"kind":"say","ref":"horologion/144","role":"An"},
      {"kind":"hymn","ref":"menaion/12-24.179","role":"X","label":"Ιδιόμελα"},
      {"kind":"verse","ref":"prokeimena/51","source":"menaion-verses"},
      {"kind":"hymn","ref":"menaion/12-24.180","role":"X","label":"Ιδιόμελα"},
@@ -17710,25 +17710,25 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/472"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/473"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/474"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/475"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/476"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/478"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/479"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/480"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/481"},
@@ -17770,7 +17770,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"verse","ref":"ordinary/276"},
+    {"kind":"verse","ref":"menaion/11-21.141"},
     {"kind":"hymn","ref":"heirmologion/tone1.2","role":"X","label":"Ωδή θ΄. Ο Ειρμός"}
    ],
    "communionHymn": "Λύτρωσιν απέστειλε Κύριος τω λαώ αυτού. Αλληλούϊα."
@@ -18015,27 +18015,27 @@
      "section": "ninth-ode",
      "items": [
       {"kind":"say","ref":"ordinary/91","role":"D"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/tone1.4","role":"X","label":"Κανών Α΄"},
-      {"kind":"verse","ref":"ordinary/485"},
+      {"kind":"verse","ref":"menaion/12-25.9"},
       {"kind":"hymn","ref":"menaion/12-26.64","role":"X","label":"Τροπάρια"},
-      {"kind":"verse","ref":"ordinary/486"},
+      {"kind":"verse","ref":"menaion/12-25.10"},
       {"kind":"hymn","ref":"menaion/12-26.65","role":"X","label":"Τροπάρια"},
-      {"kind":"verse","ref":"ordinary/487"},
+      {"kind":"verse","ref":"menaion/12-25.11"},
       {"kind":"hymn","ref":"menaion/12-26.66","role":"X","label":"Τροπάρια"},
-      {"kind":"verse","ref":"ordinary/488"},
+      {"kind":"verse","ref":"menaion/12-25.12"},
       {"kind":"hymn","ref":"menaion/12-26.67","role":"X","label":"Κανών Ιαμβικός"},
-      {"kind":"verse","ref":"ordinary/489"},
+      {"kind":"verse","ref":"menaion/12-25.13"},
       {"kind":"hymn","ref":"menaion/12-26.67","role":"X","label":"Κανών Ιαμβικός"},
       {"kind":"glory"},
-      {"kind":"verse","ref":"ordinary/275"},
+      {"kind":"verse","ref":"menaion/11-21.140"},
       {"kind":"hymn","ref":"menaion/12-26.68","role":"X","label":"Δοξαστικόν"},
       {"kind":"bothnow"},
-      {"kind":"verse","ref":"ordinary/484"},
+      {"kind":"verse","ref":"menaion/12-25.14"},
       {"kind":"hymn","ref":"menaion/12-26.69","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/tone1.4","role":"X","label":"Κανών Α΄. Ήχος α΄"},
-      {"kind":"verse","ref":"ordinary/484"},
+      {"kind":"verse","ref":"menaion/12-25.14"},
       {"kind":"hymn","ref":"heirmologion/tone1.5","role":"X","label":"Ιαμβικός. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -18097,27 +18097,27 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/101","role":"An"},
-      {"kind":"say","ref":"ordinary/102","role":"An"},
-      {"kind":"say","ref":"ordinary/103","role":"An"},
-      {"kind":"say","ref":"ordinary/104","role":"An"},
-      {"kind":"say","ref":"ordinary/105","role":"An"},
-      {"kind":"say","ref":"ordinary/106","role":"An"},
-      {"kind":"say","ref":"ordinary/107","role":"An"},
-      {"kind":"say","ref":"ordinary/108","role":"An"},
-      {"kind":"say","ref":"ordinary/109","role":"An"},
-      {"kind":"say","ref":"ordinary/110","role":"An"},
-      {"kind":"say","ref":"ordinary/110","role":"An"},
-      {"kind":"say","ref":"ordinary/110","role":"An"},
-      {"kind":"say","ref":"ordinary/111","role":"An"},
-      {"kind":"say","ref":"ordinary/112","role":"An"},
-      {"kind":"say","ref":"ordinary/113","role":"An"},
-      {"kind":"say","ref":"ordinary/114","role":"An"},
-      {"kind":"say","ref":"ordinary/115","role":"An"},
-      {"kind":"say","ref":"ordinary/116","role":"An"},
-      {"kind":"say","ref":"ordinary/117","role":"An"},
-      {"kind":"say","ref":"ordinary/118","role":"An"},
-      {"kind":"say","ref":"ordinary/119","role":"An"},
+      {"kind":"say","ref":"horologion/111","role":"An"},
+      {"kind":"say","ref":"horologion/112","role":"An"},
+      {"kind":"say","ref":"horologion/113","role":"An"},
+      {"kind":"say","ref":"horologion/114","role":"An"},
+      {"kind":"say","ref":"horologion/115","role":"An"},
+      {"kind":"say","ref":"horologion/116","role":"An"},
+      {"kind":"say","ref":"horologion/117","role":"An"},
+      {"kind":"say","ref":"horologion/118","role":"An"},
+      {"kind":"say","ref":"horologion/119","role":"An"},
+      {"kind":"say","ref":"horologion/120","role":"An"},
+      {"kind":"say","ref":"horologion/120","role":"An"},
+      {"kind":"say","ref":"horologion/120","role":"An"},
+      {"kind":"say","ref":"horologion/121","role":"An"},
+      {"kind":"say","ref":"horologion/122","role":"An"},
+      {"kind":"say","ref":"horologion/123","role":"An"},
+      {"kind":"say","ref":"horologion/124","role":"An"},
+      {"kind":"say","ref":"horologion/125","role":"An"},
+      {"kind":"say","ref":"horologion/126","role":"An"},
+      {"kind":"say","ref":"horologion/127","role":"An"},
+      {"kind":"say","ref":"horologion/128","role":"An"},
+      {"kind":"say","ref":"horologion/129","role":"An"},
       {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον"}
      ]
     }
@@ -18192,7 +18192,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -18286,25 +18286,25 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/472"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/473"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/474"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/475"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/476"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/478"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/479"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/480"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/481"},
@@ -18344,7 +18344,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"verse","ref":"ordinary/484"},
+    {"kind":"verse","ref":"menaion/12-25.14"},
     {"kind":"hymn","ref":"heirmologion/tone1.3","role":"X","label":"Ωδή θ΄. Ο Ειρμός"}
    ],
    "communionHymn": "Λύτρωσιν απέστειλε Κύριος τω λαώ αυτού. Αλληλούϊα."
@@ -18534,25 +18534,25 @@
      "section": "ninth-ode",
      "items": [
       {"kind":"say","ref":"ordinary/91","role":"D"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/tone1.4","role":"X","label":"Κανών Α΄"},
-      {"kind":"verse","ref":"ordinary/485"},
+      {"kind":"verse","ref":"menaion/12-25.9"},
       {"kind":"hymn","ref":"menaion/12-26.64","role":"X","label":"Τροπάρια"},
-      {"kind":"verse","ref":"ordinary/486"},
+      {"kind":"verse","ref":"menaion/12-25.10"},
       {"kind":"hymn","ref":"menaion/12-26.65","role":"X","label":"Τροπάρια"},
-      {"kind":"verse","ref":"ordinary/487"},
+      {"kind":"verse","ref":"menaion/12-25.11"},
       {"kind":"hymn","ref":"menaion/12-26.66","role":"X","label":"Τροπάρια"},
-      {"kind":"verse","ref":"ordinary/488"},
+      {"kind":"verse","ref":"menaion/12-25.12"},
       {"kind":"hymn","ref":"menaion/12-26.67","role":"X","label":"Κανών Ιαμβικός"},
-      {"kind":"verse","ref":"ordinary/489"},
+      {"kind":"verse","ref":"menaion/12-25.13"},
       {"kind":"hymn","ref":"menaion/12-26.67","role":"X","label":"Κανών Ιαμβικός"},
       {"kind":"glory"},
-      {"kind":"verse","ref":"ordinary/275"},
+      {"kind":"verse","ref":"menaion/11-21.140"},
       {"kind":"hymn","ref":"menaion/12-26.68","role":"X","label":"Δοξαστικόν"},
       {"kind":"bothnow"},
-      {"kind":"verse","ref":"ordinary/484"},
+      {"kind":"verse","ref":"menaion/12-25.14"},
       {"kind":"hymn","ref":"menaion/12-26.69","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/484"},
+      {"kind":"verse","ref":"menaion/12-25.14"},
       {"kind":"hymn","ref":"heirmologion/tone1.5","role":"X","label":"Ωδή θ΄. Καταβασία. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -18614,28 +18614,28 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/100","role":"X"},
-      {"kind":"say","ref":"ordinary/101","role":"X"},
-      {"kind":"say","ref":"ordinary/102","role":"X"},
-      {"kind":"say","ref":"ordinary/103","role":"X"},
-      {"kind":"say","ref":"ordinary/104","role":"X"},
-      {"kind":"say","ref":"ordinary/105","role":"X"},
-      {"kind":"say","ref":"ordinary/106","role":"X"},
-      {"kind":"say","ref":"ordinary/107","role":"X"},
-      {"kind":"say","ref":"ordinary/108","role":"X"},
-      {"kind":"say","ref":"ordinary/109","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/111","role":"X"},
-      {"kind":"say","ref":"ordinary/112","role":"X"},
-      {"kind":"say","ref":"ordinary/113","role":"X"},
-      {"kind":"say","ref":"ordinary/114","role":"X"},
-      {"kind":"say","ref":"ordinary/115","role":"X"},
-      {"kind":"say","ref":"ordinary/116","role":"X"},
-      {"kind":"say","ref":"ordinary/117","role":"X"},
-      {"kind":"say","ref":"ordinary/118","role":"X"},
-      {"kind":"say","ref":"ordinary/119","role":"X"},
+      {"kind":"say","ref":"horologion/110","role":"X"},
+      {"kind":"say","ref":"horologion/111","role":"X"},
+      {"kind":"say","ref":"horologion/112","role":"X"},
+      {"kind":"say","ref":"horologion/113","role":"X"},
+      {"kind":"say","ref":"horologion/114","role":"X"},
+      {"kind":"say","ref":"horologion/115","role":"X"},
+      {"kind":"say","ref":"horologion/116","role":"X"},
+      {"kind":"say","ref":"horologion/117","role":"X"},
+      {"kind":"say","ref":"horologion/118","role":"X"},
+      {"kind":"say","ref":"horologion/119","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/121","role":"X"},
+      {"kind":"say","ref":"horologion/122","role":"X"},
+      {"kind":"say","ref":"horologion/123","role":"X"},
+      {"kind":"say","ref":"horologion/124","role":"X"},
+      {"kind":"say","ref":"horologion/125","role":"X"},
+      {"kind":"say","ref":"horologion/126","role":"X"},
+      {"kind":"say","ref":"horologion/127","role":"X"},
+      {"kind":"say","ref":"horologion/128","role":"X"},
+      {"kind":"say","ref":"horologion/129","role":"X"},
       {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον της Εορτής"}
      ]
     }
@@ -18716,7 +18716,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -18819,25 +18819,25 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/472"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/473"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/474"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/475"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/476"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/478"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/479"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/480"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/481"},
@@ -18881,7 +18881,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Αινείτε τον Κύριον εκ των ουρανών. Αλληλούϊα."
   },
@@ -18933,17 +18933,17 @@
      "section": "evlogitaria",
      "items": [
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/177","role":"X"},
+      {"kind":"say","ref":"horologion/100","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/178","role":"X"},
+      {"kind":"say","ref":"horologion/101","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/179","role":"X"},
+      {"kind":"say","ref":"horologion/102","role":"X"},
       {"kind":"verse","ref":"ordinary/176"},
-      {"kind":"say","ref":"ordinary/180","role":"X"},
+      {"kind":"say","ref":"horologion/103","role":"X"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/181","role":"X"},
+      {"kind":"say","ref":"horologion/104","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/182","role":"X"},
+      {"kind":"say","ref":"horologion/105","role":"X"},
       {"kind":"say","ref":"ordinary/183","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -18996,7 +18996,7 @@
       {"kind":"heading","ref":"gospel/136"},
       {"kind":"say","ref":"gospel/137","role":"I"},
       {"kind":"say","ref":"ordinary/67","role":"X"},
-      {"kind":"say","ref":"ordinary/186","role":"An"},
+      {"kind":"say","ref":"horologion/106","role":"An"},
       {"kind":"heading","ref":"ordinary/76"},
       {"kind":"say","ref":"ordinary/187","role":"X"},
       {"kind":"read","ref":"ordinary/188"},
@@ -19019,11 +19019,11 @@
       {"kind":"read","ref":"ordinary/205"},
       {"kind":"read","ref":"ordinary/206"},
       {"kind":"glory"},
-      {"kind":"say","ref":"ordinary/207","role":"X"},
+      {"kind":"say","ref":"horologion/107","role":"X"},
       {"kind":"bothnow"},
-      {"kind":"say","ref":"ordinary/79","role":"X"},
+      {"kind":"say","ref":"horologion/108","role":"X"},
       {"kind":"verse","ref":"verses/49"},
-      {"kind":"say","ref":"ordinary/208","role":"X"},
+      {"kind":"say","ref":"horologion/109","role":"X"},
       {"kind":"say","ref":"ordinary/80","role":"I"},
       {"kind":"say","ref":"ordinary/492","role":"I"},
       {"kind":"say","ref":"ordinary/82","role":"I"},
@@ -19334,7 +19334,7 @@
       {"kind":"hymn","ref":"menaion/12-27.87","role":"X","label":"Του Αγίου Στεφάνου"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-27.88","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/484"},
+      {"kind":"verse","ref":"menaion/12-25.14"},
       {"kind":"hymn","ref":"heirmologion/other.70","role":"X","label":"Ωδή θ΄. Καταβασία. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -19408,29 +19408,29 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/100","role":"X"},
-      {"kind":"say","ref":"ordinary/101","role":"X"},
-      {"kind":"say","ref":"ordinary/102","role":"X"},
-      {"kind":"say","ref":"ordinary/103","role":"X"},
-      {"kind":"say","ref":"ordinary/104","role":"X"},
-      {"kind":"say","ref":"ordinary/105","role":"X"},
-      {"kind":"say","ref":"ordinary/106","role":"X"},
-      {"kind":"say","ref":"ordinary/107","role":"X"},
-      {"kind":"say","ref":"ordinary/108","role":"X"},
-      {"kind":"say","ref":"ordinary/109","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/110","role":"X"},
-      {"kind":"say","ref":"ordinary/111","role":"X"},
-      {"kind":"say","ref":"ordinary/112","role":"X"},
-      {"kind":"say","ref":"ordinary/113","role":"X"},
-      {"kind":"say","ref":"ordinary/114","role":"X"},
-      {"kind":"say","ref":"ordinary/115","role":"X"},
-      {"kind":"say","ref":"ordinary/116","role":"X"},
-      {"kind":"say","ref":"ordinary/117","role":"X"},
-      {"kind":"say","ref":"ordinary/118","role":"X"},
-      {"kind":"say","ref":"ordinary/119","role":"X"},
-      {"kind":"say","ref":"ordinary/213","role":"X"}
+      {"kind":"say","ref":"horologion/110","role":"X"},
+      {"kind":"say","ref":"horologion/111","role":"X"},
+      {"kind":"say","ref":"horologion/112","role":"X"},
+      {"kind":"say","ref":"horologion/113","role":"X"},
+      {"kind":"say","ref":"horologion/114","role":"X"},
+      {"kind":"say","ref":"horologion/115","role":"X"},
+      {"kind":"say","ref":"horologion/116","role":"X"},
+      {"kind":"say","ref":"horologion/117","role":"X"},
+      {"kind":"say","ref":"horologion/118","role":"X"},
+      {"kind":"say","ref":"horologion/119","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/120","role":"X"},
+      {"kind":"say","ref":"horologion/121","role":"X"},
+      {"kind":"say","ref":"horologion/122","role":"X"},
+      {"kind":"say","ref":"horologion/123","role":"X"},
+      {"kind":"say","ref":"horologion/124","role":"X"},
+      {"kind":"say","ref":"horologion/125","role":"X"},
+      {"kind":"say","ref":"horologion/126","role":"X"},
+      {"kind":"say","ref":"horologion/127","role":"X"},
+      {"kind":"say","ref":"horologion/128","role":"X"},
+      {"kind":"say","ref":"horologion/129","role":"X"},
+      {"kind":"say","ref":"pentecostarion/pascha-182.1","role":"X"}
      ]
     }
    ]
@@ -19503,7 +19503,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -19597,7 +19597,7 @@
     "labels": ["Του Μηναίου","Έτερον"],
     "keywords": [],
     "items": [
-     {"kind":"hymn","ref":"ordinary/493","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-28.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον της Εορτής"}
     ],
@@ -19609,25 +19609,25 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/472"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/473"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/474"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/475"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/476"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/478"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/479"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/480"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/481"},
@@ -19638,7 +19638,7 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον της Εορτής"},
-    {"kind":"hymn","ref":"ordinary/493","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-28.1","role":"X","label":"Απολυτίκιον. Έτερον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"menaion/12-26.8","role":"X","label":"Κοντάκιον"}
    ],
@@ -19671,7 +19671,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Ο ποιών τους αγγέλους αυτού πνεύματα και τους λειτουργούς αυτού πυρός φλόγα. Αλληλούϊα."
   },
@@ -19690,7 +19690,7 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον της Εορτής"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/493","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-28.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον της Εορτής"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
@@ -19934,7 +19934,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-28.52","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.72","role":"X","label":"Ο Ειρμός. Ήχος α΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -20041,7 +20041,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"ordinary/493","role":"X","label":"Απολυτίκιον"},
+      {"kind":"hymn","ref":"supplement/12-28.1","role":"X","label":"Απολυτίκιον"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον της Εορτής"},
       {"kind":"ektenia"},
@@ -20158,7 +20158,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -20256,9 +20256,9 @@
     "labels": ["Του Μηναίου","Έτερον"],
     "keywords": [],
     "items": [
-     {"kind":"hymn","ref":"ordinary/494","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-29.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"glory"},
-     {"kind":"hymn","ref":"ordinary/495","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/12-29.2","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"bothnow"},
      {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον της Εορτής"}
     ],
@@ -20270,25 +20270,25 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/472"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/473"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/474"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/475"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/476"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/478"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/479"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/480"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/481"},
@@ -20299,8 +20299,8 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον της Εορτής"},
-    {"kind":"hymn","ref":"ordinary/494","role":"X","label":"Των Αγ. Νηπίων"},
-    {"kind":"hymn","ref":"ordinary/495","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-29.1","role":"X","label":"Των Αγ. Νηπίων"},
+    {"kind":"hymn","ref":"supplement/12-29.2","role":"X","label":"Απολυτίκιον. Έτερον"},
     {"kind":"church"},
     {"kind":"hymn","ref":"menaion/12-26.8","role":"X","label":"Κοντάκιον"}
    ],
@@ -20333,7 +20333,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Εις μνημόσυνον αιώνιον έσται δίκαιος. Αλληλούϊα."
   },
@@ -20350,9 +20350,9 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"ordinary/494","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-29.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/495","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-29.2","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον της Εορτής"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
@@ -20599,7 +20599,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-29.65","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.14","role":"X","label":"Ο Ειρμός. Ήχος πλ. β΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -20709,9 +20709,9 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"ordinary/494","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-29.1","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"ordinary/495","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-29.2","role":"X","label":"Απολυτίκιον. Έτερον"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον της Εορτής"},
       {"kind":"ektenia"},
@@ -20831,7 +20831,7 @@
     {
      "section": "entrance",
      "items": [
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -20929,25 +20929,25 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/472"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/473"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/474"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/475"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/476"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/478"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/479"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/480"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/481"},
@@ -20990,7 +20990,7 @@
     {"kind":"say","ref":"ordinary/67","role":"X"}
    ],
    "axion": [
-    {"kind":"say","ref":"ordinary/69","role":"X"}
+    {"kind":"say","ref":"horologion/99","role":"X"}
    ],
    "communionHymn": "Ποτήριον σωτηρίου λήψομαι και το όνομα Κυρίου επικαλέσομαι. Αλληλούϊα."
   },
@@ -21301,7 +21301,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/12-30.82","role":"X","label":"Θεοτοκίον"},
       {"kind":"hymn","ref":"heirmologion/other.12","role":"X","label":"Ο Ειρμός. Ήχος δ΄"},
-      {"kind":"say","ref":"ordinary/126","role":"X"},
+      {"kind":"say","ref":"horologion/132","role":"X"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
       {"kind":"say","ref":"ordinary/22","role":"I"},
@@ -21492,7 +21492,7 @@
      "section": "entrance",
      "items": [
       {"kind":"say","ref":"ordinary/13","role":"D"},
-      {"kind":"say","ref":"ordinary/14","role":"X"}
+      {"kind":"say","ref":"horologion/130","role":"X"}
      ]
     },
     {
@@ -21588,25 +21588,25 @@
    "antiphons": [
     [
      {"kind":"verse","ref":"ordinary/472"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/473"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/474"},
-     {"kind":"refrain","ref":"ordinary/52"},
+     {"kind":"refrain","ref":"horologion/96"},
      {"kind":"verse","ref":"ordinary/475"},
-     {"kind":"refrain","ref":"ordinary/52"}
+     {"kind":"refrain","ref":"horologion/96"}
     ],
     [
      {"kind":"verse","ref":"ordinary/476"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/478"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/479"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"verse","ref":"ordinary/480"},
-     {"kind":"refrain","ref":"ordinary/477"},
+     {"kind":"refrain","ref":"menaion/12-25.8"},
      {"kind":"glorybothnow"},
-     {"kind":"refrain","ref":"ordinary/59"}
+     {"kind":"refrain","ref":"horologion/98"}
     ],
     [
      {"kind":"verse","ref":"ordinary/481"},
@@ -21620,7 +21620,7 @@
     {"kind":"hymn","ref":"menaion/12-26.8","role":"X","label":"Κοντάκιον"}
    ],
    "axion": [
-    {"kind":"verse","ref":"ordinary/484"},
+    {"kind":"verse","ref":"menaion/12-25.14"},
     {"kind":"hymn","ref":"heirmologion/tone1.3","role":"X","label":"Ωδή θ΄. Ο Ειρμός"}
    ],
    "communionHymn": "Λύτρωσιν απέστειλε Κύριος τω λαώ αυτού. Αλληλούϊα.",
@@ -21848,27 +21848,27 @@
      "section": "ninth-ode",
      "items": [
       {"kind":"say","ref":"ordinary/91","role":"D"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/tone1.4","role":"X","label":"Κανών Α΄"},
-      {"kind":"verse","ref":"ordinary/485"},
+      {"kind":"verse","ref":"menaion/12-25.9"},
       {"kind":"hymn","ref":"menaion/12-26.64","role":"X","label":"Τροπάρια"},
-      {"kind":"verse","ref":"ordinary/486"},
+      {"kind":"verse","ref":"menaion/12-25.10"},
       {"kind":"hymn","ref":"menaion/12-26.65","role":"X","label":"Τροπάρια"},
-      {"kind":"verse","ref":"ordinary/487"},
+      {"kind":"verse","ref":"menaion/12-25.11"},
       {"kind":"hymn","ref":"menaion/12-26.66","role":"X","label":"Τροπάρια"},
-      {"kind":"verse","ref":"ordinary/488"},
+      {"kind":"verse","ref":"menaion/12-25.12"},
       {"kind":"hymn","ref":"menaion/12-26.67","role":"X","label":"Κανών Ιαμβικός"},
-      {"kind":"verse","ref":"ordinary/489"},
+      {"kind":"verse","ref":"menaion/12-25.13"},
       {"kind":"hymn","ref":"menaion/12-26.67","role":"X","label":"Κανών Ιαμβικός"},
       {"kind":"glory"},
-      {"kind":"verse","ref":"ordinary/275"},
+      {"kind":"verse","ref":"menaion/11-21.140"},
       {"kind":"hymn","ref":"menaion/12-26.68","role":"X","label":"Δοξαστικόν"},
       {"kind":"bothnow"},
-      {"kind":"verse","ref":"ordinary/484"},
+      {"kind":"verse","ref":"menaion/12-25.14"},
       {"kind":"hymn","ref":"menaion/12-26.69","role":"X","label":"Θεοτοκίον"},
-      {"kind":"verse","ref":"ordinary/276"},
+      {"kind":"verse","ref":"menaion/11-21.141"},
       {"kind":"hymn","ref":"heirmologion/tone1.4","role":"X","label":"Κανών Α΄. Ήχος α΄"},
-      {"kind":"verse","ref":"ordinary/484"},
+      {"kind":"verse","ref":"menaion/12-25.14"},
       {"kind":"hymn","ref":"heirmologion/tone1.5","role":"X","label":"Ιαμβικός. Ήχος α΄"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
       {"kind":"say","ref":"ordinary/21","role":"X"},
@@ -21930,27 +21930,27 @@
     {
      "section": "doxology",
      "items": [
-      {"kind":"say","ref":"ordinary/101","role":"An"},
-      {"kind":"say","ref":"ordinary/102","role":"An"},
-      {"kind":"say","ref":"ordinary/103","role":"An"},
-      {"kind":"say","ref":"ordinary/104","role":"An"},
-      {"kind":"say","ref":"ordinary/105","role":"An"},
-      {"kind":"say","ref":"ordinary/106","role":"An"},
-      {"kind":"say","ref":"ordinary/107","role":"An"},
-      {"kind":"say","ref":"ordinary/108","role":"An"},
-      {"kind":"say","ref":"ordinary/109","role":"An"},
-      {"kind":"say","ref":"ordinary/110","role":"An"},
-      {"kind":"say","ref":"ordinary/110","role":"An"},
-      {"kind":"say","ref":"ordinary/110","role":"An"},
-      {"kind":"say","ref":"ordinary/111","role":"An"},
-      {"kind":"say","ref":"ordinary/112","role":"An"},
-      {"kind":"say","ref":"ordinary/113","role":"An"},
-      {"kind":"say","ref":"ordinary/114","role":"An"},
-      {"kind":"say","ref":"ordinary/115","role":"An"},
-      {"kind":"say","ref":"ordinary/116","role":"An"},
-      {"kind":"say","ref":"ordinary/117","role":"An"},
-      {"kind":"say","ref":"ordinary/118","role":"An"},
-      {"kind":"say","ref":"ordinary/119","role":"An"},
+      {"kind":"say","ref":"horologion/111","role":"An"},
+      {"kind":"say","ref":"horologion/112","role":"An"},
+      {"kind":"say","ref":"horologion/113","role":"An"},
+      {"kind":"say","ref":"horologion/114","role":"An"},
+      {"kind":"say","ref":"horologion/115","role":"An"},
+      {"kind":"say","ref":"horologion/116","role":"An"},
+      {"kind":"say","ref":"horologion/117","role":"An"},
+      {"kind":"say","ref":"horologion/118","role":"An"},
+      {"kind":"say","ref":"horologion/119","role":"An"},
+      {"kind":"say","ref":"horologion/120","role":"An"},
+      {"kind":"say","ref":"horologion/120","role":"An"},
+      {"kind":"say","ref":"horologion/120","role":"An"},
+      {"kind":"say","ref":"horologion/121","role":"An"},
+      {"kind":"say","ref":"horologion/122","role":"An"},
+      {"kind":"say","ref":"horologion/123","role":"An"},
+      {"kind":"say","ref":"horologion/124","role":"An"},
+      {"kind":"say","ref":"horologion/125","role":"An"},
+      {"kind":"say","ref":"horologion/126","role":"An"},
+      {"kind":"say","ref":"horologion/127","role":"An"},
+      {"kind":"say","ref":"horologion/128","role":"An"},
+      {"kind":"say","ref":"horologion/129","role":"An"},
       {"kind":"hymn","ref":"menaion/12-26.7","role":"X","label":"Απολυτίκιον"}
      ]
     }

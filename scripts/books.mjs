@@ -18,6 +18,7 @@ const BY_BOOK = {
   Οκτώηχος: 'octoechos',
   Ειρμολόγιον: 'heirmologion',
   Ωρολόγιον: 'horologion',
+  Ιερατικόν: 'hieratikon',
 };
 /** Όσα δεν έχουν παραπομπή: κατά το είδος τους. */
 const BY_SOURCE = {
@@ -32,7 +33,12 @@ const BY_SOURCE = {
   verses: 'verses',
   ephymnion: 'verses',
 };
-/** Ό,τι δεν έχει βιβλίο (εκφωνήσεις, απαντήσεις, επικεφαλίδες, σταθερά μέρη). */
+/**
+ * Ύμνοι που δεν είναι στα παραπάνω βιβλία: απολυτίκια Αγίων από φυλλάδες, εκεί που το Μηναίο δίνει κοινό. Χωρίς βιβλίο στην
+ * κάρτα τους (οι πηγές τους: scripts/text-fixes/own-apolytikia.json, alt-apolytikia.cjs).
+ */
+const SUPPLEMENT = 'supplement';
+/** Ό,τι δεν είναι ύμνος και δεν έχει βιβλίο (εκφωνήσεις, απαντήσεις, επικεφαλίδες, σταθερά μέρη). */
 const ORDINARY = 'ordinary';
 
 /** Τι σημαίνει η παραπομπή σε ένα αρχείο, ώστε να μη γράφεται σε κάθε στοιχείο. */
@@ -44,6 +50,7 @@ const IMPLIED = {
   synaxarion: { source: 'synaxarion' },
   prokeimena: { source: 'prokeimenon' },
   verses: { source: 'verses' },
+  [SUPPLEMENT]: {},
   [ORDINARY]: {},
 };
 export const BOOK_FILES = Object.keys(IMPLIED);
@@ -79,7 +86,7 @@ const TONES = ['α΄', 'β΄', 'γ΄', 'δ΄', 'πλ. α΄', 'πλ. β΄', 'βα
 
 /** Η αρχή του αριθμού: ημέρα του μήνα (Μηναίο), απόσταση από το Πάσχα (Τριώδιο, Πεντηκοστάριο) ή ήχος (Παρακλητική). */
 function groupOf(file, iso, tone) {
-  if (file === 'menaion' || file === 'synaxarion') return `${iso.slice(5)}.`;
+  if (file === 'menaion' || file === 'synaxarion' || file === SUPPLEMENT) return `${iso.slice(5)}.`;
   if (file === 'triodion' || file === 'pentecostarion') {
     const year = Number(iso.slice(0, 4)) + (Number(iso.slice(5, 7)) >= 9 ? 1 : 0);
     const n = Date.parse(`${iso}T00:00:00Z`) / 864e5 - pascha(year);
@@ -108,7 +115,7 @@ export function splitDays(full, oldBooks = {}) {
       mapItems(day, (item) => {
         const { text, tone, melody, ...rest } = item;
         if (text === undefined) return item;
-        let file = (item.book && BY_BOOK[item.book]) || (!item.book && item.source && BY_SOURCE[item.source]) || ORDINARY;
+        let file = (item.book && BY_BOOK[item.book]) || (!item.book && item.source && BY_SOURCE[item.source]) || (item.kind === 'hymn' ? SUPPLEMENT : ORDINARY);
         const entry = tone || melody ? { text, ...(tone && { tone }), ...(melody && { melody }) } : text;
         const key = contentKey(entry);
         let id = ids[file].get(key);
