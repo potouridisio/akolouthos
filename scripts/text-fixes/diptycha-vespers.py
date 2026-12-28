@@ -42,7 +42,7 @@ def find(its, start, kind='hymn'):
 
 def booklet(start):
     """Ο ύμνος από τη φυλλάδα, από την αρχή του έως την κενή γραμμή."""
-    raw = open(os.path.join(ROOT, '.cache/uoa/keimena', BOOKLET), encoding='utf-8', errors='replace').read()
+    raw = open(os.path.join(ROOT, '.cache/booklets/keimena', BOOKLET), encoding='utf-8', errors='replace').read()
     for p in re.split(r'\n\s*\n', raw):
         lines = p.split('\n')
         for k, line in enumerate(lines):
@@ -107,7 +107,7 @@ aposticha = [idio, copy.deepcopy(idio)] + [copy.deepcopy(i) for i in part('2027-
 build('2027-04-05', '2027-03-22', {'lord-i-have-cried': kat + tri + men, 'aposticha': aposticha})
 
 # 2. Πέμπτη τῆς Τυρινῆς ἑσπέρας (ἦχος βαρὺς τῆς ἑβδομάδος).
-O, FRI, MEN = 'Οκτώηχος', 'greek-texts/pages/texts/Och/Tone7Fri.html', 'azbyka/03-12.html'
+O, FRI, MEN = 'Οκτώηχος', 'greek-texts/pages/texts/Och/Tone7Fri.html', 'menaion/03-12.html'
 stix = [hymn('Στιχηρά Σταυρώσιμα', 'βαρύς', 'Ουκ έτι κωλυόμεθα', page(FRI, s), O) for s in ('Ἵνα Θεὸν τὸν ἄνθρωπον', 'Ὅτε Σταυρῷ σε δῆμος')]
 stix.append(hymn('Της Θεοτόκου', 'βαρύς', 'Σήμερον γρηγορεί ο Ιούδας', page(FRI, 'Κλῖνόν μοι τὸ φιλάγαθον'), O))
 stix += [hymn('Του Αγίου', 'πλ. δ΄', 'Ω του παραδόξου θαύματος', page(MEN, s), M) for s in (

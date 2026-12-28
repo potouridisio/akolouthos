@@ -1,4 +1,4 @@
-# Οι κανόνες του Όρθρου όπως τους δίνουν οι φυλλάδες Κυριακών και εορτών (.cache/uoa/services.json): ανά ωδή, με τη
+# Οι κανόνες του Όρθρου όπως τους δίνουν οι φυλλάδες Κυριακών και εορτών (.cache/booklets/services.json): ανά ωδή, με τη
 # σειρά της ακολουθίας (ποιοι κανόνες μαζί, με ειρμό ή χωρίς, οι στίχοι, το «Δόξα» και το «Και νυν»), τα μεσώδια
 # καθίσματα και η θ΄ ωδή. Το χρησιμοποιεί το matins-canons.py.
 import collections, json, os, re, unicodedata
@@ -40,7 +40,7 @@ def mono(s):
 def load():
     """{όνομα φυλλάδας: [('T'|'r'|'p', κείμενο)]} του Όρθρου."""
     out = {}
-    for x in json.load(open(os.path.join(ROOT, '.cache/uoa/services.json'), encoding='utf-8')):
+    for x in json.load(open(os.path.join(ROOT, '.cache/booklets/services.json'), encoding='utf-8')):
         lines = []
         for s in x['services']:
             if s['id'].startswith('matins'):

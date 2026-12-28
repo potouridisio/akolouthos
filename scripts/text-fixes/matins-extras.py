@@ -1,6 +1,6 @@
 # Δύο προσθήκες στον Όρθρο όλων των ημερών, όπως λέγονται στην ενορία (8/12/2026):
-#  1. Στο Συναξάριο, μετά από κάθε μνήμη, οι στίχοι της από το ελληνικό Μηναίο (.cache/azbyka/ΜΜ-ΗΗ.html,
-#     scripts/text-fixes/azbyka-fetch.sh), π.χ. «Φθαρτὸν λελοιπὼς Πατάπιε γῆς πάτον…».
+#  1. Στο Συναξάριο, μετά από κάθε μνήμη, οι στίχοι της από το ελληνικό Μηναίο (.cache/menaion/ΜΜ-ΗΗ.html,
+#     scripts/text-fixes/menaion-fetch.sh), π.χ. «Φθαρτὸν λελοιπὼς Πατάπιε γῆς πάτον…».
 #  2. Μετά το Κοντάκιο και τον Οίκο, η κοινή κατάληξή τους (το εφύμνιο) ξανά, ψαλτά, π.χ. «Συ γαρ πάντων των εν
 #     ανάγκαις, προστάτης ώφθης, Πατάπιε Όσιε».
 # Χρήση: python scripts/text-fixes/matins-extras.py [--write]   (ξανατρέχει χωρίς διπλά: σημάδι src). Μετά από κάθε
@@ -42,7 +42,7 @@ def bare(s):
     return re.sub(r'[^α-ω ]', '', ''.join(c for c in s if not unicodedata.combining(c)).lower().replace('ς', 'σ'))
 
 
-def az_tokens(page):
+def menaion_tokens(page):
     t = page.replace('<span class="break"> </span>', '¶')
     toks, last = [], 0
     for m in re.finditer(r'<span class="color-red">([\s\S]*?)</span>', t):
@@ -57,12 +57,12 @@ def az_tokens(page):
     return toks
 
 
-def az_synaxarion(mmdd):
+def menaion_synaxarion(mmdd):
     """[(μνήμη, [στίχοι])] από το Συναξάριο του Μηναίου."""
-    path = os.path.join(ROOT, '.cache/azbyka', mmdd + '.html')
+    path = os.path.join(ROOT, '.cache/menaion', mmdd + '.html')
     if not os.path.exists(path):
         return []
-    toks = az_tokens(open(path, encoding='utf-8').read())
+    toks = menaion_tokens(open(path, encoding='utf-8').read())
     start = next((i for i, (k, x) in enumerate(toks) if k == 'R' and re.search(r'Σ Υ Ν Α Ξ Α Ρ Ι Ο Ν|ΣΥΝΑΞΑΡΙΟΝ', x)), None)
     if start is None:
         return []
@@ -115,7 +115,7 @@ for date, day in sorted(data['days'].items()):
     if not full:
         continue
     # 1. Οι στίχοι του Συναξαρίου.
-    az = None
+    menaion = None
     for p in full:
         items = p['items']
         if any(x.get('source') == 'synaxarion' and x.get('stichoi') for x in items):
@@ -123,12 +123,12 @@ for date, day in sorted(data['days'].items()):
         idx = [i for i, x in enumerate(items) if x.get('kind') == 'read' and x.get('source') == 'synaxarion']
         if not idx:
             continue
-        az = az if az is not None else az_synaxarion(date[5:])
-        if not az:
+        menaion = menaion if menaion is not None else menaion_synaxarion(date[5:])
+        if not menaion:
             continue
         for i in reversed(idx):
             line = items[i]['text']
-            best = max(az, key=lambda m: difflib.SequenceMatcher(None, bare(mono(m[0])), bare(line)).ratio())
+            best = max(menaion, key=lambda m: difflib.SequenceMatcher(None, bare(mono(m[0])), bare(line)).ratio())
             if best[1] and difflib.SequenceMatcher(None, bare(mono(best[0])), bare(line)).ratio() >= 0.6:
                 items[i + 1:i + 1] = [{'kind': 'read', 'text': v, 'source': 'synaxarion', 'stichoi': True} for v in best[1]]
                 changed['stichoi'] += 1
@@ -154,7 +154,7 @@ for date, day in sorted(data['days'].items()):
 changed['exap-label'] = 0
 for date, day in sorted(data['days'].items()):
     full = (day.get('matins') or {}).get('full')
-    path = os.path.join(ROOT, '.cache/azbyka', date[5:] + '.html')
+    path = os.path.join(ROOT, '.cache/menaion', date[5:] + '.html')
     if not full or not os.path.exists(path):
         continue
     toks = None
@@ -164,7 +164,7 @@ for date, day in sorted(data['days'].items()):
         for x in p['items']:
             if x.get('kind') != 'hymn' or not (x.get('label') or '').startswith('Προεόρτ'):
                 continue
-            toks = toks or az_tokens(open(path, encoding='utf-8').read())
+            toks = toks or menaion_tokens(open(path, encoding='utf-8').read())
             i = next((i for i, (k, t) in enumerate(toks) if k == 'b' and bare(mono(t))[:40] == bare(x['text'])[:40]), None)
             if i is None:
                 continue

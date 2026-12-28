@@ -1,4 +1,4 @@
-# Οι κανόνες του Όρθρου από τα λειτουργικά βιβλία (.cache/azbyka: Μηναίον· .cache/azbyka-books: Τριώδιον, Πεντηκοστάριον,
+# Οι κανόνες του Όρθρου από τα λειτουργικά βιβλία (.cache/menaion: Μηναίον· .cache/service-books: Τριώδιον, Πεντηκοστάριον,
 # Οκτώηχος), για όσες ημέρες δεν έχουν φυλλάδα. Το χρησιμοποιεί το matins-canons.py.
 # Κάθε ωδή: λίστα από κομμάτια (ένα ανά κανόνα) {name, tone, mel, items}· items: ('heir'|'end'|'trop'|'verse'|'glory'|
 # 'both', ετικέτα, κείμενο).
@@ -6,8 +6,8 @@ import collections, html as H, os, re
 
 from canon_booklets import HEIRMOI, ODE, ROOT, TONE, TONES, bare, canon_name, mono
 
-AZ = os.path.join(ROOT, '.cache/azbyka')
-BOOKS = os.path.join(ROOT, '.cache/azbyka-books')
+MENAION = os.path.join(ROOT, '.cache/menaion')
+BOOKS = os.path.join(ROOT, '.cache/service-books')
 
 
 def tokens(path):
@@ -252,7 +252,7 @@ def parse(toks, fallback):
 
 
 def menaion(mmdd, fallback):
-    toks = tokens(os.path.join(AZ, mmdd + '.html'))
+    toks = tokens(os.path.join(MENAION, mmdd + '.html'))
     i = next((i for i, (k, x) in enumerate(toks) if k == 'R' and re.search(r'ΟΡΘΡ', x)), 0)
     return parse(toks[i:], fallback)
 

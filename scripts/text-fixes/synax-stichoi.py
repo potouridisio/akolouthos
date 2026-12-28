@@ -23,7 +23,7 @@ def words(x):
 def booklets():
     """μήνας-ημέρα → [(μνήμη, [στίχοι])]"""
     out = collections.defaultdict(list)
-    for f in sorted(glob.glob(os.path.join(ROOT, '.cache/uoa/keimena/*/*.txt')), reverse=True):
+    for f in sorted(glob.glob(os.path.join(ROOT, '.cache/booklets/keimena/*/*.txt')), reverse=True):
         m = re.match(r'\d{4}-(\d\d-\d\d)_', os.path.basename(f))
         if not m:
             continue

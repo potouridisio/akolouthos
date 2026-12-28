@@ -11,7 +11,7 @@
 # 8/12, προεόρτια: μόνο του Μηναίου.)
 # Οι στίχοι των τροπαρίων: «Προψαλλόμενοι Στίχοι τῶν Κανόνων», σ. 161.
 #
-# Κείμενα: η Οκτώηχος στα ελληνικά του azbyka.ru (.cache/azbyka-books/oktoih-na-grecheskom-jazyke/1–8.html, ήχος α΄–πλ. δ΄).
+# Κείμενα: η Οκτώηχος στα ελληνικά (.cache/service-books/oktoih-na-grecheskom-jazyke/1–8.html, ήχος α΄–πλ. δ΄).
 # Τρέχει μετά το matins-extras.py και πριν από το polytonic_norm.py. Ξανατρέχει χωρίς διπλοεγγραφές.
 # Χρήση: python scripts/text-fixes/octoechos-canons.py [--write]
 import collections, datetime as D, html as H, json, os, re, sys, unicodedata
@@ -47,7 +47,7 @@ CANONS = [
 
 
 def tokens(page):
-    """Τα κόκκινα (R) και μαύρα (b) κομμάτια της σελίδας, με τη σειρά τους (όπως το az_tokens του canons.py)."""
+    """Τα κόκκινα (R) και μαύρα (b) κομμάτια της σελίδας, με τη σειρά τους (όπως το menaion_tokens του canons.py)."""
     t = page.replace('<span class="break"> </span>', '¶').replace('</p>', '¶')
     toks, last = [], 0
     for m in re.finditer(r'<span class="color-red">([\s\S]*?)</span>', t):
@@ -79,7 +79,7 @@ def canon_of(red):
 
 def parse(tone):
     """{ημέρα (0=Δευτέρα…5=Σάββατο): [(ετικέτα, στίχος, {ωδή: [(είδος, ετικέτα, στίχος, κείμενο)]})]}"""
-    page = open(os.path.join(ROOT, f'.cache/azbyka-books/oktoih-na-grecheskom-jazyke/{tone}.html'), encoding='utf-8').read()
+    page = open(os.path.join(ROOT, f'.cache/service-books/oktoih-na-grecheskom-jazyke/{tone}.html'), encoding='utf-8').read()
     toks = tokens(page)
     out = {}
     starts = [i for i, (k, x) in enumerate(toks) if re.match(r'(%s) .*ΗΧΟΣ' % '|'.join(DAYS), x)]
@@ -227,9 +227,9 @@ TONE_OF = {'α': 'α΄', 'β': 'β΄', 'γ': 'γ΄', 'δ': 'δ΄', 'πλ. α': '
 
 
 def menaion_odes(mmdd, canon_rx):
-    """Ένας κανόνας του Μηναίου (azbyka, .cache/azbyka/ΜΜ-ΗΗ.html): ({ωδή: [(είδος, κείμενο)]}, ήχος)·
+    """Ένας κανόνας του Μηναίου (.cache/menaion/ΜΜ-ΗΗ.html): ({ωδή: [(είδος, κείμενο)]}, ήχος)·
     είδος: heirmos, trop, triad (μετά το «Δόξα»), theo."""
-    toks = tokens(open(os.path.join(ROOT, '.cache/azbyka', mmdd + '.html'), encoding='utf-8').read())
+    toks = tokens(open(os.path.join(ROOT, '.cache/menaion', mmdd + '.html'), encoding='utf-8').read())
     odes, on, ode, kind, tone = collections.defaultdict(list), False, None, None, ''
     for k, x in toks:
         if k == 'R':
@@ -342,7 +342,7 @@ if __name__ == '__main__':
             skipped['Μεγάλη Δοξολογία'] += 1
             continue
         # (Ή όταν το ίδιο το Μηναίο γράφει «Μεγάλη Δοξολογία», π.χ. 17/12 με τον Άγιο Διονύσιο και τρεις κανόνες.)
-        page = os.path.join(ROOT, '.cache/azbyka', date[5:] + '.html')
+        page = os.path.join(ROOT, '.cache/menaion', date[5:] + '.html')
         if os.path.exists(page) and any(k == 'R' and re.search(r'Μεγάλη Δοξολογία|Δοξολογία μεγάλη', x) for k, x in tokens(open(page, encoding='utf-8').read())):
             skipped['Μεγάλη Δοξολογία (Μηναίο)'] += 1
             continue

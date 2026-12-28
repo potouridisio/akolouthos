@@ -1,5 +1,5 @@
-# Οι κανόνες του Όρθρου (του Μηναίου) από τις φυλλάδες του uoa (users.uoa.gr/~nektar/fyllades, .cache/uoa/services.json
-# από το scripts/uoa στο branch uoa): το αρχικό κείμενο δεν τους έχει, ενώ στην ενορία ψάλλονται μετά τον Ψαλμό 50 (8/12/2026).
+# Οι κανόνες του Όρθρου (του Μηναίου) από τις φυλλάδες (.cache/booklets/services.json,
+# φτιαγμένο από τα κείμενά τους): το αρχικό κείμενο δεν τους έχει, ενώ στην ενορία ψάλλονται μετά τον Ψαλμό 50 (8/12/2026).
 #
 # Για κάθε ημερομηνία (ΜΜ-ΗΗ): ο κανόνας ή οι κανόνες του Μηναίου (όχι ο αναστάσιμος της Κυριακής), ανά ωδή, με τον
 # ειρμό ολόκληρο (από την ίδια ή από άλλη φυλλάδα: «ᾨδὴ α´. Ἦχος β´. Δεῦτε λαοί.»), τους στίχους, τα τροπάρια, το «Δόξα»
@@ -69,7 +69,7 @@ def movable(d):
     return p - D.timedelta(days=70) <= d <= p + D.timedelta(days=56)
 
 
-docs = json.load(open(os.path.join(ROOT, '.cache/uoa/services.json'), encoding='utf-8'))
+docs = json.load(open(os.path.join(ROOT, '.cache/booklets/services.json'), encoding='utf-8'))
 
 # ── οι ειρμοί: (ωδή, αρχή) → ολόκληρο το κείμενο ──
 heirmoi = collections.defaultdict(collections.Counter)
@@ -195,7 +195,7 @@ TEXTS = os.path.join(ROOT, '.cache/texts.json')
 data = json.load(open(TEXTS, encoding='utf-8'))
 
 
-# ── Το ελληνικό Μηναίο του azbyka.ru (.cache/azbyka/ΜΜ-ΗΗ.html, scripts/text-fixes/azbyka-fetch.sh): οι κανόνες ολόκληροι ──
+# ── Το ελληνικό Μηναίο (.cache/menaion/ΜΜ-ΗΗ.html, scripts/text-fixes/menaion-fetch.sh): οι κανόνες ολόκληροι ──
 # (Η άδεια: 8/12/2026, «λογικά για όλα»: ό,τι λείπει από τους κανόνες των φυλλάδων, π.χ. δεύτεροι κανόνες.)
 import html as H
 
@@ -212,7 +212,7 @@ SAINT_VERSE = {
 GREAT_FEASTS = {'09-08', '09-14', '11-21', '12-25', '01-01', '01-06', '02-02', '03-25', '08-06', '08-15'}
 
 
-def az_tokens(page):
+def menaion_tokens(page):
     """Τα κόκκινα (R) και μαύρα (b) κομμάτια της σελίδας, με τη σειρά τους."""
     t = page.replace('<span class="break"> </span>', '¶').replace('pl.', 'πλ.')
     toks, last = [], 0
@@ -248,13 +248,13 @@ def saint_label(red, day):
     return 'Του Αγίου'
 
 
-def az_canon(mmdd, day):
-    """Οι ωδές από το azbyka, στη μορφή του canon(): {ωδή: [(είδος, ετικέτα, κείμενο)]}, με τους στίχους της ενορίας.
+def menaion_canon(mmdd, day):
+    """Οι ωδές από το Μηναίο, στη μορφή του canon(): {ωδή: [(είδος, ετικέτα, κείμενο)]}, με τους στίχους της ενορίας.
     None όταν ο κανόνας είναι εορτής (τους στίχους τους δεν τους έχουμε ακούσει) ή δεν βρίσκεται."""
-    path = os.path.join(ROOT, '.cache/azbyka', mmdd + '.html')
+    path = os.path.join(ROOT, '.cache/menaion', mmdd + '.html')
     if mmdd in GREAT_FEASTS or not os.path.exists(path):
         return None
-    toks = az_tokens(open(path, encoding='utf-8').read())
+    toks = menaion_tokens(open(path, encoding='utf-8').read())
     start = next((i for i, (k, x) in enumerate(toks) if k == 'R' and re.search(r'Κανὼν|Κανών|ᾨδὴ α', x)), None)
     if start is None:
         return None
@@ -472,9 +472,9 @@ for date, day in data['days'].items():
     full = day.get('matins', {}).get('full')
     if not full or any(p.get('section', '').startswith('canon') for p in full):
         continue
-    az = az_canon(date[5:], day)
-    if az and date[5:] in canons:
-        # (Τα κείμενα που υπάρχουν και στην προηγούμενη πηγή μένουν όπως ήταν: μόνο τα υπόλοιπα από το azbyka.)
+    menaion = menaion_canon(date[5:], day)
+    if menaion and date[5:] in canons:
+        # (Τα κείμενα που υπάρχουν και στην προηγούμενη πηγή μένουν όπως ήταν: μόνο τα υπόλοιπα από το Μηναίο.)
         import difflib
         key = lambda t: bare(t).replace(' ', '')[:40]
         known = []
@@ -490,9 +490,9 @@ for date, day in data['days'].items():
                 return t
             best = max(known, key=lambda kt: difflib.SequenceMatcher(None, kt[0], key(t)).ratio(), default=None)
             return best[1] if best and difflib.SequenceMatcher(None, best[0], key(t)).ratio() >= 0.85 else t
-        az = {o: [(k, l, same(t)) for k, l, t in v] for o, v in az.items()}
-    if az:
-        src, c = 'azbyka ' + date[5:], az
+        menaion = {o: [(k, l, same(t)) for k, l, t in v] for o, v in menaion.items()}
+    if menaion:
+        src, c = 'menaion ' + date[5:], menaion
     elif date[5:] in canons:
         src, c = canons[date[5:]]
     else:

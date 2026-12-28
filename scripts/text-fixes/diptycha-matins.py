@@ -42,7 +42,7 @@ def hymn(label, tone, melody, text, book='Μηναίον'):
 
 def booklet(pattern, start):
     """Ο ύμνος από φυλλάδα, από την αρχή του έως την κενή γραμμή."""
-    for f in sorted(glob.glob(os.path.join(ROOT, '.cache/uoa/keimena', pattern))):
+    for f in sorted(glob.glob(os.path.join(ROOT, '.cache/booklets/keimena', pattern))):
         for p in re.split(r'\n\s*\n', open(f, encoding='utf-8', errors='replace').read()):
             for k, line in enumerate(p.split('\n')):
                 if bare(line).startswith(bare(start)):
@@ -200,12 +200,12 @@ def days():
             done[day] += 1
 
     # 19/11 και 28/6: έλειπαν τα μεσώδια.
-    P = 'azbyka/11-19.html'
+    P = 'menaion/11-19.html'
     set_meso('2026-11-19', [
         hymn('Του Προφήτου', 'α΄', 'Τον τάφον σου Σωτήρ', page(P, 'Ὁ μέγας Ἀβδιού')), dict(G),
         hymn('Του Μάρτυρος', 'δ΄', 'Ο υψωθείς εν τω Σταυρώ', page(P, 'Ὡς στρατιώτης τοῦ Χριστοῦ ἀκατάπληκτος')), dict(N),
         hymn('Θεοτοκίον', 'δ΄', 'Ο υψωθείς εν τω Σταυρώ', page(P, 'Οὐ σιωπήσομεν ποτὲ Θεοτόκε'))])
-    P = 'azbyka/06-28.html'
+    P = 'menaion/06-28.html'
     set_meso('2027-06-28', [
         hymn('Των Αγίων', 'δ΄', 'Ο υψωθείς εν τω Σταυρώ', page(P, 'Τὰς χαμαιζήλους ἡδονάς')), dict(GB),
         hymn('Θεοτοκίον', 'δ΄', 'Ο υψωθείς εν τω Σταυρώ', page(P, 'Τῶν ἀκαθάρτων λογισμῶν μου'))])
@@ -399,7 +399,7 @@ def ninth():
             for i in its:
                 if i.get('label') == name:
                     i['label'] = real
-            k, P, new = at(its, before) - 1, f'azbyka/{day[5:]}.html', []
+            k, P, new = at(its, before) - 1, f'menaion/{day[5:]}.html', []
             for v in verses:
                 new += [VERSE(SAINT), hymn(name, 'δ΄', None, page(P, v))]
             its[k:k] = new + [VERSE('Ὑπεραγία Θεοτόκε, σῶσον ἡμᾶς.'), hymn('Θεοτοκίον', 'δ΄', None, page(P, starts))]
