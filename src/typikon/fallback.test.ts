@@ -3,7 +3,7 @@ import { ymd } from '../calendar';
 import { CHURCHES } from '../data/churches';
 import { apolytikiaPicks, buildDay, kontakionPick } from './index';
 
-// Ημέρα χωρίς δική μας εγγραφή και χωρίς DCS: οι εφεδρείες του Τυπικού.
+// Ημέρα χωρίς δική μας εγγραφή και χωρίς κείμενα: οι εφεδρείες του Τυπικού.
 
 const nikolaos = CHURCHES.find((c) => c.id === 'saint-nicholas-piraeus')!;
 

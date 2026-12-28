@@ -5,7 +5,7 @@ import { buildDay, type BuildOptions, type DayContext } from './context';
 import { buildVespers } from './vespers';
 import { buildMatins } from './matins';
 import { buildRoyalHours } from './hours';
-import { DCS_DAYS } from '../data/imported';
+import { DAY_TEXTS } from '../data/days';
 import { isoDate } from '../lib/route';
 import { buildLiturgy } from './liturgy';
 import { buildCompline } from './compline';
@@ -14,7 +14,7 @@ import { inRangeMMDD } from '../calendar';
 import { applyTips } from './tips';
 import { applyRoles } from './roles';
 import { splitParts } from './split';
-import { addMenaionChoice, dcsDay } from './dcs';
+import { addMenaionChoice, dayTexts } from './day-texts';
 import { isPatronChurch } from './vespers';
 import { PATRON_DAYS } from '../data/patron';
 import { splitPsalms } from './psalm-verses';
@@ -26,9 +26,9 @@ export { splitParts } from './split';
 
 export const SERVICE_ORDER: ServiceId[] = ['matins', 'hours', 'liturgy', 'vespers', 'compline', 'paraklesis'];
 
-/** Οι ακολουθίες μιας ημέρας: οι Μεγάλες Ώρες μόνο όπου τις έχει το DCS (Μ. Παρασκευή, Παραμονές). */
+/** Οι ακολουθίες μιας ημέρας: οι Μεγάλες Ώρες μόνο όπου τις έχει το αρχικό κείμενο (Μ. Παρασκευή, Παραμονές). */
 export function servicesOn(date: Date): ServiceId[] {
-  return SERVICE_ORDER.filter((id) => id !== 'hours' || !!DCS_DAYS[isoDate(date)]?.royalHours?.length);
+  return SERVICE_ORDER.filter((id) => id !== 'hours' || !!DAY_TEXTS[isoDate(date)]?.royalHours?.length);
 }
 
 export const SERVICE_NAMES: Record<ServiceId, string> = {
@@ -130,7 +130,7 @@ function unifyRepeats(service: Service): Service {
  * του Αγίου, όπου το προβλέπει το Τυπικό (src/data/patron.ts, προεπιλογή στον Ναό του). Καρτέλες όπου αλλάζει κάτι.
  */
 function withMenaionChoice(ctx: DayContext, variant: ServiceVariant | undefined, build: (ctx: DayContext) => Service): Service {
-  const choice = dcsDay(ctx)?.menaionApolytikia;
+  const choice = dayTexts(ctx)?.menaionApolytikia;
   const patron = PATRON_DAYS[isoDate(ctx.date)];
   if (!choice && !patron) return build(ctx);
   const labels: [string, string] = choice?.labels ?? ['Της ημέρας', patron!.label];

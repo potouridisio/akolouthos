@@ -3,10 +3,10 @@ import { ymd } from '../calendar';
 import { buildDay, buildService } from './index';
 import { loose } from '../lib/greek';
 
-// Τα αναγνώσματα της Λειτουργίας όπως στο GOA Digital Chant Stand (ανά ημέρα).
+// Τα αναγνώσματα της Λειτουργίας όπως στο αρχικό κείμενο (ανά ημέρα).
 const liturgy = (y: number, m: number, d: number) => JSON.stringify(buildService('liturgy', buildDay(ymd(y, m, d))));
 
-describe('Αναγνώσματα Λειτουργίας (Απόστολος, Ευαγγέλιον) από το DCS', () => {
+describe('Αναγνώσματα Λειτουργίας (Απόστολος, Ευαγγέλιον) από το αρχικό κείμενο', () => {
   it('Πάσχα: Πράξ. 1:1–8, Ιω. 1:1–17, με κείμενο', () => {
     const s = liturgy(2027, 5, 2);
     expect(s).toContain('Πραξ. 1:1 – 8');

@@ -1,7 +1,7 @@
-// Εσπερινός με τη Λειτουργία των Προηγιασμένων Δώρων, όπως στο GOA Digital Chant Stand (dcs.goarch.org):
+// Εσπερινός με τη Λειτουργία των Προηγιασμένων Δώρων, όπως στο αρχικό κείμενο:
 // «Ευλογημένη η βασιλεία», το ιη΄ κάθισμα σε τρεις στάσεις, «Κύριε εκέκραξα» (της ημέρας), Είσοδος, «Φως ιλαρόν»
 // (αναγνωστικά), τα αναγνώσματα με το «Φως Χριστού φαίνει πάσι», «Κατευθυνθήτω» και η Λειτουργία.
-import { dcsBlocks, dcsDay } from './dcs';
+import { textBlocks, dayTexts } from './day-texts';
 import type { Block, Section, Service } from '../data/types';
 import { r, t, v } from '../data/build';
 import { COME_LET_US_WORSHIP, JOYFUL_LIGHT, PSALM_103 } from '../data/horologion';
@@ -24,17 +24,17 @@ import {
 } from '../data/presanctified';
 import { ref, type DayContext } from './context';
 import { dismissalText } from './hymns';
-import { DCS_DAYS, type DcsItem } from '../data/imported';
+import { DAY_TEXTS, type TextItem } from '../data/days';
 import { patronDay, type PatronDay } from '../data/patron';
 import { HOLY_WEEK_PRES_GOSPELS } from '../data/holy-week';
 import { BEFORE_GOSPEL } from '../data/liturgy';
 import { isoDate } from '../lib/route';
 
 /** Ο Απόστολος και το Ευαγγέλιο του Αγίου στον Ναό του (src/data/patron.ts): όπως στη Λειτουργία της apostleFrom. */
-function patronReadings({ apostleFrom, gospel }: NonNullable<PatronDay['presanctified']>): DcsItem[] {
-  const items = DCS_DAYS[apostleFrom]?.liturgy?.readings ?? [];
-  if (!items.some((x) => x.src === 'le.go')) throw new Error(`: χωρίς Ευαγγέλιο`);
-  return items.map((x) => (x.src !== 'le.go' ? x : x.kind === 'heading' ? { ...x, text: gospel.heading } : { ...x, text: gospel.text }));
+function patronReadings({ apostleFrom, gospel }: NonNullable<PatronDay['presanctified']>): TextItem[] {
+  const items = DAY_TEXTS[apostleFrom]?.liturgy?.readings ?? [];
+  if (!items.some((x) => x.source === 'gospel')) throw new Error(`: χωρίς Ευαγγέλιο`);
+  return items.map((x) => (x.source !== 'gospel' ? x : x.kind === 'heading' ? { ...x, text: gospel.heading } : { ...x, text: gospel.text }));
 }
 
 
@@ -67,14 +67,14 @@ export function buildPresanctified(ctx: DayContext, built: Section[], notes: str
   });
 
   // Αναγνώσματα: προκείμενο πριν από κάθε ανάγνωσμα· πριν από το τελευταίο το «Φως Χριστού φαίνει πάσι».
-  // Τα αναγνώσματα με τα προκείμενά τους όπως στο DCS.
-  const dcsReadings = dcsDay(ctx)?.presanctified?.readings;
-  const rb: Block[] = dcsReadings?.length ? dcsBlocks(dcsReadings, 'Αναγνώσματα', 'Ανάγνωσμα') : [];
+  // Τα αναγνώσματα με τα προκείμενά τους όπως στο αρχικό κείμενο.
+  const dayReadings = dayTexts(ctx)?.presanctified?.readings;
+  const rb: Block[] = dayReadings?.length ? textBlocks(dayReadings, 'Αναγνώσματα', 'Ανάγνωσμα') : [];
   rb.push(...PRES_LET_MY_PRAYER);
   // Στον Ναό του Αγίου, μετά το «Κατευθυνθήτω»: ο Απόστολος και το Ευαγγέλιό του («κατὰ τὴν συνήθη τάξιν», Τυπικόν).
-  if (patron) rb.push(...dcsBlocks(patronReadings(patron), 'Απόστολος', 'Απόστολος'));
+  if (patron) rb.push(...textBlocks(patronReadings(patron), 'Απόστολος', 'Απόστολος'));
   sections.push({ id: 'readings', title: 'Τα Αναγνώσματα · Το «Κατευθυνθήτω»', blocks: rb });
-  // Μ. Δευτέρα, Τρίτη και Τετάρτη: μετά το «Κατευθυνθήτω» το Ευαγγέλιο της ημέρας (φυλλάδες· το DCS δεν το έχει).
+  // Μ. Δευτέρα, Τρίτη και Τετάρτη: μετά το «Κατευθυνθήτω» το Ευαγγέλιο της ημέρας (φυλλάδες· το αρχικό κείμενο δεν το έχει).
   const gospel = HOLY_WEEK_PRES_GOSPELS[ctx.offset];
   if (gospel && !patron) {
     sections.push({

@@ -1,5 +1,5 @@
 // Πριν από κάθε αρχείο tests: όλα τα κομμάτια των βιβλίων (Μηναίο, Τριώδιο, Πεντηκοστάριο) φορτωμένα.
-import { preloadAllData } from './data/imported';
+import { preloadAllData } from './data/days';
 
 // Το jsdom δεν έχει ResizeObserver (το ScrollArea της Radix με type="auto" το χρειάζεται). Όλοι οι browsers το έχουν.
 if (typeof globalThis.ResizeObserver === 'undefined') {

@@ -371,7 +371,7 @@ export const MENAION: Record<string, Feast[]> = {
       rank: 'doxology',
       category: 'female-martyr',
       keywords: [['βαρβαρ']],
-      // (Ήχος δ΄, όπως στις ακολουθίες των ενοριών του melodos.com. Το GOA Digital Chant Stand το έχει σε πλ. δ΄.)
+      // (Ήχος δ΄, όπως στις ακολουθίες των ενοριών του melodos.com. Το αρχικό κείμενο το έχει σε πλ. δ΄.)
       apolytikion: {
         tone: 4,
         text: 'Βαρβάραν τὴν Ἁγίαν τιμήσωμεν· ἐχθροῦ γὰρ τὰς παγίδας συνέτριψε, καὶ ὡς στρουθίον ἐῤῥύσθη ἐξ αὐτῶν, βοηθείᾳ καὶ ὅπλῳ τοῦ Σταυροῦ ἡ Πάνσεμνος.',

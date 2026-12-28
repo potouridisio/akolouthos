@@ -1,5 +1,5 @@
-// Εσπερινός: τα σταθερά του Ωρολογίου και τα μεταβλητά της ημέρας όπως στο GOA Digital Chant Stand (dcs.goarch.org).
-// Όπου το DCS δεν δίνει κάτι, δεν το συμπληρώνουμε από άλλη πηγή (μένουν οι σταθεροί στίχοι και οι οδηγίες).
+// Εσπερινός: τα σταθερά του Ωρολογίου και τα μεταβλητά της ημέρας όπως στο αρχικό κείμενο.
+// Όπου το αρχικό κείμενο δεν δίνει κάτι, δεν το συμπληρώνουμε από άλλη πηγή (μένουν οι σταθεροί στίχοι και οι οδηγίες).
 import type { Block, Section, Service, ServiceVariant } from '../data/types';
 import { GLORY_BOTH_NOW, r, t, v } from '../data/build';
 import {
@@ -31,9 +31,9 @@ import { ref, type DayContext } from './context';
 import { normalizeGreek } from './church';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
-import { dcsBlocks, dcsDay } from './dcs';
+import { textBlocks, dayTexts } from './day-texts';
 import { foldBeforeStichera, markPsalms } from './psalm-marks';
-import { DCS_DAYS, kathismaText, type DcsItem } from '../data/imported';
+import { DAY_TEXTS, kathismaText, type TextItem } from '../data/days';
 import { loose, looseEquals, looseStarts } from '../lib/greek';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
@@ -44,26 +44,26 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   const isSatEve = ctx.isSunday;
   const evening = (ctx.weekday + 6) % 7; // 6 = Σάββατο εσπέρας
   const great = isSatEve || ctx.festal;
-  const dcs = dcsDay(ctx)?.vespers;
+  const texts = dayTexts(ctx)?.vespers;
   const sections: Section[] = [];
   const notes: string[] = [];
 
   // Μετά από Εσπερινή Λειτουργία (Παραμονές Χριστουγέννων και Θεοφανείων, Μ. Πέμπτη, Μ. Σάββατο) ο Εσπερινός της
   // ημέρας έχει τελεστεί το πρωί μαζί με τη Λειτουργία του Μ. Βασιλείου· το βράδυ δεν τελείται χωριστός Εσπερινός
   // (Δίπτυχα: μετά τη Λειτουργία ακολουθεί το Μεσονυκτικό και ο Όρθρος της εορτής).
-  if (!dcs && DCS_DAYS[isoDate(addDays(ctx.date, -1))]?.liturgy?.full?.length) {
+  if (!texts && DAY_TEXTS[isoDate(addDays(ctx.date, -1))]?.liturgy?.full?.length) {
     const text = 'Ο Εσπερινός τελέστηκε το πρωί, μαζί με τη Θεία Λειτουργία του Μεγάλου Βασιλείου (στη Λειτουργία της προηγούμενης ημέρας).';
     return { id: 'vespers', title: 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections: [{ id: 'no-vespers', title: 'Δεν τελείται χωριστός Εσπερινός', blocks: [r(text)] }], notes };
   }
 
-  // 1. Αρχή. Διακαινήσιμος (και Απόδοση του Πάσχα): όπως στο DCS, «Δόξα τη αγία…», το «Χριστός ανέστη» με τους
+  // 1. Αρχή. Διακαινήσιμος (και Απόδοση του Πάσχα): όπως στο αρχικό κείμενο, «Δόξα τη αγία…», το «Χριστός ανέστη» με τους
   // στίχους του Πάσχα και τα Ειρηνικά, χωρίς Προοιμιακό και Κάθισμα. Ώς την Απόδοση: «Χριστός ανέστη» (τρις) αντί του
   // «Δεύτε προσκυνήσωμεν».
-  const dcsStart = dcs?.full?.find((p) => p.bk === 'start')?.items ?? [];
-  const paschalStart = dcsStart.length > 0 && !dcsStart.some((x) => x.kind === 'heading' && loose(/Ψαλμός 103/).test(x.text ?? ''));
-  const risen = dcsStart.filter((x) => x.kind === 'hymn' && loose(/^Χριστός ανέστη/).test(x.text ?? '')).map((x) => x.text!);
+  const textStart = texts?.full?.find((p) => p.section === 'start')?.items ?? [];
+  const paschalStart = textStart.length > 0 && !textStart.some((x) => x.kind === 'heading' && loose(/Ψαλμός 103/).test(x.text ?? ''));
+  const risen = textStart.filter((x) => x.kind === 'hymn' && loose(/^Χριστός ανέστη/).test(x.text ?? '')).map((x) => x.text!);
   if (paschalStart) {
-    sections.push({ id: 'start', title: 'Αρχή · Χριστός ανέστη · Ειρηνικά', blocks: dcsBlocks(dcsStart, 'Εσπερινός', 'Χριστός ανέστη') });
+    sections.push({ id: 'start', title: 'Αρχή · Χριστός ανέστη · Ειρηνικά', blocks: textBlocks(textStart, 'Εσπερινός', 'Χριστός ανέστη') });
   } else {
     sections.push({
       id: 'start',
@@ -97,19 +97,19 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
     sections.push({ id: 'peace-litany', title: 'Τα Ειρηνικά', blocks: greatLitany() });
   }
 
-  // Οι ημέρες του DCS: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο DCS, σε ενότητες ανά σελιδοδείκτη.
-  const full = dcs?.full;
+  // Οι ημέρες του αρχικού κειμένου: από το «Κύριε εκέκραξα» ώς την απόλυση όπως στο αρχικό κείμενο, σε ενότητες ανά σελιδοδείκτη.
+  const full = texts?.full;
   // Επιλογή μόνο στα απολυτίκια, με καρτέλες πριν από αυτά: ο δεύτερος Άγιος της ημέρας (προεπιλεγμένος στον Ναό του), ή
   // το δικό του απολυτίκιο του Αγίου αντί του κοινού του Μηναίου. Προεπιλογή του Μηναίου (common, όπου υπάρχει), όπως στα
   // Δίπτυχα 2026 και 2027.
-  const apolytikion = dcs?.apolytikionChoice;
+  const apolytikion = texts?.apolytikionChoice;
   const tab: ServiceVariant =
     variant ?? (apolytikion && isPatronChurch(ctx, apolytikion) ? 'panegyric' : apolytikion?.common ? 'common' : 'menaion');
   const picked = tab === 'panegyric' ? apolytikion?.items : tab === 'common' ? apolytikion?.common?.items : undefined;
-  const fromDcs = !!full?.some((p) => p.bk === '01') && !dcsDay(ctx)?.presanctified;
+  const fromTexts = !!full?.some((p) => p.section === 'lord-i-have-cried') && !dayTexts(ctx)?.presanctified;
   // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
   // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
-  const withEntrance = fromDcs ? isSatEve || full!.some((p) => p.bk === '02' && isEntrance(p.items)) : great;
+  const withEntrance = fromTexts ? isSatEve || full!.some((p) => p.section === 'entrance' && isEntrance(p.items)) : great;
 
   // 3. Κάθισμα του Ψαλτηρίου, μόνο στον Μέγα Εσπερινό, όπως στα φυλλάδια των ενοριών (users.uoa.gr/~nektar/fyllades):
   // στις εορτές «Στιχολογούμεν του, Μακάριος ανήρ, την α΄ στάσιν», το Σάββατο εσπέρας «το πρώτον Κάθισμα του
@@ -117,7 +117,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   // (Όχι στον Εσπερινό της Αποκαθηλώσεως, Μ. Παρασκευή εσπέρας: μετά τα Ειρηνικά το «Κύριε εκέκραξα», φυλλάδες.)
   // Κλειστό: σπάνια διαβάζεται στις ενορίες (όπως οι Βασιλικοί ψαλμοί στον Όρθρο).
   const holyFridayEve = ctx.offset === -1;
-  if (!paschalStart && withEntrance && !holyFridayEve && !dcsDay(ctx)?.presanctified && !withoutPsalter(ctx, full)) {
+  if (!paschalStart && withEntrance && !holyFridayEve && !dayTexts(ctx)?.presanctified && !withoutPsalter(ctx, full)) {
     const label = isSatEve ? 'Κάθισμα α΄ του Ψαλτηρίου' : 'Μακάριος ανήρ · α΄ στάσις';
     sections.push({
       id: 'kathisma',
@@ -129,62 +129,62 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
     });
   }
 
-  if (fromDcs && full) {
+  if (fromTexts && full) {
     const used = new Set<string>();
     full.forEach((p, i) => {
-      if (p.bk === 'start' || p.bk === '00') return;
+      if (p.section === 'start') return;
       // Η Εκτενής («Ελέησον ημάς, ο Θεός… Έτι δεόμεθα…») μετά τα απολυτίκια, και στον απλό Εσπερινό (έτσι λέγεται στην
       // ενορία, 8/12/2026). Μία φορά: όπου είναι ήδη μετά τα αναγνώσματα (Μέγας Εσπερινός), όχι ξανά μετά τα απολυτίκια
       // (π.χ. 17/12/2026, users.uoa.gr/~nektar/fyllades).
       const before = full.slice(0, i).some((q) => q.items.some((x) => x.kind === 'ektenia'));
       const items =
-        p.bk === '09' && before
+        p.section === 'apolytikia' && before
           ? p.items.filter((x) => x.kind !== 'ektenia')
-          : p.bk === '03'
+          : p.section === 'prokeimenon'
             ? dailyProkeimenon(p.items, isSatEve)
             : p.items;
-      // «Πληρώσωμεν την εσπερινήν δέησιν» (ενορία, 9/12/2026)· το DCS γράφει σκέτο «την δέησιν».
-      const evening = (p.bk === '09' && picked ? withApolytikia(items, picked) : items).map((x) =>
+      // «Πληρώσωμεν την εσπερινήν δέησιν» (ενορία, 9/12/2026)· το αρχικό κείμενο γράφει σκέτο «την δέησιν».
+      const evening = (p.section === 'apolytikia' && picked ? withApolytikia(items, picked) : items).map((x) =>
         looseEquals(x.text, 'Πληρώσωμεν την δέησιν ημών τω Κυρίω.') ? { ...x, text: 'Πληρώσωμεν τὴν ἑσπερινὴν δέησιν ἡμῶν τῷ Κυρίῳ.' } : x,
       );
-      const all = dcsBlocks(evening, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
+      const all = textBlocks(evening, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' });
       // Η Εκτενής μετά τα απολυτίκια από το «Ελέησον ημάς, ο Θεός», χωρίς το «Είπωμεν πάντες» και το «Κύριε
       // παντοκράτορ» (με τις αποκρίσεις τους), όπως λέγεται στην ενορία (8/12/2026) και στις φυλλάδες.
-      const blocks = p.bk === '09' ? withoutEktenisOpening(all) : all;
-      if (p.bk === '09' && apolytikion) addApolytikionChoice(blocks, apolytikion, tab);
-      const known = VESPERS_SECTION[p.bk];
-      const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
+      const blocks = p.section === 'apolytikia' ? withoutEktenisOpening(all) : all;
+      if (p.section === 'apolytikia' && apolytikion) addApolytikionChoice(blocks, apolytikion, tab);
+      const known = VESPERS_SECTION[p.section];
+      const id = known && !used.has(known) ? known : `part-${p.section}-${i}`;
       used.add(id);
-      // Η Είσοδος (όπου το DCS έχει το «Σοφία. Ορθοί.»): με την οδηγία, όπως στις ημέρες χωρίς DCS.
-      const entrance = p.bk === '02' && isEntrance(p.items);
-      const title = vespersTitle(p.bk, items);
+      // Η Είσοδος (όπου το αρχικό κείμενο έχει το «Σοφία. Ορθοί.»): με την οδηγία, όπως στις ημέρες χωρίς κείμενα.
+      const entrance = p.section === 'entrance' && isEntrance(p.items);
+      const title = vespersTitle(p.section, items);
       const done = id === 'lord-i-have-cried' ? markLordIHaveCried(blocks, ctx) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks;
       // Δύο συνεχόμενα κομμάτια με τον ίδιο τίτλο (π.χ. τα απόστιχα της Διακαινησίμου): μία ενότητα, ένα chip.
       const prev = sections.at(-1);
-      if (prev && prev.title === title && id.startsWith('dcs-')) prev.blocks.push(...done);
+      if (prev && prev.title === title && id.startsWith('part-')) prev.blocks.push(...done);
       else sections.push({ id, title, blocks: done });
     });
     if (withEntrance && !holyFridayEve) withArtoklasia(sections, artoklasia);
     return { id: 'vespers', title: withEntrance ? 'Μέγας Εσπερινός' : 'Εσπερινός', fixedBook: 'Ωρολόγιον', sections, notes };
   }
 
-  // 4. Ψαλμοί 140 και 141, και τα στιχηρά (με τους στίχους τους) όπως στο DCS. Οι ρόλοι όπως στο DCS: ο χορός τους δύο
-  // πρώτους στίχους, οι υπόλοιποι στίχοι. (Όσους στίχους παραλείπει το DCS τους συμπληρώνει το markLordIHaveCried.)
+  // 4. Ψαλμοί 140 και 141, και τα στιχηρά (με τους στίχους τους) όπως στο αρχικό κείμενο. Οι ρόλοι όπως στο αρχικό κείμενο: ο χορός τους δύο
+  // πρώτους στίχους, οι υπόλοιποι στίχοι. (Όσους στίχους παραλείπει το αρχικό κείμενο τους συμπληρώνει το markLordIHaveCried.)
   // (Όπου τα στιχηρά αρχίζουν νωρίτερα, π.χ. από το «Πεσοῦνται» στην Προηγιασμένη της Τετάρτης της Ε΄ εβδομάδος, ο
   // ψαλμός ώς τον πρώτο στίχο τους.)
-  const firstVerse = dcs?.lordIHaveCried?.find((x) => x.kind === 'verse')?.text ?? '';
+  const firstVerse = texts?.lordIHaveCried?.find((x) => x.kind === 'verse')?.text ?? '';
   const cut = PSALM_140_141.findIndex((v) => looseEquals(v, firstVerse));
   const kekr: Block[] = [
     ...PSALM_140_141.slice(0, cut < 0 ? undefined : cut).map((s, i) => t(s, i < 2 ? 'X' : 'St')),
-    ...(dcs?.lordIHaveCried?.length ? dcsBlocks(dcs.lordIHaveCried, LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν') : LORD_I_HAVE_CRIED_VERSES.map((s) => t(s, 'St'))),
+    ...(texts?.lordIHaveCried?.length ? textBlocks(texts.lordIHaveCried, LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν') : LORD_I_HAVE_CRIED_VERSES.map((s) => t(s, 'St'))),
   ];
   sections.push({ id: 'lord-i-have-cried', title: LORD_I_HAVE_CRIED_TITLE, blocks: markLordIHaveCried(kekr, ctx) });
 
-  // 5. Είσοδος, Φως ιλαρόν, Προκείμενο (και το Ευαγγέλιο, όπου το έχει το DCS)
+  // 5. Είσοδος, Φως ιλαρόν, Προκείμενο (και το Ευαγγέλιο, όπου το έχει το αρχικό κείμενο)
   const entr: Block[] = [];
   if (great) entr.push(r('Είσοδος μετά θυμιατού.'), t('Σοφία. Ὀρθοί.', 'D'));
   entr.push(t(JOYFUL_LIGHT, 'X'));
-  if (dcs?.prokeimenon?.length) entr.push(...dcsBlocks(dailyProkeimenon(dcs.prokeimenon, isSatEve), 'Προκείμενον', 'Προκείμενον'));
+  if (texts?.prokeimenon?.length) entr.push(...textBlocks(dailyProkeimenon(texts.prokeimenon, isSatEve), 'Προκείμενον', 'Προκείμενον'));
   else {
     // Με έναν στίχο ο χορός ψάλλει το προκείμενο δύο φορές, ο στίχος και πάλι το προκείμενο· με δύο (όλες οι ημέρες)
     // μία φορά πριν από κάθε στίχο και στο τέλος (όπως στα φυλλάδια των ενοριών, π.χ. 24/11/2026).
@@ -195,10 +195,10 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   sections.push({ id: 'entrance', title: 'Η Είσοδος · Φως Ιλαρόν · Προκείμενον', blocks: entr });
 
   // 6. Αναγνώσματα
-  if (dcs?.readings?.length) sections.push({ id: 'readings', title: 'Τα Αναγνώσματα', blocks: dcsBlocks(dcs.readings, 'Αναγνώσματα', 'Ανάγνωσμα') });
+  if (texts?.readings?.length) sections.push({ id: 'readings', title: 'Τα Αναγνώσματα', blocks: textBlocks(texts.readings, 'Αναγνώσματα', 'Ανάγνωσμα') });
 
-  // Εσπερινός με τη Λειτουργία των Προηγιασμένων (όπου το DCS έχει Προηγιασμένη).
-  if (dcsDay(ctx)?.presanctified) return buildPresanctified(ctx, sections, notes);
+  // Εσπερινός με τη Λειτουργία των Προηγιασμένων (όπου το αρχικό κείμενο έχει Προηγιασμένη).
+  if (dayTexts(ctx)?.presanctified) return buildPresanctified(ctx, sections, notes);
 
   // 7. Εκτενής, Καταξίωσον, Πληρωθήτω
   const ek: Block[] = [];
@@ -208,17 +208,17 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   sections.push({ id: 'fervent-litany', title: great ? 'Η Εκτενής · Καταξίωσον · Τα Πληρωτικά' : 'Καταξίωσον · Τα Πληρωτικά', blocks: ek });
 
   // 8. Απόστιχα
-  if (dcs?.aposticha?.length) sections.push({ id: 'aposticha', title: 'Απόστιχα', blocks: dcsBlocks(dcs.aposticha, 'Απόστιχα', 'Απόστιχον') });
+  if (texts?.aposticha?.length) sections.push({ id: 'aposticha', title: 'Απόστιχα', blocks: textBlocks(texts.aposticha, 'Απόστιχα', 'Απόστιχον') });
 
   // Στη Σαρακοστή, Κυριακή έως Πέμπτη εσπέρας (όχι εορτή ή μεθέορτα): τα τροπάρια της Σαρακοστής και το τέλος με την Ευχή
-  // του Οσίου Εφραίμ· Δευτέρα έως Πέμπτη και ο Ψαλμός 33 (DCS).
+  // του Οσίου Εφραίμ· Δευτέρα έως Πέμπτη και ο Ψαλμός 33.
   const lentenEnding = (ctx.period === 'lent' && evening <= 4 && !f.main && !f.afterfeast) || ctx.offset === -53 || ctx.offset === -51;
 
   // 9. Νυν απολύεις, Τρισάγιο, απολυτίκια
   const apol = lentenEnding
     ? LENTEN_VESPERS_TROPARIA
-    : dcs?.apolytikia?.length
-      ? dcsBlocks(picked ?? dcs.apolytikia, 'Απολυτίκια', 'Απολυτίκιον')
+    : texts?.apolytikia?.length
+      ? textBlocks(picked ?? texts.apolytikia, 'Απολυτίκια', 'Απολυτίκιον')
       : apolytikiaBlocks(ctx, 'vespers');
   if (apolytikion) addApolytikionChoice(apol, apolytikion, tab);
   sections.push({ id: 'apolytikia', title: 'Νυν απολύεις · Απολυτίκια', blocks: [t(SONG_OF_SIMEON, 'I'), ...trisagionPrayers(), ...apol] });
@@ -348,7 +348,7 @@ function markLordIHaveCried(blocks: Block[], ctx: DayContext): Block[] {
 }
 
 /** Μέγα προκείμενο («Τίς Θεός μέγας», «Μη αποστρέψης»…): δεν είναι της ημέρας και έχει πάνω από έναν στίχο. */
-function isGreatProkeimenon(items: DcsItem[]): boolean {
+function isGreatProkeimenon(items: TextItem[]): boolean {
   const first = items.findIndex((x) => x.kind === 'refrain');
   if (first < 0 || VESPERS_PROKEIMENA.some((p) => looseEquals(p.text, items[first]!.text ?? ''))) return false;
   return items.slice(first).filter((x) => x.kind === 'verse').length > 1;
@@ -362,10 +362,10 @@ function isGreatProkeimenon(items: DcsItem[]): boolean {
 const NO_PSALTER_DATES = new Set(['12-31', '01-14', '03-25', '03-26']);
 /** Ημέρες από το Πάσχα: Μ. Δευτέρα, Μεσοπεντηκοστή και Απόδοση, Ανάληψη και Απόδοση, Πεντηκοστή. */
 const NO_PSALTER_OFFSETS = new Set([-6, 24, 31, 39, 47, 49]);
-function withoutPsalter(ctx: DayContext, full: { bk: string; items: DcsItem[] }[] | undefined): boolean {
+function withoutPsalter(ctx: DayContext, full: { section: string; items: TextItem[] }[] | undefined): boolean {
   // (Σταθερή εορτή που πέφτει Κυριακή: το Σάββατο εσπέρας έχει το κάθισμά του.)
   if (NO_PSALTER_OFFSETS.has(ctx.offset) || (!ctx.isSunday && NO_PSALTER_DATES.has(isoDate(ctx.date).slice(5)))) return true;
-  return !!full?.some((p) => p.bk === '03' && isGreatProkeimenon(p.items));
+  return !!full?.some((p) => p.section === 'prokeimenon' && isGreatProkeimenon(p.items));
 }
 
 /**
@@ -374,7 +374,7 @@ function withoutPsalter(ctx: DayContext, full: { bk: string; items: DcsItem[] }[
  * Με όλους τους στίχους, και το προκείμενο μετά από καθέναν: το Σάββατο εσπέρας (φυλλάδες· ενορία, 12/12/2026) και τα
  * μεγάλα προκείμενα («μετά των στίχων αυτού», Δίπτυχα).
  */
-function dailyProkeimenon(items: DcsItem[], saturdayEvening: boolean): DcsItem[] {
+function dailyProkeimenon(items: TextItem[], saturdayEvening: boolean): TextItem[] {
   const first = items.findIndex((x) => x.kind === 'refrain');
   const verse = items.findIndex((x, i) => i > first && x.kind === 'verse');
   if (first < 0 || verse < 0) return items;
@@ -399,7 +399,7 @@ function addApolytikionChoice(blocks: Block[], { labels, common }: { labels: [st
 }
 
 /** Άλλα απολυτίκια στη θέση της ημέρας (από τον πρώτο ώς τον τελευταίο ύμνο). */
-function withApolytikia(items: DcsItem[], hymns: DcsItem[]): DcsItem[] {
+function withApolytikia(items: TextItem[], hymns: TextItem[]): TextItem[] {
   const last = items.map((x) => x.kind).lastIndexOf('hymn');
   return [...items.slice(0, items.findIndex((x) => x.kind === 'hymn')), ...hymns, ...items.slice(last + 1)];
 }
@@ -412,22 +412,30 @@ function withoutEktenisOpening(blocks: Block[]): Block[] {
   });
 }
 
-/** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του DCS. */
-const VESPERS_SECTION: Record<string, string> = { '01': 'lord-i-have-cried', '02': 'entrance', '03': 'readings', '04': 'fervent-litany', '05': 'aposticha', '09': 'apolytikia', lite: 'lite' };
+/** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του αρχικού κειμένου. */
+const VESPERS_SECTION: Record<string, string> = {
+  'lord-i-have-cried': 'lord-i-have-cried',
+  entrance: 'entrance',
+  prokeimenon: 'readings',
+  'fervent-litany': 'fervent-litany',
+  aposticha: 'aposticha',
+  apolytikia: 'apolytikia',
+  litia: 'lite',
+};
 
-/** Η ενότητα του DCS έχει Είσοδο («Σοφία. Ορθοί.»). */
-const isEntrance = (items: DcsItem[]) => items.some((x) => x.kind === 'say' && loose(/^Σοφία\. Ορθοί/).test(x.text ?? ''));
+/** Η ενότητα του αρχικού κειμένου έχει Είσοδο («Σοφία. Ορθοί.»). */
+const isEntrance = (items: TextItem[]) => items.some((x) => x.kind === 'say' && loose(/^Σοφία\. Ορθοί/).test(x.text ?? ''));
 
-/** Ο τίτλος μιας ενότητας του Εσπερινού του DCS. */
-function vespersTitle(bk: string, items: DcsItem[]): string {
+/** Ο τίτλος μιας ενότητας του Εσπερινού του αρχικού κειμένου. */
+function vespersTitle(section: string, items: TextItem[]): string {
   const has = (re: RegExp) => items.some((x) => loose(re).test(`${x.label ?? ''} ${x.text ?? ''}`));
-  if (bk === '01') return LORD_I_HAVE_CRIED_TITLE;
-  if (bk === '02') return isEntrance(items) ? 'Η Είσοδος · Φως Ιλαρόν' : 'Φως Ιλαρόν';
-  if (bk === '03') return has(/το ανάγνωσμα/) ? 'Προκείμενον · Αναγνώσματα' : 'Προκείμενον';
-  if (bk === '04') return items.some((x) => x.kind === 'ektenia') ? 'Η Εκτενής · Καταξίωσον · Τα Πληρωτικά' : 'Καταξίωσον · Τα Πληρωτικά';
-  if (bk === 'lite') return 'Η Λιτή';
-  if (bk === '05') return has(/Νυν απολύεις/) ? 'Απόστιχα · Νυν απολύεις' : 'Απόστιχα';
-  if (bk === '09') return 'Τρισάγιον · Απολυτίκια · Απόλυσις';
+  if (section === 'lord-i-have-cried') return LORD_I_HAVE_CRIED_TITLE;
+  if (section === 'entrance') return isEntrance(items) ? 'Η Είσοδος · Φως Ιλαρόν' : 'Φως Ιλαρόν';
+  if (section === 'prokeimenon') return has(/το ανάγνωσμα/) ? 'Προκείμενον · Αναγνώσματα' : 'Προκείμενον';
+  if (section === 'fervent-litany') return items.some((x) => x.kind === 'ektenia') ? 'Η Εκτενής · Καταξίωσον · Τα Πληρωτικά' : 'Καταξίωσον · Τα Πληρωτικά';
+  if (section === 'litia') return 'Η Λιτή';
+  if (section === 'aposticha') return has(/Νυν απολύεις/) ? 'Απόστιχα · Νυν απολύεις' : 'Απόστιχα';
+  if (section === 'apolytikia') return 'Τρισάγιον · Απολυτίκια · Απόλυσις';
   if (has(/Ειρμός/)) return 'Κανών';
   return 'Εσπερινός';
 }

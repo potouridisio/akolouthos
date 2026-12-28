@@ -1,4 +1,4 @@
-// Απόδειπνο του Πάσχα (Διακαινήσιμος), όπως στο GOA Digital Chant Stand (dcs.goarch.org).
+// Απόδειπνο του Πάσχα (Διακαινήσιμος), όπως στο αρχικό κείμενο.
 import type { Block } from './types';
 import { BOTH_NOW, GLORY, t } from './build';
 

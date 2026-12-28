@@ -1,5 +1,5 @@
 import type { Block, Section, Service } from '../data/types';
-import type { DcsItem } from '../data/imported';
+import type { TextItem } from '../data/days';
 import { GLORY_BOTH_NOW, GLORY_OUR_HOPE, r, t, v } from '../data/build';
 import {
   SPOTLESS,
@@ -37,7 +37,7 @@ import {
 } from '../data/great-compline';
 import { SC_DOXOLOGY, SC_END, SC_PRAYERS, SC_START } from '../data/small-compline';
 import { PASCHAL_COMPLINE, PASCHAL_COMPLINE_END } from '../data/paschal-compline';
-import { dcsBlocks, dcsDay } from './dcs';
+import { textBlocks, dayTexts } from './day-texts';
 import { ref, type DayContext } from './context';
 import { dismissalBlocks, dismissalText, kontakionBlock } from './hymns';
 import { loose, looseStarts } from '../lib/greek';
@@ -45,7 +45,7 @@ import { loose, looseStarts } from '../lib/greek';
 export function buildCompline(ctx: DayContext): Service {
   const notes: string[] = [];
   if (ctx.offset >= 0 && ctx.offset <= 6) {
-    // Διακαινήσιμος: το Απόδειπνο του Πάσχα (οι Ώρες του Πάσχα τρεις φορές), όπως στο DCS.
+    // Διακαινήσιμος: το Απόδειπνο του Πάσχα (οι Ώρες του Πάσχα τρεις φορές), όπως στο αρχικό κείμενο.
     notes.push('Διακαινήσιμος: αντί του Αποδείπνου ψάλλονται οι Ώρες του Πάσχα.');
     const sections: Section[] = [
       { id: 'paschal-hours', title: 'Ώραι του Πάσχα', blocks: PASCHAL_COMPLINE },
@@ -58,17 +58,17 @@ export function buildCompline(ctx: DayContext): Service {
     return { id: 'compline', title: 'Απόδειπνο του Πάσχα', fixedBook: 'Πεντηκοστάριον', sections, notes };
   }
 
-  // Οι ημέρες του DCS με Μικρό Απόδειπνο: η αρχή και το τέλος του Ωρολογίου και τα μεταβλητά της ημέρας (Άξιόν εστιν,
-  // Τρισάγιο, υπακοή, κοντάκια, ή κανόνας και Χαιρετισμοί/Μέγας Κανών), όπως στο DCS.
-  const dcs = dcsDay(ctx)?.compline;
+  // Οι ημέρες του αρχικού κειμένου με Μικρό Απόδειπνο: η αρχή και το τέλος του Ωρολογίου και τα μεταβλητά της ημέρας (Άξιόν εστιν,
+  // Τρισάγιο, υπακοή, κοντάκια, ή κανόνας και Χαιρετισμοί/Μέγας Κανών), όπως στο αρχικό κείμενο.
+  const texts = dayTexts(ctx)?.compline;
   // Κυριακή έως Τετάρτη εσπέρας της Μ. Εβδομάδας.
   const holyWeekEvening = ctx.offset >= -6 && ctx.offset <= -3;
-  if (dcs?.middle?.length) {
+  if (texts?.middle?.length) {
     const sections: Section[] = [
       { id: 'start', title: 'Αρχή · Ψαλμοί 50, 69, 142 · Δοξολογία · Πιστεύω', blocks: SC_START },
-      { id: 'canon', title: 'Τα της ημέρας', blocks: dcsBlocks(dcs.middle, 'Απόδειπνο', 'Τροπάριον') },
-      { id: 'end', title: 'Κύριε, ελέησον (μ΄) · Ευχαί', blocks: withEphrem(dcs.guardian ? SC_END : withoutGuardian(SC_END), dcs.ephrem) },
-      ...gospel(dcs.gospel),
+      { id: 'canon', title: 'Τα της ημέρας', blocks: textBlocks(texts.middle, 'Απόδειπνο', 'Τροπάριον') },
+      { id: 'end', title: 'Κύριε, ελέησον (μ΄) · Ευχαί', blocks: withEphrem(texts.guardian ? SC_END : withoutGuardian(SC_END), texts.ephrem) },
+      ...gospel(texts.gospel),
       {
         id: 'dismissal',
         title: 'Απόλυσις',
@@ -85,10 +85,10 @@ export function buildCompline(ctx: DayContext): Service {
     return { id: 'compline', title: 'Μικρό Απόδειπνο', fixedBook: 'Ωρολόγιον', sections, notes };
   }
 
-  // Μέγα Απόδειπνο: Δευτέρα έως Πέμπτη εσπέρας της Σαρακοστής (όχι παραμονή εορτής), όπως στο DCS.
+  // Μέγα Απόδειπνο: Δευτέρα έως Πέμπτη εσπέρας της Σαρακοστής (όχι παραμονή εορτής), όπως στο αρχικό κείμενο.
   const evening = (ctx.weekday + 6) % 7;
-  // (Και όπου το DCS έχει Μέγα Απόδειπνο, π.χ. Μ. Δευτέρα και Μ. Τρίτη εσπέρας.)
-  if (dcs?.great || (ctx.period === 'lent' && evening >= 1 && evening <= 4 && !ctx.feasts.main)) {
+  // (Και όπου το αρχικό κείμενο έχει Μέγα Απόδειπνο, π.χ. Μ. Δευτέρα και Μ. Τρίτη εσπέρας.)
+  if (texts?.great || (ctx.period === 'lent' && evening >= 1 && evening <= 4 && !ctx.feasts.main)) {
     const monWed = evening === 1 || evening === 3;
     const sections: Section[] = [
       { id: 'start', title: 'Αρχή · Ψαλμοί 4, 6, 12, 24, 30, 90', blocks: GC_START },
@@ -96,11 +96,11 @@ export function buildCompline(ctx: DayContext): Service {
       { id: 'creed', title: 'Το Πιστεύω · Τρισάγιον', blocks: [...GC_CREED, ...(monWed ? GC_TROPARIA_MON_WED : GC_TROPARIA_TUE_THU), ...GC_AFTER1] },
       { id: 'second', title: 'Ψαλμοί 50, 101 · Προσευχή Μανασσή', blocks: GC_SECOND },
       { id: 'third', title: 'Ψαλμοί 69, 142 · Δοξολογία', blocks: GC_THIRD },
-      // Ο κανόνας της ημέρας μετά τη Δοξολογία (π.χ. ο Μέγας Κανών την Α΄ εβδομάδα), όπως στο DCS.
-      ...(dcs?.canon?.length ? [{ id: 'canon', title: 'Κανών', blocks: dcsBlocks(dcs.canon, 'Απόδειπνο', 'Τροπάριον') }] : []),
+      // Ο κανόνας της ημέρας μετά τη Δοξολογία (π.χ. ο Μέγας Κανών την Α΄ εβδομάδα), όπως στο αρχικό κείμενο.
+      ...(texts?.canon?.length ? [{ id: 'canon', title: 'Κανών', blocks: textBlocks(texts.canon, 'Απόδειπνο', 'Τροπάριον') }] : []),
       { id: 'lord-of-powers', title: 'Κύριε των Δυνάμεων', blocks: GC_DYNAMEON },
       { id: 'ephrem', title: 'Ευχή του Αγίου Εφραίμ · Ευχαί', blocks: GC_EPHREM },
-      ...gospel(dcs?.gospel),
+      ...gospel(texts?.gospel),
       { id: 'dismissal', title: 'Απόλυσις', blocks: [...GC_LITANY, ...(monWed && !holyWeekEvening ? GC_LAST_MON_WED : GC_LAST_TUE_THU), ...GC_END] },
     ];
     return { id: 'compline', title: 'Μέγα Απόδειπνο', fixedBook: 'Ωρολόγιον', sections, notes };
@@ -174,7 +174,7 @@ export function buildCompline(ctx: DayContext): Service {
   return { id: 'compline', title: 'Μικρό Απόδειπνο', fixedBook: 'Ωρολόγιον', sections, notes };
 }
 
-/** Σαρακοστή (κατά το DCS): η Ευχή του Αγίου Εφραίμ με το Τρισάγιο, πριν από το «Κύριε, ελέησον (ιβ΄)», όπως στο Μέγα. */
+/** Σαρακοστή (κατά το αρχικό κείμενο): η Ευχή του Αγίου Εφραίμ με το Τρισάγιο, πριν από το «Κύριε, ελέησον (ιβ΄)», όπως στο Μέγα. */
 function withEphrem(end: Block[], ephrem?: boolean): Block[] {
   const twelve = (b: Block) => b.kind === 'text' && looseStarts(b.text, 'Κύριε, ελέησον. (ιβ΄)');
   const i = end.findIndex(twelve);
@@ -182,12 +182,12 @@ function withEphrem(end: Block[], ephrem?: boolean): Block[] {
   return [...end.slice(0, i), ...GC_EPHREM.slice(0, GC_EPHREM.findIndex(twelve)), ...end.slice(i)];
 }
 
-/** Καθαρά Εβδομάδα: το Ευαγγέλιο πριν από την απόλυση, όπως στο DCS. */
-function gospel(items?: DcsItem[]): Section[] {
-  return items?.length ? [{ id: 'gospel', title: 'Το Ευαγγέλιον', blocks: dcsBlocks(items, 'Απόδειπνο', 'Ευαγγέλιον') }] : [];
+/** Καθαρά Εβδομάδα: το Ευαγγέλιο πριν από την απόλυση, όπως στο αρχικό κείμενο. */
+function gospel(items?: TextItem[]): Section[] {
+  return items?.length ? [{ id: 'gospel', title: 'Το Ευαγγέλιον', blocks: textBlocks(items, 'Απόδειπνο', 'Ευαγγέλιον') }] : [];
 }
 
-/** Χωρίς τα «Επί σοι χαίρει», «Άγιε Άγγελε» και «Θεοτόκε Παρθένε» (τις ημέρες που δεν τα έχει το DCS). */
+/** Χωρίς τα «Επί σοι χαίρει», «Άγιε Άγγελε» και «Θεοτόκε Παρθένε» (τις ημέρες που δεν τα έχει το αρχικό κείμενο). */
 function withoutGuardian(end: Block[]): Block[] {
   const at = (re: RegExp) => end.findIndex((b) => b.kind === 'text' && loose(re).test(b.text));
   const from = at(/^Επί σοι χαίρει/);

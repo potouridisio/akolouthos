@@ -1,5 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { dataVersion, subscribeData } from './data/imported';
+import { dataVersion, subscribeData } from './data/days';
 import { isNative, setStatusBarDark } from './lib/native';
 import { canNotify, onNotificationTap, syncNotifications } from './lib/notifications';
 import type { Block, ServiceId, ServiceVariant } from './data/types';
@@ -175,7 +175,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [variantKey, settings.church, dataVer, variant, artoklasia],
   );
-  // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το GOA Digital Chant Stand): καμία ακολουθία, μόνο ενημέρωση.
+  // Ημέρα χωρίς πηγή (έξω από όσα καλύπτει το αρχικό κείμενο): καμία ακολουθία, μόνο ενημέρωση.
   const service = useMemo(() => {
     if (!isCovered(ctx.date))
       return {

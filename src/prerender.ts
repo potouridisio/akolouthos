@@ -11,7 +11,7 @@ import { substitute } from './lib/format';
 
 export { isoDate, routePath };
 /** Όλα τα κομμάτια των βιβλίων, πριν από τις σελίδες. */
-export { preloadAllData } from './data/imported';
+export { preloadAllData } from './data/days';
 /** Οι ειδοποιήσεις του Web Push (dist/notifications.json, για τον server push/). */
 export { pushFeed } from './lib/notifications';
 

@@ -1,6 +1,6 @@
 import type { Block } from '../data/types';
 import { PSALM_102, PSALM_103, PSALM_142_SIX_PSALMS, PSALM_19, PSALM_20, PSALM_3, PSALM_37, PSALM_50, PSALM_62, PSALM_69, PSALM_87 } from '../data/horologion';
-import { psalterVerses } from '../data/imported';
+import { psalterVerses } from '../data/days';
 import { looseSource, looseStarts } from '../lib/greek';
 
 /**

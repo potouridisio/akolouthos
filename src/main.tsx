@@ -8,7 +8,7 @@ import '@fontsource-variable/manrope/wght.css';
 import 'lenis/dist/lenis.css';
 import './styles.css';
 import App from './app';
-import { dataFor, ensureData, prefetchAround } from './data/imported';
+import { dataFor, ensureData, prefetchAround } from './data/days';
 import { parseRoute } from './lib/route';
 
 /** Η ημέρα που θα φανεί πρώτη: της διεύθυνσης («/2026-11-09/orthros/»), αλλιώς η σημερινή. */

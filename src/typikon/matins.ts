@@ -1,7 +1,7 @@
 // Όρθρος: η αρχή του Ωρολογίου (Βασιλικοί ψαλμοί, Εξάψαλμος, Ειρηνικά) και από το «Θεός Κύριος» ώς την απόλυση όπως
-// στο GOA Digital Chant Stand (dcs.goarch.org), σε ενότητες ανά σελιδοδείκτη του DCS. Όπου το DCS δεν έχει την αρχή
-// του Όρθρου (Διακαινήσιμος, Μεγάλη Εβδομάδα), ολόκληρη η ακολουθία από το DCS.
-import type { DcsItem } from '../data/imported';
+// στο αρχικό κείμενο, σε ενότητες ανά σελιδοδείκτη του αρχικού κειμένου. Όπου το αρχικό κείμενο δεν έχει την αρχή
+// του Όρθρου (Διακαινήσιμος, Μεγάλη Εβδομάδα), ολόκληρη η ακολουθία από το αρχικό κείμενο.
+import type { TextItem } from '../data/days';
 import type { Block, Section, Service } from '../data/types';
 import { GLORY_BOTH_NOW, r, t, v } from '../data/build';
 import {
@@ -27,7 +27,7 @@ import {
 } from '../data/horologion';
 import { ref, type DayContext } from './context';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
-import { dcsBlocks, dcsDay } from './dcs';
+import { textBlocks, dayTexts } from './day-texts';
 import { markPsalms, versesFold } from './psalm-marks';
 import { loose, looseEquals } from '../lib/greek';
 
@@ -87,21 +87,27 @@ function ordinaryStart(ctx: DayContext): Section[] {
   ];
 }
 
-/** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του DCS (για τις παραπομπές της εφαρμογής). */
+/** Οι γνωστές ενότητες κατά τον σελιδοδείκτη του αρχικού κειμένου (για τις παραπομπές της εφαρμογής). */
 /** Η ευχή της κεφαλοκλισίας του Όρθρου (μυστική, του ιερέα). */
 const BOWING_PRAYER =
   'Κύριε ἅγιε, ὁ ἐν ὑψηλοῖς κατοικῶν καὶ τὰ ταπεινὰ ἐφορῶν καὶ τῷ παντεφόρῳ σου ὄμματι ἐπιβλέπων ἐπὶ πᾶσαν τὴν κτίσιν, σοὶ ἐκλίναμεν τὸν αὐχένα τῆς ψυχῆς καὶ τοῦ σώματος καὶ δεόμεθά σου, ἅγιε ἁγίων· Ἔκτεινον τὴν χεῖρά σου τὴν ἀόρατον ἐξ ἁγίου κατοικητηρίου σου καὶ εὐλόγησον πάντας ἡμᾶς· καὶ εἴ τι ἡμάρτομεν ἑκουσίως ἢ ἀκουσίως, ὡς ἀγαθὸς καὶ φιλάνθρωπος Θεὸς συγχώρησον, δωρούμενος ἡμῖν τὰ ἐγκόσμια καὶ ὑπερκόσμια ἀγαθά σου.';
-const SECTION_ID: Record<string, string> = { '02': 'god-is-the-lord', '03': 'psalter-reading', '10': 'exaposteilaria', '11': 'lauds', '12': 'doxology' };
+const SECTION_ID: Record<string, string> = {
+  'god-is-the-lord': 'god-is-the-lord',
+  kathismata: 'psalter-reading',
+  exaposteilaria: 'exaposteilaria',
+  lauds: 'lauds',
+  doxology: 'doxology',
+};
 
 export function buildMatins(ctx: DayContext): Service {
-  const day = dcsDay(ctx);
+  const day = dayTexts(ctx);
   const full = day?.matins?.full;
   const notes: string[] = [];
-  const withOrdinary = !full || full.some((p) => p.bk === '02');
+  const withOrdinary = !full || full.some((p) => p.section === 'god-is-the-lord');
   const sections: Section[] = withOrdinary ? ordinaryStart(ctx) : [];
 
   if (!full) {
-    // (Χωρίς σελίδα του DCS: μόνο τα σταθερά.)
+    // (Χωρίς σελίδα του αρχικού κειμένου: μόνο τα σταθερά.)
     sections.push({
       id: 'god-is-the-lord',
       title: 'Θεός Κύριος · Απολυτίκια',
@@ -118,14 +124,14 @@ export function buildMatins(ctx: DayContext): Service {
   const used = new Set<string>();
   full.forEach((p, i) => {
     // (Με τη δική μας αρχή: από το «Θεός Κύριος».)
-    if (withOrdinary && (p.bk === 'start' || p.bk === '00' || p.bk === '01')) return;
+    if (withOrdinary && (p.section === 'start' || p.section === 'six-psalms')) return;
     // Η στιχολογία του Ψαλτηρίου δεν διαβάζεται στις ενορίες (φυλλάδες: «[Τὸ Ψαλτήριον καὶ ὁ Ἄμωμος]»· έτσι και στην
     // ενορία, 8/12/2026): μετά τα απολυτίκια κατευθείαν η μικρή συναπτή.
-    // Πριν από τον Ψαλμό 50 όχι το «Κύριε, ελέησον (3) – Δόξα· και νυν» του DCS: κατευθείαν ο ψαλμός (ενορία, 8/12/2026).
+    // Πριν από τον Ψαλμό 50 όχι το «Κύριε, ελέησον (3) – Δόξα· και νυν» του αρχικού κειμένου: κατευθείαν ο ψαλμός (ενορία, 8/12/2026).
     const beforePs50 = (i: number) => p.items.slice(i + 1, i + 3).some((y) => y.kind === 'heading' && /^Ψαλμός 50/.test(y.text ?? ''));
     // Οι Αίνοι χωρίς στιχηρά (καθημερινή): μετά τον Ψαλμό 150 όχι «Δόξα… Και νυν…», κατευθείαν το «Σοι δόξα πρέπει»
     // (ενορία, 8/12/2026).
-    const laudsRead = p.bk === '11' && !p.items.some((x) => x.kind === 'hymn');
+    const laudsRead = p.section === 'lauds' && !p.items.some((x) => x.kind === 'hymn');
     const items = p.items.filter(
       (x, i) =>
         x.kind !== 'kathisma' &&
@@ -139,16 +145,16 @@ export function buildMatins(ctx: DayContext): Service {
         ? [{ kind: 'say' as const, role: 'I', text: BOWING_PRAYER }, x]
         : [x],
     );
-    // Στην αρχή (Μ. Εβδομάδα, όπου ο Όρθρος είναι ολόκληρος από το DCS) η μικρή Εκτενής, όπως στις φυλλάδες και στις
-    // άλλες ημέρες· το DCS έχει την πλήρη.
-    const ek = p.bk === 'start' ? withPrayer.findIndex((x) => x.kind === 'ektenia') : -1;
-    const render = (xs: DcsItem[]) => dcsBlocks(xs, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
+    // Στην αρχή (Μ. Εβδομάδα, όπου ο Όρθρος είναι ολόκληρος από το αρχικό κείμενο) η μικρή Εκτενής, όπως στις φυλλάδες και στις
+    // άλλες ημέρες· το αρχικό κείμενο έχει την πλήρη.
+    const ek = p.section === 'start' ? withPrayer.findIndex((x) => x.kind === 'ektenia') : -1;
+    const render = (xs: TextItem[]) => textBlocks(xs, 'Όρθρος', 'Τροπάριον', [], { ctx, service: 'matins' });
     const skip = ek >= 0 && loose(/^Αμήν\. Εν ονόματι Κυρίου/).test(withPrayer[ek + 1]?.text ?? '') ? 2 : 1;
     const blocks = ek >= 0 ? [...render(withPrayer.slice(0, ek)), ...smallFerventLitany(), ...render(withPrayer.slice(ek + skip))] : render(withPrayer);
-    const known = SECTION_ID[p.bk];
-    const id = known && !used.has(known) ? known : `dcs-${p.bk}-${i}`;
+    const known = SECTION_ID[p.section];
+    const id = known && !used.has(known) ? known : `part-${p.section}-${i}`;
     used.add(id);
-    const title = sectionTitle(items, p.bk);
+    const title = sectionTitle(items, p.section);
     const done = id === 'lauds' ? markLauds(blocks, ctx) : blocks;
     // Δύο συνεχόμενα κομμάτια με τον ίδιο τίτλο (π.χ. τα καθίσματα σε δύο σελίδες): μία ενότητα, ένα chip.
     const prev = sections.at(-1);
@@ -162,8 +168,8 @@ export function buildMatins(ctx: DayContext): Service {
 /**
  * Οι Αίνοι όπως στη Σύνοψη («Αίνοι μετά των στίχων»): με στιχηρά, μετά το «Πάσα πνοή…» και το «Αινείτε αυτόν, πάντες οι
  * άγγελοι αυτού…» κατευθείαν το «Στίχοι» και οι στίχοι των στιχηρών (εις δ΄, ς΄ ή η΄ από το τέλος)· οι υπόλοιποι στίχοι
- * των ψαλμών που διαβάζει το DCS κλειστοί· συμπληρώνονται μόνο όσοι λείπουν ανάμεσα στους στίχους των στιχηρών. Χωρίς
- * στιχηρά, όπως στο DCS.
+ * των ψαλμών που διαβάζει το αρχικό κείμενο κλειστοί· συμπληρώνονται μόνο όσοι λείπουν ανάμεσα στους στίχους των στιχηρών. Χωρίς
+ * στιχηρά, όπως στο αρχικό κείμενο.
  */
 function markLauds(blocks: Block[], ctx: DayContext): Block[] {
   const isVerse = (b: Block) => b.kind === 'text' && b.role === 'St';
@@ -184,7 +190,7 @@ function markLauds(blocks: Block[], ctx: DayContext): Block[] {
   return markPsalms(out, { heads: [], verses: LAUDS_VERSES });
 }
 
-/** Διακαινήσιμος: οι επικεφαλίδες και το «Στίχοι», χωρίς συμπλήρωση (το DCS συντομεύει τους ψαλμούς). */
+/** Διακαινήσιμος: οι επικεφαλίδες και το «Στίχοι», χωρίς συμπλήρωση (το αρχικό κείμενο συντομεύει τους ψαλμούς). */
 function markBrightLauds(blocks: Block[]): Block[] {
   return markPsalms(blocks, {
     heads: [
@@ -197,13 +203,13 @@ function markBrightLauds(blocks: Block[]): Block[] {
   });
 }
 
-/** Ο τίτλος μιας ενότητας του DCS από το περιεχόμενό της. */
-/** (bk: η θέση στον Όρθρο του DCS· «03»: τα καθίσματα μετά τη στιχολογία, που δεν διαβάζεται.) */
-function sectionTitle(items: DcsItem[], bk?: string): string {
+/** Ο τίτλος μιας ενότητας του αρχικού κειμένου από το περιεχόμενό της. */
+/** (section: η θέση στον Όρθρο του αρχικού κειμένου· «kathismata»: τα καθίσματα μετά τη στιχολογία, που δεν διαβάζεται.) */
+function sectionTitle(items: TextItem[], section?: string): string {
   // Τα μέρη με τη σειρά που εμφανίζονται στην ενότητα (όχι με σταθερή σειρά): π.χ. «Απόστιχα · Απολυτίκια».
-  const said = (x: DcsItem) => `${x.label ?? ''} ${x.kind === 'heading' || x.kind === 'say' || x.kind === 'refrain' ? (x.text ?? '') : ''}`;
+  const said = (x: TextItem) => `${x.label ?? ''} ${x.kind === 'heading' || x.kind === 'say' || x.kind === 'refrain' ? (x.text ?? '') : ''}`;
   const at = (re: RegExp) => items.findIndex((x) => loose(re).test(said(x)));
-  const atText = (re: RegExp, kind?: DcsItem['kind']) => items.findIndex((x) => (!kind || x.kind === kind) && loose(re).test(x.text ?? ''));
+  const atText = (re: RegExp, kind?: TextItem['kind']) => items.findIndex((x) => (!kind || x.kind === kind) && loose(re).test(x.text ?? ''));
   const parts: [number, string][] = [];
   const add = (i: number, name: string) => {
     if (i >= 0) parts.push([i, name]);
@@ -226,7 +232,7 @@ function sectionTitle(items: DcsItem[], bk?: string): string {
   add(atText(/^Θεός Κύριος/, 'refrain'), 'Θεός Κύριος');
   add(atText(/^Αλληλούϊα/, 'refrain'), 'Αλληλούϊα');
   if (!uniq.length) add(at(/Απολυτίκιον|Τριαδικ/), 'Απολυτίκια');
-  add(bk === '03' ? 0 : at(/Κάθισμα [ΑΒΓ]΄/), 'Καθίσματα');
+  add(section === 'kathismata' ? 0 : at(/Κάθισμα [ΑΒΓ]΄/), 'Καθίσματα');
   add(at(/Ευλογητάρια/), 'Ευλογητάρια');
   add(at(/Υπακοή/), 'Υπακοή');
   add(at(/Αντίφωνον/), 'Αναβαθμοί');
@@ -238,7 +244,7 @@ function sectionTitle(items: DcsItem[], bk?: string): string {
   add(items.findIndex((x) => x.kind === 'read' && loose(/^Τη .* (του αυτού μηνός|ημέρα)/).test(x.text ?? '')), 'Συναξάριον');
   add(atText(/^Άγιος Κύριος ο Θεός ημών/), 'Άγιος Κύριος ο Θεός ημών');
   add(at(/Εξαποστειλάριον|Φωταγωγικόν/), 'Εξαποστειλάρια');
-  add(bk === '11' ? 0 : at(/Αίνοι|Ψαλμός 148/), 'Αίνοι');
+  add(section === 'lauds' ? 0 : at(/Αίνοι|Ψαλμός 148/), 'Αίνοι');
   add(at(/Δοξολογία/), 'Δοξολογία');
   add(atText(/^Δόξα (εν υψίστοις Θεώ|σοι τω δείξαντι το φως)/), 'Δοξολογία');
   add(at(/Απόστιχα/), 'Απόστιχα');
@@ -246,6 +252,6 @@ function sectionTitle(items: DcsItem[], bk?: string): string {
   const names = [...new Set(parts.sort((a, b) => a[0] - b[0]).map((p) => p[1]))];
   if (names.length) return names.join(' · ');
   // Χωρίς γνωστή επικεφαλίδα: από το μέρος της ακολουθίας.
-  const BY_PART: Record<string, string> = { start: 'Αρχή του Όρθρου', '06': 'Συναξάριον', '10': 'Εξαποστειλάρια', '11': 'Αίνοι', '12': 'Δοξολογία' };
-  return BY_PART[bk ?? ''] ?? (bk?.startsWith('canon') ? 'Κανών' : 'Όρθρος');
+  const BY_PART: Record<string, string> = { start: 'Αρχή του Όρθρου', synaxarion: 'Συναξάριον', exaposteilaria: 'Εξαποστειλάρια', lauds: 'Αίνοι', doxology: 'Δοξολογία' };
+  return BY_PART[section ?? ''] ?? (section?.startsWith('canon') ? 'Κανών' : 'Όρθρος');
 }

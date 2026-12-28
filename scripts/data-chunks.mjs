@@ -1,16 +1,11 @@
-// Plugin του Vite: τα κείμενα του GOA Digital Chant Stand (src/data/imported/dcs.json) σε κομμάτια ανά μήνα, που
-// φορτώνονται όταν χρειάζονται (όχι όλα στο κύριο bundle).
-//   virtual:dcs/YYYY-MM → οι ημέρες ενός μήνα
-//   virtual:dcs/index   → οι μήνες (με τα imports τους) και το διάστημα κάλυψης (από τα ίδια τα δεδομένα)
+// Plugin του Vite: τα κείμενα των ημερών σε κομμάτια ανά μήνα, που φορτώνονται όταν χρειάζονται (όχι όλα στο κύριο
+// bundle). Ενώνει τις ημέρες (src/data/days) με τα κείμενα των βιβλίων (src/data/books).
+//   virtual:days/YYYY-MM → οι ημέρες ενός μήνα
+//   virtual:days/index   → οι μήνες (με τα imports τους) και το διάστημα κάλυψης (από τα ίδια τα δεδομένα)
 // Κάθε κομμάτι ως JSON.parse(«…»): γρηγορότερο από ένα τεράστιο αντικείμενο JavaScript.
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { BOOK_FILES, BOOKS_DIR, DAYS_DIR, joinDays, listMonths, loadBooks, loadMonth } from './books.mjs';
 
-const DIR = resolve('src/data/imported');
-const DCS = 'virtual:dcs/';
-
-/** Κρατά μόνο τα κλειδιά που περνούν το φίλτρο. */
-const pick = (obj, keep) => Object.fromEntries(Object.entries(obj).filter(([k]) => keep(k)));
+const DAYS = 'virtual:days/';
 
 /** Κάθε κείμενο μία φορά (το αντίστροφο: src/lib/pack-strings.ts). */
 export function packStrings(data) {
@@ -32,26 +27,34 @@ export function packStrings(data) {
 }
 
 export function dataChunks() {
-  const asModule = (value) => `export default JSON.parse(${JSON.stringify(JSON.stringify(packStrings(value)))});`;
+  /** Τα βιβλία διαβάζονται μία φορά για όλους τους μήνες. */
+  let books = null;
   return {
     name: 'analogion-data-chunks',
+    buildStart() {
+      books = null;
+    },
+    watchChange() {
+      books = null;
+    },
     resolveId(id) {
-      return id.startsWith(DCS) ? `\0${id}` : null;
+      return id.startsWith(DAYS) ? `\0${id}` : null;
     },
     load(id) {
-      if (!id.startsWith(`\0${DCS}`)) return null;
-      const path = resolve(DIR, 'dcs.json');
-      this.addWatchFile(path);
-      const days = JSON.parse(readFileSync(path, 'utf8')).days;
-      const month = id.slice(1 + DCS.length);
+      if (!id.startsWith(`\0${DAYS}`)) return null;
+      const month = id.slice(1 + DAYS.length);
       if (month === 'index') {
-        // Κάλυψη: οι ημέρες με Όρθρο (ο Εσπερινός της τελευταίας σελίδας περνά στην επόμενη ημέρα).
-        const covered = Object.keys(days).filter((k) => days[k].matins).sort();
-        const months = [...new Set(Object.keys(days).map((k) => k.slice(0, 7)))].sort();
-        const loaders = months.map((m) => `  ${JSON.stringify(m)}: () => import(${JSON.stringify(DCS + m)}),`).join('\n');
+        const months = listMonths();
+        for (const m of months) this.addWatchFile(`${DAYS_DIR}/${m}.json`);
+        // Κάλυψη: οι ημέρες με Όρθρο (ο Εσπερινός της τελευταίας ημέρας ανήκει στην επόμενη).
+        const covered = months.flatMap((m) => Object.entries(loadMonth(m)).filter(([, d]) => d.matins).map(([iso]) => iso)).sort();
+        const loaders = months.map((m) => `  ${JSON.stringify(m)}: () => import(${JSON.stringify(DAYS + m)}),`).join('\n');
         return `export const from = ${JSON.stringify(covered[0])};\nexport const to = ${JSON.stringify(covered.at(-1))};\nexport const months = {\n${loaders}\n};\n`;
       }
-      return asModule(pick(days, (k) => k.startsWith(`${month}-`)));
+      this.addWatchFile(`${DAYS_DIR}/${month}.json`);
+      for (const f of BOOK_FILES) this.addWatchFile(`${BOOKS_DIR}/${f}.json`);
+      const days = joinDays((books ??= loadBooks()), loadMonth(month));
+      return `export default JSON.parse(${JSON.stringify(JSON.stringify(packStrings(days)))});`;
     },
   };
 }

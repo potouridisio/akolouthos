@@ -25,12 +25,12 @@ import {
   trisagionBlocks,
 } from '../data/liturgy';
 import { CHRIST_IS_RISEN } from '../data/movable';
-import { DCS_DAYS, type DcsItem } from '../data/imported';
+import { DAY_TEXTS, type TextItem } from '../data/days';
 import { isoDate } from '../lib/route';
 import { patronDay } from '../data/patron';
 import { addDays, asTone, toneName } from '../calendar';
 import { feastRef, ref, shortName, type DayContext } from './context';
-import { applyDcsLiturgy, dcsBlocks, dcsDay } from './dcs';
+import { applyDayLiturgy, textBlocks, dayTexts } from './day-texts';
 import {
   apolytikiaBlocks,
   apolytikiaPicks,
@@ -44,23 +44,23 @@ import {
 import { loose, looseStarts, unaccented } from '../lib/greek';
 
 /**
- * Ο Μέγας Αγιασμός των Θεοφανείων: όπως στο DCS της Παραμονής (μετά την Εσπερινή Λειτουργία), ώς το απολυτίκιο
+ * Ο Μέγας Αγιασμός των Θεοφανείων: όπως στο αρχικό κείμενο της Παραμονής (μετά την Εσπερινή Λειτουργία), ώς το απολυτίκιο
  * «Εν Ιορδάνη» (χωρίς τα προεόρτια κοντάκια και την απόλυση της Παραμονής). Στις ελληνικές ενορίες τελείται και ανήμερα
  * (users.uoa.gr/~nektar/fyllades/mousika/2026/2026-01-05_06_megas_agiasmos).
  */
 function greatBlessing(ctx: DayContext): Block[] | null {
-  const eve = DCS_DAYS[isoDate(addDays(ctx.date, -1))]?.liturgy?.full ?? [];
+  const eve = DAY_TEXTS[isoDate(addDays(ctx.date, -1))]?.liturgy?.full ?? [];
   const items = eve.find((p) => loose(/^Φωνή Κυρίου επί των υδάτων/).test(p.items[0]?.text ?? ''))?.items;
   if (!items) return null;
   const last = items.filter((x) => x.kind === 'hymn' && loose(/^Εν Ιορδάνη βαπτιζομένου/).test(x.text ?? '')).at(-1);
   if (!last) return null;
-  return dcsBlocks(items.slice(0, items.indexOf(last) + 1), 'Μέγας Αγιασμός', 'Τροπάριον', [], { ctx, service: 'liturgy' });
+  return textBlocks(items.slice(0, items.indexOf(last) + 1), 'Μέγας Αγιασμός', 'Τροπάριον', [], { ctx, service: 'liturgy' });
 }
 
 /**
- * Γ΄ αντίφωνο καθημερινής με Άγιο: το DCS δίνει συχνά μόνο το απολυτίκιο της Οκτωήχου (Προδρόμου, Σταυρού…), ενώ
+ * Γ΄ αντίφωνο καθημερινής με Άγιο: το αρχικό κείμενο δίνει συχνά μόνο το απολυτίκιο της Οκτωήχου (Προδρόμου, Σταυρού…), ενώ
  * λέγεται του Αγίου, με τον στίχο «Τοις αγίοις τοις εν τη γη αυτού…» (Ψαλμός 15· ενορία, 8/12/2026). Το απολυτίκιο
- * όπως στο «Θεός Κύριος» του Όρθρου. Όπου το DCS έχει στίχους (εορτές), όπως είναι.
+ * όπως στο «Θεός Κύριος» του Όρθρου. Όπου το αρχικό κείμενο έχει στίχους (εορτές), όπως είναι.
  */
 // Οι στίχοι του Γ΄ αντιφώνου με Άγιο, κατά την τάξη του (φυλλάδες users.uoa.gr/~nektar, «Ἀντίφωνον Γ΄ (Ἐκλογή)»: π.χ.
 // 11/11 μάρτυρες, 4/12 Αγία Βαρβάρα, 6/12 ιεράρχες, 5/12 όσιοι, 1/7 Ανάργυροι). Για τις άλλες τάξεις ο ένας στίχος
@@ -89,50 +89,50 @@ function labelCategory(label: string): SaintCategory | undefined {
 }
 
 function saintThirdAntiphon(
-  dcs: DcsItem[],
-  matins: { bk: string; items: DcsItem[] }[] | undefined,
+  texts: TextItem[],
+  matins: { section: string; items: TextItem[] }[] | undefined,
   category: SaintCategory | undefined,
-): DcsItem[] {
-  if (dcs.some((x) => x.kind === 'verse')) return dcs;
-  const isSaint = (x: DcsItem) => x.kind === 'hymn' && /^Απολυτίκιον\.? (Του|Της|Των) /.test(x.label ?? '') && !/Προεόρτ|Θεοτοκίον/.test(x.label ?? '');
-  const withVerses = (own: DcsItem[]): DcsItem[] => {
+): TextItem[] {
+  if (texts.some((x) => x.kind === 'verse')) return texts;
+  const isSaint = (x: TextItem) => x.kind === 'hymn' && /^Απολυτίκιον\.? (Του|Της|Των) /.test(x.label ?? '') && !/Προεόρτ|Θεοτοκίον/.test(x.label ?? '');
+  const withVerses = (own: TextItem[]): TextItem[] => {
     const verses = THIRD_VERSES[category ?? labelCategory(own[0]?.label ?? '') ?? 'other'];
     if (!verses) return [{ kind: 'verse', role: 'St', text: TOIS_AGIOIS.replace(/, πάντα .*/, '.') }, ...own];
     // (Μετά από κάθε στίχο το απολυτίκιο, όπως στις φυλλάδες.)
-    return verses.flatMap((text) => [{ kind: 'verse', role: 'St', text } as DcsItem, ...own]);
+    return verses.flatMap((text) => [{ kind: 'verse', role: 'St', text } as TextItem, ...own]);
   };
-  const own = dcs.filter(isSaint);
+  const own = texts.filter(isSaint);
   if (own.length) return withVerses(own);
   // Της Οκτωήχου (Δευτέρα Ασωμάτων, Τρίτη Προδρόμου, Τετάρτη/Παρασκευή Σταυρού, Πέμπτη Αποστόλων): του Αγίου του Όρθρου.
-  if (!dcs.some((x) => /^(Του Προδρόμου|Του Σταυρού|Των Ασωμάτων|Των Αποστόλων)$/.test(x.label ?? ''))) return dcs;
-  const saints = (matins?.find((p) => p.bk === '02')?.items ?? []).filter(isSaint);
-  return saints.length ? withVerses(saints) : dcs;
+  if (!texts.some((x) => /^(Του Προδρόμου|Του Σταυρού|Των Ασωμάτων|Των Αποστόλων)$/.test(x.label ?? ''))) return texts;
+  const saints = (matins?.find((p) => p.section === 'god-is-the-lord')?.items ?? []).filter(isSaint);
+  return saints.length ? withVerses(saints) : texts;
 }
 
 /** Οι τίτλοι της Εσπερινής Λειτουργίας ανά μέρος (όπως στις άλλες ακολουθίες), όχι αριθμημένοι. */
-function vesperalTitle(bk: string, items: { text?: string }[]): string | undefined {
+function vesperalTitle(section: string, items: { text?: string }[]): string | undefined {
   const has = (re: RegExp) => items.some((x) => loose(re).test(x.text ?? ''));
   const last = items.at(-1)?.text ?? '';
   const titles: Record<string, string> = {
-    '01': 'Κύριε εκέκραξα',
-    '02': 'Η Είσοδος · Φως Ιλαρόν',
-    '03': loose(/^Όσοι εις Χριστόν/).test(last) ? 'Τα Αναγνώσματα · «Όσοι εις Χριστόν»' : 'Τα Αναγνώσματα · Ο Τρισάγιος Ύμνος',
-    '04': 'Προκείμενον · Απόστολος',
-    '05': 'Ευαγγέλιον',
-    '06': 'Η Είσοδος των Τιμίων Δώρων',
-    '07': 'Σύμβολο της Πίστεως · Η Αγία Αναφορά',
-    '08': 'Η Κυριακή Προσευχή · Μετάληψις',
-    '09': has(/^Φωνή Κυρίου επί των υδάτων/) ? 'Ο Μέγας Αγιασμός · Απόλυσις' : 'Ευχή Οπισθάμβωνος · Απόλυσις',
+    'lord-i-have-cried': 'Κύριε εκέκραξα',
+    entrance: 'Η Είσοδος · Φως Ιλαρόν',
+    readings: loose(/^Όσοι εις Χριστόν/).test(last) ? 'Τα Αναγνώσματα · «Όσοι εις Χριστόν»' : 'Τα Αναγνώσματα · Ο Τρισάγιος Ύμνος',
+    apostle: 'Προκείμενον · Απόστολος',
+    gospel: 'Ευαγγέλιον',
+    'great-entrance': 'Η Είσοδος των Τιμίων Δώρων',
+    anaphora: 'Σύμβολο της Πίστεως · Η Αγία Αναφορά',
+    communion: 'Η Κυριακή Προσευχή · Μετάληψις',
+    dismissal: has(/^Φωνή Κυρίου επί των υδάτων/) ? 'Ο Μέγας Αγιασμός · Απόλυσις' : 'Ευχή Οπισθάμβωνος · Απόλυσις',
   };
-  return titles[bk];
+  return titles[section];
 }
 
 /**
  * Οι ευχές πριν από τη Θεία Κοινωνία («Πιστεύω, Κύριε, και ομολογώ…», «Ιδού βαδίζω…» κ.λπ.) δεν ανήκουν στη ροή της
  * ακολουθίας: τις λέει ιδιωτικά ο ιερέας πριν κοινωνήσει και όποιος κοινωνεί. Οι φυλλάδες περνούν από το κοινωνικό στο
- * «Μετά φόβου Θεού…» χωρίς αυτές. Το DCS τις έχει στον αναγνώστη, μετά το «Εις άγιος».
+ * «Μετά φόβου Θεού…» χωρίς αυτές. Το αρχικό κείμενο τις έχει στον αναγνώστη, μετά το «Εις άγιος».
  */
-function withoutPreCommunionPrayers(items: DcsItem[]): DcsItem[] {
+function withoutPreCommunionPrayers(items: TextItem[]): TextItem[] {
   const i = items.findIndex((x) => loose(/^Πιστεύω, Κύριε, και ομολογώ/).test(x.text ?? ''));
   if (i < 0) return items;
   let j = i;
@@ -142,9 +142,9 @@ function withoutPreCommunionPrayers(items: DcsItem[]): DcsItem[] {
 
 /**
  * Εσπερινή Λειτουργία, όπως στις φυλλάδες: «Πληρώσωμεν τὴν ἑσπερινὴν δέησιν», «Τὴν ἑσπέραν πᾶσαν» και, μετά το
- * «Πάντοτε, νῦν καὶ ἀεὶ» της Κοινωνίας, το «Ἀμήν. Πληρωθήτω τὸ στόμα ἡμῶν» (το DCS έχει σκέτο «Ἀμήν»).
+ * «Πάντοτε, νῦν καὶ ἀεὶ» της Κοινωνίας, το «Ἀμήν. Πληρωθήτω τὸ στόμα ἡμῶν» (το αρχικό κείμενο έχει σκέτο «Ἀμήν»).
  */
-function vesperalItems(items: DcsItem[]): DcsItem[] {
+function vesperalItems(items: TextItem[]): TextItem[] {
   const out = items.map((x) =>
     x.text ? { ...x, text: x.text.replace('Πληρώσωμεν τὴν δέησιν ἡμῶν', 'Πληρώσωμεν τὴν ἑσπερινὴν δέησιν ἡμῶν').replace(/^Τὴν ἡμέραν πᾶσαν/, 'Τὴν ἑσπέραν πᾶσαν') } : x,
   );
@@ -155,21 +155,21 @@ function vesperalItems(items: DcsItem[]): DcsItem[] {
 }
 
 export function buildLiturgy(ctx: DayContext): Service {
-  // Εσπερινή Λειτουργία (Παραμονές Χριστουγέννων και Φώτων, Μ. Πέμπτη, Μ. Σάββατο): ολόκληρη όπως στο DCS.
-  const vesperal = dcsDay(ctx)?.liturgy?.full;
+  // Εσπερινή Λειτουργία (Παραμονές Χριστουγέννων και Φώτων, Μ. Πέμπτη, Μ. Σάββατο): ολόκληρη όπως στο αρχικό κείμενο.
+  const vesperal = dayTexts(ctx)?.liturgy?.full;
   if (vesperal?.length) {
     const sections: Section[] = [];
     let catechumens = false;
     vesperal.forEach((p, i) => {
       let items = vesperalItems(p.items);
-      // Μετά το Ευαγγέλιο το DCS έχει μόνο την εκφώνηση «Ὅπως ὑπὸ τοῦ κράτους»· οι φυλλάδες (Μ. Πέμπτη, Μ. Σάββατο)
+      // Μετά το Ευαγγέλιο το αρχικό κείμενο έχει μόνο την εκφώνηση «Ὅπως ὑπὸ τοῦ κράτους»· οι φυλλάδες (Μ. Πέμπτη, Μ. Σάββατο)
       // έχουν την Εκτενή και τα των κατηχουμένων και των πιστών, όπως σε κάθε Λειτουργία του Μ. Βασιλείου.
       const j = items.findIndex((x) => /^Ὅπως ὑπὸ τοῦ κράτους/.test(x.text ?? ''));
       if (j >= 0) items = [...items.slice(0, j), ...items.slice(j + (items[j + 1]?.text === 'Ἀμήν.' ? 2 : 1))];
-      const render = (xs: DcsItem[]) => dcsBlocks(xs, 'Θεία Λειτουργία', 'Τροπάριον', [], { ctx, service: 'liturgy' });
+      const render = (xs: TextItem[]) => textBlocks(xs, 'Θεία Λειτουργία', 'Τροπάριον', [], { ctx, service: 'liturgy' });
       // Η αρχή όπως στον Εσπερινό: «Αρχή», «Ο Προοιμιακός Ψαλμός» (ο Ψαλμός 103 του Ωρολογίου, στίχο προς στίχο, με τον
       // ίδιο τίτλο), «Τα Ειρηνικά».
-      const psalm = p.bk === 'start' ? items.findIndex((x) => x.kind === 'heading' && /^Ψαλμός 103$/.test(x.text ?? '')) : -1;
+      const psalm = p.section === 'start' ? items.findIndex((x) => x.kind === 'heading' && /^Ψαλμός 103$/.test(x.text ?? '')) : -1;
       const litany = items.findIndex((x) => x.kind === 'greatLitany');
       if (psalm > 0 && litany > psalm) {
         sections.push(
@@ -181,8 +181,8 @@ export function buildLiturgy(ctx: DayContext): Service {
       }
       const blocks = render(withoutPreCommunionPrayers(items));
       sections.push({
-        id: `dcs-${p.bk}-${i}`,
-        title: vesperalTitle(p.bk, p.items) ?? (i === 0 ? 'Εσπερινός' : `Εσπερινή Λειτουργία (${i + 1})`),
+        id: `part-${p.section}-${i}`,
+        title: vesperalTitle(p.section, p.items) ?? (i === 0 ? 'Εσπερινός' : `Εσπερινή Λειτουργία (${i + 1})`),
         blocks: catechumens ? [...CATECHUMENS_AND_FAITHFUL, ...blocks] : blocks,
       });
       catechumens = j >= 0;
@@ -200,7 +200,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   for (const x of [f.main, f.movable, ...f.fixed]) if (x?.note && !notes.includes(x.note)) notes.push(x.note);
 
   // Καθημερινές της Τεσσαρακοστής (Δευτέρα–Παρασκευή), εκτός από εορτή, Μ. Δευτέρα–Μ. Τετάρτη και Τετάρτη/Παρασκευή
-  // της Τυρινής: δεν τελείται Θεία Λειτουργία (όπως στο DCS, όπου εκείνες τις ημέρες δεν υπάρχει Λειτουργία).
+  // της Τυρινής: δεν τελείται Θεία Λειτουργία (όπως στο αρχικό κείμενο, όπου εκείνες τις ημέρες δεν υπάρχει Λειτουργία).
   const holyWeekPresanctified = ctx.offset >= -6 && ctx.offset <= -4;
   const cheesefareWedFri = ctx.offset === -53 || ctx.offset === -51;
   // Μεγάλη Παρασκευή: ημέρα αλειτούργητη (ούτε Προηγιασμένη).
@@ -210,7 +210,7 @@ export function buildLiturgy(ctx: DayContext): Service {
     // Προηγιασμένη όπου ο Εσπερινός που τελείται σήμερα είναι με Προηγιασμένη (της επόμενης ημέρας στα δεδομένα): όχι
     // πάντα Τετάρτη και Παρασκευή, π.χ. όχι την παραμονή του Ευαγγελισμού («σήμερον δὲν τελεῖται προηγιασμένη», Τυπικόν
     // 2021, 24/3), και την Πέμπτη του Μεγάλου Κανόνος.
-    const presanctified = !!DCS_DAYS[isoDate(addDays(ctx.date, 1))]?.presanctified;
+    const presanctified = !!DAY_TEXTS[isoDate(addDays(ctx.date, 1))]?.presanctified;
     const text = holyFriday
       ? 'Τη Μεγάλη Παρασκευή δεν τελείται Θεία Λειτουργία.'
       : cheesefareWedFri
@@ -231,17 +231,17 @@ export function buildLiturgy(ctx: DayContext): Service {
 
   // 2–4. Αντίφωνα
   const [a1, a2, a3] = bright ? paschaAntiphons() : antiphons(ctx.isSunday);
-  // Οι ημέρες του DCS: τα αντίφωνα της ημέρας όπως στο DCS (στίχοι, εφύμνια, απολυτίκια).
-  const dcsAnt = dcsDay(ctx)?.liturgy?.antiphons;
-  // Τα καθημερινά αντίφωνα (και τα Τυπικά, «Ευλόγει, η ψυχή μου», που δίνει το DCS σε πολλές καθημερινές): όπως
+  // Οι ημέρες του αρχικού κειμένου: τα αντίφωνα της ημέρας όπως στο αρχικό κείμενο (στίχοι, εφύμνια, απολυτίκια).
+  const dayAntiphons = dayTexts(ctx)?.liturgy?.antiphons;
+  // Τα καθημερινά αντίφωνα (και τα Τυπικά, «Ευλόγει, η ψυχή μου», που δίνει το αρχικό κείμενο σε πολλές καθημερινές): όπως
   // λέγονται στην ενορία (9/12/2026), από τα δικά μας, με τον ενδιάμεσο στίχο και το «Πρεσβείαις των αγίων σου».
-  const dailyDcs = !!dcsAnt && loose(/^(Αγαθόν το εξομολογείσθαι|Ευλόγει, η ψυχή μου)/).test(dcsAnt[0]?.find((x) => x.text)?.text ?? '');
-  // (Το Γ΄ πάντα από το DCS: στίχοι και απολυτίκιο της ημέρας.)
-  if (dcsAnt?.length === 3) {
-    const ant3 = dailyDcs ? saintThirdAntiphon(dcsAnt[2]!, dcsDay(ctx)?.matins?.full, ctx.feasts.saint?.category) : dcsAnt[2]!;
-    const [d1, d2, d3] = [dcsAnt[0]!, dcsAnt[1]!, ant3].map((x) => dcsBlocks(x, 'Θεία Λειτουργία', 'Απολυτίκιον'));
-    const b1 = dailyDcs ? antiphonBlocks(a1, true) : d1!;
-    const b2 = dailyDcs ? antiphonBlocks(a2, true, ONLY_BEGOTTEN) : d2!;
+  const dailyAntiphons = !!dayAntiphons && loose(/^(Αγαθόν το εξομολογείσθαι|Ευλόγει, η ψυχή μου)/).test(dayAntiphons[0]?.find((x) => x.text)?.text ?? '');
+  // (Το Γ΄ πάντα από το αρχικό κείμενο: στίχοι και απολυτίκιο της ημέρας.)
+  if (dayAntiphons?.length === 3) {
+    const ant3 = dailyAntiphons ? saintThirdAntiphon(dayAntiphons[2]!, dayTexts(ctx)?.matins?.full, ctx.feasts.saint?.category) : dayAntiphons[2]!;
+    const [d1, d2, d3] = [dayAntiphons[0]!, dayAntiphons[1]!, ant3].map((x) => textBlocks(x, 'Θεία Λειτουργία', 'Απολυτίκιον'));
+    const b1 = dailyAntiphons ? antiphonBlocks(a1, true) : d1!;
+    const b2 = dailyAntiphons ? antiphonBlocks(a2, true, ONLY_BEGOTTEN) : d2!;
     sections.push({ id: 'antiphon-1', title: 'Αντίφωνον Α΄', blocks: [...b1, ...smallLitany(EKPH.dominion)] });
     sections.push({ id: 'antiphon-2', title: 'Αντίφωνον Β΄ · Ο Μονογενής', blocks: [...b2, ...smallLitany(EKPH.good)] });
     sections.push({ id: 'antiphon-3', title: 'Αντίφωνον Γ΄', blocks: d3! });
@@ -295,13 +295,13 @@ export function buildLiturgy(ctx: DayContext): Service {
     blocks: trisagionBlocks(tk),
   });
 
-  // 7–8. Απόστολος και Ευαγγέλιο (προκείμενο, ανάγνωσμα, αλληλουιάριο, ευαγγέλιο) όπως στο DCS.
-  const rd = dcsDay(ctx)?.liturgy?.readings ?? [];
+  // 7–8. Απόστολος και Ευαγγέλιο (προκείμενο, ανάγνωσμα, αλληλουιάριο, ευαγγέλιο) όπως στο αρχικό κείμενο.
+  const rd = dayTexts(ctx)?.liturgy?.readings ?? [];
   const gi = rd.findIndex((x) => x.kind === 'say' && loose(/^Σοφία\. Ορθοί\. Ακούσωμεν/).test(x.text ?? ''));
   const apItems = gi < 0 ? rd : rd.slice(0, gi);
   const goItems = gi < 0 ? [] : rd.slice(gi);
-  sections.push({ id: 'epistle', title: 'Προκείμενον · Απόστολος', blocks: apItems.length ? dcsBlocks(apItems, 'Απόστολος', 'Απόστολος') : [...BEFORE_APOSTLE, v('Απόστολος', ref('Αποστολοευαγγέλιον', ctx.lection, 'Απόστολος'))] });
-  sections.push({ id: 'gospel', title: 'Ευαγγέλιον', blocks: goItems.length ? dcsBlocks(goItems, 'Ευαγγέλιον', 'Ευαγγέλιον') : [...BEFORE_GOSPEL, v('Ευαγγέλιον', ref('Αποστολοευαγγέλιον', ctx.lection, 'Ευαγγέλιον'))] });
+  sections.push({ id: 'epistle', title: 'Προκείμενον · Απόστολος', blocks: apItems.length ? textBlocks(apItems, 'Απόστολος', 'Απόστολος') : [...BEFORE_APOSTLE, v('Απόστολος', ref('Αποστολοευαγγέλιον', ctx.lection, 'Απόστολος'))] });
+  sections.push({ id: 'gospel', title: 'Ευαγγέλιον', blocks: goItems.length ? textBlocks(goItems, 'Ευαγγέλιον', 'Ευαγγέλιον') : [...BEFORE_GOSPEL, v('Ευαγγέλιον', ref('Αποστολοευαγγέλιον', ctx.lection, 'Ευαγγέλιον'))] });
 
   // 9. Εκτενής
   sections.push({ id: 'fervent-litany', title: 'Η Εκτενής', blocks: ferventLitany() });
@@ -317,7 +317,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   sections.push({ id: 'creed', title: 'Τα Πληρωτικά · Ασπασμός και Ομολογία', blocks: [...OFFERTORY_LITANY, ...CREED] });
 
   // 12. Αναφορά, Άξιόν εστιν
-  sections.push({ id: 'anaphora', title: 'Η Αγία Αναφορά', blocks: [...withInstitution(ANAPHORA, dcsDay(ctx)?.liturgy?.institution), ...(dcsDay(ctx)?.liturgy?.axion?.length ? dcsBlocks(dcsDay(ctx)!.liturgy!.axion!, 'Θεία Λειτουργία', 'Ύμνος εις την Θεοτόκον') : [megalynarionBlock(ctx)])] });
+  sections.push({ id: 'anaphora', title: 'Η Αγία Αναφορά', blocks: [...withInstitution(ANAPHORA, dayTexts(ctx)?.liturgy?.institution), ...(dayTexts(ctx)?.liturgy?.axion?.length ? textBlocks(dayTexts(ctx)!.liturgy!.axion!, 'Θεία Λειτουργία', 'Ύμνος εις την Θεοτόκον') : [megalynarionBlock(ctx)])] });
 
   // 13. Πάτερ ημών, Κοινωνικό
   const patron = patronDay(isoDate(ctx.date), ctx.patron)?.communion;
@@ -345,8 +345,8 @@ export function buildLiturgy(ctx: DayContext): Service {
     sections.push({ id: 'dismissal', title: 'Ευχή Οπισθάμβωνος · Απόλυσις', blocks: [...ambo, ...dismissalBlocks(ctx, 'liturgy')] });
   }
 
-  // Οι ημέρες του DCS: τα μεταβλητά του DCS.
-  applyDcsLiturgy(sections, ctx);
+  // Οι ημέρες του αρχικού κειμένου: τα μεταβλητά του αρχικού κειμένου.
+  applyDayLiturgy(sections, ctx);
   splitEisodikon(sections);
 
   if (f.main && f.main.rank !== 'simple') notes.unshift(`Θεία Λειτουργία της εορτής: ${shortName(f.main)}.`);
@@ -368,7 +368,7 @@ function splitEisodikon(sections: Section[]): void {
   });
 }
 
-/** Λειτουργία του Μ. Βασιλείου (κατά το DCS): οι λόγοι της Συστάσεως στη θέση των «Λάβετε, φάγετε…», «Πίετε…». */
+/** Λειτουργία του Μ. Βασιλείου (κατά το αρχικό κείμενο): οι λόγοι της Συστάσεως στη θέση των «Λάβετε, φάγετε…», «Πίετε…». */
 function withInstitution(blocks: Block[], institution?: string[]): Block[] {
   if (institution?.length !== 2) return blocks;
   return blocks.map((b) => {

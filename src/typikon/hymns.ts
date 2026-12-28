@@ -1,5 +1,5 @@
-import { DISMISSAL_MEMORY, DISMISSAL_SAINTS } from '../data/dcs-days';
-import { DCS_DAYS } from '../data/imported';
+import { DISMISSAL_MEMORY, DISMISSAL_SAINTS } from '../data/dismissal-saints';
+import { DAY_TEXTS } from '../data/days';
 import { isoDate } from '../lib/route';
 import type { Block, Feast, Hymn, Ref, VariableBlock } from '../data/types';
 import { GLORY, BOTH_NOW, t, v } from '../data/build';
@@ -19,27 +19,27 @@ import { loose, looseEquals, looseStarts, unaccented } from '../lib/greek';
 /** Απολυτίκιο/κοντάκιο μιας εορτής (από τις δικές μας εγγραφές). */
 /**
  * Το απολυτίκιο ή το κοντάκιο μιας εορτής χωρίς κείμενο στο Μηναίο μας (π.χ. ο δεύτερος Άγιος του ναού, άλλη ημέρα): από
- * την ημέρα της εορτής στο DCS (Όρθρος: «Θεός Κύριος» και κοντάκιο μετά την γ΄ ωδή).
+ * την ημέρα της εορτής στο αρχικό κείμενο (Όρθρος: «Θεός Κύριος» και κοντάκιο μετά την γ΄ ωδή).
  */
-function fromDcsDay(f: Feast, kind: 'apolytikion' | 'kontakion', ctx: DayContext): Hymn {
+function fromFeastDay(f: Feast, kind: 'apolytikion' | 'kontakion', ctx: DayContext): Hymn {
   const mmdd = /^\d\d-\d\d/.exec(f.id)?.[0];
   if (!mmdd) return {};
   // (Ζητείται η ίδια η ημέρα, όχι αναζήτηση στα φορτωμένα: τα κείμενα φορτώνονται ανά μήνα, και μόλις έρθει ο μήνας η
-  // εφαρμογή ξαναχτίζει. Το έτος της ημέρας και τα διπλανά, όποιο καλύπτει το DCS.)
+  // εφαρμογή ξαναχτίζει. Το έτος της ημέρας και τα διπλανά, όποιο καλύπτει το αρχικό κείμενο.)
   const y = ctx.date.getFullYear();
-  const day = [y, y + 1, y - 1].map((yy) => DCS_DAYS[`${yy}-${mmdd}`]).find(Boolean);
+  const day = [y, y + 1, y - 1].map((yy) => DAY_TEXTS[`${yy}-${mmdd}`]).find(Boolean);
   const parts = day?.matins?.full ?? [];
   const pick =
     kind === 'apolytikion'
-      ? parts.find((p) => p.bk === '02')?.items.find((x) => x.kind === 'hymn' && /^Απολυτίκιον/.test(x.label ?? '') && !/Προεόρτ|Θεοτοκίον/.test(x.label ?? ''))
+      ? parts.find((p) => p.section === 'god-is-the-lord')?.items.find((x) => x.kind === 'hymn' && /^Απολυτίκιον/.test(x.label ?? '') && !/Προεόρτ|Θεοτοκίον/.test(x.label ?? ''))
       : parts.flatMap((p) => p.items).find((x) => x.kind === 'hymn' && /^Κοντάκιον/.test(x.label ?? '') && !/Προεόρτ/.test(x.label ?? ''));
   return pick?.text ? { text: pick.text } : {};
 }
 
 function apolOf(f: Feast, ctx: DayContext): Hymn {
-  return f.apolytikion?.text ? { ...f.apolytikion } : fromDcsDay(f, 'apolytikion', ctx);
+  return f.apolytikion?.text ? { ...f.apolytikion } : fromFeastDay(f, 'apolytikion', ctx);
 }
-const kontOf = (f: Feast, ctx: DayContext): Hymn => (f.kontakion?.text ? { ...f.kontakion } : fromDcsDay(f, 'kontakion', ctx));
+const kontOf = (f: Feast, ctx: DayContext): Hymn => (f.kontakion?.text ? { ...f.kontakion } : fromFeastDay(f, 'kontakion', ctx));
 
 interface HymnPick {
   label: string;
@@ -50,7 +50,7 @@ interface HymnPick {
 }
 
 function hymnBlock(p: HymnPick): VariableBlock {
-  // Απολυτίκιο: ψάλλεται (χορός), όπως οι ύμνοι του DCS.
+  // Απολυτίκιο: ψάλλεται (χορός), όπως οι ύμνοι του αρχικού κειμένου.
   const extra: Partial<VariableBlock> = { role: 'X' };
   if (p.hymn.tone) extra.tone = toneName(asTone(p.hymn.tone));
   return v(p.label, p.ref, p.hymn.text, extra);
@@ -172,8 +172,8 @@ export function apolytikiaPicks(ctx: DayContext, service: 'vespers' | 'matins' |
       });
     }
   }
-  // Το απολυτίκιο του Ναού μόνο στη Λειτουργία, όπου το γράφει το DCS («Ψάλλεται το Απολυτίκιον του Ναού»). Στον
-  // Εσπερινό και τον Όρθρο το DCS δεν το έχει ποτέ.
+  // Το απολυτίκιο του Ναού μόνο στη Λειτουργία, όπου το γράφει το αρχικό κείμενο («Ψάλλεται το Απολυτίκιον του Ναού»). Στον
+  // Εσπερινό και τον Όρθρο το αρχικό κείμενο δεν το έχει ποτέ.
   const cf = service === 'liturgy' ? ctx.churchFeast : undefined;
   if (cf && cf !== f.main && cf !== f.saint && cf !== f.afterfeast?.feast && cf !== f.movable) {
     picks.push({ label: 'Απολυτίκιον του Ναού', hymn: apolOf(cf, ctx), ref: feastRef(cf, ctx, 'Απολυτίκιον'), source: 'church' });
@@ -401,12 +401,12 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
     festalStartOf(ctx) ??
     (ctx.isSunday || easterPeriod ? RISEN : CHRIST);
   // Απόδειπνο: χωρίς τα ειδικά των εορτών· «Ο αναστάς» μόνο το Σάββατο εσπέρας και την παραμονή του Σαββάτου του
-  // Λαζάρου (όπως στο DCS).
+  // Λαζάρου (όπως στο αρχικό κείμενο).
   if (service === 'compline') {
     start = holyWeekStart(ctx, service) ?? (ctx.isSunday || ctx.offset === -8 ? RISEN : CHRIST);
   }
 
-  // Κείμενο και στίξη όπως στο GOA Digital Chant Stand (dcs.goarch.org).
+  // Κείμενο και στίξη όπως στο αρχικό κείμενο.
   const head =
     `${start}, ταῖς πρεσβείαις τῆς παναχράντου καὶ παναμώμου ἁγίας αὐτοῦ Μητρός, δυνάμει τοῦ τιμίου καὶ ζωοποιοῦ Σταυροῦ, ` +
     'προστασίαις τῶν τιμίων ἐπουρανίων δυνάμεων ἀσωμάτων, ἱκεσίαις τοῦ τιμίου, ἐνδόξου, προφήτου, προδρόμου καὶ βαπτιστοῦ Ἰωάννου, ' +
@@ -422,16 +422,16 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
   if (cf2?.genitive && cf2.genitive !== day?.genitive && cf2.genitive !== cf?.genitive) parts.push(cf2.genitive);
   if (service === 'liturgy' && !looseEquals(day?.genitive, CHRYSOSTOM)) parts.push(CHRYSOSTOM);
   let text = `${parts.join('· ')}· τῶν ἁγίων καὶ δικαίων θεοπατόρων Ἰωακεὶμ καὶ Ἄννης, `;
-  // Οι Άγιοι της ημέρας όπως στην απόλυση του DCS (για τις ημέρες που καλύπτει)· αλλιώς από τη δική μας βάση.
-  // Όπου το DCS δεν ονομάζει Άγιο, «του αγίου (της ημέρας), ου και την μνήμην επιτελούμεν» (users.uoa.gr/~nektar/fyllades):
-  // από τη δική μας βάση ή από τη μνήμη της ημέρας στο DCS («Μνήμη του Οσίου…», ήδη σε γενική).
-  const dcsSaints = DISMISSAL_SAINTS[isoDate(ctx.date)];
+  // Οι Άγιοι της ημέρας όπως στην απόλυση του αρχικού κειμένου (για τις ημέρες που καλύπτει)· αλλιώς από τη δική μας βάση.
+  // Όπου το αρχικό κείμενο δεν ονομάζει Άγιο, «του αγίου (της ημέρας), ου και την μνήμην επιτελούμεν» (users.uoa.gr/~nektar/fyllades):
+  // από τη δική μας βάση ή από τη μνήμη της ημέρας στο αρχικό κείμενο («Μνήμη του Οσίου…», ήδη σε γενική).
+  const daySaints = DISMISSAL_SAINTS[isoDate(ctx.date)];
   const memory = DISMISSAL_MEMORY[isoDate(ctx.date)];
-  // (Και οι δύο, όταν είναι άλλοι Άγιοι: π.χ. 17/12 ο Προφήτης Δανιήλ και οι τρεις Παίδες του DCS και ο Άγιος Διονύσιος.)
+  // (Και οι δύο, όταν είναι άλλοι Άγιοι: π.χ. 17/12 ο Προφήτης Δανιήλ και οι τρεις Παίδες του αρχικού κειμένου και ο Άγιος Διονύσιος.)
   const names = (s: string) => (unaccented(s).match(/\p{Lu}\p{L}{3,}/gu) ?? []).filter((w) => !TITLES.has(w));
   const other = !!memory && !!day?.genitive && !names(day.genitive).some((w) => unaccented(memory).includes(w));
   const saints = other ? `${memory}, καὶ ${day!.genitive}` : (day?.genitive ?? memory);
-  if (dcsSaints) text += dcsSaints;
+  if (daySaints) text += daySaints;
   else if (saints) text += `${saints}, ${relativePronoun(saints)} καὶ τὴν μνήμην ἐπιτελοῦμεν· `;
   return `${text}καὶ πάντων τῶν ἁγίων, ἐλεήσαι καὶ σώσαι ἡμᾶς, ὡς ἀγαθὸς καὶ φιλάνθρωπος καὶ ἐλεήμων Θεός.`;
 }
@@ -455,7 +455,7 @@ export function dismissalBlocks(ctx: DayContext, service: 'vespers' | 'matins' |
   }
   const out: Block[] = [
     v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, service), { role: 'I' }),
-    // Όπως στο DCS: στη Λειτουργία ο χορός «Τον ευλογούντα και αγιάζοντα ημάς…».
+    // Όπως στο αρχικό κείμενο: στη Λειτουργία ο χορός «Τον ευλογούντα και αγιάζοντα ημάς…».
     ...(service === 'liturgy' ? [t('Τὸν εὐλογοῦντα καὶ ἁγιάζοντα ἡμᾶς, Κύριε, φύλαττε εἰς πολλὰ ἔτη.', 'X')] : []),
     t('Δι᾽ εὐχῶν τῶν ἁγίων πατέρων ἡμῶν, Κύριε Ἰησοῦ Χριστέ, ὁ Θεὸς ἡμῶν, ἐλέησον καὶ σῶσον ἡμᾶς.', 'I'),
     t('Ἀμήν.', 'X'),

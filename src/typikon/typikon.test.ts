@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Block, Service, ServiceId } from '../data/types';
 import { addDays, orthodoxPascha, ymd } from '../calendar';
 import { CHURCHES } from '../data/churches';
-import { DCS_DAYS, type DcsDay } from '../data/imported';
+import { DAY_TEXTS, type DayTexts } from '../data/days';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import { loose, looseEquals, looseStarts, unaccented } from '../lib/greek';
 import { isoDate } from '../lib/route';
@@ -28,7 +28,7 @@ function stichCount(service: Service, sectionId: string): number {
   const s = service.sections.find((x) => x.id === sectionId);
   const blocks = s?.blocks ?? [];
   const end = blocks.findIndex((b) => b.kind === 'text' && loose(/^Δόξα Πατρί/).test(b.text));
-  // Τα στιχηρά: οι ύμνοι πριν από το «Δόξα» (οποιαδήποτε ετικέτα: του βιβλίου ή του DCS).
+  // Τα στιχηρά: οι ύμνοι πριν από το «Δόξα» (οποιαδήποτε ετικέτα: του βιβλίου ή του αρχικού κειμένου).
   return (end < 0 ? blocks : blocks.slice(0, end)).filter((b) => b.kind === 'var').length;
 }
 
@@ -80,12 +80,12 @@ describe('Στίχοι Τριωδίου και Πεντηκοσταρίου', ()
 });
 
 describe('Σειρά απολυτικίων', () => {
-  it('Κυριακή: αναστάσιμο πρώτο, του Ναού τελευταίο στη Λειτουργία· στον Εσπερινό χωρίς του Ναού (όπως στο DCS)', () => {
+  it('Κυριακή: αναστάσιμο πρώτο, του Ναού τελευταίο στη Λειτουργία· στον Εσπερινό χωρίς του Ναού (όπως στο αρχικό κείμενο)', () => {
     const ctx = buildDay(ymd(2026, 11, 29), { church: nikolaos });
     const labels = apolytikiaPicks(ctx, 'liturgy').map((p) => p.label);
     expect(apolytikiaPicks(ctx, 'liturgy')[0]?.hymn.text).toMatch(loose(/Του λίθου σφραγισθέντος/));
     expect(labels.at(-1)).toBe('Απολυτίκιον του Ναού');
-    // Το DCS γράφει «Ψάλλεται το Απολυτίκιον του Ναού» μόνο στη Λειτουργία, ποτέ στον Εσπερινό και τον Όρθρο.
+    // Το αρχικό κείμενο γράφει «Ψάλλεται το Απολυτίκιον του Ναού» μόνο στη Λειτουργία, ποτέ στον Εσπερινό και τον Όρθρο.
     for (const id of ['vespers', 'matins'] as const) {
       expect(apolytikiaPicks(ctx, id).some((p) => p.source === 'church')).toBe(false);
       expect(buildService(id, ctx).sections.flatMap((s) => s.blocks).some((b) => b.kind === 'var' && loose(/του Ναού/).test(b.label))).toBe(false);
@@ -146,14 +146,14 @@ describe('Σειρά απολυτικίων', () => {
   });
 });
 
-describe('Αριθμός στιχηρών στον Ψαλμό 140 (όπως στο DCS)', () => {
+describe('Αριθμός στιχηρών στον Ψαλμό 140 (όπως στο αρχικό κείμενο)', () => {
   it('Σάββατο εσπέρας: 10', () => {
     expect(stichCount(buildService('vespers', buildDay(ymd(2026, 11, 29))), 'lord-i-have-cried')).toBe(10);
   });
-  it('Εορτή (Εισόδια): 6 όπως στο DCS', () => {
+  it('Εορτή (Εισόδια): 6 όπως στο αρχικό κείμενο', () => {
     expect(stichCount(buildService('vespers', buildDay(ymd(2026, 11, 21))), 'lord-i-have-cried')).toBe(6);
   });
-  it('Αγίου Ανδρέα: αναγνώσματα με κείμενο (όπως στο DCS), απόστιχα με στίχους', () => {
+  it('Αγίου Ανδρέα: αναγνώσματα με κείμενο (όπως στο αρχικό κείμενο), απόστιχα με στίχους', () => {
     const s = buildService('vespers', buildDay(ymd(2026, 11, 30)));
     const sec = (id: string) => s.sections.find((x) => x.id === id);
     // Τα αναγνώσματα: κάρτες (μεταβλητά), με τον αναγνώστη.
@@ -311,7 +311,7 @@ function problems(service: Service): string[] {
 
 describe('Όλες οι ακολουθίες όλων των ημερών', () => {
   {
-    it('όλες οι ημέρες της κάλυψης του DCS: χωρίς σφάλμα, «undefined» ή κενό', () => {
+    it('όλες οι ημέρες της κάλυψης του αρχικού κειμένου: χωρίς σφάλμα, «undefined» ή κενό', () => {
       const errors: string[] = [];
       let day = COVERAGE_FROM;
       while (day <= COVERAGE_TO) {
@@ -343,7 +343,7 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
     expect(JSON.stringify(ana)).toMatch(loose(/Ο [ΑΆ]γγελος εβόα/));
     expect(buildService('compline', buildDay(addDays(orthodoxPascha(2027), 2))).title).toBe('Απόδειπνο του Πάσχα');
   });
-  it('Εσπερινός του Πεντηκοσταρίου (όπως στο DCS): Διακαινήσιμος με το «Δόξα τη αγία», μετά «Χριστός ανέστη» αντί του «Δεύτε προσκυνήσωμεν»', () => {
+  it('Εσπερινός του Πεντηκοσταρίου (όπως στο αρχικό κείμενο): Διακαινήσιμος με το «Δόξα τη αγία», μετά «Χριστός ανέστη» αντί του «Δεύτε προσκυνήσωμεν»', () => {
     const start = (d: Date) => buildService('vespers', buildDay(d)).sections;
     const bright = start(ymd(2027, 5, 4));
     expect(JSON.stringify(bright[0])).toMatch(loose(/Δόξα τη αγία και ομοουσίω/));
@@ -353,7 +353,7 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
     expect(after).not.toMatch(loose(/Δεύτε προσκυνήσωμεν/));
     expect(JSON.stringify(start(ymd(2026, 12, 6))[0])).toMatch(loose(/Δεύτε προσκυνήσωμεν/));
   });
-  it('Λειτουργία του Μ. Βασιλείου: οι λόγοι της Συστάσεως, όπως στο DCS', () => {
+  it('Λειτουργία του Μ. Βασιλείου: οι λόγοι της Συστάσεως, όπως στο αρχικό κείμενο', () => {
     const ana = (d: Date) => JSON.stringify(buildService('liturgy', buildDay(d)).sections.find((s) => s.id === 'anaphora'));
     expect(ana(ymd(2027, 3, 21))).toMatch(loose(/Έδωκε τοις αγίοις αυτού μαθηταίς και αποστόλοις, ειπών· Λάβετε, φάγετε/));
     expect(ana(ymd(2027, 3, 14))).not.toMatch(loose(/Έδωκε τοις αγίοις αυτού μαθηταίς/));
@@ -390,25 +390,25 @@ describe('Όλες οι ακολουθίες όλων των ημερών', () =
     expect(note(ymd(2027, 4, 15))).toMatch(/Λειτουργία των Προηγιασμένων/);
     expect(buildService('vespers', buildDay(ymd(2027, 4, 16))).title).toBe('Εσπερινός (Προηγιασμένη)');
   });
-  it('Απόδειπνο: Μέγα και τη Μ. Δευτέρα εσπέρας (με τα τριώδια), Ευαγγέλιο την Καθαρά Εβδομάδα, όπως στο DCS', () => {
+  it('Απόδειπνο: Μέγα και τη Μ. Δευτέρα εσπέρας (με τα τριώδια), Ευαγγέλιο την Καθαρά Εβδομάδα, όπως στο αρχικό κείμενο', () => {
     const holy = buildService('compline', buildDay(ymd(2027, 4, 27)));
     expect(holy.title).toBe('Μέγα Απόδειπνο');
     expect(holy.sections.some((s) => s.id === 'canon')).toBe(true);
     const clean = buildService('compline', buildDay(ymd(2027, 3, 16)));
     expect(JSON.stringify(clean.sections.find((s) => s.id === 'gospel') ?? null)).toMatch(loose(/Εκ του κατά Λουκάν/));
   });
-  it('Μικρό Απόδειπνο Κυριακής εσπέρας της Σαρακοστής: η Ευχή του Αγίου Εφραίμ, όπως στο DCS', () => {
+  it('Μικρό Απόδειπνο Κυριακής εσπέρας της Σαρακοστής: η Ευχή του Αγίου Εφραίμ, όπως στο αρχικό κείμενο', () => {
     const end = (d: Date) => JSON.stringify(buildService('compline', buildDay(d)).sections.find((s) => s.id === 'end') ?? null);
     expect(end(ymd(2027, 3, 22))).toMatch(loose(/Κύριε και Δέσποτα της ζωής μου/));
     expect(end(ymd(2026, 12, 7))).not.toMatch(loose(/Κύριε και Δέσποτα της ζωής μου/));
-    // Όπως στο DCS: τότε χωρίς το «Άγιε Άγγελε», ενώ το Σάββατο εσπέρας με αυτό.
+    // Όπως στο αρχικό κείμενο: τότε χωρίς το «Άγιε Άγγελε», ενώ το Σάββατο εσπέρας με αυτό.
     expect(end(ymd(2027, 3, 22))).not.toMatch(loose(/Άγιε Άγγελε/));
     expect(end(ymd(2027, 3, 21))).toMatch(loose(/Άγιε Άγγελε/));
   });
 });
 
 describe('Μνήμη της ημέρας από το Μηναίον', () => {
-  it('όταν δεν υπάρχει δική μας εγγραφή, η κεφαλίδα δείχνει τη μνήμη της ημέρας όπως στο DCS', () => {
+  it('όταν δεν υπάρχει δική μας εγγραφή, η κεφαλίδα δείχνει τη μνήμη της ημέρας όπως στο αρχικό κείμενο', () => {
     // 4 Νοεμβρίου: ο Όσιος Ιωαννίκιος (δεν έχουμε δική μας εγγραφή).
     expect(buildDay(ymd(2026, 11, 4)).commemorations[0]).toContain('Ιωαννικίου');
   });
@@ -421,8 +421,8 @@ describe('Μνήμη της ημέρας από το Μηναίον', () => {
   });
 });
 
-describe('Μεγάλες Ώρες (όπως στο DCS)', () => {
-  it('Μ. Παρασκευή: οι τέσσερις Ώρες· μόνο τις ημέρες που τις έχει το DCS', () => {
+describe('Μεγάλες Ώρες (όπως στο αρχικό κείμενο)', () => {
+  it('Μ. Παρασκευή: οι τέσσερις Ώρες· μόνο τις ημέρες που τις έχει το αρχικό κείμενο', () => {
     const s = buildService('hours', buildDay(ymd(2027, 4, 30)));
     expect(s.sections.map((x) => x.title)).toEqual(['Ώρα Α΄', 'Ώρα Γ΄', 'Ώρα Ϛ΄', 'Ώρα Θ΄']);
     expect(servicesOn(ymd(2026, 12, 24))).toContain('hours');
@@ -454,7 +454,7 @@ describe('ρόλοι από τις πηγές', () => {
     // Το απολυτίκιο του Αγίου Νικολάου: του Μηναίου.
     const nik = sunday.find((b) => b.kind === 'var' && loose(/^Κανόνα πίστεως/).test(b.text ?? ''));
     expect(nik).toMatchObject({ ref: { book: 'Μηναίον' } });
-    // Τα αναστάσιμα στιχηρά του Σαββάτου εσπέρας: της Οκτωήχου (κλειδί του DCS), όχι Πεντηκοστάριον.
+    // Τα αναστάσιμα στιχηρά του Σαββάτου εσπέρας: της Οκτωήχου (κλειδί του αρχικού κειμένου), όχι Πεντηκοστάριον.
     const vesp = buildService('vespers', buildDay(ymd(2026, 12, 6)));
     for (const b of vesp.sections.find((x) => x.id === 'lord-i-have-cried')!.blocks)
       if (b.kind === 'var' && loose(/^Στιχηρόν [ΑΒΓΔ]΄/).test(b.label)) expect(b.ref.book, b.label).toBe('Οκτώηχος');
@@ -469,13 +469,13 @@ describe('ρόλοι από τις πηγές', () => {
     expect(ids.slice(ids.indexOf('lite'), ids.indexOf('aposticha') + 1)).toEqual(['lite', 'artoklasia', 'aposticha']);
     expect(sabbas.find((x) => x.id === 'aposticha')!.blocks.some((b) => b.kind === 'var' && b.label === 'Θεοτοκίον' && loose(/^Ανύμφευτε Παρθένε/).test(b.text ?? ''))).toBe(true);
   });
-  it('το Ευαγγέλιο: κάρτα με την παραπομπή, ο ρόλος που γράφει το DCS (Όρθρος: ιερέας, Λειτουργία: διάκονος)', () => {
+  it('το Ευαγγέλιο: κάρτα με την παραπομπή, ο ρόλος που γράφει το αρχικό κείμενο (Όρθρος: ιερέας, Λειτουργία: διάκονος)', () => {
     const gospel = (id: 'matins' | 'liturgy') =>
       buildService(id, buildDay(ymd(2026, 12, 6))).sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && loose(/^Ευαγγέλιον · /).test(b.label));
     expect(gospel('matins')).toMatchObject({ role: 'I', ref: { book: 'Ευαγγέλιον' }, text: expect.stringMatching(loose(/^Τω καιρώ εκείνω/)) });
     expect(gospel('liturgy')).toMatchObject({ role: 'D', label: 'Ευαγγέλιον · Λουκ. 13:10 – 17' });
   });
-  it('το προκείμενο: κάρτα με τους στίχους του, από το βιβλίο που γράφει το DCS', () => {
+  it('το προκείμενο: κάρτα με τους στίχους του, από το βιβλίο που γράφει το αρχικό κείμενο', () => {
     const p = buildService('matins', buildDay(ymd(2026, 12, 5))).sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && loose(/^Προκείμενον/).test(b.label));
     expect(p).toMatchObject({ role: 'X', ref: { book: 'Μηναίον' }, text: expect.stringContaining('Στίχ. ') });
   });
@@ -514,7 +514,7 @@ describe('μυστικές ευχές', () => {
     const a = kekr(2026, 12, 6);
     expect(a[a.indexOf('Στίχοι') + 1]).toMatch(loose(/^Ρύσαί με/));
     for (const h of ['Ψαλμός 140', 'Ψαλμός 141', 'Ψαλμός 129', 'Ψαλμός 116']) expect(a).toContain(h);
-    // Έξι στιχηρά (το DCS από το «Εάν ανομίας»): οι ενδιάμεσοι στίχοι χωρίς στιχηρό.
+    // Έξι στιχηρά (το αρχικό κείμενο από το «Εάν ανομίας»): οι ενδιάμεσοι στίχοι χωρίς στιχηρό.
     const b = kekr(2027, 5, 10);
     const i = b.findIndex((t) => loose(/^Ρύσαί με/).test(t));
     expect(b[i - 1]).toBe('Στίχοι');
@@ -637,7 +637,7 @@ describe('μυστικές ευχές', () => {
     expect(mat.some((b) => b.kind === 'text' && looseEquals(b.text, 'Η ελπίς ημών, Κύριε, δόξα σοι.'))).toBe(true);
     const com = buildService('compline', buildDay(ymd(2026, 12, 7))).sections.flatMap((s) => s.blocks);
     expect(com.some((b) => b.kind === 'text' && loose(/^Βασιλεύ ουράνιε/).test(b.text))).toBe(true);
-    // Η Εκτενής μία φορά (το DCS την αρχίζει με «Είπωμεν πάντες»).
+    // Η Εκτενής μία φορά (το αρχικό κείμενο την αρχίζει με «Είπωμεν πάντες»).
     expect(all('vespers').filter((b) => b.kind === 'text' && loose(/^Είπωμεν πάντες/).test(b.text)).length).toBeLessThanOrEqual(1);
     expect(buildService('vespers', buildDay(ymd(2026, 12, 5))).sections.flatMap((s) => s.blocks).filter((b) => b.kind === 'text' && loose(/^Είπωμεν πάντες/).test(b.text))).toHaveLength(1);
     const lit = all('liturgy').map((b) => (b.kind === 'text' ? b.text : ''));
@@ -790,7 +790,7 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
   });
   it('του Μηναίου και στον Όρθρο και τη Λειτουργία: καρτέλες όπου αλλάζει το απολυτίκιο, τα άλλα ίδια', () => {
     for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) {
-      const choice = DCS_DAYS[isoDate(date)]?.menaionApolytikia;
+      const choice = DAY_TEXTS[isoDate(date)]?.menaionApolytikia;
       if (!choice) continue;
       for (const id of ['matins', 'liturgy'] as const) {
         const [own, men, def] = (['panegyric', 'menaion', undefined] as const).map((variant) => splitParts(buildService(id, buildDay(date), { variant })));
@@ -816,9 +816,9 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
     }
   }, 60_000);
   it('το δικό του απολυτίκιο στην καρτέλα του Αγίου: Εσπερινός, Όρθρος, Λειτουργία· θεοτοκίο στον ήχο του', () => {
-    const days: { date: Date; data: DcsDay }[] = [];
+    const days: { date: Date; data: DayTexts }[] = [];
     for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) {
-      const data = DCS_DAYS[isoDate(date)];
+      const data = DAY_TEXTS[isoDate(date)];
       if (data?.vespers?.apolytikionChoice?.own) days.push({ date, data });
     }
     expect(days.length).toBeGreaterThan(60);
@@ -863,7 +863,7 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
 
 describe('Απόλυση: ο Άγιος της ημέρας', () => {
   const saints = (y: number, m: number, d: number) => dismissalText(buildDay(ymd(y, m, d)), 'vespers').split(loose(/Άννης, /))[1]!;
-  it('όπου το DCS δεν ονομάζει Άγιο: από τη μνήμη της ημέρας ή τη δική μας βάση', () => {
+  it('όπου το αρχικό κείμενο δεν ονομάζει Άγιο: από τη μνήμη της ημέρας ή τη δική μας βάση', () => {
     expect(saints(2026, 12, 16)).toMatch(loose(/^του Αγίου Προφήτου Αγγαίου, ου και την μνήμην επιτελούμεν· /));
     expect(saints(2026, 11, 5)).toMatch(loose(/^των Αγίων Μαρτύρων Γαλακτίωνος και Επιστήμης, ων και την μνήμην/));
     expect(saints(2026, 12, 17)).toMatch(loose(/^του Αγίου Προφήτου Δανιήλ και των αγίων τριών Παίδων, και του εν αγίοις πατρός ημών Διονυσίου, .*, ων και την μνήμην/));
@@ -903,10 +903,10 @@ describe('Κυριακή μετά τη Χριστού Γέννηση και τρ
 });
 
 describe('Αλληλουιάριο της Λειτουργίας', () => {
-  const readings = (iso: string) => DCS_DAYS[iso]!.liturgy!.readings!;
+  const readings = (iso: string) => DAY_TEXTS[iso]!.liturgy!.readings!;
 
   it('με τους στίχους του κάθε ημέρα που έχει αναγνώσματα', () => {
-    const missing = Object.entries(DCS_DAYS).flatMap(([iso, d]) => {
+    const missing = Object.entries(DAY_TEXTS).flatMap(([iso, d]) => {
       const rd = d?.liturgy?.readings ?? [];
       const i = rd.findIndex((x) => x.kind === 'refrain' && looseStarts(x.text ?? '', 'Αλληλούϊα'));
       return i >= 0 && rd[i + 1]?.kind !== 'verse' ? [iso] : [];

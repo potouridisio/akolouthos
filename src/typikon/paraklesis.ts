@@ -39,7 +39,7 @@ function noParaklesis(date: Date): boolean {
   return date.getMonth() === 7 && date.getDate() <= 13 && (date.getDay() === 6 || date.getDate() === 5);
 }
 
-/** Παρακλητικός Κανών (Μικρός ή Μέγας), όπως στο DCS (Ωρολόγιον). Η απόλυση συντίθεται κατά την ημέρα. */
+/** Παρακλητικός Κανών (Μικρός ή Μέγας), όπως στο αρχικό κείμενο (Ωρολόγιον). Η απόλυση συντίθεται κατά την ημέρα. */
 export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = paraklesisKind(ctx.date)): Service {
   const notes: string[] = [];
   if (noParaklesis(ctx.date)) {

@@ -1,7 +1,6 @@
-import { from, to } from 'virtual:dcs/index';
+import { from, to } from 'virtual:days/index';
 
-// Οι ημέρες για τις οποίες έχουμε πηγή: όσες έχει το GOA Digital Chant Stand (dcs.goarch.org) στο dcs.json
-// (ενημέρωση: npm run dcs). Έξω από αυτό η εφαρμογή δεν δείχνει ακολουθίες (το ημερολόγιο τις έχει απενεργοποιημένες).
+// Οι ημέρες για τις οποίες έχουμε κείμενα: όσες υπάρχουν στο src/data/days. Έξω από αυτό η εφαρμογή δεν δείχνει ακολουθίες (το ημερολόγιο τις έχει απενεργοποιημένες).
 const day = (iso: string) => new Date(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
 export const COVERAGE_FROM = day(from);
 export const COVERAGE_TO = day(to);

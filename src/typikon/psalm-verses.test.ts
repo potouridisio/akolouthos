@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { psalmVerses } from './psalm-verses';
-import { DCS_DAYS } from '../data/imported';
+import { DAY_TEXTS } from '../data/days';
 
 describe('ψαλμοί στίχο προς στίχο, όπως στο Ωρολόγιο', () => {
-  const items = ['08', '11'].flatMap((bk) => DCS_DAYS['2026-12-11']!.matins!.full!.find((x) => x.bk === bk)!.items);
+  const items = ['psalm-50', 'lauds'].flatMap((section) => DAY_TEXTS['2026-12-11']!.matins!.full!.find((x) => x.section === section)!.items);
   const psalms = items.flatMap((x, i) => (x.kind === 'read' && items[i - 1]?.kind === 'heading' ? [[items[i - 1]!.text!, x.text!] as const] : []));
 
   it('χωρίζει τον Ν΄ και τους Αίνους χωρίς να αλλάξει λέξη', () => {
