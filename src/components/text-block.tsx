@@ -144,7 +144,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
         {checkMode && <CodeTag code={code} />}
         <Marked text={text} mark={block.tip?.mark} />
         {/* Ο ήχος (π.χ. το «Δόξα» πριν από Δοξαστικό): στο πλάι του κειμένου, για να μη μεγαλώνει η γραμμή. */}
-        {block.tone && <span className={`ml-2 whitespace-nowrap ${LABEL}`}>{block.tone}</span>}
+        {block.tone && <span className={`ml-2 ${block.tone.length > 24 ? '' : 'whitespace-nowrap'} ${LABEL}`}>{block.tone}</span>}
       </p>
     </div>
   );
