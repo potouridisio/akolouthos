@@ -92,7 +92,7 @@ describe('Σειρά απολυτικίων', () => {
     }
   });
 
-  it('Κυριακή με Άγιο χωρίς δοξαστικό: μόνο το αναστάσιμο και το θεοτοκίο του (βιβλίο melodos.com, 29 Νοε. 2026)', () => {
+  it('Κυριακή με Άγιο χωρίς δοξαστικό: μόνο το αναστάσιμο και το θεοτοκίο του (φυλλάδα 29 Νοε. 2026)', () => {
     const ctx = buildDay(ymd(2026, 11, 29));
     expect(apolytikiaPicks(ctx, 'matins').map((p) => p.source)).toEqual(['resurrection']);
     const blocks = buildService('matins', ctx).sections.find((s) => s.id === 'god-is-the-lord')!.blocks;
@@ -136,7 +136,7 @@ describe('Σειρά απολυτικίων', () => {
   });
 
 
-  it('Δύο Άγιοι: και τα δύο απολυτίκια, θεοτοκίο των απολυτικίων στον ήχο του τελευταίου (4 Δεκ., του Μηναίου: melodos.com)', () => {
+  it('Δύο Άγιοι: και τα δύο απολυτίκια, θεοτοκίο των απολυτικίων στον ήχο του τελευταίου (4 Δεκ., του Μηναίου)', () => {
     const ctx = buildDay(ymd(2026, 12, 4));
     const picks = apolytikiaPicks(ctx, 'vespers');
     expect(picks.map((p) => unaccented(p.hymn.text ?? '').slice(0, 12))).toEqual(['Βαρβάραν την', 'Ορθοδοξίας ο'].map(unaccented));

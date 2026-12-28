@@ -66,7 +66,7 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
   const despotic = main?.rank === 'despotic';
   const top = Math.max(rankValue(main), rankValue(feasts.saint), rankValue(feasts.movable));
   // (Και όταν το Μηναίο της ημέρας έχει Αίνους με δοξαστικό, δηλαδή Μεγάλη Δοξολογία: «εορτάσιμη», με Είσοδο, όπως στις
-  // ακολουθίες του melodos.com, π.χ. 27 Ιαν. του Χρυσοστόμου.)
+  // ακολουθίες των ενοριών, π.χ. 27 Ιαν. του Χρυσοστόμου.)
   const festal = top >= RANK_ORDER.doxology || !!feasts.afterfeast?.apodosis;
 
   const commemorations: string[] = [];

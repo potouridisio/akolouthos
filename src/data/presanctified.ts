@@ -79,7 +79,7 @@ export const PRES_LET_MY_PRAYER: Block[] = [
 
 /**
  * Η Εκτενής δέησις (της Προηγιασμένης): πλήρης, με τους αδελφούς, το έλεος, τους κτίτορες και τους καρποφορούντες,
- * όπως στις φυλλάδες της Μ. Εβδομάδας (users.uoa.gr/~nektar/fyllades/keimena/2024) και στον Εσπερινό.
+ * όπως στις φυλλάδες της Μ. Εβδομάδας (2024) και στον Εσπερινό.
  */
 export const PRES_FERVENT_LITANY: Block[] = ferventLitany();
 
