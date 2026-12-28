@@ -37,7 +37,7 @@ import { DCS_DAYS, kathismaText, type DcsItem } from '../data/imported';
 import { loose, looseEquals, looseStarts } from '../lib/greek';
 
 /** Τίτλος ενότητας και παραπομπών για το «Κύριε εκέκραξα». */
-const LORD_I_HAVE_CRIED_TITLE = 'Κύριε ἐκέκραξα';
+const LORD_I_HAVE_CRIED_TITLE = 'Κύριε εκέκραξα';
 
 export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklasia = true): Service {
   const f = ctx.feasts;

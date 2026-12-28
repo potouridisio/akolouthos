@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildDay, buildService } from '../typikon';
 import { formatLong, servedOnText } from '../calendar';
-import { PDF_OPTIONS, pdfFileName, printable, renderServicePdf, titleFont } from './pdf-doc';
+import { PDF_OPTIONS, pdfFileName, printable, renderServicePdf } from './pdf-doc';
 
 // (Οι μονάδες του Node φορτώνονται δυναμικά: το tsconfig της εφαρμογής δεν έχει τύπους Node.)
 type Req = ((id: string) => any) & { resolve: (id: string) => string };
@@ -9,12 +9,20 @@ const nodeImport = (id: string) => import(/* @vite-ignore */ id);
 
 describe('PDF ακολουθίας', () => {
   it('γράφει μόνο χαρακτήρες που έχουν οι γραμματοσειρές του', () => {
-    expect(titleFont('Κύριε ἐκέκραξα')).toBe('Inter-Bold');
-    expect(titleFont('Μεθ᾽ ημών ο Θεός')).toBe('Inter-Bold');
-    expect(titleFont('Απόστιχα')).toBe('Manrope');
     expect(printable('Ωδή \u03da΄')).toBe('Ωδή ΣΤ΄');
     expect(printable('ἐν ἔτει ͵αχ\u03deδ΄ (1694),')).toBe('ἐν ἔτει 1694,');
   });
+
+  it('οι τίτλοι είναι μονοτονικοί (η Manrope δεν έχει πολυτονικά)', () => {
+    // Κυριακή, και Καθαρά Δευτέρα (Μέγα Απόδειπνο).
+    for (const day of [new Date(2026, 11, 6), new Date(2027, 2, 15)]) {
+      const ctx = buildDay(day);
+      for (const id of ['vespers', 'matins', 'liturgy', 'compline', 'paraklesis'] as const) {
+        const service = buildService(id, ctx);
+        for (const title of [service.title, ...service.sections.map((s) => s.title)]) expect(title).not.toMatch(/[\u1f00-\u1fff]/);
+      }
+    }
+  }, 60_000);
 
   // Ίδιος δρόμος με την εφαρμογή (lib/pdf.ts): browser build του PDFKit, γραμματοσειρές ως ArrayBuffer, Inter προεπιλογή.
   it('φτιάχνει έγκυρο PDF με ελληνικά (Εσπερινός με ρόλους, τυπικά και μεταβλητά)', async () => {

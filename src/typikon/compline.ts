@@ -92,7 +92,7 @@ export function buildCompline(ctx: DayContext): Service {
     const monWed = evening === 1 || evening === 3;
     const sections: Section[] = [
       { id: 'start', title: 'Αρχή · Ψαλμοί 4, 6, 12, 24, 30, 90', blocks: GC_START },
-      { id: 'with-us-is-god', title: 'Μεθ᾽ ημών ο Θεός', blocks: GC_METHIMON },
+      { id: 'with-us-is-god', title: 'Μεθ’ ημών ο Θεός', blocks: GC_METHIMON },
       { id: 'creed', title: 'Το Πιστεύω · Τρισάγιον', blocks: [...GC_CREED, ...(monWed ? GC_TROPARIA_MON_WED : GC_TROPARIA_TUE_THU), ...GC_AFTER1] },
       { id: 'second', title: 'Ψαλμοί 50, 101 · Προσευχή Μανασσή', blocks: GC_SECOND },
       { id: 'third', title: 'Ψαλμοί 69, 142 · Δοξολογία', blocks: GC_THIRD },
