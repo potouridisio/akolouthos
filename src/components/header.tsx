@@ -83,8 +83,8 @@ function Fact({ icon: Icon, caption, children, onClick, part, busy = false }: { 
 }
 
 /** Η ημέρα πάντα σε μία γραμμή, με τα ίδια γράμματα: αν δε χωρά («Παρασκευή 25 Σεπτεμβρίου» στο κινητό), σύντομος ο μήνας.
-    Με πάτημα ανοίγει το ημερολόγιο, για άλλη ημέρα. */
-function DayTitle({ day, today, onPick }: { day: Date; today: Date; onPick: (date: Date) => void }) {
+    Με πάτημα ανοίγει το ημερολόγιο, για άλλη ημέρα ή (onToday) για επιστροφή στη σημερινή. */
+function DayTitle({ day, today, onPick, onToday }: { day: Date; today: Date; onPick: (date: Date) => void; onToday?: () => void }) {
   const [open, setOpen] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
   const full = useRef<HTMLSpanElement>(null);
@@ -103,12 +103,15 @@ function DayTitle({ day, today, onPick }: { day: Date; today: Date; onPick: (dat
     return () => ro.disconnect();
   }, [text]);
   return (
-    <h1 ref={title} className="relative whitespace-nowrap font-display text-3xl font-bold leading-tight sm:text-4xl">
+    <h1 ref={title} className="relative whitespace-nowrap font-display text-3xl font-bold leading-tight max-[359px]:text-2xl sm:text-4xl">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger data-part="date" className={`group cursor-pointer rounded-lg text-left ${FOCUS}`}>
           <span className="text-brand">{weekdayName(day)}</span> <span>{short ? dayMonthShort(day) : dayMonth(day)}</span>
-          {/* (Πλάτος 20px μαζί με το κενό: μετρά και στο αόρατο κείμενο από κάτω.) */}
-          <IconChevron className={`ml-1 inline size-4 rotate-90 align-middle text-ink-soft group-hover:text-brand ${MOTION}`} />
+          {/* Εικονίδιο ημερολογίου σε πλαίσιο κουμπιού: φαίνεται ότι η ημερομηνία πατιέται.
+              (Πλάτος 40px μαζί με το κενό: μετρά και στο αόρατο κείμενο από κάτω.) */}
+          <span className={`ml-2 inline-flex size-8 items-center justify-center rounded-lg border border-line bg-card align-middle text-brand group-hover:bg-gold-bg group-data-[state=open]:bg-gold-bg ${MOTION}`}>
+            <IconCalendar />
+          </span>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start" collisionPadding={16} aria-label="Επιλογή ημέρας">
           <Calendar
@@ -127,11 +130,27 @@ function DayTitle({ day, today, onPick }: { day: Date; today: Date; onPick: (dat
               setOpen(false);
             }}
           />
+          {/* Όπως τα «Presets» του Calendar στο shadcn. Μόνο σε άλλη ημέρα από τη σημερινή. */}
+          {onToday && (
+            <div className="border-t p-3">
+              <Button
+                data-part="today"
+                className="w-full"
+                onClick={() => {
+                  setOpen(false);
+                  onToday();
+                }}
+              >
+                <IconToday />
+                Σήμερα
+              </Button>
+            </div>
+          )}
         </PopoverContent>
       </Popover>
       {/* Αόρατο, μόνο για μέτρηση: το πλάτος με ολόκληρο τον μήνα. */}
       <span aria-hidden="true" className="invisible absolute inset-0 overflow-hidden">
-        <span ref={full} data-text={text} className="inline-block pr-5 before:content-[attr(data-text)]" />
+        <span ref={full} data-text={text} className="inline-block pr-10 before:content-[attr(data-text)]" />
       </span>
     </h1>
   );
@@ -158,13 +177,6 @@ export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, 
             Ακόλουθος
           </p>
           <div className="flex flex-none items-center gap-2">
-            {/* Στο κινητό το «Σήμερα» εδώ: δίπλα στην ημερομηνία την έσπαγε σε δύο γραμμές. (Κάτω από 360px μόνο το εικονίδιο.) */}
-            {pinned && (
-              <Button data-part="today" aria-label="Σήμερα" onClick={onToday} className="sm:hidden">
-                <IconToday />
-                <span className="max-[359px]:hidden">Σήμερα</span>
-              </Button>
-            )}
             {onSettings && (
               <IconButton onClick={onSettings} aria-label="Ρυθμίσεις">
                 <IconSettings />
@@ -178,20 +190,13 @@ export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, 
       <div className="hero-pattern border-b border-line bg-paper-2">
       {/* Ίδιο κενό πάνω και κάτω (48px, 64px σε μεγάλη οθόνη). Ανάμεσα στα μέρη πολλαπλάσια του 8. */}
       <div className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
-      {/* Επικεφαλίδα: η ημέρα σε μία γραμμή («Τρίτη 1 Δεκεμβρίου»), από κάτω οι μνήμες. Δεξιά η επιστροφή στο σήμερα. */}
+      {/* Επικεφαλίδα: η ημέρα σε μία γραμμή («Τρίτη 1 Δεκεμβρίου»), από κάτω οι μνήμες. */}
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <DayTitle day={now} today={today} onPick={onPickDate} />
+          <DayTitle day={now} today={today} onPick={onPickDate} onToday={pinned ? onToday : undefined} />
           <MemoryLine commemorations={ctx.commemorations} className="mt-2 text-base" />
         </div>
         {testMode && <span className={`mt-2 flex-none ${BADGE}`}>δοκιμή</span>}
-        {/* Άλλη ημέρα από τη σημερινή: δεξιά του τίτλου «Σήμερα» (στο κινητό πάνω, δίπλα στις ρυθμίσεις). */}
-        {pinned && (
-          <Button data-part="today" onClick={onToday} className="flex-none max-sm:hidden sm:mt-1">
-            <IconToday />
-            Σήμερα
-          </Button>
-        )}
       </div>
 
       {uncovered && (

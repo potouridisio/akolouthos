@@ -133,6 +133,16 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     expect(window.location.pathname).toBe('/2026-12-15/orthros/');
     expect(container.querySelector('[data-part="date"]')!.textContent).toContain('15');
     expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
+    // Επιστροφή στη σημερινή ημέρα: μέσα στο ημερολόγιο.
+    expect(document.querySelector('[data-part="today"]')).toBeNull();
+    await act(async () => {
+      fireEvent.click(container.querySelector('[data-part="date"]')!);
+    });
+    await act(async () => {
+      fireEvent.click(document.querySelector('[data-part="today"]')!);
+    });
+    expect(window.location.pathname).not.toContain('2026-12-15');
+    expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
     cleanup();
     window.history.replaceState(null, '', '/rythmiseis/');
     render(<App />);
