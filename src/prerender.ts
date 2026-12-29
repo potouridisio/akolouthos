@@ -4,10 +4,10 @@
 import type { Block, ServiceId } from './data/types';
 import { ROLE_LABELS } from './data/types';
 import { addDays, eothinonName, fastFor, formatLong, formatLongGen, inRangeMMDD, toneName } from './calendar';
-import { buildDay, buildService, SERVICE_NAMES, servicesOn, splitParts } from './typikon';
+import { buildDay, buildService, SERVICE_NAMES, servicesOn, forDisplay } from './typikon';
 import { isCovered } from './lib/coverage';
 import { isoDate, routeOn, routePath, servedDay, SERVICE_SLUGS } from './lib/route';
-import { substitute } from './lib/format';
+import { refText, substitute } from './lib/format';
 
 export { isoDate, routePath };
 /** Όλα τα κομμάτια των βιβλίων, πριν από τις σελίδες. */
@@ -41,8 +41,8 @@ function block(b: Block): string {
 function blockBody(b: Exclude<Block, { kind: 'rubric' | 'choice' }>): string {
   const role = b.role ? `<b>${ROLE_LABELS[b.role]}</b> ` : '';
   if (b.kind === 'text') return `<p>${role}${b.tone ? `<em>(${esc(b.tone)})</em> ` : ''}${para(b.text)}</p>`;
-  const head = `<h3>${esc(b.label)}${b.tone ? ` · ${esc(b.tone)}` : ''}</h3>`;
-  return `${head}${b.text ? `<p>${role}${para(b.text)}</p>` : `<p><em>${esc([b.ref.book, ...b.ref.path].filter(Boolean).join(' · '))}</em></p>`}`;
+  const head = `<h3>${esc(b.label)}${b.tone ? `, ${esc(b.tone)}` : ''}</h3>`;
+  return `${head}${b.text ? `<p>${role}${para(b.text)}</p>` : `<p><em>${esc(refText(b.ref))}</em></p>`}`;
 }
 
 const truncate = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…`);
@@ -62,29 +62,29 @@ function nav(date: Date, active: ServiceId | null): string {
   const prev = addDays(date, -1);
   const next = addDays(date, 1);
   return (
-    `<nav aria-label="Ακολουθίες">${[day, ...links].join(' · ')}</nav>` +
-    `<nav aria-label="Ημέρες"><a href="${routePath(prev, active)}" rel="prev">← ${esc(formatLong(addDays(served, -1)))}</a> · ` +
-    `<a href="${routePath(next, active)}" rel="next">${esc(formatLong(addDays(served, 1)))} →</a> · <a href="/">Σήμερα</a></nav>`
+    `<nav aria-label="Ακολουθίες">${[day, ...links].join(', ')}</nav>` +
+    `<nav aria-label="Ημέρες"><a href="${routePath(prev, active)}" rel="prev">← ${esc(formatLong(addDays(served, -1)))}</a>, ` +
+    `<a href="${routePath(next, active)}" rel="next">${esc(formatLong(addDays(served, 1)))} →</a>, <a href="/">Σήμερα</a></nav>`
   );
 }
 
 function dayFacts(date: Date) {
   const ctx = buildDay(date);
   const fast = fastFor(date);
-  const tone = ctx.tone ? toneName(ctx.tone) + (ctx.eothinon ? ` · ${eothinonName(ctx.eothinon)}` : '') : '';
+  const tone = ctx.tone ? toneName(ctx.tone) + (ctx.eothinon ? `, ${eothinonName(ctx.eothinon)}` : '') : '';
   return { ctx, fast, tone, memory: ctx.commemorations.join(', ') };
 }
 
 export function servicePage(date: Date, id: ServiceId): Page {
   const { ctx, memory } = dayFacts(date);
-  const service = splitParts(buildService(id, ctx));
+  const service = forDisplay(buildService(id, ctx));
   const name = SERVICE_NAMES[id];
   // Η ημέρα που τελείται (ο Εσπερινός το βράδυ της παραμονής), όπως η διεύθυνση.
   const day = formatLong(servedDay({ date, service: id }));
   const evening = id === 'vespers' || id === 'compline';
   const when = evening ? ` (λειτουργικά ${formatLongGen(date)})` : '';
   const apol = service.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && /^Απολυτίκιον/.test(b.label) && b.text);
-  const title = `${name} · ${day}${memory ? ` · ${truncate(memory, 70)}` : ''}`;
+  const title = `${name}, ${day}${memory ? `: ${truncate(memory, 70)}` : ''}`;
   const description = truncate(
     `${name} ${day}${when}: τα πολυτονικά κείμενα της ακολουθίας, όπως ψάλλονται στον ναό, με οδηγίες για τους πιστούς, και σε PDF.${memory ? ` ${memory}.` : ''}${
       apol && apol.kind === 'var' ? ` ${apol.label}: ${apol.text}` : ''
@@ -95,7 +95,7 @@ export function servicePage(date: Date, id: ServiceId): Page {
     .map((s) => `<section><h2>${esc(s.title)}</h2>${s.blocks.map(block).join('')}</section>`)
     .join('');
   const body =
-    `<header><p><a href="/">Ακόλουθος</a></p><h1>${esc(name)} · ${esc(day)}</h1>` +
+    `<header><p><a href="/">Ακόλουθος</a></p><h1>${esc(name)}, ${esc(day)}</h1>` +
     `${memory ? `<p>${esc(memory)}</p>` : ''}${when ? `<p>${esc(when.trim().replace(/^\(|\)$/g, ''))}</p>` : ''}${nav(date, id)}</header>` +
     sections;
   return { path: routePath(date, id), title, description, body };
@@ -104,12 +104,12 @@ export function servicePage(date: Date, id: ServiceId): Page {
 export function dayPage(date: Date): Page {
   const { ctx, fast, tone, memory } = dayFacts(date);
   const day = formatLong(date);
-  const matins = buildService('matins', ctx);
+  const matins = forDisplay(buildService('matins', ctx));
   const hymns = matins.sections
     .flatMap((s) => s.blocks)
     .filter((b) => b.kind === 'var' && /^(Απολυτίκιον|Κοντάκιον)/.test(b.label) && b.text)
     .slice(0, 6);
-  const title = `${day}${memory ? ` · ${truncate(memory, 80)}` : ''} · Εορτολόγιο, ακολουθίες, νηστεία`;
+  const title = `${day}${memory ? `: ${truncate(memory, 80)}` : ''} | Εορτολόγιο, ακολουθίες, νηστεία`;
   const description = truncate(
     `${day}: ${memory ? `${memory}. ` : ''}${tone ? `${tone}. ` : ''}Νηστεία: ${fast.label}. Τα κείμενα του Όρθρου, της Θείας Λειτουργίας, του Εσπερινού και του Αποδείπνου.`,
     300,
@@ -160,19 +160,19 @@ export function todayServicePage(today: Date, id: ServiceId): Page {
   const name = id === 'liturgy' ? 'Θεία Λειτουργία' : SERVICE_NAMES[id];
   const { memory } = dayFacts(date);
   const day = formatLong(today);
-  const title = `${name} σήμερα · ${day}${memory ? ` · ${truncate(memory, 60)}` : ''}`;
+  const title = `${name} σήμερα, ${day}${memory ? `: ${truncate(memory, 60)}` : ''}`;
   const description = truncate(`${name} σήμερα, ${day}${evening ? ' (απόψε)' : ''}: ${p.description}`, 300);
   // Δικό της περιεχόμενο πριν από τα κείμενα (τι είναι η ακολουθία, οι επόμενες ημέρες), ώστε να μην είναι αντίγραφο της
   // σελίδας της ημερομηνίας (το Google δεν ευρετηρίαζε τα αντίγραφα: «Crawled - currently not indexed»).
   const next = Array.from({ length: 14 }, (_, i) => addDays(date, i + 1))
     .filter((d) => servicesOf(d).includes(id))
-    .map((d) => `<li><a href="${routePath(d, id)}">${esc(name)} · ${esc(formatLong(servedDay({ date: d, service: id })))}</a></li>`)
+    .map((d) => `<li><a href="${routePath(d, id)}">${esc(name)}, ${esc(formatLong(servedDay({ date: d, service: id })))}</a></li>`)
     .join('');
   const intro =
     `<section><p>${esc(ABOUT[id] ?? '')}</p>` +
-    `<p><a href="${routePath(date, id)}">${esc(name)} · ${esc(day)}</a> (μόνιμη σελίδα της ημέρας)</p>` +
+    `<p><a href="${routePath(date, id)}">${esc(name)}, ${esc(day)}</a> (μόνιμη σελίδα της ημέρας)</p>` +
     `${next ? `<h2>${esc(name)} τις επόμενες ημέρες</h2><ul>${next}</ul>` : ''}</section>`;
-  const body = p.body.replace(/<h1>[\s\S]*?<\/h1>/, `<h1>${esc(name)} σήμερα · ${esc(day)}</h1>`).replace('</header>', `</header>${intro}`);
+  const body = p.body.replace(/<h1>[\s\S]*?<\/h1>/, `<h1>${esc(name)} σήμερα, ${esc(day)}</h1>`).replace('</header>', `</header>${intro}`);
   return { path: todayPath(id), title, description, body };
 }
 
@@ -186,10 +186,10 @@ export function todayFastPage(today: Date): Page {
   }).join('');
   return {
     path: todayPath('fast'),
-    title: `Νηστεία σήμερα · ${day} · ${truncate(fast.label, 60)}`,
+    title: `Νηστεία σήμερα, ${day}: ${truncate(fast.label, 60)}`,
     description: truncate(`Νηστεία σήμερα, ${day}: ${fast.label}. Η νηστεία κάθε ημέρας κατά το Τυπικό, και ημερολόγιο νηστείας για τις επόμενες ημέρες.`, 300),
     body:
-      `<header><p><a href="/">Ακόλουθος</a></p><h1>Νηστεία σήμερα · ${esc(day)}</h1><p><strong>${esc(fast.label)}</strong></p></header>` +
+      `<header><p><a href="/">Ακόλουθος</a></p><h1>Νηστεία σήμερα, ${esc(day)}</h1><p><strong>${esc(fast.label)}</strong></p></header>` +
       `<p>Η νηστεία κάθε ημέρας κατά το Τυπικό της Εκκλησίας. Νηστεύουμε κάθε Τετάρτη και Παρασκευή (εκτός από τις ` +
       `ελεύθερες εβδομάδες), τη Μεγάλη Τεσσαρακοστή και τη Μεγάλη Εβδομάδα, τη νηστεία των Αγίων Αποστόλων, του ` +
       `Δεκαπενταυγούστου και των Χριστουγέννων, καθώς και σε ορισμένες εορτές. Σε κάθε ημέρα φαίνεται τι επιτρέπεται.</p>` +

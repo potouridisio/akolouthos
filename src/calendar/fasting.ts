@@ -31,7 +31,7 @@ export const LEVEL_TEXT: Record<FastLevel, string> = {
 
 function info(level: FastLevel, period?: string, why?: string): FastInfo {
   const text = why ? `${LEVEL_TEXT[level]} (${why})` : LEVEL_TEXT[level];
-  return { level, label: period ? `${period} · ${text}` : text, period, text };
+  return { level, label: period ? `${period}: ${text}` : text, period, text };
 }
 
 /** Η αιτία της κατάλυσης όταν δεν προκύπτει από την ημέρα της εβδομάδας. */

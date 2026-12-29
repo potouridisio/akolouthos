@@ -1,4 +1,5 @@
 import type { Block, Section, Service } from '../data/types';
+import { plainLabel } from '../lib/format';
 import { loose } from '../lib/greek';
 
 /**
@@ -110,6 +111,23 @@ function splitSection(s: Section): Section[] {
 function withoutRepeatedTitle(s: Section): Section {
   const first = s.blocks[0];
   return first?.kind === 'rubric' && first.text.trim() === s.title ?{ ...s, blocks: s.blocks.slice(1) } : s;
+}
+
+/** Η ακολουθία όπως φαίνεται (εφαρμογή, PDF, στατικές σελίδες): μία ενότητα ανά μέρος, τίτλοι και ετικέτες χωρίς « · ». */
+export function forDisplay(service: Service): Service {
+  const split = splitParts(service);
+  return {
+    ...split,
+    sections: split.sections.map((s) => ({
+      ...s,
+      title: plainLabel(s.title),
+      blocks: s.blocks.map((b) => {
+        if (b.kind !== 'var' && b.kind !== 'text') return b;
+        const tone = b.tone ? { tone: plainLabel(b.tone) } : {};
+        return b.kind === 'var' ? { ...b, ...tone, label: plainLabel(b.label) } : { ...b, ...tone };
+      }),
+    })),
+  };
 }
 
 /** Η ακολουθία με μία ενότητα ανά μέρος. */

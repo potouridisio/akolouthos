@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { buildDay } from './context';
 import { buildService } from './index';
-import { splitParts } from './split';
+import { addDays } from '../calendar';
+import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
+import { refText } from '../lib/format';
+import { forDisplay, splitParts } from './split';
+import { servicesOn } from './index';
+
+it('τίτλοι, ετικέτες, παραπομπές και καρτέλες χωρίς άνω τελεία', () => {
+  const bad = new Set<string>();
+  for (let d = COVERAGE_FROM; d <= COVERAGE_TO; d = addDays(d, 3)) {
+    for (const id of servicesOn(d)) {
+      const s = forDisplay(buildService(id, buildDay(d)));
+      const shown = [s.title, ...s.sections.flatMap((x) => [x.title, ...x.blocks.flatMap((b) => (b.kind === 'var' ? [b.label, b.tone ?? '', b.fold ?? '', b.note ?? '', refText(b.ref)] : b.kind === 'choice' ? b.options.map((o) => o.label) : b.kind === 'text' ? [b.tone ?? '', b.fold ?? ''] : [b.fold ?? '']))])];
+      // (Μέσα σε «…» είναι λειτουργικό κείμενο: η τελεία του μένει.)
+      for (const t of shown) if (/[\u00B7\u0387]/.test(t.replace(/«[^»]*»/g, ''))) bad.add(`${id}: ${t}`);
+    }
+  }
+  expect([...bad]).toEqual([]);
+}, 60_000);
 
 describe('ένα chip ανά μέρος', () => {
   const vespers = buildService('vespers', buildDay(new Date(2026, 11, 11)));

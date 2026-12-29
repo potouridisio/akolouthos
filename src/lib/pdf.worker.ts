@@ -28,7 +28,7 @@ async function build(opts: ServicePdfInput): Promise<Blob> {
   });
   const [regular, italic, bold, manrope] = await fonts;
   // Η Inter ως προεπιλογή: το browser build του PDFKit δεν έχει τη Helvetica, που ζητά αλλιώς στην αρχή.
-  const doc = new PDFDocument({ ...PDF_OPTIONS, font: regular, info: { ...PDF_OPTIONS.info, Title: `${opts.service.title} · ${opts.day}` } });
+  const doc = new PDFDocument({ ...PDF_OPTIONS, font: regular, info: { ...PDF_OPTIONS.info, Title: `${opts.service.title}, ${opts.day}` } });
   doc.registerFont('Inter', regular);
   doc.registerFont('Inter-Italic', italic);
   doc.registerFont('Inter-Bold', bold);

@@ -3,7 +3,7 @@
 // Καθαρή συνάρτηση πάνω σε ένα PDFDocument (browser ή Node): οι γραμματοσειρές «Inter», «Inter-Italic», «Inter-Bold»,
 // «Manrope» καταχωρίζονται από όποιον το καλεί.
 import type { Block, Role, Service } from '../data/types';
-import { substitute } from './format';
+import { refText, substitute } from './format';
 import { DOXA_MARK, DOXA_TIP, isDoxaHeading, lineTip, sameSpeaker, splitDoxaHeading } from '../typikon/tips';
 import { loose } from './greek';
 
@@ -54,8 +54,8 @@ const GAP = 3.5; // διάστιχο (lineGap)
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Doc = any;
 
-/** Όνομα αρχείου: «Όρθρος · Τρίτη 1 Δεκεμβρίου 2026.pdf». */
-export const pdfFileName = (opts: ServicePdfInput) => `${opts.service.title} · ${opts.day}.pdf`;
+/** Όνομα αρχείου: «Όρθρος, Τρίτη 1 Δεκεμβρίου 2026.pdf». */
+export const pdfFileName = (opts: ServicePdfInput) => `${opts.service.title}, ${opts.day}.pdf`;
 
 /**
  * Χαρακτήρες που δεν έχει καμία γραμματοσειρά του PDF (στην εφαρμογή τους δίνει ο browser από άλλη): το στίγμα «Ϛ» γίνεται
@@ -405,7 +405,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
           used += 8 + doc.widthOfString(b.tone);
         }
         const room = iw - used - 16;
-        let book = b.ref.book ? [b.ref.book, ...b.ref.path].join(' · ') : '';
+        let book = b.ref.book ? refText(b.ref) : '';
         doc.font('Inter').fontSize(8);
         if (doc.widthOfString(book) > room) {
           while (book.length > 1 && doc.widthOfString(`${book}…`) > room) book = book.slice(0, -1);
@@ -571,7 +571,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     });
   });
 
-  // ── Υποσέλιδο σε κάθε σελίδα: ακολουθία και ημέρα, akolouthos.gr · σελίδα ──
+  // ── Υποσέλιδο σε κάθε σελίδα: ακολουθία και ημέρα, akolouthos.gr   σελίδα ──
   doc.off?.('pageAdded', paint);
   const range = doc.bufferedPageRange();
   for (let p = range.start; p < range.start + range.count; p++) {
@@ -579,8 +579,8 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     const fy = PAGE.h - 34;
     fadeLine(PAGE.m, fy - 10, W);
     doc.font('Inter').fontSize(7.5).fillColor(C.inkSoft);
-    doc.text(`${service.title} · ${day}`, PAGE.m, fy, { lineBreak: false });
-    const right = `akolouthos.gr · ${p - range.start + 1} / ${range.count}`;
+    doc.text(`${service.title}, ${day}`, PAGE.m, fy, { lineBreak: false });
+    const right = `akolouthos.gr   ${p - range.start + 1} / ${range.count}`;
     doc.text(right, PAGE.w - PAGE.m - doc.widthOfString(right), fy, { lineBreak: false });
   }
 }

@@ -51,7 +51,7 @@ function searchable(sections: Sections): { key: string; match: FindMatch }[] {
       if (b.kind === 'var') {
         (b.text ? substitute(b.text).split('\n') : []).forEach((l, line) => {
           // («[[Ο Ειρμός]] κείμενο»: η κόκκινη επικεφαλίδα δεν είναι μέρος του κειμένου.)
-          const text = l.replace(/^\[\[(.+?)\]\]\s*/, '$1 · ');
+          const text = l.replace(/^\[\[(.+?)\]\]\s*/, '$1: ');
           add({ si, bi, line, ...(fold ? { fold: foldStart } : {}), text });
         });
       } else if (b.kind !== 'choice') {

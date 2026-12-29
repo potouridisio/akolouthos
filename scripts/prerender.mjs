@@ -84,11 +84,11 @@ const upcoming = Array.from({ length: 8 }, (_, i) => {
   if (date < COVER_FROM || date > COVER_TO) return '';
   const p = dayPage(date);
   const links = servedOn(date).map((s) => `<a href="${s.path}">${s.name}</a>`);
-  return `<li><a href="${p.path}">${p.title.split(' · Εορτολόγιο')[0]}</a><br>${links.join(' · ')}</li>`;
+  return `<li><a href="${p.path}">${p.title.split(' | Εορτολόγιο')[0]}</a><br>${links.join(', ')}</li>`;
 }).join('');
 writeFileSync(
   join(DIST, 'index.html'),
-  template.replace(/<!--ssr-->[\s\S]*<!--\/ssr-->/, `<!--ssr--><main class="ssr">${intro}<h2>Σήμερα</h2><ul>${todayPages.map((p) => `<li><a href="${p.path}">${p.title.split(' · ')[0]}</a></li>`).join('')}</ul><h2>Οι επόμενες ημέρες</h2><ul>${upcoming}</ul></main><!--/ssr-->`),
+  template.replace(/<!--ssr-->[\s\S]*<!--\/ssr-->/, `<!--ssr--><main class="ssr">${intro}<h2>Σήμερα</h2><ul>${todayPages.map((p) => `<li><a href="${p.path}">${p.title.split(', ')[0]}</a></li>`).join('')}</ul><h2>Οι επόμενες ημέρες</h2><ul>${upcoming}</ul></main><!--/ssr-->`),
 );
 
 // Ημέρες εκτός διαστήματος (GitHub Pages → 404.html): η εφαρμογή διαβάζει τη διεύθυνση και δείχνει την ημέρα.

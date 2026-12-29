@@ -13,7 +13,7 @@ import { buildParaklesis, type ParaklesisKind } from './paraklesis';
 import { inRangeMMDD } from '../calendar';
 import { applyTips } from './tips';
 import { applyRoles } from './roles';
-import { splitParts } from './split';
+import { forDisplay } from './split';
 import { addMenaionChoice, dayTexts } from './day-texts';
 import { isPatronChurch } from './vespers';
 import { PATRON_DAYS } from '../data/patron';
@@ -22,7 +22,7 @@ import { splitPsalms } from './psalm-verses';
 export * from './context';
 export * from './hymns';
 export * from './church';
-export { splitParts } from './split';
+export { forDisplay, splitParts } from './split';
 
 export const SERVICE_ORDER: ServiceId[] = ['matins', 'hours', 'liturgy', 'vespers', 'compline', 'paraklesis'];
 
@@ -190,5 +190,5 @@ function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): 
 export function composeAt(id: ServiceId, now: Date, opts: ServiceOptions = {}): { ctx: DayContext; service: Service } {
   const ctx = buildDay(liturgicalDate(id, now), opts);
   // Για την εμφάνιση (εφαρμογή, PDF): ένα chip και ένας τίτλος ανά μέρος.
-  return { ctx, service: splitParts(buildService(id, ctx, opts)) };
+  return { ctx, service: forDisplay(buildService(id, ctx, opts)) };
 }

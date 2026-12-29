@@ -166,7 +166,6 @@ const dayMonthYear = (d: Date) => `${dayMonth(d)} ${d.getFullYear()}`;
 export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, uncovered = false, onToday, tiles, onFast, onChurch, churchSearching = false, onSettings }: Props) {
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const fastToday = fastFor(startOfDay(now));
-  const [fastPeriod, fastLevel] = fastToday.label.includes(' · ') ? fastToday.label.split(' · ') : [null, fastToday.label];
   return (
     <header data-part="header" className="print:hidden">
       {/* Γραμμή εφαρμογής σε όλο το πλάτος: λογότυπο και ρυθμίσεις (κυλά μαζί με τη σελίδα). */}
@@ -215,16 +214,16 @@ export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, 
       <Card className="mt-6 grid grid-cols-1 gap-0 rounded-2xl border-line py-0 shadow-none *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl sm:*:nth-3:rounded-bl-2xl sm:*:last:rounded-bl-none">
         <Fact icon={IconMusic} caption="Ήχος">
           {ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο'}
-          {ctx.eothinon && <span className="font-normal text-ink-soft"> · {eothinonName(ctx.eothinon)}</span>}
+          {ctx.eothinon && <span className="font-normal text-ink-soft">, {eothinonName(ctx.eothinon)}</span>}
         </Fact>
         <Fact
           icon={IconFast}
           // Ετικέτα η περίοδος νηστείας (αν υπάρχει), τιμή τι τρώγεται. Της ημέρας του τίτλου (πολιτική ημέρα).
-          caption={fastPeriod ?? 'Νηστεία'}
+          caption={fastToday.period ?? 'Νηστεία'}
           onClick={onFast}
           part="fast"
         >
-          {fastLevel}
+          {fastToday.text}
         </Fact>
         <Fact icon={IconCalendar} caption="Περίοδος">
           {ctx.lection}

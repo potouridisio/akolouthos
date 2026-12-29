@@ -42,7 +42,7 @@ function Day({ date, today }: { date: Date; today: boolean }) {
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label={`${today ? 'Σήμερα, ' : ''}${formatLong(date)}: ${fast.label}`}
+          aria-label={`${today ? 'Σήμερα, ' : ''}${formatLong(date)}, ${fast.label}`}
           onClick={() => COARSE && toggle()}
           onBlur={() => setPinned(false)}
           className={cn(
@@ -61,7 +61,7 @@ function Day({ date, today }: { date: Date; today: boolean }) {
       {/* Η ημερομηνία, η περίοδος και (με το χρώμα του υπομνήματος) τι ισχύει, σε γραμμές. */}
       <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="flex max-w-64 flex-col gap-1 px-3 py-2 text-left">
         <span className="font-semibold">
-          {today && 'Σήμερα · '}
+          {today && 'Σήμερα, '}
           {formatLong(date)}
         </span>
         {fast.period && <span className="opacity-80">{fast.period}</span>}

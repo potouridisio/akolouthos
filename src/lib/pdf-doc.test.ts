@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDay, buildService } from '../typikon';
+import { buildDay, buildService, forDisplay } from '../typikon';
 import { formatLong, servedOnText } from '../calendar';
 import { PDF_OPTIONS, pdfFileName, printable, renderServicePdf } from './pdf-doc';
 
@@ -62,7 +62,7 @@ describe('PDF ακολουθίας', () => {
     const { default: PDFDocument } = await nodeImport(pathToFileURL(browserBuild).href);
     const regular = font('inter/400Regular/Inter_400Regular.ttf');
     const ctx = buildDay(new Date(2026, 11, 6));
-    const input = { service: buildService('vespers', ctx), day: formatLong(ctx.date), servedOn: servedOnText('vespers', ctx.date), commemorations: ctx.commemorations };
+    const input = { service: forDisplay(buildService('vespers', ctx)), day: formatLong(ctx.date), servedOn: servedOnText('vespers', ctx.date), commemorations: ctx.commemorations };
     const doc = new PDFDocument({ ...PDF_OPTIONS, font: regular });
     doc.registerFont('Inter', regular);
     doc.registerFont('Inter-Italic', font('inter/400Regular_Italic/Inter_400Regular_Italic.ttf'));
@@ -90,6 +90,6 @@ describe('PDF ακολουθίας', () => {
     }
     expect(new TextDecoder().decode(buf.subarray(0, 5))).toBe('%PDF-');
     expect(size).toBeGreaterThan(20_000);
-    expect(pdfFileName(input)).toBe('Μέγας Εσπερινός · Κυριακή 6 Δεκεμβρίου 2026.pdf');
+    expect(pdfFileName(input)).toBe('Μέγας Εσπερινός, Κυριακή 6 Δεκεμβρίου 2026.pdf');
   }, 60_000);
 });

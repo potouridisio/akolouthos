@@ -1,7 +1,10 @@
 import type { Ref } from '../data/types';
 
+/** Ετικέτα για την εμφάνιση: κόμμα αντί για τον διαχωριστή « · » (η άνω τελεία γράφεται μόνο στα λειτουργικά κείμενα). */
+export const plainLabel = (s: string) => s.replace(/\s*[\u00B7\u0387]\s*/g, ', ');
+
 export function refText(r: Ref): string {
-  return [r.book, ...r.path].filter(Boolean).join(' · ');
+  return plainLabel([r.book, ...r.path].filter(Boolean).join(', '));
 }
 
 /**

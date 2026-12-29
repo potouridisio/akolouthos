@@ -5,6 +5,7 @@
 import { addDays, dayFeasts, fastFor, RANK_ORDER, rankValue, type FastInfo } from '../calendar';
 import type { Feast } from '../data/types';
 import { isCovered } from './coverage';
+import { plainLabel } from './format';
 import { isNative } from './native';
 import { PUSH_URL, VAPID_PUBLIC_KEY } from './push-config';
 import { routePath } from './route';
@@ -59,7 +60,7 @@ export function notificationFor(d: Date, mode: NotifyMode): { title: string; bod
   const feast = mode !== 'fasts' ? notableFeast(d) : null;
   const fast = mode !== 'feasts' ? fastStarts(d) : null;
   // (Τίτλος σύντομος· το όνομα της εορτής ολόκληρο στο κείμενο, όπως στην κεφαλίδα της ημέρας.)
-  if (feast) return { title: 'Αύριο εορτή', body: fast ? `${feast.name}\n${fast.label}` : feast.name };
+  if (feast) return { title: 'Αύριο εορτή', body: [plainLabel(feast.name), ...(fast ? [fast.label] : [])].join('\n') };
   if (fast) return { title: 'Αύριο νηστεία', body: fast.label };
   return null;
 }

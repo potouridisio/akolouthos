@@ -143,8 +143,8 @@ export default function App() {
     document.title = dialog
       ? `${DIALOGS[dialog].title} | Ακόλουθος`
       : route
-        ? `${SERVICE_NAMES[serviceId]} · ${formatLong(servedDay(route))} | Ακόλουθος`
-        : 'Ακόλουθος · Όρθρος, Θεία Λειτουργία, Εσπερινός και νηστεία σήμερα';
+        ? `${SERVICE_NAMES[serviceId]}, ${formatLong(servedDay(route))} | Ακόλουθος`
+        : 'Ακόλουθος: Όρθρος, Θεία Λειτουργία, Εσπερινός και νηστεία σήμερα';
   }, [route, serviceId, dialog]);
 
   const [here, setHere] = useState<string | null>(null);
