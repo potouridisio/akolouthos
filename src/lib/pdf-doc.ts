@@ -218,7 +218,7 @@ export function renderServicePdf(doc: Doc, opts: ServicePdfInput) {
     y += 4;
     write(day, PAGE.m, 'Inter-Bold', 11, C.brand, W);
     if (opts.servedOn) write(opts.servedOn, PAGE.m, 'Inter-Italic', 10, C.inkSoft, W);
-    if (commemorations.length) write(commemorations.join(' · '), PAGE.m, 'Inter', 10.5, C.inkSoft, W);
+    if (commemorations.length) write(commemorations.join('\n'), PAGE.m, 'Inter', 10.5, C.inkSoft, W);
     for (const n of service.notes) {
       y += 12;
       const h = height(n, 'Inter', 9.5, W - 24) + 16;

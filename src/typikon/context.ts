@@ -100,8 +100,17 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
     churchFeast2: church?.feastId2 ? feastById(church.feastId2) : null,
     despotic,
     festal,
-    commemorations,
+    commemorations: [...new Set(commemorations.flatMap(splitMemories))],
   };
+}
+
+/** Κάθε μνήμη χωριστά, χωρίς άνω τελεία (γράφεται μόνο στα λειτουργικά κείμενα): «Μνήμη του Α· και του Β.» → «Μνήμη του Α», «Του Β». */
+export function splitMemories(name: string): string[] {
+  return name
+    .split(/\s*[\u00B7\u0387]\s*/)
+    .map((s, i) => (i ? s.replace(/^και (?:μνήμη )?/i, '') : s).trim().replace(/\.$/, ''))
+    .filter(Boolean)
+    .map((s) => s.charAt(0).toUpperCase() + s.slice(1));
 }
 
 /** Σύντομο όνομα εορτής (πριν από «·»). */

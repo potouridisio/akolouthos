@@ -72,7 +72,7 @@ function dayFacts(date: Date) {
   const ctx = buildDay(date);
   const fast = fastFor(date);
   const tone = ctx.tone ? toneName(ctx.tone) + (ctx.eothinon ? ` · ${eothinonName(ctx.eothinon)}` : '') : '';
-  return { ctx, fast, tone, memory: ctx.commemorations.join(' · ') };
+  return { ctx, fast, tone, memory: ctx.commemorations.join(', ') };
 }
 
 export function servicePage(date: Date, id: ServiceId): Page {

@@ -10,6 +10,7 @@ import { PATRON_DAYS } from '../data/patron';
 import { splitParts } from './split';
 import {
   shortMemory,
+  splitMemories,
   SERVICE_ORDER,
   apolytikiaPicks,
   buildDay,
@@ -726,7 +727,7 @@ describe('Μνήμη της ημέρας', () => {
     for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1))
       if (buildDay(date).commemorations.some((c) => /βλ\. Μηναίον/.test(c))) missing.push(isoDate(date));
     expect(missing).toEqual([]);
-    expect(buildDay(ymd(2026, 12, 19)).commemorations).toEqual(['Μνήμη Βονιφατίου μάρτυρος· Άρεως, Ευτυχίου και Θεσσαλονίκης μαρτύρων']);
+    expect(buildDay(ymd(2026, 12, 19)).commemorations).toEqual(['Μνήμη Βονιφατίου μάρτυρος', 'Άρεως, Ευτυχίου και Θεσσαλονίκης μαρτύρων']);
   }, 60_000);
 });
 
@@ -891,6 +892,17 @@ describe('Σύντομη μνήμη', () => {
     expect(shortMemory([nativity, 'Η Σύναξις της Υπεραγίας Θεοτόκου'])).toBe('Η Σύναξις της Υπεραγίας Θεοτόκου');
     expect(shortMemory(['Μνήμη του Αγίου Ιερομάρτυρος Κλήμεντος Αγκύρας, και του Αγίου Μάρτυρος Αγαθαγγέλου'])).toBe('Του Αγίου Ιερομάρτυρος Κλήμεντος Αγκύρας');
     expect(shortMemory(['Κυριακή του Τελώνου και του Φαρισαίου · Αρχή του Τριωδίου'])).toBe('Κυριακή του Τελώνου και του Φαρισαίου');
+  });
+
+  it('μνήμες: μία σε κάθε γραμμή, χωρίς άνω τελεία και χωρίς διπλές, όλο τον χρόνο', () => {
+    expect(splitMemories('Μνήμη του Αγίου Ιωάννου του Ελεήμονος· και του Οσίου Νείλου.')).toEqual(['Μνήμη του Αγίου Ιωάννου του Ελεήμονος', 'Του Οσίου Νείλου']);
+    for (let d = COVERAGE_FROM; d <= COVERAGE_TO; d = addDays(d, 1)) {
+      const { commemorations } = buildDay(d);
+      expect(commemorations.length).toBeGreaterThan(0);
+      // Καμία μνήμη δεύτερη φορά με πιο πλήρες όνομα (π.χ. «Γρηγορίου του Παλαμά», 14/11).
+      expect(commemorations.filter((a) => commemorations.some((b) => b !== a && b.startsWith(a))), d.toDateString()).toEqual([]);
+      for (const c of commemorations) expect(c, d.toDateString()).not.toMatch(/[\u00B7\u0387]|^\s*$/);
+    }
   });
 });
 

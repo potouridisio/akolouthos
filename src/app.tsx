@@ -705,10 +705,12 @@ export default function App() {
           {/* Μόνο στην εκτύπωση/PDF: η ακολουθία, η ημέρα και η μνήμη. */}
           <div className="mb-6 hidden print:block">
             <h1 className="font-display text-2xl font-bold">{service.title}</h1>
-            <p className="text-sm">
-              {formatLong(servedDay({ date: ctx.date, service: service.id }))}
-              {ctx.commemorations.length > 0 && ` · ${ctx.commemorations.join(' · ')}`}
-            </p>
+            <p className="text-sm">{formatLong(servedDay({ date: ctx.date, service: service.id }))}</p>
+            {ctx.commemorations.map((c) => (
+              <p key={c} className="text-sm">
+                {c}
+              </p>
+            ))}
           </div>
           {service.notes.map((n) => (
             <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">

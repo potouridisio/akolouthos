@@ -268,7 +268,7 @@ export const MENAION: Record<string, Feast[]> = {
   '11-14': [
     {
       id: '11-14-philip',
-      name: 'Του αγίου Αποστόλου Φιλίππου · Γρηγορίου του Παλαμά',
+      name: 'Του αγίου Αποστόλου Φιλίππου',
       genitive: 'τοῦ ἁγίου ἐνδόξου Ἀποστόλου Φιλίππου',
       rank: 'doxology',
       category: 'apostle',
