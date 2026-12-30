@@ -28,7 +28,7 @@ import { FloatingBar } from './components/floating-bar';
 import { Footer } from './components/footer';
 import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
-import { Settings } from './components/settings';
+import { Settings, type SettingsTab } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
 import { Button, FOCUS, IconChevron, MOTION, IconPdf, IconSpinner } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
@@ -71,6 +71,7 @@ export default function App() {
   // Οι διάλογοι με δική τους διεύθυνση (Νηστεία, Ρυθμίσεις, Ναός), όπως τα intercepting routes: από την εφαρμογή ανοίγουν
   // πάνω από τη σελίδα που φαίνεται και το «Πίσω» τους κλείνει. Με απευθείας άνοιγμα, πάνω από την αρχική.
   const [dialog, setDialog] = useState<Dialog | null>(() => dialogAt(window.location.pathname));
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
   const dialogRef = useRef(dialog);
   dialogRef.current = dialog;
   useEffect(() => {
@@ -101,6 +102,10 @@ export default function App() {
     else if (!cur) window.history.pushState({ dialog: true, under: window.location.pathname } satisfies DialogState, '', url);
     setDialog(d);
   }, []);
+  const openSettings = (tab: SettingsTab) => {
+    setSettingsTab(tab);
+    openDialog('settings');
+  };
   const closeDialog = useCallback(() => {
     const st = window.history.state as DialogState | null;
     // Ανοίχτηκε από την εφαρμογή: «Πίσω». Αλλιώς (απευθείας άνοιγμα) η σελίδα από κάτω, στη θέση του διαλόγου στο ιστορικό.
@@ -726,7 +731,7 @@ export default function App() {
           onFast={() => openDialog('fast')}
           onChurch={() => openDialog('church')}
           churchSearching={churchSearching}
-          onSettings={() => openDialog('settings')}
+          onSettings={() => openSettings('general')}
           tiles={<ServiceTabs active={serviceId} current={otherDay ? null : liveId} onSelect={selectService} available={servicesOn(route?.date ?? liturgicalDate('matins', now))} />}
         />
 
@@ -784,7 +789,7 @@ export default function App() {
           lenis={lenis}
           paused={!!dialog}
           onSearch={() => openDialog('search')}
-          onSettings={() => openDialog('settings')}
+          onSettings={() => openSettings('reading')}
         />
 
         {toast && (
@@ -806,6 +811,7 @@ export default function App() {
         {/* (Μέσα στην ίδια την εφαρμογή κινητού δε χρειάζεται.) */}
         <Settings
           open={dialog === 'settings'}
+          tab={settingsTab}
             settings={settings}
             update={update}
             onClose={closeDialog}
@@ -818,7 +824,7 @@ export default function App() {
             onClose={closeDialog}
           />
         </div>
-        <Footer onService={openToday} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openDialog('settings')} storeBadge={!isNative} />
+        <Footer onService={openToday} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openSettings('general')} storeBadge={!isNative} />
       </div>
     </ScrollArea>
     {/* Οι ζώνες του συστήματος στο κινητό (ώρα πάνω, κουμπιά πλοήγησης κάτω) είναι διάφανες: από πίσω φόντο, αλλιώς το κείμενο

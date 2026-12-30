@@ -152,6 +152,23 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     window.history.replaceState(null, '', '/');
   });
 
+  it('Ρυθμίσεις: από τη μπάρα της ανάγνωσης στην «Ανάγνωση», από την κεφαλίδα στο «Περιεχόμενο»', async () => {
+    const tabFrom = async (pick: (c: HTMLElement) => Element) => {
+      window.history.replaceState(null, '', '/2026-12-10/orthros/');
+      const { container } = render(<App />);
+      await act(async () => {
+        fireEvent.click(pick(container));
+      });
+      const tab = document.querySelector('[role="dialog"] [role="tab"][data-state="active"]')!.textContent;
+      cleanup();
+      return tab;
+    };
+    const bar = () => [...document.querySelectorAll('button[tabindex]')].find((b) => b.textContent === 'Ρυθμίσεις')!;
+    expect(await tabFrom(bar)).toBe('Ανάγνωση');
+    expect(await tabFrom((c) => c.querySelector('button[aria-label="Ρυθμίσεις"]')!)).toBe('Περιεχόμενο');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('ημέρα χωρίς κείμενα: δείχνει εκείνη την ημέρα με μήνυμα, όχι τη σημερινή ακολουθία', () => {
     window.history.replaceState(null, '', '/2027-07-05/orthros/');
     const { container } = render(<App />);

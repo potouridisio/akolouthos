@@ -17,20 +17,24 @@ const PANEL = 'flex flex-col gap-6 outline-none data-[state=inactive]:hidden';
 /** Μεγέθη γραμμάτων (%): όσα επιτρέπει η εφαρμογή (85–150). */
 const FONT_SIZES = [85, 90, 95, 100, 105, 110, 120, 130, 140, 150];
 
+export type SettingsTab = 'general' | 'reading';
+
 interface Props {
   open?: boolean;
+  /** Καρτέλα στο άνοιγμα: «Ανάγνωση» από τη μπάρα της ανάγνωσης, αλλιώς «Περιεχόμενο». */
+  tab?: SettingsTab;
   settings: S;
   update: (patch: Partial<S>) => void;
   onClose: () => void;
 }
 
-export function Settings({ open = true, settings, update, onClose }: Props) {
+export function Settings({ open = true, tab = 'general', settings, update, onClose }: Props) {
   const [notifyDenied, setNotifyDenied] = useState<NotificationPermission | null>(null);
   return (
     <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
       {/* Καρτέλες: «Περιεχόμενο» (ναός), «Ανάγνωση» (εμφάνιση) και, όπου υποστηρίζονται, «Ειδοποιήσεις». Η καθεμιά με
           το ύψος της. */}
-      <Tabs.Root defaultValue="general">
+      <Tabs.Root defaultValue={tab}>
       <Tabs.List aria-label="Ρυθμίσεις" className={`mb-4 grid gap-1 rounded-lg border bg-card p-1 ${canNotify ? 'grid-cols-3' : 'grid-cols-2'}`}>
         <Tabs.Trigger value="general" className={`${TAB} ${FOCUS}`}>
           Περιεχόμενο
