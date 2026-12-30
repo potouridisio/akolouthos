@@ -35,7 +35,7 @@ export function paraklesisKind(date: Date): ParaklesisKind {
 }
 
 /** Δεν ψάλλεται Παράκληση στον Δεκαπενταύγουστο: Σάββατο εσπέρας και παραμονή της Μεταμορφώσεως. */
-function noParaklesis(date: Date): boolean {
+export function noParaklesis(date: Date): boolean {
   return date.getMonth() === 7 && date.getDate() <= 13 && (date.getDay() === 6 || date.getDate() === 5);
 }
 

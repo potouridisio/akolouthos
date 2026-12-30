@@ -8,8 +8,8 @@ import { buildRoyalHours } from './hours';
 import { DAY_TEXTS } from '../data/days';
 import { isoDate } from '../lib/route';
 import { buildLiturgy } from './liturgy';
-import { buildCompline } from './compline';
-import { buildParaklesis, type ParaklesisKind } from './paraklesis';
+import { buildCompline, complineInParish } from './compline';
+import { buildParaklesis, noParaklesis, type ParaklesisKind } from './paraklesis';
 import { inRangeMMDD } from '../calendar';
 import { applyTips } from './tips';
 import { applyRoles } from './roles';
@@ -18,6 +18,7 @@ import { addMenaionChoice, dayTexts } from './day-texts';
 import { isPatronChurch } from './vespers';
 import { PATRON_DAYS } from '../data/patron';
 import { splitPsalms } from './psalm-verses';
+import { looseStarts } from '../lib/greek';
 
 export * from './context';
 export * from './hymns';
@@ -60,10 +61,20 @@ export function serviceForTime(now: Date): ServiceId {
   const matinsEnd = now.getDay() === 0 ? 9 * 60 : 8 * 60 + 30;
   if (m >= 4 * 60 && m < matinsEnd) return 'matins';
   if (m >= matinsEnd && m < 13 * 60) return 'liturgy';
-  // Δεκαπενταύγουστος: η Παράκληση το απόγευμα (18:30–21:00).
-  if (inRangeMMDD(now, '08-01', '08-14') && m >= 18 * 60 + 30 && m < 21 * 60) return 'paraklesis';
+  // Δεκαπενταύγουστος: η Παράκληση το απόγευμα (18:30–21:00), όχι Σάββατο και 5/8· στις 14/8 ο Εσπερινός της Κοιμήσεως.
+  if (inRangeMMDD(now, '08-01', '08-13') && !noParaklesis(now) && m >= 18 * 60 + 30 && m < 21 * 60) return 'paraklesis';
   if (m >= 13 * 60 && m < 20 * 60) return 'vespers';
-  return 'compline';
+  // Μετά τα μεσάνυχτα, ακόμη το βράδυ της χθεσινής ημέρας.
+  if (complineInParish(m < 4 * 60 ? addDays(startOfDay(now), -1) : startOfDay(now))) return 'compline';
+  // Βράδυ χωρίς Απόδειπνο: ο Εσπερινός που τελέστηκε, και μετά τα μεσάνυχτα ο Όρθρος που έρχεται.
+  return m < 4 * 60 ? 'matins' : 'vespers';
+}
+
+/** Η ακολουθία με την ένδειξη «Τώρα». Null τη νύχτα, όταν στην ενορία δεν τελείται τίποτα (20:00–04:00 χωρίς Απόδειπνο). */
+export function celebratedAt(now: Date): ServiceId | null {
+  const id = serviceForTime(now);
+  const h = now.getHours();
+  return (h >= 20 || h < 4) && id !== 'compline' && id !== 'paraklesis' ? null : id;
 }
 
 /**
@@ -195,6 +206,20 @@ export function nextService(id: ServiceId, ctx: DayContext): ServiceId | null {
   if (ctx.offset >= -6 && ctx.offset <= -1) return null;
   if (id === 'matins' && servicesOn(ctx.date).includes('hours')) return 'hours';
   return buildLiturgy(ctx).sections[0]?.id === 'no-liturgy' ? null : 'liturgy';
+}
+
+/**
+ * Το σημείο όπου αρχίζει η επόμενη ακολουθία (πριν από αυτό το κομμάτι). Τις καθημερινές, όταν ακολουθεί Λειτουργία, η Εκτενής
+ * και η απόλυση του Όρθρου λέγονται μυστικώς (Τυπικόν 2022, §27): μετά το απολυτίκιο και το θεοτοκίο αμέσως «Ευλογημένη η βασιλεία». Null: στο τέλος του κειμένου
+ * (μετά τη Μεγάλη Δοξολογία, και πριν από τις Μεγάλες Ώρες, που αρχίζουν μετά την απόλυση).
+ */
+export function nextServiceAt(service: Service, next: ServiceId | null): { si: number; bi: number } | null {
+  if (service.id !== 'matins' || next !== 'liturgy') return null;
+  for (let si = service.sections.length - 1; si >= 0 && service.sections[si]!.id.startsWith('doxology'); si--) {
+    const bi = service.sections[si]!.blocks.findIndex((b) => b.kind === 'text' && b.role === 'D' && looseStarts(b.text, 'Ελέησον ημάς, ο Θεός, κατά το μέγα'));
+    if (bi >= 0) return { si, bi };
+  }
+  return null;
 }
 
 /** Σύνθεση ακολουθίας για συγκεκριμένη στιγμή. */

@@ -3,7 +3,7 @@ import { dataVersion, subscribeData } from './data/days';
 import { isNative, setStatusBarDark } from './lib/native';
 import { canNotify, onNotificationTap, syncNotifications } from './lib/notifications';
 import type { Block, ServiceId, ServiceVariant } from './data/types';
-import { buildDay, composeAt, liturgicalDate, nextService, serviceForTime, SERVICE_CODES, SERVICE_NAMES, SERVICE_ORDER, servicesOn } from './typikon';
+import { buildDay, celebratedAt, composeAt, liturgicalDate, nextService, nextServiceAt, serviceForTime, SERVICE_CODES, SERVICE_NAMES, SERVICE_ORDER, servicesOn } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
 import { isCovered } from './lib/coverage';
 import { createReadingStore } from './lib/reading-state';
@@ -138,7 +138,7 @@ export default function App() {
   // Άλλη ημέρα από τη σημερινή (η διεύθυνση της σημερινής ημέρας μετρά ως «σήμερα»: ισχύουν το «Τώρα» κ.λπ.).
   // (Και όταν πέρασαν τα μεσάνυχτα μέσα στην ανάγνωση.)
   const otherDay = route ? liturgicalDate(serviceId, liveNow).getTime() !== route.date.getTime() : startOfDay(now).getTime() !== startOfDay(liveNow).getTime();
-  const liveId = serviceForTime(liveNow);
+  const liveId = celebratedAt(liveNow);
   // Η σελίδα «σήμερα» μιας ακολουθίας («/orthros/»), μέσα στην εφαρμογή (υποσέλιδο).
   const openToday = (id: ServiceId) => {
     const path = `/${SERVICE_SLUGS[id]}/`;
@@ -216,10 +216,23 @@ export default function App() {
     }
   };
   const code = SERVICE_CODES[service.id];
-  // Τι ακολουθεί στο ναό μετά το τέλος αυτής (κουμπί κάτω από το τελευταίο κείμενο).
+  // Τι ακολουθεί στο ναό, και από ποιο σημείο (κουμπί εκεί, ή κάτω από το τελευταίο κείμενο).
   const next = useMemo(
     () => (covered ? nextService(serviceId, ctx) : null),
     [covered, serviceId, ctx],
+  );
+  const nextAt = useMemo(() => nextServiceAt(service, next), [service, next]);
+  // (Σε ref: το κουμπί μέσα στα κείμενα δεν ξανασχεδιάζεται με το ρολόι.)
+  const selectRef = useRef(selectService);
+  selectRef.current = selectService;
+  // Όπως το κουμπί του PDF στην αρχή.
+  const nextButton = next && (
+    <div className="my-12 flex justify-center print:hidden">
+      <Button data-part="next-service" onClick={() => selectRef.current(next)}>
+        {next === 'liturgy' ? <IconLiturgy /> : <IconHours />}
+        {next === 'liturgy' ? 'Θεία Λειτουργία' : SERVICE_NAMES[next]}
+      </Button>
+    </div>
   );
 
   // Αυτόματος ναός: ο κοντινότερος, σε κάθε άνοιγμα (μέχρι να διαλέξει κάποιος ναό με το χέρι).
@@ -552,6 +565,7 @@ export default function App() {
     const foldOf = (b: Block) => (b.kind === 'choice' ? undefined : b.fold);
     for (let i = 0; i < blocks.length; ) {
       const { b, bi } = blocks[i]!;
+      if (nextAt?.si === si && nextAt.bi === bi) out.push(<li key="next-service">{nextButton}</li>);
       const fold = foldOf(b);
       if (!fold) {
         out.push(renderBlock(b, si, bi));
@@ -669,7 +683,7 @@ export default function App() {
         </div>
       )),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [visible, openFolds, here, settings.checkMode, openDialog, variantKey],
+    [visible, openFolds, here, settings.checkMode, openDialog, variantKey, next, nextAt],
   );
 
   return (
@@ -746,15 +760,7 @@ export default function App() {
             </p>
           ))}
           {texts}
-          {/* Η συνέχεια στο ναό (π.χ. μετά τον Όρθρο η Λειτουργία), στην ίδια ημέρα. Όπως το κουμπί του PDF στην αρχή. */}
-          {next && (
-            <div className="mt-12 flex justify-center print:hidden">
-              <Button data-part="next-service" onClick={() => selectService(next)}>
-                {next === 'liturgy' ? <IconLiturgy /> : <IconHours />}
-                {next === 'liturgy' ? 'Θεία Λειτουργία' : SERVICE_NAMES[next]}
-              </Button>
-            </div>
-          )}
+          {!nextAt && nextButton}
         </main>
 
 

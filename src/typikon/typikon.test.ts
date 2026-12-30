@@ -19,6 +19,7 @@ import {
   kontakionPick,
   liturgicalDate,
   matchChurchFeast,
+  celebratedAt,
   serviceForTime,
   servicesOn,
 } from './index';
@@ -257,8 +258,25 @@ describe('Ώρα και λειτουργική ημέρα', () => {
     expect(serviceForTime(new Date(2026, 10, 29, 8, 45))).toBe('matins'); // Κυριακή έως 09:00
     expect(serviceForTime(new Date(2026, 10, 30, 12, 59))).toBe('liturgy');
     expect(serviceForTime(new Date(2026, 10, 30, 17, 0))).toBe('vespers');
-    expect(serviceForTime(new Date(2026, 10, 30, 21, 0))).toBe('compline');
-    expect(serviceForTime(new Date(2026, 10, 30, 2, 0))).toBe('compline');
+    expect(serviceForTime(new Date(2026, 10, 30, 21, 0))).toBe('vespers');
+    expect(serviceForTime(new Date(2026, 10, 30, 2, 0))).toBe('matins');
+  });
+  it('το «Τώρα» στο Απόδειπνο μόνο τα βράδια που τελείται στην ενορία', () => {
+    const at = (m: number, d: number, h = 21) => celebratedAt(new Date(2027, m - 1, d, h, 0));
+    // Εκτός Σαρακοστής, και τη νύχτα: τίποτα. Το απόγευμα ο Εσπερινός, όπως πάντα.
+    expect(at(1, 20)).toBeNull();
+    expect(at(1, 21, 2)).toBeNull();
+    expect(at(1, 20, 18)).toBe('vespers');
+    // Καθαρά Δευτέρα 15/3, Χαιρετισμοί 19/3 (και μετά τα μεσάνυχτα), Μέγας Κανών 14/4, παραμονή Λαζάρου 23/4.
+    for (const [m, d] of [[3, 15], [3, 18], [3, 19], [3, 25], [4, 14], [4, 23]] as const) expect(at(m, d)).toBe('compline');
+    expect(at(3, 20, 1)).toBe('compline');
+    // Κυριακή της Τυρινής, Σάββατο, Κυριακή, παραμονή Ευαγγελισμού, Μ. Εβδομάδα, Διακαινήσιμος.
+    for (const [m, d] of [[3, 14], [3, 20], [3, 21], [3, 24], [4, 24], [4, 26], [4, 28], [5, 3]] as const) expect(at(m, d)).toBeNull();
+  });
+  it('το «Τώρα» στην Παράκληση 1–13 Αυγούστου, όχι Σάββατο ούτε 5/8', () => {
+    const at = (d: number) => celebratedAt(new Date(2027, 7, d, 19, 0));
+    for (const d of [1, 4, 6, 13]) expect(at(d)).toBe('paraklesis');
+    for (const d of [5, 7, 14, 15]) expect(at(d)).toBe('vespers');
   });
   it('Εσπερινός και Απόδειπνο ανήκουν στην επόμενη ημέρα', () => {
     expect(liturgicalDate('vespers', new Date(2026, 10, 28, 18, 0)).getDate()).toBe(29);

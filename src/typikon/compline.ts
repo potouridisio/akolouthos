@@ -41,6 +41,19 @@ import { textBlocks, dayTexts } from './day-texts';
 import { ref, type DayContext } from './context';
 import { dismissalBlocks, dismissalText, kontakionBlock } from './hymns';
 import { loose, looseStarts } from '../lib/greek';
+import { paschaOffset } from '../calendar';
+
+/**
+ * Τα βράδια με Απόδειπνο στην ενορία: η Σαρακοστή, Δευτέρα έως Παρασκευή, ώς την παραμονή του Λαζάρου (Μέγα, και Μικρό με τους
+ * Χαιρετισμούς, τον Μέγα Κανόνα ή τον κανόνα του Λαζάρου). Όχι στις 24/3 (Εσπερινός του Ευαγγελισμού), εκτός αν είναι
+ * Παρασκευή (Χαιρετισμοί). Τη Μ. Εβδομάδα το βράδυ ψάλλεται ο Όρθρος της επομένης. Τον υπόλοιπο χρόνο λέγεται στις μονές.
+ */
+export function complineInParish(evening: Date): boolean {
+  const offset = paschaOffset(evening);
+  const wd = evening.getDay();
+  if (offset < -48 || offset > -9 || wd < 1 || wd > 5) return false;
+  return wd === 5 || !(evening.getMonth() === 2 && evening.getDate() === 24);
+}
 
 export function buildCompline(ctx: DayContext): Service {
   const notes: string[] = [];

@@ -244,6 +244,15 @@ describe('η ακολουθία όσο διαβάζεται', { timeout: 30_000 
     expect(container.querySelector('[data-part="next-service"]')).toBeNull();
   });
 
+  it('την καθημερινή η Λειτουργία αρχίζει πριν από την Εκτενή του Όρθρου, χωρίς απόλυση', () => {
+    window.history.replaceState(null, '', '/2026-11-04/orthros/');
+    const { container } = render(<App />);
+    const buttons = container.querySelectorAll('[data-part="next-service"]');
+    expect(buttons).toHaveLength(1);
+    const li = buttons[0]!.closest('li')!;
+    expect(li.nextElementSibling!.textContent).toMatch(loose(/Ελέησον ημάς, ο Θεός, κατά το μέγα έλεός σου/));
+  });
+
   it('χωρίς συνέχεια όπου δεν τελείται Λειτουργία, και τη Μ. Εβδομάδα', () => {
     // Τρίτη της Σαρακοστής, Μ. Πέμπτη.
     for (const day of ['2027-03-23', '2027-04-29']) {
