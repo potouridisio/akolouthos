@@ -39,6 +39,17 @@ import { copyText, firstWords, substitute } from './lib/format';
 
 const READING_LINE = 0.35;
 
+/** Το κομμάτι που βρίσκεται στη γραμμή ανάγνωσης: το τελευταίο που άρχισε πριν από αυτήν. */
+function pieceAtReadingLine(): HTMLElement | null {
+  const line = window.innerHeight * READING_LINE;
+  let at: HTMLElement | null = null;
+  for (const n of document.querySelectorAll<HTMLElement>('main [data-code]')) {
+    if (n.getBoundingClientRect().top <= line) at = n;
+    else break;
+  }
+  return at;
+}
+
 /** Οι διάλογοι με δική τους διεύθυνση (και τίτλο καρτέλας). */
 const DIALOGS = {
   fast: { path: '/nisteia/', title: 'Νηστεία' },
@@ -267,8 +278,24 @@ export default function App() {
     const root = document.documentElement;
     if (settings.theme === 'auto') delete root.dataset.theme;
     else root.dataset.theme = settings.theme;
-    root.style.setProperty('--scale', String(Math.min(1.5, Math.max(0.85, settings.fontScale))));
-  }, [settings.theme, settings.fontScale]);
+  }, [settings.theme]);
+  useEffect(() => {
+    const root = document.documentElement;
+    const scale = String(Math.min(1.5, Math.max(0.85, settings.fontScale)));
+    // Με άλλο μέγεθος αλλάζει το ύψος όλων των κειμένων: το σημείο που διαβάζεται μένει στη θέση του στην οθόνη.
+    // (Ποσοστό μέσα στο κομμάτι, όχι px: και το ίδιο το κομμάτι ψηλώνει. Στην κεφαλίδα δε χρειάζεται.)
+    const sc = scroller.current;
+    const reads = !!sc && sc.scrollTop > (readingStart.current?.offsetTop ?? 0);
+    const piece = reads && root.style.getPropertyValue('--scale') !== scale ? pieceAtReadingLine() : null;
+    const line = window.innerHeight * READING_LINE;
+    const before = piece?.getBoundingClientRect();
+    const part = before?.height ? Math.min(1, (line - before.top) / before.height) : 0;
+    root.style.setProperty('--scale', scale);
+    if (!sc || !piece) return;
+    const after = piece.getBoundingClientRect();
+    scrollPageTo(Math.max(0, sc.scrollTop + after.top + part * after.height - line));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settings.fontScale]);
 
   // Εφαρμογή κινητού: η γραμμή κατάστασης κατά το θέμα (και κατά το θέμα της συσκευής, όταν είναι «Αυτόματο»).
   useEffect(() => {
@@ -368,11 +395,7 @@ export default function App() {
       // Στην κεφαλίδα (πριν από το κείμενο): καμία θέση.
       if (sc.scrollTop <= (readingStart.current?.offsetTop ?? 0)) return writePosition(null);
       const line = window.innerHeight * READING_LINE;
-      let at: HTMLElement | null = null;
-      for (const n of document.querySelectorAll<HTMLElement>('main [data-code]')) {
-        if (n.getBoundingClientRect().top <= line) at = n;
-        else break;
-      }
+      const at = pieceAtReadingLine();
       if (!at?.dataset.code) return;
       lastRead.current = Date.now();
       setHeld((h) => h ?? liveNowRef.current);
