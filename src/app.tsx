@@ -225,14 +225,19 @@ export default function App() {
   // (Σε ref: το κουμπί μέσα στα κείμενα δεν ξανασχεδιάζεται με το ρολόι.)
   const selectRef = useRef(selectService);
   selectRef.current = selectService;
-  // Όπως το κουμπί του PDF στην αρχή.
+  // Γεμάτο με το χρώμα έμφασης (όπως το «Τώρα»), σε όλο το πλάτος και με βέλος: ανάμεσα στα κείμενα ένα λευκό
+  // κουμπί στο κέντρο έμοιαζε με τίτλο όσων ακολουθούν.
   const nextButton = next && (
-    <div className="my-12 flex justify-center print:hidden">
-      <Button data-part="next-service" onClick={() => selectRef.current(next)}>
-        {next === 'liturgy' ? <IconLiturgy /> : <IconHours />}
-        {next === 'liturgy' ? 'Θεία Λειτουργία' : SERVICE_NAMES[next]}
-      </Button>
-    </div>
+    <button
+      type="button"
+      data-part="next-service"
+      onClick={() => selectRef.current(next)}
+      className={`my-12 flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-2xl px-4 py-4 text-left font-sans text-base font-semibold text-byz-ink bg-brand hover:bg-brand/90 print:hidden ${FOCUS} ${MOTION}`}
+    >
+      {next === 'liturgy' ? <IconLiturgy className="size-6 flex-none" /> : <IconHours className="size-6 flex-none" />}
+      <span className="min-w-0 flex-1 leading-tight">{next === 'liturgy' ? 'Συνέχεια στη Θεία Λειτουργία' : 'Συνέχεια στις Μεγάλες Ώρες'}</span>
+      <IconChevron className="flex-none" />
+    </button>
   );
 
   // Αυτόματος ναός: ο κοντινότερος, σε κάθε άνοιγμα (μέχρι να διαλέξει κάποιος ναό με το χέρι).

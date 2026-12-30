@@ -264,6 +264,6 @@ describe('η ακολουθία όσο διαβάζεται', { timeout: 30_000 
     // Παραμονή Χριστουγέννων: πρώτα οι Μεγάλες Ώρες.
     window.history.replaceState(null, '', '/2026-12-24/orthros/');
     const { container } = render(<App />);
-    expect(container.querySelector('[data-part="next-service"]')!.textContent).toBe('Μεγάλες Ώρες');
+    expect(container.querySelector('[data-part="next-service"]')!.textContent).toBe('Συνέχεια στις Μεγάλες Ώρες');
   });
 });
