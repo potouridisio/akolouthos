@@ -198,26 +198,48 @@ function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): 
 }
 
 /**
- * Η ακολουθία που συνεχίζει αμέσως μετά, στην ίδια σύναξη: μετά τον Όρθρο η Λειτουργία (τις ημέρες των Μεγάλων Ωρών πρώτα
- * αυτές). Null όπου δεν τελείται Λειτουργία, και τη Μ. Εβδομάδα (ο Όρθρος ψάλλεται το προηγούμενο βράδυ).
+ * Η ακολουθία που συνάπτεται αμέσως μετά, στην ίδια σύναξη. Μόνο όσες συνάπτει το Τυπικό (2021, 2022):
+ * - Όρθρος → Λειτουργία, και τις παραμονές Όρθρος → Μεγάλες Ώρες → Εσπερινή Λειτουργία. Όχι τη Μ. Εβδομάδα (ο Όρθρος
+ *   ψάλλεται το προηγούμενο βράδυ), ούτε όπου δεν τελείται Λειτουργία.
+ * - Μ. Παρασκευή: Μεγάλες Ώρες → Εσπερινός της Αποκαθηλώσεως («ἀμέσως μετὰ τὴν ἀπόλυσιν τῆς θ΄ ὥρας»).
+ * - Πεντηκοστή: Λειτουργία → Εσπερινός της Γονυκλισίας («ἐν συνεχείᾳ συνάπτεται συνήθως καὶ ὁ ἑσπερινός»).
+ * - 1–13 Αυγούστου: Εσπερινός → Παράκληση, όχι Σάββατο και 5/8.
+ * (Η Προηγιασμένη όχι: πριν από αυτήν λέγονται οι Ώρες, που δεν υπάρχουν στην εφαρμογή.)
  */
 export function nextService(id: ServiceId, ctx: DayContext): ServiceId | null {
+  if (id === 'vespers') {
+    // (Ο Εσπερινός τελείται την προηγούμενη της λειτουργικής του ημέρας.)
+    const evening = addDays(ctx.date, -1);
+    return inRangeMMDD(evening, '08-01', '08-13') && !noParaklesis(evening) ? 'paraklesis' : null;
+  }
+  if (id === 'liturgy') return ctx.offset === 49 ? 'vespers' : null;
   if (id !== 'matins' && id !== 'hours') return null;
+  if (id === 'hours' && ctx.offset === -2) return 'vespers';
   if (ctx.offset >= -6 && ctx.offset <= -1) return null;
   if (id === 'matins' && servicesOn(ctx.date).includes('hours')) return 'hours';
   return buildLiturgy(ctx).sections[0]?.id === 'no-liturgy' ? null : 'liturgy';
 }
 
 /**
- * Το σημείο όπου αρχίζει η επόμενη ακολουθία (πριν από αυτό το κομμάτι). Τις καθημερινές, όταν ακολουθεί Λειτουργία, η Εκτενής
- * και η απόλυση του Όρθρου λέγονται μυστικώς (Τυπικόν 2022, §27): μετά το απολυτίκιο και το θεοτοκίο αμέσως «Ευλογημένη η βασιλεία». Null: στο τέλος του κειμένου
- * (μετά τη Μεγάλη Δοξολογία, και πριν από τις Μεγάλες Ώρες, που αρχίζουν μετά την απόλυση).
+ * Το σημείο όπου αρχίζει η επόμενη ακολουθία: πριν από το κομμάτι bi (ή, αν bi = πλήθος, στο τέλος της ενότητας). Null: στο
+ * τέλος του κειμένου, μετά την απόλυση ή τη Μεγάλη Δοξολογία.
+ * - Καθημερινή με Λειτουργία: η Εκτενής και η απόλυση του Όρθρου λέγονται μυστικώς (Τυπικόν 2022, §27)· μετά το απολυτίκιο
+ *   και το θεοτοκίο αμέσως «Ευλογημένη η βασιλεία».
+ * - Παράκληση: «"Νῦν ἀπολύεις" καὶ εὐθὺς ἡ παράκλησις», πριν από το Τρισάγιο του Εσπερινού.
  */
 export function nextServiceAt(service: Service, next: ServiceId | null): { si: number; bi: number } | null {
-  if (service.id !== 'matins' || next !== 'liturgy') return null;
-  for (let si = service.sections.length - 1; si >= 0 && service.sections[si]!.id.startsWith('doxology'); si--) {
-    const bi = service.sections[si]!.blocks.findIndex((b) => b.kind === 'text' && b.role === 'D' && looseStarts(b.text, 'Ελέησον ημάς, ο Θεός, κατά το μέγα'));
-    if (bi >= 0) return { si, bi };
+  const find = (from: string, start: string, role?: string) => {
+    for (let si = service.sections.length - 1; si >= 0; si--) {
+      const { id, blocks } = service.sections[si]!;
+      const bi = id.startsWith(from) ? blocks.findIndex((b) => b.kind === 'text' && (!role || b.role === role) && looseStarts(b.text, start)) : -1;
+      if (bi >= 0) return { si, bi };
+    }
+    return null;
+  };
+  if (service.id === 'matins' && next === 'liturgy') return find('doxology', 'Ελέησον ημάς, ο Θεός, κατά το μέγα', 'D');
+  if (service.id === 'vespers' && next === 'paraklesis') {
+    const at = find('', 'Νυν απολύεις τον δούλόν σου');
+    return at && { ...at, bi: at.bi + 1 };
   }
   return null;
 }

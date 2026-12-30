@@ -20,6 +20,9 @@ import {
   liturgicalDate,
   matchChurchFeast,
   celebratedAt,
+  nextService,
+  forDisplay,
+  nextServiceAt,
   serviceForTime,
   servicesOn,
 } from './index';
@@ -279,6 +282,32 @@ describe('Ώρα και λειτουργική ημέρα', () => {
     const k = c.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && b.label.startsWith('Κοντάκιον'));
     expect(looseStarts(k?.kind === 'var' ? k.text : undefined, 'Τη υπερμάχω')).toBe(true);
     expect(buildService('compline', buildDay(ymd(2027, 3, 24))).title).toBe('Μέγα Απόδειπνο');
+  });
+  it('συνέχειες: μόνο όσες συνάπτει το Τυπικό', () => {
+    const next = (id: 'matins' | 'hours' | 'liturgy' | 'vespers' | 'compline', m: number, d: number, y = 2027) => nextService(id, buildDay(ymd(y, m, d)));
+    // Παραμονή Χριστουγέννων.
+    expect(next('matins', 12, 24, 2026)).toBe('hours');
+    expect(next('hours', 12, 24, 2026)).toBe('liturgy');
+    // Μ. Παρασκευή: ο Όρθρος (το προηγούμενο βράδυ) χωρίς συνέχεια, οι Ώρες στην Αποκαθήλωση.
+    expect(next('matins', 4, 30)).toBeNull();
+    expect(next('hours', 4, 30)).toBe('vespers');
+    // Πεντηκοστή: η Γονυκλισία. Άλλη Κυριακή: τίποτα.
+    expect(next('liturgy', 6, 20)).toBe('vespers');
+    expect(next('liturgy', 6, 13)).toBeNull();
+    // Παράκληση: 1, 4, 13/8 το βράδυ, όχι 31/7, 5/8, Σάββατο 7/8, 14/8. (Λειτουργική ημέρα: η επόμενη.)
+    for (const d of [2, 5, 14]) expect(next('vespers', 8, d)).toBe('paraklesis');
+    for (const d of [1, 6, 8, 15]) expect(next('vespers', 8, d)).toBeNull();
+    expect(next('vespers', 3, 16)).toBeNull();
+    expect(next('compline', 3, 16)).toBeNull();
+  });
+  it('η Παράκληση αρχίζει αμέσως μετά το «Νυν απολύεις»', () => {
+    // (28/6: το «Νυν απολύεις» μόνο του σε ενότητα. 3/8: μαζί με το Τρισάγιο.)
+    for (const [m, d] of [[6, 28], [8, 3]] as const) {
+      const s = forDisplay(buildService('vespers', buildDay(ymd(2027, m, d))));
+      const at = nextServiceAt(s, 'paraklesis')!;
+      const before = s.sections[at.si]!.blocks[at.bi - 1]!;
+      expect(before.kind === 'text' && looseStarts(before.text, 'Νυν απολύεις')).toBe(true);
+    }
   });
   it('το «Τώρα» στην Παράκληση 1–13 Αυγούστου, όχι Σάββατο ούτε 5/8', () => {
     const at = (d: number) => celebratedAt(new Date(2027, 7, d, 19, 0));

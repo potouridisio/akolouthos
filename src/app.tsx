@@ -17,7 +17,7 @@ import { useNearestChurch } from './hooks/use-nearest-church';
 import { isOrthodoxChurch } from './lib/overpass';
 import { Header } from './components/header';
 import { MemoryLine } from './components/memory-line';
-import { ServiceTabs } from './components/service-tabs';
+import { ICONS, ServiceTabs } from './components/service-tabs';
 import { Section } from './components/section';
 import { TextBlock } from './components/text-block';
 import { TipLine } from './components/tip-line';
@@ -30,7 +30,7 @@ import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { Button, FOCUS, IconChevron, IconHours, IconLiturgy, MOTION, IconPdf, IconSpinner } from './components/kit';
+import { Button, FOCUS, IconChevron, MOTION, IconPdf, IconSpinner } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
 import { sameSpeaker } from './typikon/tips';
@@ -48,6 +48,13 @@ const DIALOGS = {
 } as const;
 type Dialog = keyof typeof DIALOGS;
 const dialogAt = (path: string): Dialog | null => (Object.keys(DIALOGS) as Dialog[]).find((d) => DIALOGS[d].path === path) ?? null;
+/** Το κουμπί για την ακολουθία που συνάπτεται αμέσως μετά (nextService). */
+const CONTINUE: Partial<Record<ServiceId, string>> = {
+  liturgy: 'Συνέχεια στη Θεία Λειτουργία',
+  hours: 'Συνέχεια στις Μεγάλες Ώρες',
+  vespers: 'Συνέχεια στον Εσπερινό',
+  paraklesis: 'Συνέχεια στην Παράκληση',
+};
 /** Η εγγραφή του διαλόγου στο ιστορικό: η σελίδα από κάτω. */
 type DialogState = { dialog: boolean; under: string };
 
@@ -227,15 +234,16 @@ export default function App() {
   selectRef.current = selectService;
   // Γεμάτο με το χρώμα έμφασης (όπως το «Τώρα»), σε όλο το πλάτος και με βέλος: ανάμεσα στα κείμενα ένα λευκό
   // κουμπί στο κέντρο έμοιαζε με τίτλο όσων ακολουθούν.
-  const nextButton = next && (
+  const NextIcon = next && ICONS[next];
+  const nextButton = next && NextIcon && (
     <button
       type="button"
       data-part="next-service"
       onClick={() => selectRef.current(next)}
       className={`my-12 flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-2xl px-4 py-4 text-left font-sans text-base font-semibold text-byz-ink bg-brand hover:bg-brand/90 print:hidden ${FOCUS} ${MOTION}`}
     >
-      {next === 'liturgy' ? <IconLiturgy className="size-6 flex-none" /> : <IconHours className="size-6 flex-none" />}
-      <span className="min-w-0 flex-1 leading-tight">{next === 'liturgy' ? 'Συνέχεια στη Θεία Λειτουργία' : 'Συνέχεια στις Μεγάλες Ώρες'}</span>
+      <NextIcon className="size-6 flex-none" />
+      <span className="min-w-0 flex-1 leading-tight">{CONTINUE[next]}</span>
       <IconChevron className="flex-none" />
     </button>
   );
@@ -604,6 +612,7 @@ export default function App() {
       if (open) for (let k = i; k < j; k++) out.push(renderBlock(blocks[k]!.b, si, blocks[k]!.bi));
       i = j;
     }
+    if (nextAt?.si === si && nextAt.bi === service.sections[si]?.blocks.length) out.push(<li key="next-service">{nextButton}</li>);
     return out;
   };
 

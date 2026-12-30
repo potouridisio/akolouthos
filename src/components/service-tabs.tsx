@@ -15,7 +15,7 @@ interface Props {
 }
 
 /** Εικονίδια των ακολουθιών (Phosphor). */
-const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
+export const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
   matins: IconMatins,
   hours: IconHours,
   liturgy: IconLiturgy,

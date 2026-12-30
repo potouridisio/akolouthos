@@ -253,6 +253,18 @@ describe('η ακολουθία όσο διαβάζεται', { timeout: 30_000 
     expect(li.nextElementSibling!.textContent).toMatch(loose(/Ελέησον ημάς, ο Θεός, κατά το μέγα έλεός σου/));
   });
 
+  it('Πεντηκοστή και Μ. Παρασκευή: συνέχεια στον Εσπερινό της ίδιας ημέρας', async () => {
+    for (const [day, from] of [['2027-06-20', 'leitourgia'], ['2027-04-30', 'megales-ores']]) {
+      window.history.replaceState(null, '', `/${day}/${from}/`);
+      const { container } = render(<App />);
+      const button = container.querySelector('[data-part="next-service"]')!;
+      expect(button.textContent).toBe('Συνέχεια στον Εσπερινό');
+      await act(async () => void fireEvent.click(button));
+      expect(window.location.pathname).toBe(`/${day}/esperinos/`);
+      cleanup();
+    }
+  });
+
   it('χωρίς συνέχεια όπου δεν τελείται Λειτουργία, και τη Μ. Εβδομάδα', () => {
     // Τρίτη της Σαρακοστής, Μ. Πέμπτη.
     for (const day of ['2027-03-23', '2027-04-29']) {
