@@ -17,7 +17,7 @@ import { useNearestChurch } from './hooks/use-nearest-church';
 import { isOrthodoxChurch } from './lib/overpass';
 import { Header } from './components/header';
 import { MemoryLine } from './components/memory-line';
-import { ICONS, ServiceTabs } from './components/service-tabs';
+import { NextServiceTile, ServiceTabs } from './components/service-tabs';
 import { Section } from './components/section';
 import { TextBlock } from './components/text-block';
 import { TipLine } from './components/tip-line';
@@ -248,22 +248,7 @@ export default function App() {
   // (Σε ref: το κουμπί μέσα στα κείμενα δεν ξανασχεδιάζεται με το ρολόι.)
   const selectRef = useRef(selectService);
   selectRef.current = selectService;
-  // Ουδέτερο, όπως τα άλλα κουμπιά (η απόχρωση gold-bg σημαίνει «επιλεγμένο», το γεμάτο χρώμα τραβούσε πολύ το μάτι).
-  // Σε όλο το πλάτος, με εικονίδιο και βέλος: στο κέντρο έμοιαζε με τίτλο όσων ακολουθούν. Μεγαλύτερο και με σκιά,
-  // για να ξεχωρίζει από τις επίπεδες κάρτες των μεταβλητών κειμένων.
-  const NextIcon = next && ICONS[next];
-  const nextButton = next && NextIcon && (
-    <button
-      type="button"
-      data-part="next-service"
-      onClick={() => selectRef.current(next)}
-      className={`my-12 flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-lg border bg-card px-4 py-4 text-left font-sans text-base font-semibold text-ink shadow-md hover:bg-accent print:hidden ${FOCUS} ${MOTION}`}
-    >
-      <NextIcon className="size-6 flex-none text-brand" />
-      <span className="min-w-0 flex-1 leading-tight">{CONTINUE[next]}</span>
-      <IconChevron className="flex-none text-brand" />
-    </button>
-  );
+  const nextButton = next && <NextServiceTile id={next} label={CONTINUE[next] ?? ''} onClick={() => selectRef.current(next)} />;
 
   // Αυτόματος ναός: ο κοντινότερος, σε κάθε άνοιγμα (μέχρι να διαλέξει κάποιος ναό με το χέρι).
   const churchSearching = useNearestChurch(settings.churchAuto, settings.church, (c) => update({ church: c }));

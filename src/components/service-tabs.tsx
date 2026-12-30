@@ -2,7 +2,7 @@ import { useLenis } from '../hooks/use-lenis';
 import { useEffect, useRef, useState, type JSX } from 'react';
 import type { ServiceId } from '../data/types';
 import { SERVICE_NAMES, SERVICE_ORDER } from '../typikon';
-import { Chip, FOCUS, HEADING, IconCompline, IconHours, IconLiturgy, IconMatins, IconParaklesis, IconVespers, MOTION, SELECTED } from './kit';
+import { Chip, FOCUS, HEADING, IconChevron, IconCompline, IconHours, IconLiturgy, IconMatins, IconParaklesis, IconVespers, MOTION, SELECTED } from './kit';
 import { ScrollArea } from './ui/scroll-area';
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 }
 
 /** Εικονίδια των ακολουθιών (Phosphor). */
-export const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
+const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
   matins: IconMatins,
   hours: IconHours,
   liturgy: IconLiturgy,
@@ -23,6 +23,24 @@ export const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element
   compline: IconCompline,
   paraklesis: IconParaklesis,
 };
+
+/** Το πλακίδιο μιας ακολουθίας (χωρίς το χρώμα): ίδιο στην κεφαλίδα και στη συνέχεια στην επόμενη ακολουθία. */
+const TILE = `flex min-h-24 flex-col justify-between gap-4 rounded-2xl p-4 text-left ${FOCUS} ${MOTION}`;
+const TILE_IDLE = 'bg-card text-ink ring-1 ring-line hover:ring-brand';
+
+/** Συνέχεια στην επόμενη ακολουθία, μέσα στα κείμενα: το πλακίδιό της, σε όλο το πλάτος και με βέλος. */
+export function NextServiceTile({ id, label, onClick }: { id: ServiceId; label: string; onClick: () => void }) {
+  const Icon = ICONS[id];
+  return (
+    <button type="button" data-part="next-service" onClick={onClick} className={`my-8 w-full font-sans ring-inset print:hidden ${TILE} ${TILE_IDLE}`}>
+      <span className="flex items-center justify-between">
+        <Icon className="size-6" />
+        <IconChevron />
+      </span>
+      <span className={`leading-tight ${HEADING}`}>{label}</span>
+    </button>
+  );
+}
 
 /** Ένα πλακίδιο ακολουθίας: εικονίδιο, όνομα, και «Τώρα» για αυτή που τελείται. */
 function ServiceTile({ id, on, now, onSelect }: { id: ServiceId; on: boolean; now: boolean; onSelect: (id: ServiceId) => void }) {
@@ -33,9 +51,7 @@ function ServiceTile({ id, on, now, onSelect }: { id: ServiceId; on: boolean; no
       role="tab"
       aria-selected={on}
       onClick={() => onSelect(id)}
-      className={`flex min-h-24 flex-col justify-between gap-4 rounded-2xl p-4 text-left ${FOCUS} ${MOTION} ${
-        on ? SELECTED : 'bg-card text-ink ring-1 ring-line hover:ring-brand'
-      }`}
+      className={`${TILE} ${on ? SELECTED : TILE_IDLE}`}
     >
       <span className="flex items-center justify-between">
         <Icon className="size-6" />
