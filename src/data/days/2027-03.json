@@ -17456,7 +17456,19 @@
    ]
   },
   "compline": {
-   "great": true
+   "middle": [
+    {"kind":"say","ref":"horologion/99","role":"An"},
+    {"kind":"say","ref":"ordinary/39","role":"An"},
+    {"kind":"say","ref":"ordinary/10","role":"An"},
+    {"kind":"say","ref":"ordinary/41","role":"An"},
+    {"kind":"say","ref":"ordinary/42","role":"An"},
+    {"kind":"say","ref":"ordinary/10","role":"An"},
+    {"kind":"say","ref":"ordinary/43","role":"An"},
+    {"kind":"say","ref":"ordinary/44","role":"I"},
+    {"kind":"say","ref":"ordinary/2","role":"An"},
+    {"kind":"hymn","ref":"menaion/03-25.72","role":"X","label":"Κοντάκιον"}
+   ],
+   "guardian": true
   }
  },
  "2027-03-27": {

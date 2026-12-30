@@ -273,6 +273,13 @@ describe('Ώρα και λειτουργική ημέρα', () => {
     // Κυριακή της Τυρινής, Σάββατο, Κυριακή, παραμονή Ευαγγελισμού, Μ. Εβδομάδα, Διακαινήσιμος.
     for (const [m, d] of [[3, 14], [3, 20], [3, 21], [3, 24], [4, 24], [4, 26], [4, 28], [5, 3]] as const) expect(at(m, d)).toBeNull();
   });
+  it('25/3 εσπέρας: Μικρό Απόδειπνο λόγω της εορτής, με το κοντάκιό της (Δίπτυχα 2027, σ. 141)', () => {
+    const c = buildService('compline', buildDay(ymd(2027, 3, 26)));
+    expect(c.title).toBe('Μικρό Απόδειπνο');
+    const k = c.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'var' && b.label.startsWith('Κοντάκιον'));
+    expect(looseStarts(k?.kind === 'var' ? k.text : undefined, 'Τη υπερμάχω')).toBe(true);
+    expect(buildService('compline', buildDay(ymd(2027, 3, 24))).title).toBe('Μέγα Απόδειπνο');
+  });
   it('το «Τώρα» στην Παράκληση 1–13 Αυγούστου, όχι Σάββατο ούτε 5/8', () => {
     const at = (d: number) => celebratedAt(new Date(2027, 7, d, 19, 0));
     for (const d of [1, 4, 6, 13]) expect(at(d)).toBe('paraklesis');
