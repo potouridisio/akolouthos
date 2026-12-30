@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import App from './app';
 import { orthodoxPascha, addDays, toISODate } from './calendar';
@@ -184,5 +184,77 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     const { container } = render(<App />);
     expect(container.textContent).toMatch(loose(/Υπέρ της πόλεως \(Μονής, Κώμης\) ταύτης/));
     expect(localStorage.getItem('analogio.settings.v1')).toBeNull();
+  });
+});
+
+describe('η ακολουθία όσο διαβάζεται', { timeout: 30_000 }, () => {
+  const title = (c: HTMLElement) => c.querySelector('[role="tab"][aria-selected="true"]')!.textContent;
+  const start = (at: string) => {
+    window.history.replaceState(null, '', '/');
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(at));
+  };
+  const pass = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+  const read = async (c: HTMLElement) => {
+    const sc = c.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+    sc.scrollTop = 500;
+    fireEvent.wheel(sc);
+    fireEvent.scroll(sc);
+    await pass(1000);
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('χωρίς ανάγνωση αλλάζει με την ώρα', async () => {
+    start('2026-12-02T08:29:00');
+    const { container } = render(<App />);
+    expect(title(container)).toContain('Όρθρος');
+    await pass(120_000);
+    expect(title(container)).toContain('Λειτουργία');
+  });
+
+  it('μέσα στην ανάγνωση μένει, το «Τώρα» προχωρά, και αφήνεται μία ώρα μετά', async () => {
+    start('2026-12-02T08:29:00');
+    const { container } = render(<App />);
+    await read(container);
+    await pass(120_000);
+    expect(title(container)).toBe('Όρθρος');
+    expect([...container.querySelectorAll('[role="tab"]')].find((t) => t.textContent!.includes('Τώρα'))!.textContent).toContain('Λειτουργία');
+    await pass(3_660_000);
+    expect(title(container)).toContain('Λειτουργία');
+  });
+
+  it('ξανανοίγει στην ακολουθία που διαβαζόταν, και αν πέρασε η ώρα της', async () => {
+    start('2026-12-02T08:25:00');
+    const first = render(<App />);
+    await read(first.container);
+    first.unmount();
+    vi.setSystemTime(new Date('2026-12-02T08:35:00'));
+    const { container } = render(<App />);
+    expect(title(container)).toBe('Όρθρος');
+  });
+
+  it('μετά τον Όρθρο συνεχίζει στη Λειτουργία της ίδιας ημέρας', async () => {
+    window.history.replaceState(null, '', '/2026-12-06/orthros/');
+    const { container } = render(<App />);
+    await act(async () => void fireEvent.click(container.querySelector('[data-part="next-service"]')!));
+    expect(window.location.pathname).toBe('/2026-12-06/leitourgia/');
+    expect(container.querySelector('[data-part="next-service"]')).toBeNull();
+  });
+
+  it('χωρίς συνέχεια όπου δεν τελείται Λειτουργία, και τη Μ. Εβδομάδα', () => {
+    // Τρίτη της Σαρακοστής, Μ. Πέμπτη.
+    for (const day of ['2027-03-23', '2027-04-29']) {
+      window.history.replaceState(null, '', `/${day}/orthros/`);
+      const { container } = render(<App />);
+      expect(container.querySelector('[data-part="next-service"]')).toBeNull();
+      cleanup();
+    }
+    // Παραμονή Χριστουγέννων: πρώτα οι Μεγάλες Ώρες.
+    window.history.replaceState(null, '', '/2026-12-24/orthros/');
+    const { container } = render(<App />);
+    expect(container.querySelector('[data-part="next-service"]')!.textContent).toBe('Μεγάλες Ώρες');
   });
 });

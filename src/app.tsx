@@ -3,11 +3,11 @@ import { dataVersion, subscribeData } from './data/days';
 import { isNative, setStatusBarDark } from './lib/native';
 import { canNotify, onNotificationTap, syncNotifications } from './lib/notifications';
 import type { Block, ServiceId, ServiceVariant } from './data/types';
-import { buildDay, composeAt, liturgicalDate, serviceForTime, SERVICE_CODES, SERVICE_NAMES, servicesOn } from './typikon';
+import { buildDay, composeAt, liturgicalDate, nextService, serviceForTime, SERVICE_CODES, SERVICE_NAMES, SERVICE_ORDER, servicesOn } from './typikon';
 import { formatLong, servedOnText, startOfDay } from './calendar';
 import { isCovered } from './lib/coverage';
 import { createReadingStore } from './lib/reading-state';
-import { readPosition, restorable, snippet, writePosition } from './lib/reading-position';
+import { heldReading, HOLD_MS, readPosition, restorable, snippet, writePosition } from './lib/reading-position';
 import { useKeepAwake } from './hooks/use-keep-awake';
 import { isoDate, parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
 import { useLenis } from './hooks/use-lenis';
@@ -30,7 +30,7 @@ import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { Button, FOCUS, IconChevron, MOTION, IconPdf, IconSpinner } from './components/kit';
+import { Button, FOCUS, IconChevron, IconHours, IconLiturgy, MOTION, IconPdf, IconSpinner } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
 import { sameSpeaker } from './typikon/tips';
@@ -81,6 +81,7 @@ export default function App() {
       const t = parseTodayRoute(path);
       if (t && t !== 'fast') setManual({ id: t, forAuto: serviceForTime(liveNowRef.current) });
       else if (!closingDialog) setManual(null);
+      if (!closingDialog) setHeld(null);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -106,32 +107,52 @@ export default function App() {
     const path = next ? routePath(next.date, next.service) : '/';
     if (window.location.pathname !== path) window.history.pushState(null, '', path + window.location.search);
     setRoute(next);
+    setHeld(null);
   }, []);
 
   const routeService: ServiceId | null = route ? (route.service ?? 'matins') : null;
-  const now = route && routeService ? routeMoment(route.date, routeService) : liveNow;
+  // Όσο διαβάζεται η ακολουθία, η ώρα της μένει εκεί που ήταν: αλλιώς στις 08:30 ο Όρθρος που αργεί γινόταν Λειτουργία
+  // μέσα στην ανάγνωση. Στο άνοιγμα, η ακολουθία που διαβαζόταν ώς πριν από λίγο. Αφήνεται με άλλη επιλογή, ή μία ώρα μετά
+  // την τελευταία κύλιση.
+  const [resumed] = useState(() => {
+    if (window.location.pathname !== '/' || settings.testDateTime) return null;
+    const h = heldReading(readPosition(), Date.now());
+    const id = SERVICE_ORDER.find((s) => s === h?.service);
+    // (Μόνο της σημερινής ημέρας, όχι άλλης που είχε διαλέξει κάποιος.)
+    return h && id && isoDate(liturgicalDate(id, new Date(h.at))) === h.day ? { id, at: h.at } : null;
+  });
+  const [held, setHeld] = useState<Date | null>(() => (resumed ? new Date(resumed.at) : null));
+  const lastRead = useRef(resumed?.at ?? 0);
+  useEffect(() => {
+    setHeld((h) => (h && Date.now() - lastRead.current > HOLD_MS ? null : h));
+  }, [liveNow]);
+  const now = route && routeService ? routeMoment(route.date, routeService) : (held ?? liveNow);
   const autoId = serviceForTime(now);
   // Σελίδα «σήμερα» (π.χ. «/esperinos/» από αναζήτηση): αυτή η ακολουθία, για σήμερα (χωρίς καρφωμένη ημερομηνία).
   const [manual, setManual] = useState<{ id: ServiceId; forAuto: ServiceId } | null>(() => {
+    if (resumed) return { id: resumed.id, forAuto: serviceForTime(new Date(resumed.at)) };
     const t = parseTodayRoute(window.location.pathname);
     return t && t !== 'fast' ? { id: t, forAuto: serviceForTime(liveNow) } : null;
   });
   const serviceId = routeService ?? (manual && manual.forAuto === autoId ? manual.id : autoId);
   // Άλλη ημέρα από τη σημερινή (η διεύθυνση της σημερινής ημέρας μετρά ως «σήμερα»: ισχύουν το «Τώρα» κ.λπ.).
-  const otherDay = !!route && liturgicalDate(serviceId, liveNow).getTime() !== route.date.getTime();
+  // (Και όταν πέρασαν τα μεσάνυχτα μέσα στην ανάγνωση.)
+  const otherDay = route ? liturgicalDate(serviceId, liveNow).getTime() !== route.date.getTime() : startOfDay(now).getTime() !== startOfDay(liveNow).getTime();
   const liveId = serviceForTime(liveNow);
   // Η σελίδα «σήμερα» μιας ακολουθίας («/orthros/»), μέσα στην εφαρμογή (υποσέλιδο).
   const openToday = (id: ServiceId) => {
     const path = `/${SERVICE_SLUGS[id]}/`;
     if (window.location.pathname !== path) window.history.pushState(null, '', path + window.location.search);
     setRoute(null);
+    setHeld(null);
     setManual({ id, forAuto: serviceForTime(liveNow) });
   };
   const selectService = (id: ServiceId) => {
     // Ίδια ημέρα τέλεσης (κεφαλίδα): ο Εσπερινός της ημέρας αυτής ανήκει λειτουργικά στην επόμενη.
     if (route) navigate(routeOn(servedDay(route), id));
     else {
-      setManual({ id, forAuto: autoId });
+      setHeld(null);
+      setManual({ id, forAuto: serviceForTime(liveNow) });
       // Σε σελίδα «σήμερα» (π.χ. «/orthros/»): η διεύθυνση ακολουθεί την επιλεγμένη ακολουθία.
       const t = parseTodayRoute(window.location.pathname);
       if (t && t !== 'fast' && t !== id) window.history.pushState(null, '', `/${SERVICE_SLUGS[id]}/${window.location.search}`);
@@ -174,7 +195,7 @@ export default function App() {
   const service = useMemo(() => (covered ? built : { ...built, notes: [], sections: [] }), [built, covered]);
   // Η κεφαλίδα δείχνει πάντα την ημέρα τέλεσης (σήμερα ή την επιλεγμένη), όχι τη λειτουργική ημέρα της ακολουθίας:
   // ο Εσπερινός ανήκει στην επόμενη ημέρα, αλλά η κεφαλίδα μένει στη σημερινή (η μπάρα ανάγνωσης δείχνει της ακολουθίας).
-  const heroDate = route ? servedDay(route) : startOfDay(liveNow);
+  const heroDate = route ? servedDay(route) : startOfDay(now);
   const heroCtx = useMemo(
     () => buildDay(heroDate, { church: settings.church }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -195,6 +216,11 @@ export default function App() {
     }
   };
   const code = SERVICE_CODES[service.id];
+  // Τι ακολουθεί στο ναό μετά το τέλος αυτής (κουμπί κάτω από το τελευταίο κείμενο).
+  const next = useMemo(
+    () => (covered ? nextService(serviceId, ctx) : null),
+    [covered, serviceId, ctx],
+  );
 
   // Αυτόματος ναός: ο κοντινότερος, σε κάθε άνοιγμα (μέχρι να διαλέξει κάποιος ναό με το χέρι).
   const churchSearching = useNearestChurch(settings.churchAuto, settings.church, (c) => update({ church: c }));
@@ -317,6 +343,8 @@ export default function App() {
         else break;
       }
       if (!at?.dataset.code) return;
+      lastRead.current = Date.now();
+      setHeld((h) => h ?? liveNowRef.current);
       writePosition({
         key: readingKeyRef.current,
         code: at.dataset.code,
@@ -671,7 +699,7 @@ export default function App() {
           onChurch={() => openDialog('church')}
           churchSearching={churchSearching}
           onSettings={() => openDialog('settings')}
-          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : route ? liveId : autoId} onSelect={selectService} available={servicesOn(route?.date ?? liturgicalDate('matins', liveNow))} />}
+          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : liveId} onSelect={selectService} available={servicesOn(route?.date ?? liturgicalDate('matins', now))} />}
         />
 
         {/* (Χωρίς κείμενα για την ημέρα: κρυμμένη, μένει μόνο η κεφαλίδα με το μήνυμα.) */}
@@ -718,6 +746,15 @@ export default function App() {
             </p>
           ))}
           {texts}
+          {/* Η συνέχεια στο ναό (π.χ. μετά τον Όρθρο η Λειτουργία), στην ίδια ημέρα. Όπως το κουμπί του PDF στην αρχή. */}
+          {next && (
+            <div className="mt-12 flex justify-center print:hidden">
+              <Button data-part="next-service" onClick={() => selectService(next)}>
+                {next === 'liturgy' ? <IconLiturgy /> : <IconHours />}
+                {next === 'liturgy' ? 'Θεία Λειτουργία' : SERVICE_NAMES[next]}
+              </Button>
+            </div>
+          )}
         </main>
 
 

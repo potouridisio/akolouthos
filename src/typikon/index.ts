@@ -186,6 +186,17 @@ function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): 
   }
 }
 
+/**
+ * Η ακολουθία που συνεχίζει αμέσως μετά, στην ίδια σύναξη: μετά τον Όρθρο η Λειτουργία (τις ημέρες των Μεγάλων Ωρών πρώτα
+ * αυτές). Null όπου δεν τελείται Λειτουργία, και τη Μ. Εβδομάδα (ο Όρθρος ψάλλεται το προηγούμενο βράδυ).
+ */
+export function nextService(id: ServiceId, ctx: DayContext): ServiceId | null {
+  if (id !== 'matins' && id !== 'hours') return null;
+  if (ctx.offset >= -6 && ctx.offset <= -1) return null;
+  if (id === 'matins' && servicesOn(ctx.date).includes('hours')) return 'hours';
+  return buildLiturgy(ctx).sections[0]?.id === 'no-liturgy' ? null : 'liturgy';
+}
+
 /** Σύνθεση ακολουθίας για συγκεκριμένη στιγμή. */
 export function composeAt(id: ServiceId, now: Date, opts: ServiceOptions = {}): { ctx: DayContext; service: Service } {
   const ctx = buildDay(liturgicalDate(id, now), opts);

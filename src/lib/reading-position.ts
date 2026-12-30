@@ -6,6 +6,8 @@
 const STORAGE_KEY = 'analogion.reading.v1';
 /** Μετά από τόσες ώρες η ακολουθία έχει τελειώσει: ξεκινά από την αρχή. */
 export const KEEP_MS = 3 * 3_600_000;
+/** Τόσο μετά την τελευταία κύλιση θεωρείται ότι η ακολουθία διαβάζεται ακόμη: δεν αλλάζει με την ώρα (ο Όρθρος που αργεί). */
+export const HOLD_MS = 3_600_000;
 
 export interface ReadingPosition {
   /** Ακολουθία και ημέρα («matins|2026-12-06»). */
@@ -28,6 +30,13 @@ export function snippet(text: string): string {
 export function restorable(saved: ReadingPosition | null, key: string, now: number): ReadingPosition | null {
   if (!saved || saved.key !== key) return null;
   return now >= saved.at && now - saved.at <= KEEP_MS ? saved : null;
+}
+
+/** Η ακολουθία που διαβαζόταν ώς πριν από λίγο: με αυτήν ανοίγει η εφαρμογή, και αν στο μεταξύ ήρθε η ώρα της επόμενης. */
+export function heldReading(saved: ReadingPosition | null, now: number): { service: string; day: string; at: number } | null {
+  if (!saved || now < saved.at || now - saved.at > HOLD_MS) return null;
+  const [service = '', day = ''] = saved.key.split('|');
+  return { service, day, at: saved.at };
 }
 
 export function readPosition(): ReadingPosition | null {
