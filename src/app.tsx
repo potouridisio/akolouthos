@@ -237,17 +237,17 @@ export default function App() {
   // (Σε ref: το κουμπί μέσα στα κείμενα δεν ξανασχεδιάζεται με το ρολόι.)
   const selectRef = useRef(selectService);
   selectRef.current = selectService;
-  // Γεμάτο με το χρώμα έμφασης (όπως το «Τώρα»), σε όλο το πλάτος και με βέλος: ανάμεσα στα κείμενα ένα λευκό
-  // κουμπί στο κέντρο έμοιαζε με τίτλο όσων ακολουθούν.
+  // Με την ήπια απόχρωση της επιλογής, σε όλο το πλάτος και με βέλος: ανάμεσα στα κείμενα ένα λευκό κουμπί στο
+  // κέντρο έμοιαζε με τίτλο όσων ακολουθούν, και το γεμάτο χρώμα τραβούσε πολύ το μάτι.
   const NextIcon = next && ICONS[next];
   const nextButton = next && NextIcon && (
     <button
       type="button"
       data-part="next-service"
       onClick={() => selectRef.current(next)}
-      className={`my-12 flex min-h-16 w-full cursor-pointer items-center gap-4 rounded-2xl px-4 py-4 text-left font-sans text-base font-semibold text-byz-ink bg-brand hover:bg-brand/90 print:hidden ${FOCUS} ${MOTION}`}
+      className={`my-8 flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border border-brand/30 bg-gold-bg px-4 py-2 text-left font-sans text-base font-medium text-brand hover:border-brand print:hidden ${FOCUS} ${MOTION}`}
     >
-      <NextIcon className="size-6 flex-none" />
+      <NextIcon className="size-5 flex-none" />
       <span className="min-w-0 flex-1 leading-tight">{CONTINUE[next]}</span>
       <IconChevron className="flex-none" />
     </button>
