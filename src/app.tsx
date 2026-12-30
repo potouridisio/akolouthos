@@ -249,16 +249,17 @@ export default function App() {
   const selectRef = useRef(selectService);
   selectRef.current = selectService;
   // Ουδέτερο, όπως τα άλλα κουμπιά (η απόχρωση gold-bg σημαίνει «επιλεγμένο», το γεμάτο χρώμα τραβούσε πολύ το μάτι).
-  // Σε όλο το πλάτος, με εικονίδιο και βέλος: στο κέντρο έμοιαζε με τίτλο όσων ακολουθούν.
+  // Σε όλο το πλάτος, με εικονίδιο και βέλος: στο κέντρο έμοιαζε με τίτλο όσων ακολουθούν. Μεγαλύτερο και με σκιά,
+  // για να ξεχωρίζει από τις επίπεδες κάρτες των μεταβλητών κειμένων.
   const NextIcon = next && ICONS[next];
   const nextButton = next && NextIcon && (
     <button
       type="button"
       data-part="next-service"
       onClick={() => selectRef.current(next)}
-      className={`my-8 flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border bg-card px-4 py-2 text-left font-sans text-base font-medium text-ink shadow-xs hover:bg-accent print:hidden ${FOCUS} ${MOTION}`}
+      className={`my-12 flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-lg border bg-card px-4 py-4 text-left font-sans text-base font-semibold text-ink shadow-md hover:bg-accent print:hidden ${FOCUS} ${MOTION}`}
     >
-      <NextIcon className="size-5 flex-none text-brand" />
+      <NextIcon className="size-6 flex-none text-brand" />
       <span className="min-w-0 flex-1 leading-tight">{CONTINUE[next]}</span>
       <IconChevron className="flex-none text-brand" />
     </button>
