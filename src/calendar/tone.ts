@@ -41,25 +41,42 @@ export function toneOfWeek(d: Date): Tone | null {
   return asTone(weeks + 1);
 }
 
+/** Οι ήχοι της Διακαινησίμου, Δευτέρα έως Σάββατο (ο βαρύς παραλείπεται). */
+const BRIGHT_WEEK_TONES: Tone[] = [2, 3, 4, 5, 6, 8];
+
+/**
+ * Ο ήχος όπως αναγράφεται στην ημέρα. Διαφέρει από τον ήχο της Οκτωήχου (toneOfWeek) σε δύο σημεία: η Διακαινήσιμος έχει
+ * δικό της ήχο κάθε ημέρα, ενώ οι Κυριακές του Θωμά και της Πεντηκοστής δεν έχουν, γιατί ψάλλεται μόνο η εορτή.
+ */
+export function toneOfDay(d: Date): Tone | null {
+  const sinceP = diffDays(orthodoxPascha(d.getFullYear()), d);
+  if (sinceP >= 1 && sinceP <= 6) return BRIGHT_WEEK_TONES[sinceP - 1]!;
+  if (sinceP === 7 || sinceP === 49) return null;
+  return toneOfWeek(d);
+}
+
+/** Τα εωθινά από την Κυριακή του Θωμά ως των Αγίων Πατέρων: έχουν δική τους σειρά, έξω από τον κύκλο των 11. */
+const PENTECOSTARION_EOTHINA = [1, 4, 5, 7, 8, 10];
+
 /**
  * Εωθινό Ευαγγέλιο της Κυριακής (1–11).
  * Η Κυριακή των Αγίων Πάντων είναι Εωθινό Α΄ και ο κύκλος είναι 11 εβδομάδων.
- * Στο Πεντηκοστάριο (Πάσχα έως Πεντηκοστή) επιστρέφει null. Οι Κυριακές
- * έχουν τα δικά τους Ευαγγέλια, κατά το Πεντηκοστάριο.
+ * Βαΐων, Πάσχα και Πεντηκοστή: null (έχουν Ευαγγέλιο της εορτής).
  */
 export function eothinonOf(d: Date): number | null {
   if (d.getDay() !== 0) return null;
   const year = d.getFullYear();
   const pascha = orthodoxPascha(year);
   const sinceP = diffDays(pascha, d);
-  if (sinceP >= 0 && sinceP < 56) return null;
+  if (sinceP === -7) return null;
+  if (sinceP >= 0 && sinceP < 56) return PENTECOSTARION_EOTHINA[sinceP / 7 - 1] ?? null;
   let allSaints = addDays(pascha, 56);
   if (diffDays(allSaints, d) < 0) allSaints = addDays(orthodoxPascha(year - 1), 56);
   const weeks = Math.floor(diffDays(allSaints, d) / 7);
   return (weeks % 11) + 1;
 }
 
-const EOTHINA_LETTERS = ['Α΄', 'Β΄', 'Γ΄', 'Δ΄', 'Ε΄', 'ΣΤ΄', 'Ζ΄', 'Η΄', 'Θ΄', 'Ι΄', 'ΙΑ΄'];
+const EOTHINA_LETTERS = ['Α΄', 'Β΄', 'Γ΄', 'Δ΄', 'Ε΄', 'Ϛ΄', 'Ζ΄', 'Η΄', 'Θ΄', 'Ι΄', 'ΙΑ΄'];
 
 /** «Εωθινό Δ΄» */
 export function eothinonName(n: number): string {

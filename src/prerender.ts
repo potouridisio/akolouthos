@@ -3,7 +3,7 @@
 // Χρήση: vite build --ssr src/prerender.ts → scripts/prerender.mjs
 import type { Block, ServiceId } from './data/types';
 import { ROLE_LABELS } from './data/types';
-import { addDays, eothinonName, fastFor, formatLong, formatLongGen, inRangeMMDD, toneName } from './calendar';
+import { addDays, eothinonName, fastFor, formatLong, formatLongGen, inRangeMMDD, toneName, toneOfDay } from './calendar';
 import { buildDay, buildService, SERVICE_NAMES, servicesOn, forDisplay } from './typikon';
 import { isCovered } from './lib/coverage';
 import { isoDate, routeOn, routePath, servedDay, SERVICE_SLUGS } from './lib/route';
@@ -71,7 +71,8 @@ function nav(date: Date, active: ServiceId | null): string {
 function dayFacts(date: Date) {
   const ctx = buildDay(date);
   const fast = fastFor(date);
-  const tone = ctx.tone ? toneName(ctx.tone) + (ctx.eothinon ? `, ${eothinonName(ctx.eothinon)}` : '') : '';
+  const dayTone = toneOfDay(ctx.date);
+  const tone = [dayTone && toneName(dayTone), ctx.eothinon && eothinonName(ctx.eothinon)].filter(Boolean).join(', ');
   return { ctx, fast, tone, memory: ctx.commemorations.join(', ') };
 }
 

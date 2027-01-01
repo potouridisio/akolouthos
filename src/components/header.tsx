@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { BADGE, Button, FOCUS, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconInfo, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, TapTip, VALUE } from './kit';
 
-import { dayMonth, dayMonthShort, eothinonName, fastFor, startOfDay, toneValue, weekdayName } from '../calendar';
+import { dayMonth, dayMonthShort, eothinonName, fastFor, startOfDay, toneOfDay, toneValue, weekdayName } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import type { DayContext } from '../typikon';
 import { MemoryLine } from './memory-line';
@@ -165,6 +165,7 @@ const dayMonthYear = (d: Date) => `${dayMonth(d)} ${d.getFullYear()}`;
  */
 export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, uncovered = false, onToday, tiles, onFast, onChurch, churchSearching = false, onSettings }: Props) {
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
+  const tone = toneOfDay(ctx.date);
   const fastToday = fastFor(startOfDay(now));
   return (
     <header data-part="header" className="print:hidden">
@@ -218,7 +219,7 @@ export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, 
           ώστε ο δακτύλιος εστίασης να μην κόβεται στις γωνίες. */}
       <Card className="grid grid-cols-1 gap-0 rounded-2xl border-line py-0 shadow-none *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl sm:*:nth-3:rounded-bl-2xl sm:*:last:rounded-bl-none">
         <Fact icon={IconMusic} caption="Ήχος">
-          {ctx.tone ? toneValue(ctx.tone) : 'Χωρίς ήχο'}
+          {tone ? toneValue(tone) : 'Χωρίς ήχο'}
           {ctx.eothinon && <span className="font-normal text-ink-soft">, {eothinonName(ctx.eothinon)}</span>}
         </Fact>
         <Fact

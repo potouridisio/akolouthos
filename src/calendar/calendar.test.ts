@@ -12,6 +12,7 @@ import {
   orthodoxPascha,
   periodOf,
   toISODate,
+  toneOfDay,
   toneOfWeek,
   ymd,
 } from './index';
@@ -92,9 +93,27 @@ describe('Εωθινόν', () => {
     const allSaints = addDays(orthodoxPascha(2026), 56);
     for (let w = 0; w < 33; w++) expect(eothinonOf(addDays(allSaints, w * 7))).toBe((w % 11) + 1);
   });
-  it('μόνο Κυριακές και όχι στο Πεντηκοστάριον', () => {
+  it('μόνο Κυριακές', () => {
     expect(eothinonOf(ymd(2026, 11, 30))).toBeNull();
-    expect(eothinonOf(addDays(orthodoxPascha(2026), 7))).toBeNull();
+  });
+  it('ήχος και εωθινό κάθε Κυριακής, 1/11/2026 έως 27/6/2027', () => {
+    // [ήχος, εωθινό] με τη σειρά· 0 = δεν έχει.
+    const table = [
+      [5, 11], [6, 1], [7, 2], [8, 3], [1, 4], // Νοέμβριος
+      [2, 5], [3, 6], [4, 7], [5, 8], // Δεκέμβριος
+      [6, 9], [7, 10], [8, 11], [1, 1], [2, 2], // Ιανουάριος
+      [3, 3], [4, 4], [5, 5], [6, 6], // Φεβρουάριος
+      [7, 7], [8, 8], [1, 9], [2, 10], // Μάρτιος
+      [3, 11], [4, 1], [5, 2], [0, 0], // Απρίλιος (Βαΐων)
+      [0, 0], [0, 1], [2, 4], [3, 5], [4, 7], // Μάιος (Πάσχα, Θωμά)
+      [5, 8], [6, 10], [0, 0], [8, 1], // Ιούνιος (Πεντηκοστή)
+    ];
+    const sundays = table.map((_, i) => addDays(ymd(2026, 11, 1), i * 7));
+    expect(sundays.map((d) => [toneOfDay(d) ?? 0, eothinonOf(d) ?? 0])).toEqual(table);
+  });
+  it('ήχοι της Διακαινησίμου', () => {
+    const p = orthodoxPascha(2027);
+    expect([1, 2, 3, 4, 5, 6].map((i) => toneOfDay(addDays(p, i)))).toEqual([2, 3, 4, 5, 6, 8]);
   });
 });
 
