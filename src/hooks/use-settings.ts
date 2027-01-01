@@ -1,13 +1,20 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Church } from '../data/types';
 import { NOTIFY_HOUR, type NotifyMode } from '../lib/notifications';
 
 export type Theme = 'auto' | 'light' | 'dark';
 
+/** Μέγεθος και διάστιχο του κειμένου της ακολουθίας (όχι των τίτλων): τα κοινά μεγέθη του Tailwind, σε rem. */
+export const TEXT_SIZES = { small: 0.875, medium: 1, large: 1.125, xlarge: 1.25 } as const;
+export const LINE_HEIGHTS = { small: 1.5, medium: 1.75, large: 2 } as const;
+export type TextSize = keyof typeof TEXT_SIZES;
+export type LineHeight = keyof typeof LINE_HEIGHTS;
+
 export interface Settings {
   /** «YYYY-MM-DDTHH:mm» για δοκιμή (μόνο από τη διεύθυνση «?t=…» ή τα τεστ). Null = πραγματική ώρα. */
   testDateTime: string | null;
-  fontScale: number;
+  textSize: TextSize;
+  lineHeight: LineHeight;
   /** Λειτουργία ελέγχου (διορθώσεις κειμένων): μόνο από τη διεύθυνση «?check=1». */
   checkMode: boolean;
   theme: Theme;
@@ -24,7 +31,8 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   testDateTime: null,
-  fontScale: 1,
+  textSize: 'medium',
+  lineHeight: 'medium',
   checkMode: false,
   theme: 'auto',
   church: null,
@@ -55,6 +63,13 @@ function migrate(raw: Partial<Settings> & Record<string, unknown>): Partial<Sett
   // Παλιές ρυθμίσεις που δεν υπάρχουν πια: ο επίσκοπος (το κείμενο έχει κενό για το όνομα) και η δέηση για το έθνος (πάντα με
   // τον στρατό).
   for (const k of ['bishopTitle', 'bishopName', 'episkoposTitle', 'episkoposName', 'nation', 'ethnos', 'place']) delete out[k];
+  // Το παλιό μέγεθος σε ποσοστό (85–150%): στο πλησιέστερο από τα σημερινά.
+  if (typeof out.fontScale === 'number' && !out.textSize) {
+    const scale = out.fontScale;
+    const sizes = Object.keys(TEXT_SIZES) as TextSize[];
+    out.textSize = sizes.reduce((a, b) => (Math.abs(TEXT_SIZES[b] - scale) < Math.abs(TEXT_SIZES[a] - scale) ? b : a));
+  }
+  delete out.fontScale;
   const church = out.church as Settings['church'];
   if (church) {
     const id = (x: string | undefined) => (x ? (OLD_IDS[x] ?? x) : x);
@@ -104,9 +119,19 @@ function withUrlOverrides(s: Settings): Settings {
   return { ...s, checkMode: false };
 }
 
+/** Ό,τι λείπει ή δεν είναι έγκυρο παίρνει την προεπιλογή: τα πεδία των Ρυθμίσεων δεν είναι ποτέ κενά. */
+function withDefaults(s: Partial<Settings>): Settings {
+  const out = { ...DEFAULT_SETTINGS, ...s };
+  if (!Object.hasOwn(TEXT_SIZES, out.textSize ?? '')) out.textSize = DEFAULT_SETTINGS.textSize;
+  if (!Object.hasOwn(LINE_HEIGHTS, out.lineHeight ?? '')) out.lineHeight = DEFAULT_SETTINGS.lineHeight;
+  if (!['auto', 'light', 'dark'].includes(out.theme)) out.theme = DEFAULT_SETTINGS.theme;
+  return out;
+}
+
 /** Ρυθμίσεις με αποθήκευση στο localStorage. */
 export function useSettings(): [Settings, (patch: Partial<Settings>) => void] {
-  const [settings, setSettings] = useState<Settings>(load);
+  const [stored, setSettings] = useState<Settings>(load);
+  const settings = useMemo(() => withDefaults(stored), [stored]);
 
   useEffect(() => {
     try {

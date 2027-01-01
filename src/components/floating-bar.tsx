@@ -2,6 +2,7 @@ import type Lenis from 'lenis';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { type ReadingStore, useReading } from '../lib/reading-state';
+import { easeInOut } from '../hooks/use-lenis';
 import { Button, COARSE, IconButton, IconMinus, IconPause, IconPlay, IconPlus, IconSearch, IconSettings, IS_MAC } from './kit';
 import { Kbd, KbdGroup } from './ui/kbd';
 
@@ -11,7 +12,6 @@ const LAST = INTERVALS.length - 1;
 /** Κάθε ανέβασμα: πόσες γραμμές και σε πόσα δευτερόλεπτα. */
 const STEP_LINES = 4;
 const GLIDE_SECONDS = 1;
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const DEFAULT_LEVEL = INTERVALS.indexOf(5);
 const INTERVAL_KEY = 'analogion.scroll-interval';
 

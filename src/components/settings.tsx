@@ -3,7 +3,7 @@ import { Tabs } from 'radix-ui';
 import { Modal } from './modal';
 import { Choice, FieldLabel, FOCUS, Hint } from './kit';
 import { ChurchFeastField, ChurchSelect, isFeastChurch, PatronSelect } from './church-picker';
-import type { Settings as S, Theme } from '../hooks/use-settings';
+import { LINE_HEIGHTS, TEXT_SIZES, type LineHeight, type Settings as S, type TextSize, type Theme } from '../hooks/use-settings';
 import { canNotify, NOTIFY_HOURS, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
 import { isNative } from '../lib/native';
 
@@ -13,9 +13,6 @@ const TAB =
 /** Περιεχόμενο καρτέλας: με το δικό του ύψος (η σύντομη «Ανάγνωση» δεν κρατά το ύψος του «Περιεχομένου» ούτε κυλά).
     Μένει στη σελίδα (forceMount) και κρύβεται όταν δεν είναι ενεργό. */
 const PANEL = 'flex flex-col gap-6 outline-none data-[state=inactive]:hidden';
-
-/** Μεγέθη γραμμάτων (%): όσα επιτρέπει η εφαρμογή (85–150). */
-const FONT_SIZES = [85, 90, 95, 100, 105, 110, 120, 130, 140, 150];
 
 export type SettingsTab = 'general' | 'reading';
 
@@ -98,19 +95,47 @@ export function Settings({ open = true, tab = 'general', settings, update, onClo
               </>
             )}
           </FieldLabel>
-        <FieldLabel label="Μέγεθος γραμμάτων">
-            {(id) => (
-              <>
-          <Choice
+        <FieldLabel label="Μέγεθος κειμένου">
+          {(id) => (
+            <Choice<TextSize>
               id={id}
-            // (Παλιές τιμές του slider: στο πλησιέστερο μέγεθος της λίστας.)
-            value={String(FONT_SIZES.reduce((a, b) => (Math.abs(b - settings.fontScale * 100) < Math.abs(a - settings.fontScale * 100) ? b : a)))}
-            onChange={(v) => update({ fontScale: Number(v) / 100 })}
-            options={FONT_SIZES.map((p) => ({ value: String(p), label: `${p}%` }))}
-          />
-              </>
-            )}
-          </FieldLabel>
+              value={settings.textSize}
+              onChange={(textSize) => update({ textSize })}
+              options={[
+                { value: 'small', label: 'Μικρό' },
+                { value: 'medium', label: 'Μεσαίο' },
+                { value: 'large', label: 'Μεγάλο' },
+                { value: 'xlarge', label: 'Πολύ μεγάλο' },
+              ]}
+            />
+          )}
+        </FieldLabel>
+        <FieldLabel label="Απόσταση γραμμών">
+          {(id) => (
+            <Choice<LineHeight>
+              id={id}
+              value={settings.lineHeight}
+              onChange={(lineHeight) => update({ lineHeight })}
+              options={[
+                { value: 'small', label: 'Μικρή' },
+                { value: 'medium', label: 'Μεσαία' },
+                { value: 'large', label: 'Μεγάλη' },
+              ]}
+            />
+          )}
+        </FieldLabel>
+        {/* Δείγμα, όπως θα φαίνεται στην ακολουθία. (Σταθερό ύψος: τα πεδία δε μετακινούνται όσο μεγαλώνει.) */}
+        <div
+          data-part="text-sample"
+          className="flex h-28 items-center rounded-lg border bg-card px-4"
+          style={{ fontSize: `${TEXT_SIZES[settings.textSize]}rem`, lineHeight: LINE_HEIGHTS[settings.lineHeight] }}
+        >
+          <p>
+            Κύριε, ἐκέκραξα πρὸς σέ,
+            <br />
+            εἰσάκουσόν μου.
+          </p>
+        </div>
       </Tabs.Content>
 
       {/* Ειδοποιήσεις: στην εφαρμογή κινητού (τοπικές) και στον browser (Web Push). Με την επιλογή ζητείται η άδεια· αν δε

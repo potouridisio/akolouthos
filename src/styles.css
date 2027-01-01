@@ -41,7 +41,8 @@
  */
 
 :root {
-  --scale: 1;
+  --text-size: 1rem;
+  --text-leading: 1.75;
   --paper: #f7f7f4;
   --paper-2: #edf1f0;
   --ink: #1a2426;
@@ -232,9 +233,11 @@
   * {
     @apply border-border outline-ring/50;
   }
-  /* Το «Μέγεθος γραμμάτων» κλιμακώνει το root, άρα όλες τις κλάσεις text-* του Tailwind. */
-  html {
-    font-size: calc(100% * var(--scale));
+  /* «Μέγεθος κειμένου» και «Απόσταση γραμμών»: μόνο το κείμενο που λέγεται στην ακολουθία. Οι τίτλοι, οι υπότιτλοι («Ψαλμός 50»),
+     οι ετικέτες και οι οδηγίες έχουν δικές τους κλάσεις (text-*, leading-*) και δεν αλλάζουν. */
+  main {
+    font-size: var(--text-size);
+    line-height: var(--text-leading);
   }
   html,
   body {
@@ -307,6 +310,11 @@
   body {
     background: #fff !important;
   }
+  /* Στο χαρτί πάντα το ίδιο μέγεθος, όπως στο PDF: οι ρυθμίσεις του κειμένου είναι για την οθόνη. */
+  main {
+    font-size: 1rem;
+    line-height: 1.75;
+  }
   [data-slot='scroll-area'],
   [data-slot='scroll-area-viewport'] {
     height: auto !important;
@@ -333,6 +341,14 @@
 [data-role='St'] > :last-child {
   color: var(--ink-soft);
   font-size: 0.9375em;
+}
+
+/* Το ύψος μιας γραμμής που πατιέται (με μία σειρά κειμένου): πάντα πολλαπλάσιο του 8px (40, 48, 56), όποιο μέγεθος και
+   απόσταση γραμμών κι αν διαλέξει κανείς. Το κενό μοιράζεται ίσα πάνω και κάτω, τουλάχιστον 8px (το py-2, που μένει και όπου
+   ο browser δεν ξέρει το round). */
+[data-part='piece'],
+[data-part='var-stanza'] {
+  padding-block: calc((round(up, 1lh + 1rem, 0.5rem) - 1lh) / 2);
 }
 
 /* Μήκος γραμμής: ως περίπου 65 χαρακτήρες (στον υπολογιστή οι γραμμές έβγαιναν πολύ μακριές). Στο κινητό δεν αλλάζει

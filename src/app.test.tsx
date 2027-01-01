@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import App from './app';
 import { orthodoxPascha, addDays, toISODate } from './calendar';
 import { loose } from './lib/greek';
@@ -167,6 +167,72 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     expect(await tabFrom(bar)).toBe('Ανάγνωση');
     expect(await tabFrom((c) => c.querySelector('button[aria-label="Ρυθμίσεις"]')!)).toBe('Περιεχόμενο');
     window.history.replaceState(null, '', '/');
+  });
+
+  it('πάτημα σε πλακίδιο: η σελίδα κυλά στην αρχή του κειμένου, και στην ήδη επιλεγμένη', async () => {
+    window.history.replaceState(null, '', '/2026-12-10/orthros/');
+    const { container, getAllByRole } = render(<App />);
+    const sc = container.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+    const scrollTo = vi.fn();
+    sc.scrollTo = scrollTo as typeof sc.scrollTo;
+    for (const name of ['Εσπερινός', 'Εσπερινός']) {
+      scrollTo.mockClear();
+      await act(async () => void fireEvent.click(getAllByRole('tab').find((t) => t.textContent!.includes(name))!));
+      await waitFor(() => expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' }));
+    }
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('Αναζήτηση χωρίς λέξη: όλες οι ενότητες, με την τρέχουσα σημειωμένη, και το πάτημα πηγαίνει εκεί', async () => {
+    window.history.replaceState(null, '', '/2026-12-10/orthros/');
+    const { container } = render(<App />);
+    await act(async () => void fireEvent.keyDown(window, { key: 'f', code: 'KeyF', ctrlKey: true }));
+    const items = [...document.querySelectorAll<HTMLElement>('[role="dialog"] [role="option"]')];
+    expect(items.map((i) => i.textContent)).toEqual([...container.querySelectorAll('[data-section] h2')].map((h) => h.textContent));
+    expect(items.filter((i) => i.hasAttribute('aria-current'))).toHaveLength(1);
+    await act(async () => void fireEvent.click(items[3]!));
+    expect(document.querySelector('[data-part="compact-bar"] [aria-current]')!.textContent).toBe(items[3]!.textContent);
+    // (Το παράθυρο κλείνει με «Πίσω», που ολοκληρώνεται λίγο αργότερα: αλλιώς θα άλλαζε τη σελίδα του επόμενου τεστ.)
+    await waitFor(() => expect(window.location.pathname).toBe('/2026-12-10/orthros/'));
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('το περισσότερο κείμενο ανοίγει παντού στο ίδιο popover, με τίτλο, χωρίς να τονίζεται η γραμμή', async () => {
+    window.history.replaceState(null, '', '/2026-11-29/orthros/');
+    const { container } = render(<App />);
+    const looks = new Set<string>();
+    for (const sel of ['[data-part="memory"]', '[data-part="piece"] button[aria-label="Ιερέας"]', 'button[data-part="var-ref"]', '[data-part="piece"] button.underline']) {
+      const button = container.querySelector(sel)!;
+      expect(button, sel).not.toBeNull();
+      await act(async () => void fireEvent.click(button));
+      const pop = document.querySelector('[data-slot="popover-content"]')!;
+      expect(pop.querySelector('[data-slot="popover-title"]')!.textContent).not.toBe('');
+      looks.add(pop.className);
+      await act(async () => void fireEvent.click(button));
+      expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
+    }
+    expect(looks.size).toBe(1);
+    // Ένα τη φορά.
+    for (const b of [...container.querySelectorAll('[data-part="piece"] button[aria-label="Ιερέας"]')].slice(0, 2)) await act(async () => void fireEvent.click(b));
+    expect(document.querySelectorAll('[data-slot="popover-content"]')).toHaveLength(1);
+    expect(container.querySelector('.bg-here')).toBeNull();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('μέγεθος κειμένου και απόσταση γραμμών: λίγα σταθερά βήματα, και τα παλιά ποσοστά στο πλησιέστερο', () => {
+    const size = (raw: object) => {
+      localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: '2026-12-02T20:30', ...raw }));
+      render(<App />).unmount();
+      const css = document.documentElement.style;
+      return [css.getPropertyValue('--text-size'), css.getPropertyValue('--text-leading')];
+    };
+    expect(size({})).toEqual(['1rem', '1.75']);
+    expect(size({ textSize: 'large', lineHeight: 'large' })).toEqual(['1.125rem', '2']);
+    expect(size({ fontScale: 0.85 })).toEqual(['0.875rem', '1.75']);
+    expect(size({ fontScale: 1.5 })).toEqual(['1.25rem', '1.75']);
+    expect(JSON.parse(localStorage.getItem('analogion.settings.v1')!).fontScale).toBeUndefined();
+    // Κενή ή άγνωστη τιμή: η προεπιλογή.
+    expect(size({ textSize: null, lineHeight: 'x' })).toEqual(['1rem', '1.75']);
   });
 
   it('ημέρα χωρίς κείμενα: δείχνει εκείνη την ημέρα με μήνυμα, όχι τη σημερινή ακολουθία', () => {

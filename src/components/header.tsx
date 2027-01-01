@@ -52,7 +52,7 @@ function Fact({ icon: Icon, caption, children, onClick, part, busy = false }: { 
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className={`truncate ${LABEL} leading-5`}>{caption}</span>
         {/* Η τιμή πάντα σε μία γραμμή: ό,τι δε χωρά κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
-        <TapTip text={children} onlyIfTruncated passive={!!onClick}>
+        <TapTip text={children} passive={!!onClick}>
           <span className={`min-w-0 truncate leading-5 ${VALUE}`}>{children}</span>
         </TapTip>
       </span>
@@ -208,10 +208,15 @@ export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, 
         </Alert>
       )}
 
+      {/* Πρώτα οι ακολουθίες: γι' αυτές ανοίγει κανείς την εφαρμογή. Τα στοιχεία της ημέρας από κάτω. */}
+      <p className={`mb-2 mt-8 ${SECTION_TITLE}`}>Ακολουθίες</p>
+      {tiles}
+
+      <p className={`mb-2 mt-8 ${SECTION_TITLE}`}>Η ημέρα</p>
       {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}
       {/* Μία κάρτα με τέσσερα κελιά. Μία λεπτή γραμμή ανάμεσα, όχι διπλή. Τα γωνιακά κελιά έχουν τη στρογγύλευση της κάρτας,
           ώστε ο δακτύλιος εστίασης να μην κόβεται στις γωνίες. */}
-      <Card className="mt-6 grid grid-cols-1 gap-0 rounded-2xl border-line py-0 shadow-none *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl sm:*:nth-3:rounded-bl-2xl sm:*:last:rounded-bl-none">
+      <Card className="grid grid-cols-1 gap-0 rounded-2xl border-line py-0 shadow-none *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl sm:*:nth-3:rounded-bl-2xl sm:*:last:rounded-bl-none">
         <Fact icon={IconMusic} caption="Ήχος">
           {ctx.tone ? toneName(ctx.tone) : 'Χωρίς ήχο'}
           {ctx.eothinon && <span className="font-normal text-ink-soft">, {eothinonName(ctx.eothinon)}</span>}
@@ -233,8 +238,6 @@ export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, 
         </Fact>
       </Card>
 
-      <p className={`mb-2 mt-8 ${SECTION_TITLE}`}>Ακολουθίες</p>
-      {tiles}
       </div>
       </div>
     </header>

@@ -1,8 +1,8 @@
 import type React from "react";
 import type { Role, VariableBlock as VB } from "../data/types";
-import { refText } from "../lib/format";
+import { plainLabel, refText } from "../lib/format";
 import { CodeTag } from "./tags";
-import { BOOK_CHIP, Button, IconBook, IconChurch, MOTION, NOTE, SUBHEADING, TapTip, VAR_BADGE } from "./kit";
+import { BOOK_CHIP, Button, IconBook, IconChurch, MOTION, NOTE, InfoPopover, SUBHEADING, TapTip, VAR_BADGE } from "./kit";
 import { WithAbbreviations } from "./abbrev";
 import { TipLine } from "./tip-line";
 import { RoleBadge } from "./text-block";
@@ -55,10 +55,10 @@ export function VariableBlock({
       data-book={block.ref.book ? refText(block.ref) : '-'}
       className="my-2 gap-0 rounded-2xl px-4 py-4 shadow-none"
     >
-      {/* Μία σειρά: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά. Αν δε χωρά, κόβεται με «…» και φαίνεται ολόκληρο στο tooltip. */}
+      {/* Μία σειρά: η ετικέτα (και ο ήχος) αριστερά, το βιβλίο δεξιά. Μόνο το όνομα του βιβλίου· με πάτημα, το σημείο του βιβλίου (popover). */}
       {/* (Οι στροφές έχουν δικό τους padding 8px: το κενό γύρω τους μένει 16px, όπως πάνω από την ετικέτα.) */}
-      <div className={`${lines.length > 0 ? "mb-2" : "mb-4"} flex items-center gap-4 font-sans`}>
-        <div className="flex min-w-0 flex-none flex-wrap items-center gap-2">
+      <div className={`${lines.length > 0 ? "mb-2" : "mb-4"} flex items-start gap-2 font-sans`}>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           {checkMode && <CodeTag code={code} />}
           <span className={VAR_BADGE}>
             {block.label}
@@ -70,12 +70,24 @@ export function VariableBlock({
           )}
         </div>
         {block.ref.book && (
-          <TapTip title="Βιβλίο" text={refText(block.ref)} onlyIfTruncated className="ml-auto min-w-0">
-            <span data-part="var-ref" className={BOOK_CHIP}>
+          block.ref.path.some(Boolean) ? (
+            <InfoPopover
+              data-part="var-ref"
+              title={plainLabel(block.ref.book)}
+              text={plainLabel(block.ref.path.filter(Boolean).join(', '))}
+              className={`${BOOK_CHIP} max-w-3/5 flex-none hover:text-ink ${MOTION}`}
+            >
               <IconBook className="size-3.5 flex-none" />
-              <span className="min-w-0 truncate">{refText(block.ref)}</span>
-            </span>
-          </TapTip>
+              <span className="min-w-0 truncate">{plainLabel(block.ref.book)}</span>
+            </InfoPopover>
+          ) : (
+            <TapTip text={plainLabel(block.ref.book)} className="max-w-3/5 flex-none">
+              <span data-part="var-ref" className={BOOK_CHIP}>
+                <IconBook className="size-3.5 flex-none" />
+                <span className="min-w-0 truncate">{plainLabel(block.ref.book)}</span>
+              </span>
+            </TapTip>
+          )
         )}
       </div>
       {lines.length > 0 ? (
@@ -122,13 +134,13 @@ export function VariableBlock({
                                 <Marked text={split.said} mark={DOXA_MARK} />
                               </span>
                               {split.title && (
-                                <span className={`mt-4 block leading-6 ${SUBHEADING}`}>
+                                <span className={`mt-4 block leading-normal ${SUBHEADING}`}>
                                   <WithAbbreviations text={split.title} />
                                 </span>
                               )}
                             </>
                           ) : (
-                            <span className={`block leading-6 ${SUBHEADING}`}>
+                            <span className={`block leading-normal ${SUBHEADING}`}>
                               <WithAbbreviations text={head} />
                             </span>
                           )}

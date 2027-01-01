@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Modal } from './modal';
-import { COARSE, FOCUS, IconButton, IconChevron, IconChevronLeft, useTapTip } from './kit';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { IconButton, IconChevron, IconChevronLeft, InfoPopover } from './kit';
 import { cn } from '@/lib/utils';
 import { fastFor, formatLong, LEVEL_TEXT, startOfDay, type FastLevel } from '../calendar';
 
@@ -27,54 +26,37 @@ interface Props {
 }
 
 /**
- * Μία ημέρα του ημερολογίου: τι ισχύει φαίνεται σε tooltip του shadcn (έξω από το παράθυρο, ώστε να μην κόβεται).
- * Ανοίγει με hover στον υπολογιστή και με πάτημα στο κινητό. Η ημέρα δεν επιλέγεται: δεν αλλάζει τίποτα στη σελίδα.
+ * Μία ημέρα του ημερολογίου: τι ισχύει φαίνεται σε popover, με πάτημα.
+ * Η ημέρα δεν επιλέγεται: δεν αλλάζει τίποτα στη σελίδα.
  */
 function Day({ date, today }: { date: Date; today: boolean }) {
   const fast = fastFor(date);
   const cls = LEVEL[fast.level]?.cls ?? NONE;
-  // Ανοιχτό με hover (το διαχειρίζεται το Radix) ή «καρφωμένο» με πάτημα, ώσπου να πατηθεί κάτι άλλο. (Το Radix κλείνει
-  // το tooltip στο πάτημα του κουμπιού: χωρίς το «καρφωμένο» θα άνοιγε και θα έκλεινε αμέσως.)
-  const [hover, setHover] = useState(false);
-  const { open: pinned, setOpen: setPinned, toggle } = useTapTip();
   return (
-    <Tooltip open={hover || pinned} onOpenChange={setHover}>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          aria-label={`${today ? 'Σήμερα, ' : ''}${formatLong(date)}, ${fast.label}`}
-          onClick={() => COARSE && toggle()}
-          onBlur={() => setPinned(false)}
-          className={cn(
-            'flex aspect-square w-full cursor-default items-center justify-center rounded-lg text-sm font-medium',
-            FOCUS,
-            cls,
-            today && 'relative',
-          )}
-        >
-          {date.getDate()}
-          {/* Η σημερινή ημέρα: κουκκίδα κάτω από τον αριθμό (όπως στα ημερολόγια του κινητού), στο χρώμα του αριθμού, ώστε
-              να φαίνεται σε κάθε χρώμα νηστείας. Όχι δακτύλιος ή γέμισμα (θα έμοιαζε με επιλεγμένη ημέρα). */}
-          {today && <span aria-hidden="true" className="absolute bottom-1.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current" />}
-        </button>
-      </TooltipTrigger>
-      {/* Η ημερομηνία, η περίοδος και (με το χρώμα του υπομνήματος) τι ισχύει, σε γραμμές. */}
-      <TooltipContent side="top" sideOffset={8} collisionPadding={16} className="flex max-w-64 flex-col gap-1 px-3 py-2 text-left">
-        <span className="font-semibold">
-          {today && 'Σήμερα, '}
-          {formatLong(date)}
+    <InfoPopover
+      aria-label={`${today ? 'Σήμερα, ' : ''}${formatLong(date)}, ${fast.label}`}
+      // Η ημερομηνία, η περίοδος και (με το χρώμα του υπομνήματος) τι ισχύει, σε γραμμές.
+      title={`${today ? 'Σήμερα, ' : ''}${formatLong(date)}`}
+      text={
+        <span className="flex flex-col gap-1">
+          {fast.period && <span>{fast.period}</span>}
+          <span className="flex items-center gap-2">
+            <span className={cn('size-3 flex-none rounded-sm', cls)} />
+            {fast.text}
+          </span>
         </span>
-        {fast.period && <span className="opacity-80">{fast.period}</span>}
-        <span className="flex items-center gap-2">
-          <span className={cn('size-3 flex-none rounded-sm', cls)} />
-          <span className="opacity-80">{fast.text}</span>
-        </span>
-      </TooltipContent>
-    </Tooltip>
+      }
+      className={cn('flex aspect-square w-full items-center justify-center rounded-lg text-sm font-medium', cls, today && 'relative')}
+    >
+      {date.getDate()}
+      {/* Η σημερινή ημέρα: κουκκίδα κάτω από τον αριθμό (όπως στα ημερολόγια του κινητού), στο χρώμα του αριθμού, ώστε
+          να φαίνεται σε κάθε χρώμα νηστείας. Όχι δακτύλιος ή γέμισμα (θα έμοιαζε με επιλεγμένη ημέρα). */}
+      {today && <span aria-hidden="true" className="absolute bottom-1.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current" />}
+    </InfoPopover>
   );
 }
 
-/** Ημερολόγιο νηστείας: ο μήνας με χρώμα ανά ημέρα. Τι ισχύει κάθε ημέρα φαίνεται σε tooltip. Χωράει χωρίς κύλιση. */
+/** Ημερολόγιο νηστείας: ο μήνας με χρώμα ανά ημέρα. Τι ισχύει κάθε ημέρα φαίνεται σε popover. Χωράει χωρίς κύλιση. */
 export function FastCalendar({ open = true, now, onClose }: Props) {
   const today = startOfDay(now);
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
@@ -117,7 +99,7 @@ export function FastCalendar({ open = true, now, onClose }: Props) {
           return <Day key={d.getDate()} date={d} today={same(d, today)} />;
         })}
       </div>
-      <ul className="mt-4 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
+      <ul className="mt-4 grid grid-cols-2 gap-2 text-xs text-muted-foreground sm:grid-cols-3">
         {Object.values(LEVEL)
           .filter((x) => x !== null)
           .map((x) => (

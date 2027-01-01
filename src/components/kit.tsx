@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import {
   BookOpen,
   CalendarDots,
@@ -31,6 +31,7 @@ import {
 } from '@phosphor-icons/react';
 import { Button as UIButton } from '@/components/ui/button';
 import { Card as UICard } from '@/components/ui/card';
+import { Popover, PopoverAnchor, PopoverContent, PopoverHeader, PopoverTitle } from '@/components/ui/popover';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
@@ -322,9 +323,87 @@ export function Logo({ className = 'size-6' }: { className?: string }) {
 }
 
 /**
- * Ελαφρύ tooltip με τίτλο και εξήγηση (όπως στους ρόλους): με hover στον υπολογιστή, με πάτημα στο κινητό
- * (όπου τα tooltip του Radix δεν ανοίγουν), κλείνει με πάτημα αλλού. Ανοίγει από κάτω (για τη σταθερή μπάρα).
+ * Κανόνας για ό,τι δε φαίνεται ολόκληρο (παντού ίδιος):
+ *  · κείμενο που κόβεται με «…»: tooltip (TapTip), με όλο το ίδιο κείμενο·
+ *  · κάτι που έχει περισσότερο κείμενο από αυτό που φαίνεται (εξήγηση, παραπομπή, όλες οι μνήμες): popover (InfoPopover).
+ * (Μόνη εξαίρεση τα κουμπιά με σκέτο εικονίδιο: tooltip με το όνομά τους, IconButton.)
  */
+/**
+ * Popover με τίτλο και περισσότερο κείμενο, με πάτημα (κινητό και υπολογιστής). Το Radix μπαίνει στη σελίδα μόνο όσο είναι
+ * ανοιχτό: μια ακολουθία έχει εκατοντάδες τέτοια σημεία.
+ */
+export function InfoPopover({
+  title,
+  text,
+  children,
+  className,
+  ...props
+}: Omit<ComponentProps<'button'>, 'title'> & {
+  title?: ReactNode;
+  text: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  // Κάθε πάτημα έξω το κλείνει, ώστε να είναι ανοιχτό ένα τη φορά. (Στην αφή το Radix περιμένει το click στο document, που
+  // δε φτάνει ποτέ από τα σήματα και τις στροφές, γιατί το σταματούν. Εδώ πιάνεται από πριν, στο capture.)
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!button.current?.contains(t) && !content.current?.contains(t)) setOpen(false);
+    };
+    document.addEventListener('click', outside, true);
+    return () => document.removeEventListener('click', outside, true);
+  }, [open]);
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        // (Το πάτημα δεν επιλέγει και τη γραμμή όπου βρίσκεται.)
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen((o) => !o);
+        }}
+        className={cn(`cursor-pointer ${FOCUS}`, className)}
+        {...props}
+      >
+        {children}
+      </button>
+      {open && (
+        <Popover open onOpenChange={setOpen}>
+          <PopoverAnchor virtualRef={button as RefObject<HTMLButtonElement>} />
+          <PopoverContent
+            ref={content}
+            align="start"
+            collisionPadding={16}
+            className="max-w-[calc(100vw-2rem)]"
+            onClick={(e) => e.stopPropagation()}
+            // Η εστίαση γυρίζει στο κουμπί, εκτός αν άνοιξε στο μεταξύ άλλο popover: θα του την έπαιρνε, και θα έκλεινε κι εκείνο.
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              const at = document.activeElement;
+              if (!at || at === document.body) button.current?.focus({ preventScroll: true });
+            }}
+            // (Το ίδιο το κουμπί το κλείνει μόνο του.)
+            onInteractOutside={(e) => {
+              if (button.current?.contains(e.target as Node)) e.preventDefault();
+            }}
+          >
+            <PopoverHeader>
+              {title && <PopoverTitle>{title}</PopoverTitle>}
+              <div className="text-muted-foreground">{text}</div>
+            </PopoverHeader>
+          </PopoverContent>
+        </Popover>
+      )}
+    </>
+  );
+}
+
 /**
  * Θέση των δικών μας tooltip, όπως του shadcn: από πάνω και στο κέντρο του στοιχείου. Από κάτω μόνο όταν δε χωρούν πάνω,
  * και μετακινημένα μόνο όσο χρειάζεται για να μένουν μέσα στην οθόνη (περιθώριο 8px). left: ως προς το στοιχείο.
@@ -350,23 +429,15 @@ export const TIP_SIDE = {
 export const TIP_CLASS =
   'pointer-events-none absolute left-0 z-30 flex w-max max-w-64 flex-col gap-1 rounded-lg bg-foreground px-3 py-2 text-left font-sans text-xs font-normal not-italic leading-4 tracking-normal text-background no-underline shadow-md transition-[opacity,scale,translate,visibility] duration-150';
 
+/** Tooltip με ολόκληρο το κείμενο, μόνο όταν αυτό (το στοιχείο .truncate) κόβεται με «…». */
 export function TapTip({
-  title,
   text,
   children,
-  inline = false,
-  onlyIfTruncated = false,
   passive = false,
   className,
 }: {
-  /** Τίτλος του tooltip. Χωρίς τίτλο φαίνεται μόνο το κείμενο. */
-  title?: string;
   text: ReactNode;
   children: ReactNode;
-  /** Μέσα σε κείμενο (π.χ. εικονίδιο πληροφορίας δίπλα σε συντομογραφία). */
-  inline?: boolean;
-  /** Μόνο όταν το κείμενο (το στοιχείο .truncate) κόβεται με «…» ή δεν φαίνεται (π.χ. μόνο εικονίδιο στο κινητό). */
-  onlyIfTruncated?: boolean;
   /** Μέσα σε κουμπί με δική του ενέργεια: μόνο με hover, το πάτημα μένει του κουμπιού. */
   passive?: boolean;
   className?: string;
@@ -376,7 +447,6 @@ export function TapTip({
   // Χωρίς tooltip όταν το κείμενο φαίνεται ολόκληρο (μετριέται στο hover/εστίαση/πάτημα).
   const [skip, setSkip] = useState(false);
   const measureSkip = () => {
-    if (!onlyIfTruncated) return false;
     const t = root.current?.querySelector<HTMLElement>('.truncate');
     const full = !!t && t.offsetParent !== null && t.scrollWidth <= t.clientWidth;
     setSkip(full);
@@ -392,7 +462,6 @@ export function TapTip({
   };
   // Από πριν (όχι στο hover, που θα το έδειχνε για μια στιγμή): αν το κείμενο κόβεται, κάθε φορά που αλλάζει μέγεθος.
   useLayoutEffect(() => {
-    if (!onlyIfTruncated) return;
     measureSkip();
     const el = root.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
@@ -408,14 +477,14 @@ export function TapTip({
       ro.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onlyIfTruncated, text]);
+  }, [text]);
   // Στο πάτημα (κινητό): μέτρηση αφού εμφανιστεί.
   useLayoutEffect(() => {
     if (open) place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   return (
-    <span ref={root} onMouseEnter={place} className={cn('group/tip relative min-w-0', inline ? 'mx-1 inline-flex align-middle' : 'flex', className)}>
+    <span ref={root} onMouseEnter={place} className={cn('group/tip relative flex min-w-0', className)}>
       {passive ? (
         <span className="flex w-full min-w-0 items-center gap-2">{children}</span>
       ) : (
@@ -447,8 +516,7 @@ export function TapTip({
           open ? 'visible translate-y-0 scale-100 opacity-100' : `invisible ${TIP_SIDE[pos?.side ?? 'top'].from} scale-95 opacity-0`,
         )}
       >
-        {title && <span className="font-semibold">{title}</span>}
-        <span className="opacity-80">{text}</span>
+        {text}
       </span>
       )}
     </span>

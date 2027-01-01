@@ -2,8 +2,7 @@ import type { Role, RubricBlock, TextBlock as TB } from '../data/types';
 import { CodeTag } from './tags';
 import { Marked } from './marked';
 import { DOXA_MARK, isDoxaHeading, splitDoxaHeading } from '../typikon/tips';
-import { COARSE, FOCUS, MOTION, placeTip, SUBHEADING, TIP_CLASS, TIP_SIDE, useTapTip } from './kit';
-import { useRef, useState } from 'react';
+import { InfoPopover, MOTION, SUBHEADING } from './kit';
 import { loose } from '../lib/greek';
 
 interface Props {
@@ -29,49 +28,25 @@ const SPEAKER: Record<Role, { letter: string; name: string; hint: string; cls: s
   St: { letter: 'Σ', name: 'Στίχος', hint: 'Στίχος ψαλμού. Λέγεται πριν από το τροπάριο που ακολουθεί.', cls: 'bg-gold-line text-ink' },
 };
 
-/** Σήμα ρόλου με εξήγηση: με hover στον υπολογιστή, με πάτημα στο κινητό (όπου το tooltip δεν ανοίγει μόνο του). */
+/** Σήμα ρόλου: με πάτημα, ποιος είναι και τι κάνει (popover). */
 export function RoleBadge({ role, faded = false }: { role: Role; faded?: boolean }) {
   const sp = SPEAKER[role];
-  // Ελαφρύ tooltip (όχι Radix): μια ακολουθία έχει εκατοντάδες σήματα. Hover στον υπολογιστή, πάτημα στο κινητό.
-  // (Ανοίγει με πάτημα μόνο στην αφή, ένα τη φορά. Στον υπολογιστή με hover, και το κλικ επιλέγει τη γραμμή.)
-  const { open, setOpen, toggle } = useTapTip();
-  // Θέση όπως όλα τα tooltip: από πάνω, στο κέντρο του σήματος (μετριέται στο hover/εστίαση).
-  const tip = useRef<HTMLSpanElement>(null);
-  const [pos, setPos] = useState<ReturnType<typeof placeTip> | null>(null);
-  const place = (e: React.SyntheticEvent<HTMLElement>) => setPos(placeTip(e.currentTarget, tip.current));
   return (
     // (faded: σε συνέχεια του ίδιου ομιλητή αόρατο, και εμφανίζεται ομαλά όταν τονίζεται η γραμμή.)
+    // Ύψος όσο η πρώτη γραμμή του κειμένου (1lh), που μεγαλώνει με το μέγεθος γραμμάτων. Το ίδιο το σήμα μένει 24px.
     <span
-      onMouseEnter={place}
-      onFocus={place}
       aria-hidden={faded || undefined}
-      className={`group/role relative flex h-7 flex-none items-center transition-opacity duration-200 ${faded ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
+      className={`flex h-[1lh] flex-none items-center transition-opacity duration-200 ${faded ? 'pointer-events-none opacity-0' : 'opacity-100'}`}
     >
-      <button
-        type="button"
+      <InfoPopover
+        title={sp.name}
+        text={sp.hint}
         aria-label={sp.name}
         tabIndex={faded ? -1 : undefined}
-        aria-expanded={open}
-        onClick={(e) => {
-          if (!COARSE) return;
-          e.stopPropagation();
-          toggle();
-        }}
-        onBlur={() => setOpen(false)}
-        className={`flex size-6 items-center justify-center rounded-md font-normal leading-none text-base ${sp.cls} ${FOCUS}`}
+        className={`flex size-6 items-center justify-center rounded-md text-[1rem] font-normal leading-none ${sp.cls}`}
       >
         {sp.letter}
-      </button>
-      <span
-        ref={tip}
-        role="tooltip"
-        data-slot="tooltip-content"
-        style={pos ? { left: pos.left, maxWidth: pos.max } : undefined}
-        className={`${TIP_CLASS} ${TIP_SIDE[pos?.side ?? 'top'].at} group-hover/role:visible group-hover/role:translate-y-0 group-hover/role:scale-100 group-hover/role:opacity-100 ${open ? 'visible translate-y-0 scale-100 opacity-100' : `invisible ${TIP_SIDE[pos?.side ?? 'top'].from} scale-95 opacity-0`}`}
-      >
-        <span className="text-xs font-semibold">{sp.name}</span>
-        <span className="opacity-80">{sp.hint}</span>
-      </span>
+      </InfoPopover>
     </span>
   );
 }
@@ -91,7 +66,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
         // Τίτλος (όχι κείμενο που λέγεται): δεν παίρνει το «είμαι εδώ».
         <>
         {/* Υπότιτλος: 48px από το προηγούμενο κείμενο (8 του κομματιού + 40), για να ξεχωρίζουν τα μέρη· 16 από τον τίτλο της ενότητας. 16 ώς το κείμενο. */}
-        <p data-part="rubric" data-code={code} className={`mb-2 ${first ? 'mt-2' : 'mt-10'} block leading-6 ${SUBHEADING}`}>
+        <p data-part="rubric" data-code={code} className={`mb-2 ${first ? 'mt-2' : 'mt-10'} block leading-normal ${SUBHEADING}`}>
           {checkMode && <CodeTag code={code} />}
           {text}
         </p>
@@ -110,7 +85,7 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
               <span className="block">
                 <Marked text={split.said} mark={DOXA_MARK} />
               </span>
-              {split.title && <span className={`mt-4 block leading-6 ${SUBHEADING}`}>{split.title}</span>}
+              {split.title && <span className={`mt-4 block leading-normal ${SUBHEADING}`}>{split.title}</span>}
             </>
           ) : (
             <span className="block">

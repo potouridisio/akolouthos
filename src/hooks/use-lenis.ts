@@ -1,6 +1,9 @@
 import Lenis, { type LenisOptions } from 'lenis';
 import { type RefObject, useEffect, useRef } from 'react';
 
+/** Ξεκινά και σταματά αργά (η προεπιλογή του Lenis ξεκινά με όλη την ταχύτητα). */
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+
 /**
  * Ομαλή κύλιση (Lenis) σε μια περιοχή. Στην αφή μένει η φυσική κύλιση της συσκευής. Null για όσους έχουν ζητήσει λιγότερη κίνηση
  * (και στα τεστ, όπου δεν υπάρχει matchMedia): τότε κυλά ο browser.

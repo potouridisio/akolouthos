@@ -10,8 +10,8 @@ import { createReadingStore } from './lib/reading-state';
 import { heldReading, HOLD_MS, readPosition, restorable, snippet, writePosition } from './lib/reading-position';
 import { useKeepAwake } from './hooks/use-keep-awake';
 import { isoDate, parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
-import { useLenis } from './hooks/use-lenis';
-import { useSettings } from './hooks/use-settings';
+import { easeInOut, useLenis } from './hooks/use-lenis';
+import { LINE_HEIGHTS, TEXT_SIZES, useSettings } from './hooks/use-settings';
 import { useNow } from './hooks/use-now';
 import { useNearestChurch } from './hooks/use-nearest-church';
 import { isOrthodoxChurch } from './lib/overpass';
@@ -267,21 +267,24 @@ export default function App() {
   }, [settings.theme]);
   useEffect(() => {
     const root = document.documentElement;
-    const scale = String(Math.min(1.5, Math.max(0.85, settings.fontScale)));
-    // Με άλλο μέγεθος αλλάζει το ύψος όλων των κειμένων: το σημείο που διαβάζεται μένει στη θέση του στην οθόνη.
+    const size = `${TEXT_SIZES[settings.textSize]}rem`;
+    const leading = String(LINE_HEIGHTS[settings.lineHeight]);
+    const changed = root.style.getPropertyValue('--text-size') !== size || root.style.getPropertyValue('--text-leading') !== leading;
+    // Με άλλο μέγεθος ή διάστιχο αλλάζει το ύψος όλων των κειμένων: το σημείο που διαβάζεται μένει στη θέση του στην οθόνη.
     // (Ποσοστό μέσα στο κομμάτι, όχι px: και το ίδιο το κομμάτι ψηλώνει. Στην κεφαλίδα δε χρειάζεται.)
     const sc = scroller.current;
     const reads = !!sc && sc.scrollTop > (readingStart.current?.offsetTop ?? 0);
-    const piece = reads && root.style.getPropertyValue('--scale') !== scale ? pieceAtReadingLine() : null;
+    const piece = reads && changed ? pieceAtReadingLine() : null;
     const line = window.innerHeight * READING_LINE;
     const before = piece?.getBoundingClientRect();
     const part = before?.height ? Math.min(1, (line - before.top) / before.height) : 0;
-    root.style.setProperty('--scale', scale);
+    root.style.setProperty('--text-size', size);
+    root.style.setProperty('--text-leading', leading);
     if (!sc || !piece) return;
     const after = piece.getBoundingClientRect();
     scrollPageTo(Math.max(0, sc.scrollTop + after.top + part * after.height - line));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings.fontScale]);
+  }, [settings.textSize, settings.lineHeight]);
 
   // Εφαρμογή κινητού: η γραμμή κατάστασης κατά το θέμα (και κατά το θέμα της συσκευής, όταν είναι «Αυτόματο»).
   useEffect(() => {
@@ -327,16 +330,42 @@ export default function App() {
   };
 
   // Νέα ακολουθία: στην αρχή του κειμένου της (κάτω από την κεφαλίδα), όχι στην κορυφή της σελίδας.
-  // Αν κάποιος είναι ακόμη στην κεφαλίδα (π.χ. διαλέγει από τα πλακίδια), η θέση μένει ως έχει.
+  // Αν κάποιος είναι ακόμη στην κεφαλίδα (π.χ. διαλέγει ημέρα), η θέση μένει ως έχει. Από τα πλακίδια: απαλά στο κείμενο.
   const readingStart = useRef<HTMLDivElement>(null);
   /** Η μεγάλη μπάρα ανάγνωσης (στη θέση της, πριν από το κείμενο). */
   const bar = useRef<HTMLDivElement>(null);
+  /** Πατήθηκε πλακίδιο ακολουθίας: η σελίδα κυλά στην αρχή του κειμένου της, αφού σχεδιαστεί. */
+  const toText = useRef(false);
+  const glideTimer = useRef(0);
+  const glideToText = () => {
+    window.clearTimeout(glideTimer.current);
+    // (Πρώτα φαίνεται το επιλεγμένο πλακίδιο, και η κίνηση ξεκινά αφού σχεδιαστεί η ακολουθία: αλλιώς χάνονταν τα πρώτα
+    // καρέ της και έμοιαζε με πήδημα.)
+    glideTimer.current = window.setTimeout(
+      () =>
+        requestAnimationFrame(() => {
+          const top = readingStart.current?.offsetTop ?? 0;
+          if (!lenis.current) return scrollPageTo(top, true);
+          lenis.current.resize();
+          lenis.current.scrollTo(top, { duration: 1.2, easing: easeInOut });
+        }),
+      200,
+    );
+  };
+  const openService = (id: ServiceId) => {
+    // (Η ήδη επιλεγμένη: τίποτα δεν ξανασχεδιάζεται.)
+    if (id === serviceId) return glideToText();
+    toText.current = true;
+    selectService(id);
+  };
   /** Η ακολουθία και ημέρα που φαίνεται (όχι στο πρώτο άνοιγμα, ούτε όταν το effect ξανατρέχει χωρίς αλλαγή). */
   const shownService = useRef<string | null>(null);
   useEffect(() => {
     const start = readingStart.current?.offsetTop ?? 0;
     const shown = `${service.id}|${ctx.date.getTime()}`;
-    if (shownService.current !== null && shownService.current !== shown && (scroller.current?.scrollTop ?? 0) > start) scrollPageTo(start);
+    if (toText.current) glideToText();
+    else if (shownService.current !== null && shownService.current !== shown && (scroller.current?.scrollTop ?? 0) > start) scrollPageTo(start);
+    toText.current = false;
     shownService.current = shown;
     setHere(null);
     jumpLock.current = null;
@@ -741,7 +770,7 @@ export default function App() {
           onChurch={() => openDialog('church')}
           churchSearching={churchSearching}
           onSettings={() => openSettings('general')}
-          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : liveId} onSelect={selectService} available={servicesOn(route?.date ?? liturgicalDate('matins', now))} />}
+          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : liveId} onSelect={openService} available={servicesOn(route?.date ?? liturgicalDate('matins', now))} />}
         />
 
         {/* (Χωρίς κείμενα για την ημέρα: κρυμμένη, μένει μόνο η κεφαλίδα με το μήνυμα.) */}
@@ -771,7 +800,7 @@ export default function App() {
         </div>
         <CompactBar reading={reading} progress={progress} sections={chips} onJump={jumpToSection} />
 
-        <main className="px-4 pb-6 pt-6 text-base leading-7 print:p-0">
+        <main className="px-4 pb-6 pt-6 print:p-0">
           {/* Μόνο στην εκτύπωση/PDF: η ακολουθία, η ημέρα και η μνήμη. */}
           <div className="mb-6 hidden print:block">
             <h1 className="font-display text-2xl font-bold">{service.title}</h1>
@@ -811,7 +840,12 @@ export default function App() {
         <FindDialog
           open={dialog === 'search'}
           sections={service.sections}
+          reading={reading}
           onClose={closeDialog}
+          onSection={(id) => {
+            closeDialog();
+            jumpToSection(id);
+          }}
           onSelect={(m) => {
             closeDialog();
             setFindTarget(m);
