@@ -12,21 +12,24 @@ export type FastLevel =
 
 export interface FastInfo {
   level: FastLevel;
-  /** Όλα μαζί σε μία γραμμή: «Νηστεία των Χριστουγέννων · Αυστηρή νηστεία». */
+  /** Όλα μαζί σε μία γραμμή: «Νηστεία της Τετάρτης: Χωρίς λάδι και κρασί». */
   label: string;
   /** Η περίοδος (αν υπάρχει) και τι ισχύει, χωριστά (π.χ. για εμφάνιση σε γραμμές). */
   period?: string;
   text: string;
 }
 
-/** Τι ισχύει, με απλά λόγια (κείμενο της εφαρμογής, όχι του Τυπικού): ίδιο στην ημέρα και στο υπόμνημα του ημερολογίου. */
+/**
+ * Τι ισχύει, με απλά λόγια (κείμενο της εφαρμογής, όχι του Τυπικού): ίδιο στην ημέρα και στο υπόμνημα του ημερολογίου.
+ * Όλα με την ίδια μορφή, «Με …» ή «Χωρίς …». Ποια νηστεία είναι το λέει η περίοδος («Νηστεία της Τετάρτης»).
+ */
 export const LEVEL_TEXT: Record<FastLevel, string> = {
-  free: 'Επιτρέπονται όλα',
+  free: 'Χωρίς νηστεία όλες τις ημέρες',
   none: 'Χωρίς νηστεία',
-  dairy: 'Όλα εκτός από κρέας',
-  fish: 'Ψάρι, λάδι και κρασί',
-  oil: 'Λάδι και κρασί',
-  strict: 'Αυστηρή νηστεία',
+  dairy: 'Χωρίς κρέας',
+  fish: 'Με ψάρι, λάδι και κρασί',
+  oil: 'Με λάδι και κρασί',
+  strict: 'Χωρίς λάδι και κρασί',
 };
 
 function info(level: FastLevel, period?: string, why?: string): FastInfo {
@@ -35,7 +38,7 @@ function info(level: FastLevel, period?: string, why?: string): FastInfo {
 }
 
 /** Η αιτία της κατάλυσης όταν δεν προκύπτει από την ημέρα της εβδομάδας. */
-const FEAST_WHY = 'λόγω εορτής';
+const FEAST_WHY = 'εορτή';
 
 /**
  * Νηστεία της ημέρας (απλουστευμένο τυπικό, βλ. README).
@@ -57,7 +60,7 @@ export function fastFor(d: Date): FastInfo {
   // Ελεύθερες περίοδοι.
   if (inRangeMMDD(d, '12-25', '12-31') || inRangeMMDD(d, '01-01', '01-04')) return info('free', 'Δωδεκαήμερο');
   if (o > P.telonou && o < P.asotou) return info('free', 'Εβδομάδα του Τελώνου');
-  if (o >= 0 && o <= 6) return info('free', 'Διακαινήσιμος');
+  if (o >= 0 && o <= 6) return info('free', 'Εβδομάδα της Διακαινησίμου');
   if (o > P.pentikosti && o < P.agionPanton) return info('free', 'Εβδομάδα της Πεντηκοστής');
 
   // Ημέρες αυστηράς νηστείας.
@@ -112,7 +115,7 @@ export function fastFor(d: Date): FastInfo {
 
   // Τετάρτη και Παρασκευή.
   if (wedFri) {
-    const name = wd === 3 ? 'Τετάρτη' : 'Παρασκευή';
+    const name = wd === 3 ? 'Νηστεία της Τετάρτης' : 'Νηστεία της Παρασκευής';
     // Στο Πεντηκοστάριο ιχθύς μόνο στη Μεσοπεντηκοστή και στην απόδοση του Πάσχα (Τετάρτη πριν από την Ανάληψη).
     if (greatFeast || o === 24 || o === 38) return info('fish', name, FEAST_WHY);
     return info('strict', name);

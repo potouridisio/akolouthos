@@ -34,9 +34,9 @@ export function useGeolocation(): {
     };
     // (Στην εφαρμογή κινητού η θέση έρχεται από το plugin του Capacitor, με άδεια της εφαρμογής.)
     if (!isNative && !window.isSecureContext) {
-      return fail('Ο εντοπισμός θέσης λειτουργεί μόνο μέσω HTTPS (π.χ. από τη διεύθυνση του GitHub Pages).');
+      return fail('Ο εντοπισμός της θέσης χρειάζεται ασφαλή σύνδεση (https).');
     }
-    if (!canLocate()) return fail('Η συσκευή δεν υποστηρίζει εντοπισμό θέσης.');
+    if (!canLocate()) return fail('Η συσκευή δεν υποστηρίζει τον εντοπισμό της θέσης.');
     setStatus('locating');
     setError(null);
     let p: Pick<GeolocationPosition, 'coords'>;

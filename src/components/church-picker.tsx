@@ -54,7 +54,7 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
       try {
         setAround(await fetchNearestChurches(pos.lat, pos.lon));
       } catch {
-        if (ask) setNearError("Δε βρέθηκαν κοντινοί ναοί αυτή τη στιγμή.");
+        if (ask) setNearError("Δεν ήταν δυνατή η αναζήτηση κοντινών ναών.");
       }
     } catch (e) {
       if (ask) setNearError((e as Error).message);
@@ -114,7 +114,7 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
       ctrl.abort();
     };
   }, [q]);
-  // (Όσοι είναι ήδη στα «Κοντά σας» δεν ξαναφαίνονται.)
+  // (Όσοι είναι ήδη στους «Κοντινοί ναοί» δεν ξαναφαίνονται.)
   const nearIds = new Set(near.map((c) => c.id));
   const far = (results ?? []).filter((c) => !nearIds.has(c.id));
 
@@ -159,11 +159,11 @@ function ChurchSearch({ current, onSelect, className }: { current: Church | null
               </CommandItem>
             )}
             {!around && locateItem}
-            {(nearError || (around && around.length === 0)) && status(nearError ?? "Δε βρέθηκαν ναοί κοντά σας.")}
+            {(nearError || (around && around.length === 0)) && status(nearError ?? "Δε βρέθηκαν κοντινοί ναοί.")}
           </CommandGroup>
         ) : (
           <>
-            {near.length > 0 && <CommandGroup heading="Κοντά σας">{near.map(item)}</CommandGroup>}
+            {near.length > 0 && <CommandGroup heading="Κοντινοί ναοί">{near.map(item)}</CommandGroup>}
             {q.length >= MIN_CHARS && (
               <CommandGroup heading={around ? "Σε όλη την Ελλάδα" : "Αποτελέσματα"}>
                 {searching ? (

@@ -22,9 +22,9 @@ interface Props {
 const SPEAKER: Record<Role, { letter: string; name: string; hint: string; cls: string }> = {
   I: { letter: 'Ι', name: 'Ιερέας', hint: 'Το λέει ο ιερέας.', cls: 'bg-brand text-byz-ink' },
   D: { letter: 'Δ', name: 'Διάκονος', hint: 'Το λέει ο διάκονος ή, όπου δεν υπάρχει, ο ιερέας.', cls: 'bg-role-d text-card' },
-  X: { letter: 'Χ', name: 'Χορός', hint: 'Το ψάλλουν οι ψάλτες (ο χορός).', cls: 'bg-ink text-card' },
+  X: { letter: 'Χ', name: 'Χορός', hint: 'Το ψάλλει ο χορός (οι ψάλτες).', cls: 'bg-ink text-card' },
   An: { letter: 'Α', name: 'Αναγνώστης', hint: 'Το διαβάζει ο αναγνώστης.', cls: 'bg-ink-soft text-card' },
-  L: { letter: 'Λ', name: 'Λαός', hint: 'Το λέει όλο το εκκλησίασμα.', cls: 'bg-role-l text-card' },
+  L: { letter: 'Λ', name: 'Λαός', hint: 'Το λέει ο λαός (όλο το εκκλησίασμα).', cls: 'bg-role-l text-card' },
   St: { letter: 'Σ', name: 'Στίχος', hint: 'Στίχος ψαλμού. Λέγεται πριν από το τροπάριο που ακολουθεί.', cls: 'bg-gold-line text-ink' },
 };
 

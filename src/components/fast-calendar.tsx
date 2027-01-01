@@ -110,7 +110,7 @@ export function FastCalendar({ open = true, now, onClose }: Props) {
           ))}
         <li className="flex items-center gap-2">
           <span className={cn("size-4 flex-none rounded", NONE)} />
-          Χωρίς νηστεία
+          {LEVEL_TEXT.none}
         </li>
       </ul>
     </Modal>
