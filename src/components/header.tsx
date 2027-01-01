@@ -111,14 +111,14 @@ function DayTitle({ day, today, onPick, onToday }: { day: Date; today: Date; onP
         <PopoverTrigger ref={trigger} data-part="date" className={`group cursor-pointer rounded-lg text-left ${FOCUS}`}>
           <span className="text-brand">{weekdayName(day)}</span> <span>{short ? dayMonthShort(day) : dayMonth(day)}</span>
           {/* Εικονίδιο ημερολογίου σε πλαίσιο κουμπιού: φαίνεται ότι η ημερομηνία πατιέται.
-              (Πλάτος 40px μαζί με το κενό: μετρά και στο αόρατο κείμενο από κάτω.) Το ημερολόγιο ανοίγει κάτω από αυτό. */}
+              (Πλάτος 40px μαζί με το κενό: μετρά και στο αόρατο κείμενο από κάτω.) Το ημερολόγιο ανοίγει κάτω από αυτό, προς τα αριστερά. */}
           <PopoverAnchor asChild>
             <span className={`ml-2 inline-flex size-8 items-center justify-center rounded-lg border border-line bg-card align-middle text-brand group-hover:bg-gold-bg group-data-[state=open]:bg-gold-bg ${MOTION}`}>
               <IconCalendar />
             </span>
           </PopoverAnchor>
         </PopoverTrigger>
-        <PopoverContent ref={calendar} onCloseAutoFocus={onCloseAutoFocus} className="w-auto p-0" align="start" collisionPadding={16} aria-label="Επιλογή ημέρας">
+        <PopoverContent ref={calendar} onCloseAutoFocus={onCloseAutoFocus} className="w-auto p-0" align="end" collisionPadding={16} aria-label="Επιλογή ημέρας">
           <Calendar
             mode="single"
             locale={el}
