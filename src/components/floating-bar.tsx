@@ -2,8 +2,7 @@ import type Lenis from 'lenis';
 import type { RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { type ReadingStore, useReading } from '../lib/reading-state';
-import { Button, COARSE, IconSearch, IconSettings, IS_MAC } from './kit';
-import { Kbd, KbdGroup } from './ui/kbd';
+import { Button, IconSearch, IconSettings } from './kit';
 
 /** Πλωτό κουμπί: εικονίδιο και κείμενο σε μία γραμμή (40px), με σκιά, ίδιο σε κάθε οθόνη. */
 const FLOAT_BTN = 'pointer-events-auto shadow-lg dark:bg-card dark:hover:bg-accent';
@@ -36,17 +35,10 @@ export function FloatingBar({ reading, scroller, lenis, onSearch, onSettings }: 
       className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 pb-safe transition duration-200 ${shown ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
     >
       <div className="mx-auto flex max-w-3xl justify-between gap-2 px-4 pb-4">
+        {/* (Ctrl/⌘+F: δουλεύει, χωρίς να φαίνεται στο κουμπί.) */}
         <Button onClick={() => onSearch()} aria-keyshortcuts="Control+F Meta+F" className={FLOAT_BTN}>
           <IconSearch />
           <span>Αναζήτηση</span>
-          {/* Η συντόμευση (μόνο με πληκτρολόγιο, όχι στην αφή ούτε σε στενή οθόνη): Kbd/KbdGroup του shadcn. */}
-          {!COARSE && (
-            <KbdGroup className="ml-1 max-sm:hidden">
-              <Kbd>{IS_MAC ? '⌘' : 'Ctrl'}</Kbd>
-              <span>+</span>
-              <Kbd>F</Kbd>
-            </KbdGroup>
-          )}
         </Button>
         <Button onClick={() => onSettings()} className={FLOAT_BTN}>
           <IconSettings />
