@@ -3,7 +3,7 @@ import { Tabs } from 'radix-ui';
 import { Modal } from './modal';
 import { Choice, FieldLabel, FOCUS, Hint } from './kit';
 import { ChurchFeastField, ChurchSelect, isFeastChurch, PatronSelect } from './church-picker';
-import { LINE_HEIGHTS, TEXT_SIZES, type LineHeight, type Settings as S, type TextSize, type Theme } from '../hooks/use-settings';
+import type { LineHeight, Settings as S, TextSize, Theme } from '../hooks/use-settings';
 import { canNotify, NOTIFY_HOURS, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
 import { isNative } from '../lib/native';
 
@@ -124,18 +124,6 @@ export function Settings({ open = true, tab = 'general', settings, update, onClo
             />
           )}
         </FieldLabel>
-        {/* Δείγμα, όπως θα φαίνεται στην ακολουθία. (Σταθερό ύψος: τα πεδία δε μετακινούνται όσο μεγαλώνει.) */}
-        <div
-          data-part="text-sample"
-          className="flex h-28 items-center rounded-lg border bg-card px-4"
-          style={{ fontSize: `${TEXT_SIZES[settings.textSize]}rem`, lineHeight: LINE_HEIGHTS[settings.lineHeight] }}
-        >
-          <p>
-            Κύριε, ἐκέκραξα πρὸς σέ,
-            <br />
-            εἰσάκουσόν μου.
-          </p>
-        </div>
       </Tabs.Content>
 
       {/* Ειδοποιήσεις: στην εφαρμογή κινητού (τοπικές) και στον browser (Web Push). Με την επιλογή ζητείται η άδεια· αν δε

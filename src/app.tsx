@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import { dataVersion, subscribeData } from './data/days';
 import { isNative, setStatusBarDark } from './lib/native';
 import { canNotify, onNotificationTap, syncNotifications } from './lib/notifications';
@@ -49,6 +50,10 @@ function pieceAtReadingLine(): HTMLElement | null {
   }
   return at;
 }
+
+/** Αλλαγή ακολουθίας: σβήσιμο του παλιού κειμένου, εμφάνιση του νέου. */
+const FADE_OUT_MS = 200;
+const FADE_IN_MS = 500;
 
 /** Οι διάλογοι με δική τους διεύθυνση (και τίτλο καρτέλας). */
 const DIALOGS = {
@@ -248,7 +253,8 @@ export default function App() {
   // (Σε ref: το κουμπί μέσα στα κείμενα δεν ξανασχεδιάζεται με το ρολόι.)
   const selectRef = useRef(selectService);
   selectRef.current = selectService;
-  const nextButton = next && <NextServiceTile id={next} label={CONTINUE[next] ?? ''} onClick={() => selectRef.current(next)} />;
+  const changeRef = useRef<(id: ServiceId) => void>(() => undefined);
+  const nextButton = next && <NextServiceTile id={next} label={CONTINUE[next] ?? ''} onClick={() => changeRef.current(next)} />;
 
   // Αυτόματος ναός: ο κοντινότερος, σε κάθε άνοιγμα (μέχρι να διαλέξει κάποιος ναό με το χέρι).
   const churchSearching = useNearestChurch(settings.churchAuto, settings.church, (c) => update({ church: c }));
@@ -339,7 +345,7 @@ export default function App() {
   const glideTimer = useRef(0);
   const glideToText = () => {
     window.clearTimeout(glideTimer.current);
-    // (Πρώτα φαίνεται το επιλεγμένο πλακίδιο, και η κίνηση ξεκινά αφού σχεδιαστεί η ακολουθία: αλλιώς χάνονταν τα πρώτα
+    // (Η κίνηση ξεκινά αφού σχεδιαστεί η ακολουθία: αλλιώς χάνονταν τα πρώτα
     // καρέ της και έμοιαζε με πήδημα.)
     glideTimer.current = window.setTimeout(
       () =>
@@ -349,14 +355,51 @@ export default function App() {
           lenis.current.resize();
           lenis.current.scrollTo(top, { duration: 1.2, easing: easeInOut });
         }),
-      200,
+      50,
     );
   };
+  /** Η περιοχή της ανάγνωσης (τίτλος και κείμενα), που σβήνει και εμφανίζεται όταν αλλάζει η ακολουθία. */
+  const reader = useRef<HTMLDivElement>(null);
+  const fade = (to: '0' | '1', ms: number) => {
+    const el = reader.current;
+    if (!el) return;
+    el.style.transition = `opacity ${ms}ms ease-in-out`;
+    el.style.opacity = to;
+  };
+  /** Η ακολουθία που μόλις πατήθηκε: το πλακίδιό της επιλέγεται αμέσως, πριν αλλάξει το κείμενο. */
+  const [picked, setPicked] = useState<ServiceId | null>(null);
+  const swapTimer = useRef(0);
+  // Αλλαγή ακολουθίας με σβήσιμο: το παλιό κείμενο σβήνει, αλλάζει όσο δε φαίνεται, και εμφανίζεται το νέο.
+  // (Χωρίς κίνηση για όσους έχουν ζητήσει λιγότερη: τότε δεν υπάρχει Lenis.)
+  const changeService = (id: ServiceId, glide = false) => {
+    window.clearTimeout(swapTimer.current);
+    const swap = () => {
+      toText.current = glide;
+      selectRef.current(id);
+      setPicked(null);
+    };
+    if (!lenis.current) return swap();
+    setPicked(id);
+    fade('0', FADE_OUT_MS);
+    swapTimer.current = window.setTimeout(() => {
+      flushSync(swap);
+      // (Αφού φανεί στην οθόνη το πρώτο καρέ της νέας ακολουθίας, που αργεί: αλλιώς η εμφάνιση τελείωνε πριν τη δει κανείς.)
+      requestAnimationFrame(() => {
+        swapTimer.current = window.setTimeout(() => requestAnimationFrame(() => fade('1', FADE_IN_MS)));
+      });
+    }, FADE_OUT_MS);
+  };
+  changeRef.current = changeService;
   const openService = (id: ServiceId) => {
     // (Η ήδη επιλεγμένη: τίποτα δεν ξανασχεδιάζεται.)
-    if (id === serviceId) return glideToText();
-    toText.current = true;
-    selectService(id);
+    if (id === serviceId) {
+      // (Και όταν μόλις είχε πατηθεί άλλη, που δεν πρόλαβε να αλλάξει.)
+      window.clearTimeout(swapTimer.current);
+      setPicked(null);
+      fade('1', FADE_IN_MS);
+      return glideToText();
+    }
+    changeService(id, true);
   };
   /** Η ακολουθία και ημέρα που φαίνεται (όχι στο πρώτο άνοιγμα, ούτε όταν το effect ξανατρέχει χωρίς αλλαγή). */
   const shownService = useRef<string | null>(null);
@@ -770,11 +813,11 @@ export default function App() {
           onChurch={() => openDialog('church')}
           churchSearching={churchSearching}
           onSettings={() => openSettings('general')}
-          tiles={<ServiceTabs active={serviceId} current={otherDay ? null : liveId} onSelect={openService} available={servicesOn(route?.date ?? liturgicalDate('matins', now))} />}
+          tiles={<ServiceTabs active={picked ?? serviceId} current={otherDay ? null : liveId} onSelect={openService} available={servicesOn(route?.date ?? liturgicalDate('matins', now))} />}
         />
 
         {/* (Χωρίς κείμενα για την ημέρα: κρυμμένη, μένει μόνο η κεφαλίδα με το μήνυμα.) */}
-        <div className={`mx-auto w-full max-w-3xl flex-1 ${covered ? '' : 'invisible h-0 flex-none overflow-hidden'}`}>
+        <div ref={reader} className={`mx-auto w-full max-w-3xl flex-1 ${covered ? '' : 'invisible h-0 flex-none overflow-hidden'}`}>
         <div ref={readingStart} aria-hidden="true" />
         {/* Η μπάρα ανάγνωσης σε δύο μορφές. Μεγάλη, στη θέση της (κυλά με τη σελίδα): στο κέντρο, όπως οι τίτλοι των ενοτήτων,
             η ακολουθία, η μνήμη και το PDF. Μικρή (sticky), που εμφανίζεται από πάνω αφού η μεγάλη φύγει από την οθόνη:
