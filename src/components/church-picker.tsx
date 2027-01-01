@@ -280,7 +280,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Παράθυρο «Ναός» (από την κεφαλίδα, το υποσέλιδο, το απολυτίκιο του Ναού): η ίδια επιλογή με τις Ρυθμίσεις. */
+/** Παράθυρο «Ναός» (από το απολυτίκιο του Ναού, μέσα στο κείμενο): η ίδια επιλογή με τις Ρυθμίσεις. */
 export function ChurchPicker({ open = true, current, onSelect, onClose }: Props) {
   const select = (c: Church | null) => {
     onSelect(c);

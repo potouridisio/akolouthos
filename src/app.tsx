@@ -810,7 +810,7 @@ export default function App() {
             navigate(null);
           }}
           onFast={() => openDialog('fast')}
-          onChurch={() => openDialog('church')}
+          onChurch={() => openSettings('general')}
           churchSearching={churchSearching}
           onSettings={() => openSettings('general')}
           tiles={<ServiceTabs active={picked ?? serviceId} current={otherDay ? null : liveId} onSelect={openService} available={servicesOn(route?.date ?? liturgicalDate('matins', now))} />}
@@ -909,7 +909,7 @@ export default function App() {
             onClose={closeDialog}
           />
         </div>
-        <Footer onService={openToday} onFast={() => openDialog('fast')} onChurch={() => openDialog('church')} onSettings={() => openSettings('general')} storeBadge={!isNative} />
+        <Footer onService={openToday} onFast={() => openDialog('fast')} onSettings={() => openSettings('general')} storeBadge={!isNative} />
       </div>
     </ScrollArea>
     {/* Οι ζώνες του συστήματος στο κινητό (ώρα πάνω, κουμπιά πλοήγησης κάτω) είναι διάφανες: από πίσω φόντο, αλλιώς το κείμενο

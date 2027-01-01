@@ -166,6 +166,9 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     const bar = () => [...document.querySelectorAll('[data-part="floating"] button')].find((b) => b.textContent === 'Ρυθμίσεις')!;
     expect(await tabFrom(bar)).toBe('Ανάγνωση');
     expect(await tabFrom((c) => c.querySelector('button[aria-label="Ρυθμίσεις"]')!)).toBe('Περιεχόμενο');
+    // Και από το πλακίδιο «Ναός».
+    const tile = (c: HTMLElement) => [...c.querySelectorAll('[data-part="header"] button')].find((b) => b.textContent!.startsWith('Ναός'))!;
+    expect(await tabFrom(tile)).toBe('Περιεχόμενο');
     window.history.replaceState(null, '', '/');
   });
 
