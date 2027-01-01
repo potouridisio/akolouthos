@@ -4,7 +4,7 @@ import { el } from 'date-fns/locale';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Card } from '@/components/ui/card';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { BADGE, Button, FOCUS, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconInfo, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, TapTip, useOnePopover, VALUE } from './kit';
 
 import { dayMonth, dayMonthShort, eothinonName, fastFor, startOfDay, toneOfDay, toneValue, weekdayName } from '../calendar';
@@ -111,10 +111,12 @@ function DayTitle({ day, today, onPick, onToday }: { day: Date; today: Date; onP
         <PopoverTrigger ref={trigger} data-part="date" className={`group cursor-pointer rounded-lg text-left ${FOCUS}`}>
           <span className="text-brand">{weekdayName(day)}</span> <span>{short ? dayMonthShort(day) : dayMonth(day)}</span>
           {/* Εικονίδιο ημερολογίου σε πλαίσιο κουμπιού: φαίνεται ότι η ημερομηνία πατιέται.
-              (Πλάτος 40px μαζί με το κενό: μετρά και στο αόρατο κείμενο από κάτω.) */}
-          <span className={`ml-2 inline-flex size-8 items-center justify-center rounded-lg border border-line bg-card align-middle text-brand group-hover:bg-gold-bg group-data-[state=open]:bg-gold-bg ${MOTION}`}>
-            <IconCalendar />
-          </span>
+              (Πλάτος 40px μαζί με το κενό: μετρά και στο αόρατο κείμενο από κάτω.) Το ημερολόγιο ανοίγει κάτω από αυτό. */}
+          <PopoverAnchor asChild>
+            <span className={`ml-2 inline-flex size-8 items-center justify-center rounded-lg border border-line bg-card align-middle text-brand group-hover:bg-gold-bg group-data-[state=open]:bg-gold-bg ${MOTION}`}>
+              <IconCalendar />
+            </span>
+          </PopoverAnchor>
         </PopoverTrigger>
         <PopoverContent ref={calendar} onCloseAutoFocus={onCloseAutoFocus} className="w-auto p-0" align="start" collisionPadding={16} aria-label="Επιλογή ημέρας">
           <Calendar
