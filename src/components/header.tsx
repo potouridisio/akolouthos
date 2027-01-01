@@ -5,7 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Card } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { BADGE, Button, FOCUS, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconInfo, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, TapTip, VALUE } from './kit';
+import { BADGE, Button, FOCUS, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconInfo, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, TapTip, useOnePopover, VALUE } from './kit';
 
 import { dayMonth, dayMonthShort, eothinonName, fastFor, startOfDay, toneOfDay, toneValue, weekdayName } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
@@ -86,6 +86,9 @@ function Fact({ icon: Icon, caption, children, onClick, part, busy = false }: { 
     Με πάτημα ανοίγει το ημερολόγιο, για άλλη ημέρα ή (onToday) για επιστροφή στη σημερινή. */
 function DayTitle({ day, today, onPick, onToday }: { day: Date; today: Date; onPick: (date: Date) => void; onToday?: () => void }) {
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const calendar = useRef<HTMLDivElement>(null);
+  const onCloseAutoFocus = useOnePopover(open, setOpen, trigger, calendar);
   const title = useRef<HTMLHeadingElement>(null);
   const full = useRef<HTMLSpanElement>(null);
   const [short, setShort] = useState(false);
@@ -105,7 +108,7 @@ function DayTitle({ day, today, onPick, onToday }: { day: Date; today: Date; onP
   return (
     <h1 ref={title} className="relative whitespace-nowrap font-display text-3xl font-bold leading-tight max-[359px]:text-2xl sm:text-4xl">
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger data-part="date" className={`group cursor-pointer rounded-lg text-left ${FOCUS}`}>
+        <PopoverTrigger ref={trigger} data-part="date" className={`group cursor-pointer rounded-lg text-left ${FOCUS}`}>
           <span className="text-brand">{weekdayName(day)}</span> <span>{short ? dayMonthShort(day) : dayMonth(day)}</span>
           {/* Εικονίδιο ημερολογίου σε πλαίσιο κουμπιού: φαίνεται ότι η ημερομηνία πατιέται.
               (Πλάτος 40px μαζί με το κενό: μετρά και στο αόρατο κείμενο από κάτω.) */}
@@ -113,7 +116,7 @@ function DayTitle({ day, today, onPick, onToday }: { day: Date; today: Date; onP
             <IconCalendar />
           </span>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start" collisionPadding={16} aria-label="Επιλογή ημέρας">
+        <PopoverContent ref={calendar} onCloseAutoFocus={onCloseAutoFocus} className="w-auto p-0" align="start" collisionPadding={16} aria-label="Επιλογή ημέρας">
           <Calendar
             mode="single"
             locale={el}

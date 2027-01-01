@@ -329,6 +329,29 @@ export function Logo({ className = 'size-6' }: { className?: string }) {
  * (Μόνη εξαίρεση τα κουμπιά με σκέτο εικονίδιο: tooltip με το όνομά τους, IconButton.)
  */
 /**
+ * Ένα popover ανοιχτό τη φορά: κάθε πάτημα έξω το κλείνει. (Το Radix περιμένει το click στο document, που δε φτάνει ποτέ
+ * από τα σήματα, τις στροφές και τη μνήμη, γιατί το σταματούν. Εδώ πιάνεται από πριν, στο capture.)
+ * Επιστρέφει το onCloseAutoFocus: η εστίαση γυρίζει στο κουμπί, εκτός αν άνοιξε στο μεταξύ άλλο popover (θα του την
+ * έπαιρνε, και θα έκλεινε κι εκείνο).
+ */
+export function useOnePopover(open: boolean, setOpen: (open: boolean) => void, button: RefObject<HTMLElement | null>, content: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (!button.current?.contains(t) && !content.current?.contains(t)) setOpen(false);
+    };
+    document.addEventListener('click', outside, true);
+    return () => document.removeEventListener('click', outside, true);
+  }, [open, setOpen, button, content]);
+  return (e: Event) => {
+    e.preventDefault();
+    const at = document.activeElement;
+    if (!at || at === document.body) button.current?.focus({ preventScroll: true });
+  };
+}
+
+/**
  * Popover με τίτλο και περισσότερο κείμενο, με πάτημα (κινητό και υπολογιστής). Το Radix μπαίνει στη σελίδα μόνο όσο είναι
  * ανοιχτό: μια ακολουθία έχει εκατοντάδες τέτοια σημεία.
  */
@@ -345,17 +368,7 @@ export function InfoPopover({
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const content = useRef<HTMLDivElement>(null);
-  // Κάθε πάτημα έξω το κλείνει, ώστε να είναι ανοιχτό ένα τη φορά. (Στην αφή το Radix περιμένει το click στο document, που
-  // δε φτάνει ποτέ από τα σήματα και τις στροφές, γιατί το σταματούν. Εδώ πιάνεται από πριν, στο capture.)
-  useEffect(() => {
-    if (!open) return;
-    const outside = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (!button.current?.contains(t) && !content.current?.contains(t)) setOpen(false);
-    };
-    document.addEventListener('click', outside, true);
-    return () => document.removeEventListener('click', outside, true);
-  }, [open]);
+  const onCloseAutoFocus = useOnePopover(open, setOpen, button, content);
   return (
     <>
       <button
@@ -382,12 +395,7 @@ export function InfoPopover({
             collisionPadding={16}
             className="max-w-[calc(100vw-2rem)]"
             onClick={(e) => e.stopPropagation()}
-            // Η εστίαση γυρίζει στο κουμπί, εκτός αν άνοιξε στο μεταξύ άλλο popover: θα του την έπαιρνε, και θα έκλεινε κι εκείνο.
-            onCloseAutoFocus={(e) => {
-              e.preventDefault();
-              const at = document.activeElement;
-              if (!at || at === document.body) button.current?.focus({ preventScroll: true });
-            }}
+            onCloseAutoFocus={onCloseAutoFocus}
             // (Το ίδιο το κουμπί το κλείνει μόνο του.)
             onInteractOutside={(e) => {
               if (button.current?.contains(e.target as Node)) e.preventDefault();

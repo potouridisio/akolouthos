@@ -215,6 +215,12 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     // Ένα τη φορά.
     for (const b of [...container.querySelectorAll('[data-part="piece"] button[aria-label="Ιερέας"]')].slice(0, 2)) await act(async () => void fireEvent.click(b));
     expect(document.querySelectorAll('[data-slot="popover-content"]')).toHaveLength(1);
+    // Και το ημερολόγιο της ημερομηνίας κλείνει, όταν πατηθεί η μνήμη.
+    await act(async () => void fireEvent.click(container.querySelector('[data-part="date"]')!));
+    expect(document.querySelector('[data-slot="popover-content"] table')).not.toBeNull();
+    await act(async () => void fireEvent.click(container.querySelector('[data-part="memory"]')!));
+    expect(document.querySelectorAll('[data-slot="popover-content"]')).toHaveLength(1);
+    expect(document.querySelector('[data-slot="popover-title"]')!.textContent).toBe('Μνήμη');
     expect(container.querySelector('.bg-here')).toBeNull();
     window.history.replaceState(null, '', '/');
   });
