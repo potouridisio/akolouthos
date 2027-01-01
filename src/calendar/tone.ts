@@ -12,6 +12,11 @@ export function toneName(t: Tone): string {
   return `Ήχος ${TONE_LABELS[t]}`;
 }
 
+/** Δίπλα στην ετικέτα «Ήχος», χωρίς να ξαναγράφεται η λέξη: «α΄», «Πλάγιος του α΄», «Βαρύς». */
+export function toneValue(t: Tone): string {
+  return t === 7 ? 'Βαρύς' : TONE_LABELS[t].replace('πλ. ', 'Πλάγιος του ');
+}
+
 export function asTone(n: number): Tone {
   const t = ((((n - 1) % 8) + 8) % 8) + 1;
   return t as Tone;

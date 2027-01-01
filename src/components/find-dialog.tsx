@@ -75,30 +75,33 @@ export function FindDialog({
       <Command shouldFilter={false} value={picked} onValueChange={setPicked} label="Αναζήτηση στην ακολουθία" className={`gap-2 overflow-visible bg-transparent ${VISIBLE_LABEL}`}>
         {/* Το πεδίο όπως τα πεδία των Ρυθμίσεων (Select): ετικέτα από πάνω, πλαίσιο, 40px, στρογγυλεμένο, σε κάρτα, με τον
             ίδιο δακτύλιο εστίασης. Μέσα δεξιά Χ για καθαρισμό, όπως στην επιλογή ναού. */}
-        <div className="flex h-10 items-center gap-2 rounded-lg border border-input bg-card pl-3 pr-1 has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring/30 dark:bg-input/30">
-          <IconSearch className="size-4 flex-none text-muted-foreground" />
-          <CommandPrimitive.Input
-            ref={input}
-            value={query}
-            onValueChange={setQuery}
-            placeholder="π.χ. Κύριε, εκέκραξα"
-            className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground focus-visible:shadow-none"
-          />
-          {query && (
-            <UIButton
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Καθαρισμός αναζήτησης"
-              onClick={() => {
-                setQuery('');
-                input.current?.focus();
-              }}
-              className="flex-none text-muted-foreground"
-            >
-              <IconClose />
-            </UIButton>
-          )}
+        {/* Μένει στη θέση του όσο κυλούν οι ενότητες ή τα αποτελέσματα: γράφει κανείς χωρίς να ξανανεβεί. */}
+        <div className="sticky top-0 z-10 -mx-4 -my-2 bg-background px-4 py-2">
+          <div className="flex h-10 items-center gap-2 rounded-lg border border-input bg-card pl-3 pr-1 has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-ring/30 dark:bg-input/30">
+            <IconSearch className="size-4 flex-none text-muted-foreground" />
+            <CommandPrimitive.Input
+              ref={input}
+              value={query}
+              onValueChange={setQuery}
+              placeholder="π.χ. Κύριε, εκέκραξα"
+              className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground focus-visible:shadow-none"
+            />
+            {query && (
+              <UIButton
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Καθαρισμός αναζήτησης"
+                onClick={() => {
+                  setQuery('');
+                  input.current?.focus();
+                }}
+                className="flex-none text-muted-foreground"
+              >
+                <IconClose />
+              </UIButton>
+            )}
+          </div>
         </div>
         {/* Υπόδειξη κάτω από το πεδίο, όπως στις Ρυθμίσεις (γ΄ πρόσωπο: τι κάνει το πεδίο). */}
         <Hint>Βρίσκει και χωρίς τόνους.</Hint>
@@ -111,7 +114,7 @@ export function FindDialog({
                   value={`s:${s.id}`}
                   aria-current={s.id === section ? 'location' : undefined}
                   onSelect={() => onSection(s.id)}
-                  className="px-3 py-2 aria-[current]:font-semibold aria-[current]:text-brand"
+                  className="scroll-mt-16 px-3 py-2 aria-[current]:font-semibold aria-[current]:text-brand"
                 >
                   {s.title}
                 </CommandItem>
@@ -122,7 +125,7 @@ export function FindDialog({
           {groups.map((g) => (
             <CommandGroup key={g.si} heading={sections[g.si]?.title}>
               {g.items.map(({ m, i }) => (
-                <CommandItem key={i} value={String(i)} onSelect={() => onSelect(m)} className="block px-3 py-2 leading-snug">
+                <CommandItem key={i} value={String(i)} onSelect={() => onSelect(m)} className="block scroll-mt-16 px-3 py-2 leading-snug">
                   {findSnippet(m.text, query).map((p, j) =>
                     p.mark ? (
                       <mark key={j} className="bg-transparent font-semibold text-ink">

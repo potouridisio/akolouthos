@@ -60,11 +60,7 @@ export function Footer({ onService, onFast, onChurch, onSettings, storeBadge = f
           </p>
           <p className={`mt-4 max-w-xs ${NOTE} text-sm leading-6`}>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στο ναό, με οδηγίες για τους πιστούς, και σε PDF. Λειτουργεί και χωρίς σύνδεση.</p>
           {/* Σήματα καταστημάτων (όχι μέσα στην ίδια την εφαρμογή κινητού). */}
-          {storeBadge && (
-            <div className="mt-4">
-              <StoreBadges />
-            </div>
-          )}
+          {storeBadge && <StoreBadges />}
         </div>
         <nav aria-label="Σήμερα">
           <h2 className={`mb-4 ${SECTION_TITLE}`}>Σήμερα</h2>
