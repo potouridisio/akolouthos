@@ -242,7 +242,12 @@ describe('Νηστείες', () => {
     expect(fastFor(addDays(p, 2)).level).toBe('free');
     expect(fastFor(addDays(p, 58)).label).toContain('Αποστόλων');
   });
-  it('Πεντηκοστάριο: ιχθύς μόνο στη Μεσοπεντηκοστή και στην απόδοση του Πάσχα', () => {
+  it('Θεοφάνεια: κατάλυση εις πάντα όποια ημέρα κι αν πέσουν', () => {
+    for (let y = 2026; y <= 2032; y++) expect(fastFor(ymd(y, 1, 6)).level).toBe('free');
+    expect(fastFor(ymd(2027, 1, 5)).level).toBe('strict');
+    expect(fastFor(ymd(2027, 1, 8)).level).toBe('strict');
+  });
+  it('Πεντηκοστάριο: οίνου και ελαίου, ιχθύς μόνο στη Μεσοπεντηκοστή και στην απόδοση του Πάσχα', () => {
     const p = orthodoxPascha(2027);
     const fish: string[] = [];
     for (let i = 7; i < 49; i++) {
@@ -250,7 +255,7 @@ describe('Νηστείες', () => {
       const { level } = fastFor(d);
       if (d.getDay() !== 3 && d.getDay() !== 5) expect(level, toISODate(d)).toBe('none');
       else if (level === 'fish') fish.push(toISODate(d));
-      else expect(level, toISODate(d)).toBe('strict');
+      else expect(level, toISODate(d)).toBe('oil');
     }
     expect(fish).toEqual(['2027-05-26', '2027-06-09']);
   });

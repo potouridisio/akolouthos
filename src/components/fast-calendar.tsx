@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Modal } from './modal';
 import { IconButton, IconChevron, IconChevronLeft, InfoPopover } from './kit';
 import { cn } from '@/lib/utils';
-import { fastFor, formatLong, LEVEL_TEXT, startOfDay, type FastLevel } from '../calendar';
+import { fastFor, formatLong, LEVEL_HINT, LEVEL_TEXT, startOfDay, type FastLevel } from '../calendar';
 
 const MONTHS = ['Ιανουάριος', 'Φεβρουάριος', 'Μάρτιος', 'Απρίλιος', 'Μάιος', 'Ιούνιος', 'Ιούλιος', 'Αύγουστος', 'Σεπτέμβριος', 'Οκτώβριος', 'Νοέμβριος', 'Δεκέμβριος'];
 const WEEK = ['Δε', 'Τρ', 'Τε', 'Πε', 'Πα', 'Σα', 'Κυ'];
@@ -44,6 +44,7 @@ function Day({ date, today }: { date: Date; today: boolean }) {
             <span className={cn('size-3 flex-none rounded-sm', cls)} />
             {fast.text}
           </span>
+          <span>{LEVEL_HINT[fast.level]}</span>
         </span>
       }
       className={cn('flex aspect-square w-full items-center justify-center rounded-lg text-sm font-medium', cls, today && 'relative')}
