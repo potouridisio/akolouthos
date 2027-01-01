@@ -21,7 +21,7 @@ import { MemoryLine } from './components/memory-line';
 import { NextServiceTile, ServiceTabs } from './components/service-tabs';
 import { Section } from './components/section';
 import { TextBlock } from './components/text-block';
-import { TipLine } from './components/tip-line';
+import { NoteBox, TipLine } from './components/tip-line';
 import { VariableBlock } from './components/variable-block';
 import { FastCalendar } from './components/fast-calendar';
 import { CompactBar } from './components/compact-bar';
@@ -31,7 +31,7 @@ import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings, type SettingsTab } from './components/settings';
 import { ChurchPicker } from './components/church-picker';
-import { Button, FOCUS, IconChevron, MOTION, IconPdf, IconSpinner } from './components/kit';
+import { Button, FOCUS, IconChevron, IconInfo, IconPdf, IconSpinner, MOTION, SEGMENT, SEGMENTS } from './components/kit';
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
 import { sameSpeaker } from './typikon/tips';
@@ -533,8 +533,8 @@ export default function App() {
       textHeight.current = text.offsetHeight;
       animateUntil.current = performance.now() + 200;
     }
-    line.style.transition = performance.now() < animateUntil.current ? 'width 200ms' : 'none';
-    line.style.width = `${done * 100}%`;
+    line.style.transition = performance.now() < animateUntil.current ? 'transform 200ms' : 'none';
+    line.style.transform = `translateX(${(done - 1) * 100}%)`;
   }, []);
   // Αλλάζει το ύψος του κειμένου χωρίς κύλιση: ανοίγει/κλείνει κομμάτι, με ή χωρίς αρτοκλασία, άλλη ακολουθία.
   useEffect(() => {
@@ -731,7 +731,7 @@ export default function App() {
       return (
         <li key={bi}>
           {tip}
-          <div role="radiogroup" aria-label={b.options.map((o) => o.label).join(' / ')} className={`mb-2 mt-6 grid gap-1 rounded-lg border bg-card p-1 print:hidden ${b.options.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+          <div role="radiogroup" aria-label={b.options.map((o) => o.label).join(' / ')} className={`mb-2 mt-6 ${SEGMENTS} print:hidden ${b.options.length > 2 ? 'grid-cols-3' : 'grid-cols-2'}`}>
             {b.options.map((o) => (
               <button
                 key={o.value}
@@ -744,7 +744,7 @@ export default function App() {
                     ? setVariantPick({ key: variantKey, value: o.value as ServiceVariant })
                     : setArtoPick({ key: variantKey, value: o.value === 'with' })
                 }
-                className={`min-h-8 cursor-pointer rounded-lg px-1 text-sm font-medium leading-tight text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`}
+                className={SEGMENT}
               >
                 {o.label}
               </button>
@@ -855,9 +855,9 @@ export default function App() {
             ))}
           </div>
           {service.notes.map((n) => (
-            <p key={n} className="mt-4 rounded-2xl bg-gold-bg px-4 py-4 text-sm font-medium text-ink">
+            <NoteBox key={n} icon={IconInfo} part="note" className="mt-4">
               {n}
-            </p>
+            </NoteBox>
           ))}
           {texts}
           {!nextAt && nextButton}
@@ -868,7 +868,6 @@ export default function App() {
           reading={reading}
           scroller={scroller}
           lenis={lenis}
-          paused={!!dialog}
           onSearch={() => openDialog('search')}
           onSettings={() => openSettings('reading')}
         />

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Separator } from '@/components/ui/separator';
 import { Command as CommandPrimitive } from 'cmdk';
 import { Modal } from './modal';
 import { COARSE, Hint, IconClose, IconSearch, NOTE } from './kit';
@@ -103,6 +104,9 @@ export function FindDialog({
         {/* Υπόδειξη κάτω από το πεδίο, όπως στις Ρυθμίσεις (γ΄ πρόσωπο: τι κάνει το πεδίο). */}
         <Hint>Βρίσκει και χωρίς τόνους.</Hint>
         {/* Κυλά μόνο η λίστα, με το ύψος της επιλογής ναού: το πεδίο μένει στη θέση του και το παράθυρο μικρό. */}
+        {/* Γραμμή ανάμεσα στο σταθερό πεδίο και στη λίστα, σε όλο το πλάτος, όπως κάτω από τον τίτλο του παραθύρου. (-mb-2: η
+            λίστα κυλά ώς τη γραμμή, χωρίς κενό.) */}
+        <Separator className="-mx-4 mt-2 -mb-2 data-[orientation=horizontal]:w-auto" />
         <CommandList className="max-h-80">
           {!searching && (
             <CommandGroup heading="Ενότητες">

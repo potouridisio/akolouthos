@@ -1,15 +1,12 @@
 import { useState } from 'react';
 import { Tabs } from 'radix-ui';
 import { Modal } from './modal';
-import { Choice, FieldLabel, FOCUS, Hint } from './kit';
+import { Choice, FieldLabel, Hint, SEGMENT, SEGMENTS } from './kit';
 import { ChurchFeastField, ChurchSelect, isFeastChurch, PatronSelect } from './church-picker';
 import type { LineHeight, Settings as S, TextSize, Theme } from '../hooks/use-settings';
 import { canNotify, NOTIFY_HOURS, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
 import { isNative } from '../lib/native';
 
-/** Καρτέλα: ενεργή με το ίδιο ήπιο στυλ επιλογής της εφαρμογής (petrol απόχρωση). */
-const TAB =
-  'h-8 cursor-pointer rounded-lg text-sm font-medium text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand';
 /** Περιεχόμενο καρτέλας: με το δικό του ύψος (η σύντομη «Ανάγνωση» δεν κρατά το ύψος του «Περιεχομένου» ούτε κυλά).
     Μένει στη σελίδα (forceMount) και κρύβεται όταν δεν είναι ενεργό. */
 const PANEL = 'flex flex-col gap-6 outline-none data-[state=inactive]:hidden';
@@ -32,15 +29,15 @@ export function Settings({ open = true, tab = 'general', settings, update, onClo
       {/* Καρτέλες: «Περιεχόμενο» (ναός), «Ανάγνωση» (εμφάνιση) και, όπου υποστηρίζονται, «Ειδοποιήσεις». Η καθεμιά με
           το ύψος της. */}
       <Tabs.Root defaultValue={tab}>
-      <Tabs.List aria-label="Ρυθμίσεις" className={`mb-4 grid gap-1 rounded-lg border bg-card p-1 ${canNotify ? 'grid-cols-3' : 'grid-cols-2'}`}>
-        <Tabs.Trigger value="general" className={`${TAB} ${FOCUS}`}>
+      <Tabs.List aria-label="Ρυθμίσεις" className={`mb-4 ${SEGMENTS} ${canNotify ? 'grid-cols-3' : 'grid-cols-2'}`}>
+        <Tabs.Trigger value="general" className={SEGMENT}>
           Περιεχόμενο
         </Tabs.Trigger>
-        <Tabs.Trigger value="reading" className={`${TAB} ${FOCUS}`}>
+        <Tabs.Trigger value="reading" className={SEGMENT}>
           Ανάγνωση
         </Tabs.Trigger>
         {canNotify && (
-          <Tabs.Trigger value="notifications" className={`${TAB} ${FOCUS}`}>
+          <Tabs.Trigger value="notifications" className={SEGMENT}>
             Ειδοποιήσεις
           </Tabs.Trigger>
         )}

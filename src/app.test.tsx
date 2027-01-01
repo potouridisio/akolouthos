@@ -163,7 +163,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
       cleanup();
       return tab;
     };
-    const bar = () => [...document.querySelectorAll('button[tabindex]')].find((b) => b.textContent === 'Ρυθμίσεις')!;
+    const bar = () => [...document.querySelectorAll('[data-part="floating"] button')].find((b) => b.textContent === 'Ρυθμίσεις')!;
     expect(await tabFrom(bar)).toBe('Ανάγνωση');
     expect(await tabFrom((c) => c.querySelector('button[aria-label="Ρυθμίσεις"]')!)).toBe('Περιεχόμενο');
     window.history.replaceState(null, '', '/');
