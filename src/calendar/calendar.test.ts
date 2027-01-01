@@ -242,6 +242,18 @@ describe('Νηστείες', () => {
     expect(fastFor(addDays(p, 2)).level).toBe('free');
     expect(fastFor(addDays(p, 58)).label).toContain('Αποστόλων');
   });
+  it('Πεντηκοστάριο: ιχθύς μόνο στη Μεσοπεντηκοστή και στην απόδοση του Πάσχα', () => {
+    const p = orthodoxPascha(2027);
+    const fish: string[] = [];
+    for (let i = 7; i < 49; i++) {
+      const d = addDays(p, i);
+      const { level } = fastFor(d);
+      if (d.getDay() !== 3 && d.getDay() !== 5) expect(level, toISODate(d)).toBe('none');
+      else if (level === 'fish') fish.push(toISODate(d));
+      else expect(level, toISODate(d)).toBe('strict');
+    }
+    expect(fish).toEqual(['2027-05-26', '2027-06-09']);
+  });
   it('νηστεία Χριστουγέννων κατά το Τυπικό: ιχθύς μόνο Σ/Κ και στα Εισόδια', () => {
     expect(fastFor(ymd(2026, 11, 29)).level).toBe('fish'); // Κυριακή
     expect(fastFor(ymd(2026, 11, 30)).level).toBe('oil'); // Δευτέρα, Αγ. Ανδρέας

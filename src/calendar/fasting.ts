@@ -113,8 +113,8 @@ export function fastFor(d: Date): FastInfo {
   // Τετάρτη και Παρασκευή.
   if (wedFri) {
     const name = wd === 3 ? 'Τετάρτη' : 'Παρασκευή';
-    if (greatFeast) return info('fish', name, FEAST_WHY);
-    if (o > 0 && o <= P.agionPanton) return info('fish', name);
+    // Στο Πεντηκοστάριο ιχθύς μόνο στη Μεσοπεντηκοστή και στην απόδοση του Πάσχα (Τετάρτη πριν από την Ανάληψη).
+    if (greatFeast || o === 24 || o === 38) return info('fish', name, FEAST_WHY);
     return info('strict', name);
   }
 
