@@ -25,19 +25,18 @@ const ICONS: Record<ServiceId, (p: { className?: string }) => JSX.Element> = {
 };
 
 /** Το πλακίδιο μιας ακολουθίας (χωρίς το χρώμα): ίδιο στην κεφαλίδα και στη συνέχεια στην επόμενη ακολουθία. */
-const TILE = `flex min-h-24 flex-col justify-between gap-4 rounded-2xl p-4 text-left ${FOCUS} ${MOTION}`;
+const TILE = `flex min-h-24 flex-col justify-between gap-4 rounded-2xl py-4 pl-4 text-left ${FOCUS} ${MOTION}`;
 const TILE_IDLE = 'bg-card text-ink ring-1 ring-line hover:ring-brand';
 
 /** Συνέχεια στην επόμενη ακολουθία, μέσα στα κείμενα: το πλακίδιό της, σε όλο το πλάτος και με βέλος. */
 export function NextServiceTile({ id, label, onClick }: { id: ServiceId; label: string; onClick: () => void }) {
   const Icon = ICONS[id];
   return (
-    <button type="button" data-part="next-service" onClick={onClick} className={`my-8 w-full font-sans ring-inset print:hidden ${TILE} ${TILE_IDLE}`}>
-      <span className="flex items-center justify-between">
-        <Icon className="size-6" />
-        <IconChevron />
-      </span>
+    <button type="button" data-part="next-service" onClick={onClick} className={`group relative my-8 w-full pr-12 font-sans ring-inset print:hidden ${TILE} ${TILE_IDLE}`}>
+      <Icon className="size-6" />
       <span className={`leading-tight ${HEADING}`}>{label}</span>
+      {/* (Ίδιο βέλος με τα πλακίδια «Νηστεία» και «Ναός»: στη μέση, δεξιά.) */}
+      <IconChevron className={`absolute right-4 top-1/2 -translate-y-1/2 text-ink-soft group-hover:text-brand ${MOTION}`} />
     </button>
   );
 }
@@ -51,7 +50,7 @@ function ServiceTile({ id, on, now, onSelect }: { id: ServiceId; on: boolean; no
       role="tab"
       aria-selected={on}
       onClick={() => onSelect(id)}
-      className={`${TILE} ${on ? SELECTED : TILE_IDLE}`}
+      className={`pr-4 ${TILE} ${on ? SELECTED : TILE_IDLE}`}
     >
       <span className="flex items-center justify-between">
         <Icon className="size-6" />
