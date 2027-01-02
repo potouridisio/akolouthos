@@ -297,9 +297,13 @@ export function buildLiturgy(ctx: DayContext): Service {
 
   // 7–8. Απόστολος και Ευαγγέλιο (προκείμενο, ανάγνωσμα, αλληλουιάριο, ευαγγέλιο) όπως στο αρχικό κείμενο.
   const rd = dayTexts(ctx)?.liturgy?.readings ?? [];
-  const gi = rd.findIndex((x) => x.kind === 'say' && loose(/^Σοφία\. Ορθοί\. Ακούσωμεν/).test(x.text ?? ''));
+  const gospelAt = (items: typeof rd) => items.findIndex((x) => x.kind === 'say' && loose(/^Σοφία\. Ορθοί\. Ακούσωμεν/).test(x.text ?? ''));
+  const gi = gospelAt(rd);
+  const atPatron = patronDay(isoDate(ctx.date), ctx.patron);
+  // Στον Ναό του Αγίου, το δικό του Ευαγγέλιο.
+  const his = atPatron?.gospelFrom ? (DAY_TEXTS[atPatron.gospelFrom]?.liturgy?.readings ?? []) : [];
   const apItems = gi < 0 ? rd : rd.slice(0, gi);
-  const goItems = gi < 0 ? [] : rd.slice(gi);
+  const goItems = his.length ? his.slice(gospelAt(his)) : gi < 0 ? [] : rd.slice(gi);
   sections.push({ id: 'epistle', title: 'Προκείμενον · Απόστολος', blocks: apItems.length ? textBlocks(apItems, 'Απόστολος', 'Απόστολος') : [...BEFORE_APOSTLE, v('Απόστολος', ref('Αποστολοευαγγέλιον', ctx.lection, 'Απόστολος'))] });
   sections.push({ id: 'gospel', title: 'Ευαγγέλιον', blocks: goItems.length ? textBlocks(goItems, 'Ευαγγέλιον', 'Ευαγγέλιον') : [...BEFORE_GOSPEL, v('Ευαγγέλιον', ref('Αποστολοευαγγέλιον', ctx.lection, 'Ευαγγέλιον'))] });
 
@@ -320,7 +324,7 @@ export function buildLiturgy(ctx: DayContext): Service {
   sections.push({ id: 'anaphora', title: 'Η Αγία Αναφορά', blocks: [...withInstitution(ANAPHORA, dayTexts(ctx)?.liturgy?.institution), ...(dayTexts(ctx)?.liturgy?.axion?.length ? textBlocks(dayTexts(ctx)!.liturgy!.axion!, 'Θεία Λειτουργία', 'Ύμνος εις την Θεοτόκον') : [megalynarionBlock(ctx)])] });
 
   // 13. Πάτερ ημών, Κοινωνικό
-  const patron = patronDay(isoDate(ctx.date), ctx.patron)?.communion;
+  const patron = atPatron?.communion;
   const communion = patron ? v('Κοινωνικόν του Αγίου του Ναού', ref('Ιερατικόν', 'Κοινωνικά', 'στον Ναό του Αγίου'), patron) : communionHymnBlock(ctx);
   sections.push({ id: 'communion-hymn', title: 'Η Κυριακή Προσευχή · Κοινωνικόν', blocks: [...AFTER_IT_IS_TRULY_RIGHT, communion] });
 

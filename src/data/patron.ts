@@ -16,6 +16,8 @@ export interface PatronDay {
   genitive?: string;
   /** Το κοινωνικό στον Ναό του Αγίου. */
   communion?: string;
+  /** Το Ευαγγέλιο του Αγίου στη Λειτουργία, όπως διαβάζεται την ημέρα αυτή. */
+  gospelFrom?: string;
   /** Το απολυτίκιο του Αγίου στην Είσοδο της Λειτουργίας: στη θέση (replace) ή μετά από (after) αυτό που αρχίζει έτσι. */
   apolytikion?: { hymn: PatronHymn; replace?: string; after?: string };
   /**
@@ -89,6 +91,9 @@ export const PATRON_DAYS: Record<string, PatronDay> = {
     label: 'Ναός Αγίου Τρύφωνος',
     keywords: [['τρυφων']],
     communion: IN_MEMORY,
+    // «Εἰς τὴν λειτουργίαν Ἀπόστολος καὶ Εὐαγγέλιον τοῦ ἑορταζομένου ἁγίου»: Λουκ. 10:19 – 21 (Ευαγγέλιον, 1 Φεβρ.)· ο
+    // Απόστολος είναι ήδη του Αγίου.
+    gospelFrom: '2026-11-28',
     also: {
       label: 'Αγίου Αναστασίου',
       keywords: [['αναστασι', 'ναυπλ'], ['αναστασι', 'νεομαρτυρ']],

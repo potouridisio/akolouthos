@@ -807,6 +807,11 @@ describe('Στον Ναό του Αγίου: απολυτίκιο στη Λει�
     expect(has(ana, /^Ο Μάρτυς σου Κύριε/)).toBe(true);
     expect(choice(lit({}, 'Άγιος Αναστάσιος ο Ναυπλιεύς'))).toMatchObject({ value: 'common' });
     expect(choice(lit({}, 'Άγιος Τρύφων'))).toMatchObject({ value: 'panegyric' });
+    // Το Ευαγγέλιο του Αγίου Τρύφωνος μόνο στη δική του καρτέλα.
+    const gospel = (sv: Service) => sv.sections.find((s) => s.id === 'gospel')!.blocks.flatMap((b) => (b.kind === 'var' ? [b.label] : []));
+    expect(gospel(lit({}))).toEqual(['Ευαγγέλιον · Μαρκ. 5:24 – 34']);
+    expect(gospel(lit({ variant: 'panegyric' }))).toEqual(['Ευαγγέλιον · Λουκ. 10:19 – 21']);
+    expect(gospel(ana)).toEqual(['Ευαγγέλιον · Μαρκ. 5:24 – 34']);
     // Ο Όρθρος δεν αλλάζει για τον Άγιο Αναστάσιο: δύο καρτέλες.
     const matins = buildService('matins', buildDay(day));
     expect((choice(matins) as { options: unknown[] }).options).toHaveLength(2);
@@ -909,16 +914,19 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
           const other = men!.sections[i]!;
           if (also?.genitive && JSON.stringify(bare(s)) === JSON.stringify(bare(other))) return;
           if (!at.includes(i)) return expect([date, id, other]).toEqual([date, id, s]);
-          // (Όπου το Τυπικό το προβλέπει, στον Ναό του Αγίου και το κοινωνικό: src/data/patron.ts.)
-          const patron = !!PATRON_DAYS[isoDate(date)]?.communion && s.title === 'Κοινωνικόν';
+          // (Όπου το Τυπικό το προβλέπει, στον Ναό του Αγίου και το Ευαγγέλιο ή το κοινωνικό: src/data/patron.ts.)
+          const his = PATRON_DAYS[isoDate(date)];
+          const patron = (!!his?.communion && s.title === 'Κοινωνικόν') || (!!his?.gospelFrom && s.title === 'Ευαγγέλιον');
           expect([date, s.title, s.title.includes('Απολυτίκι') || s.title === 'Αντίφωνον Γ΄' || patron]).toEqual([date, s.title, true]);
-          // Στην αρχή της ενότητας, πριν από τα απολυτίκια.
-          expect([date, id, s.title, s.blocks[0]]).toMatchObject([date, id, s.title, { kind: 'choice', value: 'panegyric' }]);
+          // Στην αρχή της ενότητας, πριν από τα απολυτίκια· στο Ευαγγέλιο μετά το κοινό «Σοφία. Ορθοί», εκεί που αλλάζει.
+          const k = s.title === 'Ευαγγέλιον' ? s.blocks.findIndex((b) => b.kind === 'choice') : 0;
+          expect(other.blocks.slice(0, k)).toEqual(s.blocks.slice(0, k));
+          expect([date, id, s.title, s.blocks[k]]).toMatchObject([date, id, s.title, { kind: 'choice', value: 'panegyric' }]);
           // (Τρίτη καρτέλα όπου ο Ναός του δεύτερου Αγίου έχει δικά του, π.χ. 1/2: src/data/patron.ts, also.)
-          const options = (s.blocks[0] as { options?: { label: string }[] }).options ?? [];
+          const options = (s.blocks[k] as { options?: { label: string }[] }).options ?? [];
           expect([date, id, options[0]?.label, options.length]).toEqual([date, id, choice.labels[0], also && (id === 'liturgy' || also.genitive) ? 3 : 2]);
-          expect(other.blocks[0]).toMatchObject({ kind: 'choice', value: 'menaion' });
-          expect(other.blocks.slice(1)).not.toEqual(s.blocks.slice(1));
+          expect(other.blocks[k]).toMatchObject({ kind: 'choice', value: 'menaion' });
+          expect(other.blocks.slice(k + 1)).not.toEqual(s.blocks.slice(k + 1));
         });
       }
     }
