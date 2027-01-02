@@ -357,3 +357,14 @@
 [data-part='var-stanza'] > div:last-child {
   max-width: 62ch;
 }
+
+/* Αλλαγή καρτέλας μέσα στο κείμενο (app.tsx, changeTab): ό,τι ακολουθεί την καρτέλα, στην ενότητά της και στις επόμενες,
+   σβήνει και εμφανίζεται όπως όταν αλλάζει η ακολουθία. Η ίδια η καρτέλα μένει. */
+[data-swap] ~ li,
+[data-section]:has([data-swap]) ~ [data-section] {
+  transition: opacity var(--swap-ms, 200ms) ease-in-out;
+}
+[data-swap='out'] ~ li,
+[data-section]:has([data-swap='out']) ~ [data-section] {
+  opacity: 0;
+}

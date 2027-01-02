@@ -390,6 +390,32 @@ export default function App() {
     }, FADE_OUT_MS);
   };
   changeRef.current = changeService;
+  /** Η καρτέλα που μόλις πατήθηκε μέσα στο κείμενο: επιλέγεται αμέσως, πριν αλλάξουν τα κείμενα. */
+  const [pickedTab, setPickedTab] = useState<{ name: string; value: string } | null>(null);
+  const tabTimer = useRef(0);
+  // Αλλαγή καρτέλας μέσα στο κείμενο (Μηναίο ή Άγιος, με ή χωρίς αρτοκλασία): το ίδιο σβήσιμο με την αλλαγή ακολουθίας,
+  // μόνο σε ό,τι ακολουθεί την καρτέλα (data-swap, styles.css).
+  const changeTab = (from: HTMLElement | null, tab: { name: string; value: string }) => {
+    window.clearTimeout(tabTimer.current);
+    const swap = () => {
+      if (tab.name === 'apolytikion') setVariantPick({ key: variantKey, value: tab.value as ServiceVariant });
+      else setArtoPick({ key: variantKey, value: tab.value === 'with' });
+      setPickedTab(null);
+    };
+    if (!lenis.current || !from) return swap();
+    const fadeTab = (to: 'out' | 'in', ms: number) => {
+      reader.current?.style.setProperty('--swap-ms', `${ms}ms`);
+      from.dataset.swap = to;
+    };
+    setPickedTab(tab);
+    fadeTab('out', FADE_OUT_MS);
+    tabTimer.current = window.setTimeout(() => {
+      flushSync(swap);
+      requestAnimationFrame(() => {
+        tabTimer.current = window.setTimeout(() => requestAnimationFrame(() => fadeTab('in', FADE_IN_MS)));
+      });
+    }, FADE_OUT_MS);
+  };
   const openService = (id: ServiceId) => {
     // (Η ήδη επιλεγμένη: τίποτα δεν ξανασχεδιάζεται.)
     if (id === serviceId) {
@@ -728,6 +754,7 @@ export default function App() {
     }
     if (b.kind === 'choice') {
       // Επιλογή μέσα στη ροή (καρτέλες): ό,τι ακολουθεί είναι της επιλογής.
+      const active = pickedTab?.name === b.name ? pickedTab.value : b.value;
       return (
         <li key={bi}>
           {tip}
@@ -737,13 +764,9 @@ export default function App() {
                 key={o.value}
                 type="button"
                 role="radio"
-                aria-checked={b.value === o.value}
-                data-state={b.value === o.value ? 'active' : 'inactive'}
-                onClick={() =>
-                  b.name === 'apolytikion'
-                    ? setVariantPick({ key: variantKey, value: o.value as ServiceVariant })
-                    : setArtoPick({ key: variantKey, value: o.value === 'with' })
-                }
+                aria-checked={active === o.value}
+                data-state={active === o.value ? 'active' : 'inactive'}
+                onClick={(e) => active !== o.value && changeTab(e.currentTarget.closest('li'), { name: b.name, value: o.value })}
                 className={SEGMENT}
               >
                 {o.label}
@@ -783,7 +806,7 @@ export default function App() {
         </div>
       )),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [visible, openFolds, here, settings.checkMode, openDialog, variantKey, next, nextAt],
+    [visible, openFolds, here, settings.checkMode, openDialog, variantKey, next, nextAt, pickedTab],
   );
 
   return (
