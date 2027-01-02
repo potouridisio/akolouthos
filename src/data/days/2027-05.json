@@ -17216,6 +17216,27 @@
      {"kind":"bothnow"},
      {"kind":"hymn","ref":"pentecostarion/pascha+24.10","role":"X","label":"Απολυτίκιον της Εορτής"}
     ]
+   },
+   "sticheraChoice": {
+    "labels": ["Της ημέρας","Με Άγιο Ιωάννη"],
+    "items": [
+     {"kind":"verse","ref":"verses/25"},
+     {"kind":"hymn","ref":"pentecostarion/pascha+25.1","role":"X","label":"Στιχηρά. Της Μεσοπεντηκοστής"},
+     {"kind":"verse","ref":"verses/26"},
+     {"kind":"hymn","ref":"pentecostarion/pascha+25.2","role":"X","label":"Στιχηρά. Της Μεσοπεντηκοστής"},
+     {"kind":"verse","ref":"verses/27"},
+     {"kind":"hymn","ref":"pentecostarion/pascha+25.3","role":"X","label":"Στιχηρά. Της Μεσοπεντηκοστής"},
+     {"kind":"verse","ref":"verses/28"},
+     {"kind":"hymn","ref":"supplement/05-27.2","role":"X","label":"Του Αγίου Ιωάννου του Ρώσου"},
+     {"kind":"verse","ref":"verses/29"},
+     {"kind":"hymn","ref":"supplement/05-27.3","role":"X","label":"Του Αγίου Ιωάννου του Ρώσου"},
+     {"kind":"verse","ref":"verses/30"},
+     {"kind":"hymn","ref":"supplement/05-27.4","role":"X","label":"Του Αγίου Ιωάννου του Ρώσου"},
+     {"kind":"glory"},
+     {"kind":"hymn","ref":"supplement/05-27.5","role":"X","label":"Δοξαστικόν"},
+     {"kind":"bothnow"},
+     {"kind":"hymn","ref":"pentecostarion/pascha+25.4","role":"X","label":"Της Μεσοπεντηκοστής"}
+    ]
    }
   },
   "liturgy": {

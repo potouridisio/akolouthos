@@ -106,6 +106,10 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   const tab: ServiceVariant =
     variant ?? (apolytikion && isPatronChurch(ctx, apolytikion) ? 'panegyric' : apolytikion?.common ? 'common' : 'menaion');
   const picked = tab === 'panegyric' ? apolytikion?.items : tab === 'common' ? apolytikion?.common?.items : undefined;
+  // Μαζί και τα στιχηρά του, όπου ο Άγιος έχει δική του ακολουθία (Δίπτυχα, Τυπικό): οι ίδιες καρτέλες και πριν από αυτά.
+  const stichera = texts?.sticheraChoice;
+  const withStichera = (items: TextItem[]) => (stichera && tab === 'panegyric' ? replaceStichera(items, stichera.items) : items);
+  const withSticheraTabs = (blocks: Block[]) => (stichera ? addSticheraChoice(blocks, stichera.labels, apolytikion?.common ? 'common' : 'menaion', tab) : blocks);
   const fromTexts = !!full?.some((p) => p.section === 'lord-i-have-cried') && !dayTexts(ctx)?.presanctified;
   // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
   // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
@@ -142,7 +146,9 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
           ? p.items.filter((x) => x.kind !== 'ektenia')
           : p.section === 'prokeimenon'
             ? dailyProkeimenon(p.items, isSatEve)
-            : p.items;
+            : p.section === 'lord-i-have-cried'
+              ? withStichera(p.items)
+              : p.items;
       // «Πληρώσωμεν την εσπερινήν δέησιν» (ενορία, 9/12/2026)· το αρχικό κείμενο γράφει σκέτο «την δέησιν».
       const evening = (p.section === 'apolytikia' && picked ? withApolytikia(items, picked) : items).map((x) =>
         looseEquals(x.text, 'Πληρώσωμεν την δέησιν ημών τω Κυρίω.') ? { ...x, text: 'Πληρώσωμεν τὴν ἑσπερινὴν δέησιν ἡμῶν τῷ Κυρίῳ.' } : x,
@@ -158,7 +164,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       // Η Είσοδος (όπου το αρχικό κείμενο έχει το «Σοφία. Ορθοί.»): με την οδηγία, όπως στις ημέρες χωρίς κείμενα.
       const entrance = p.section === 'entrance' && isEntrance(p.items);
       const title = vespersTitle(p.section, items);
-      const done = id === 'lord-i-have-cried' ? markLordIHaveCried(blocks, ctx) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks;
+      const done = id === 'lord-i-have-cried' ? withSticheraTabs(markLordIHaveCried(blocks, ctx)) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks;
       // Δύο συνεχόμενα κομμάτια με τον ίδιο τίτλο (π.χ. τα απόστιχα της Διακαινησίμου): μία ενότητα, ένα chip.
       const prev = sections.at(-1);
       if (prev && prev.title === title && id.startsWith('part-')) prev.blocks.push(...done);
@@ -176,9 +182,9 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   const cut = PSALM_140_141.findIndex((v) => looseEquals(v, firstVerse));
   const kekr: Block[] = [
     ...PSALM_140_141.slice(0, cut < 0 ? undefined : cut).map((s, i) => t(s, i < 2 ? 'X' : 'St')),
-    ...(texts?.lordIHaveCried?.length ? textBlocks(texts.lordIHaveCried, LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν') : LORD_I_HAVE_CRIED_VERSES.map((s) => t(s, 'St'))),
+    ...(texts?.lordIHaveCried?.length ? textBlocks(withStichera(texts.lordIHaveCried), LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν') : LORD_I_HAVE_CRIED_VERSES.map((s) => t(s, 'St'))),
   ];
-  sections.push({ id: 'lord-i-have-cried', title: LORD_I_HAVE_CRIED_TITLE, blocks: markLordIHaveCried(kekr, ctx) });
+  sections.push({ id: 'lord-i-have-cried', title: LORD_I_HAVE_CRIED_TITLE, blocks: withSticheraTabs(markLordIHaveCried(kekr, ctx)) });
 
   // 5. Είσοδος, Φως ιλαρόν, Προκείμενο (και το Ευαγγέλιο, όπου το έχει το αρχικό κείμενο)
   const entr: Block[] = [];
@@ -396,6 +402,26 @@ function addApolytikionChoice(blocks: Block[], { labels, common }: { labels: [st
   // Πρώτη καρτέλα η προεπιλογή: του Μηναίου.
   if (common) options.unshift(options.pop()!);
   blocks.splice(blocks.findIndex((b) => b.kind === 'var'), 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
+}
+
+/** Τα στιχηρά του Αγίου στη θέση της ημέρας: από τον πρώτο στίχο τους ώς το τέλος. */
+function replaceStichera(items: TextItem[], own: TextItem[]): TextItem[] {
+  const at = items.findIndex((x) => x.kind === 'verse' && x.text === own[0]!.text);
+  // (Όπου το αρχικό κείμενο αρχίζει από μεταγενέστερο στίχο, τους προηγούμενους τους συμπληρώνει το markLordIHaveCried.)
+  return [...items.slice(0, Math.max(at, 0)), ...own];
+}
+
+/** Οι καρτέλες των στιχηρών (του Μηναίου ή του Αγίου), πριν από τον στίχο του πρώτου. */
+function addSticheraChoice(blocks: Block[], labels: [string, string], day: ServiceVariant, tab: ServiceVariant): Block[] {
+  const own = tab === 'panegyric';
+  const options = [
+    { value: day, label: labels[0] },
+    { value: 'panegyric', label: labels[1] },
+  ];
+  const pick = options[own ? 1 : 0]!;
+  let at = blocks.findIndex((b) => b.kind === 'var');
+  while (at > 0 && blocks[at - 1]!.kind !== 'choice' && !(blocks[at - 1] as { fold?: string }).fold) at--;
+  return [...blocks.slice(0, at), { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label }, ...blocks.slice(at)];
 }
 
 /** Άλλα απολυτίκια στη θέση της ημέρας (από τον πρώτο ώς τον τελευταίο ύμνο). */

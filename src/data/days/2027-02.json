@@ -168,6 +168,31 @@
      {"kind":"hymn","ref":"menaion/02-01.13","role":"X","label":"Προεόρτιον"}
     ],
     "own": true
+   },
+   "sticheraChoice": {
+    "labels": ["Του Μηναίου","Αγίου Τρύφωνος"],
+    "items": [
+     {"kind":"verse","ref":"verses/23"},
+     {"kind":"hymn","ref":"menaion/02-01.1","role":"X","label":"Στιχηρά. Προεόρτια"},
+     {"kind":"verse","ref":"verses/24"},
+     {"kind":"hymn","ref":"menaion/02-01.2","role":"X","label":"Στιχηρά. Προεόρτια"},
+     {"kind":"verse","ref":"verses/25"},
+     {"kind":"hymn","ref":"menaion/02-01.4","role":"X","label":"Του Μάρτυρος"},
+     {"kind":"verse","ref":"verses/26"},
+     {"kind":"hymn","ref":"menaion/02-01.5","role":"X","label":"Του Μάρτυρος"},
+     {"kind":"verse","ref":"verses/27"},
+     {"kind":"hymn","ref":"menaion/02-01.6","role":"X","label":"Του Μάρτυρος"},
+     {"kind":"verse","ref":"verses/28"},
+     {"kind":"hymn","ref":"supplement/02-01.2","role":"X","label":"Του Μάρτυρος"},
+     {"kind":"verse","ref":"verses/29"},
+     {"kind":"hymn","ref":"supplement/02-01.3","role":"X","label":"Του Μάρτυρος"},
+     {"kind":"verse","ref":"verses/30"},
+     {"kind":"hymn","ref":"supplement/02-01.4","role":"X","label":"Του Μάρτυρος"},
+     {"kind":"glory"},
+     {"kind":"hymn","ref":"menaion/02-01.7","role":"X","label":"Δοξαστικόν"},
+     {"kind":"bothnow"},
+     {"kind":"hymn","ref":"menaion/02-01.8","role":"X","label":"Προεόρτιον"}
+    ]
    }
   },
   "liturgy": {
@@ -12044,6 +12069,27 @@
       {"kind":"hymn","ref":"octoechos/tone1.50","role":"X","label":"Θεοτοκίον"}
      ]
     }
+   },
+   "sticheraChoice": {
+    "labels": ["Της ημέρας","Αγίας Φιλοθέης"],
+    "items": [
+     {"kind":"verse","ref":"verses/25"},
+     {"kind":"hymn","ref":"supplement/02-19.3","role":"X","label":"Της Αγίας"},
+     {"kind":"verse","ref":"verses/26"},
+     {"kind":"hymn","ref":"supplement/02-19.4","role":"X","label":"Της Αγίας"},
+     {"kind":"verse","ref":"verses/27"},
+     {"kind":"hymn","ref":"supplement/02-19.5","role":"X","label":"Της Αγίας"},
+     {"kind":"verse","ref":"verses/28"},
+     {"kind":"hymn","ref":"supplement/02-19.6","role":"X","label":"Της Αγίας"},
+     {"kind":"verse","ref":"verses/29"},
+     {"kind":"hymn","ref":"supplement/02-19.7","role":"X","label":"Της Αγίας"},
+     {"kind":"verse","ref":"verses/30"},
+     {"kind":"hymn","ref":"supplement/02-19.8","role":"X","label":"Της Αγίας"},
+     {"kind":"glory"},
+     {"kind":"hymn","ref":"supplement/02-19.9","role":"X","label":"Δοξαστικόν"},
+     {"kind":"bothnow"},
+     {"kind":"hymn","ref":"octoechos/tone5.55","role":"X","label":"Θεοτοκίον"}
+    ]
    }
   },
   "liturgy": {
