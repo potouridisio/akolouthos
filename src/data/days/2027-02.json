@@ -160,12 +160,12 @@
     }
    ],
    "apolytikionChoice": {
-    "labels": ["Του Μηναίου","Έτερον"],
+    "labels": ["Του Μηναίου","Αγίου Τρύφωνος"],
     "keywords": [
      ["τρυφων"]
     ],
     "items": [
-     {"kind":"hymn","ref":"supplement/02-01.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/02-01.1","role":"X","label":"Απολυτίκιον. Του Αγίου Τρύφωνος"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"menaion/02-01.13","role":"X","label":"Προεόρτιον"}
     ],
@@ -186,7 +186,6 @@
     }
    },
    "sticheraChoice": {
-    "labels": ["Του Μηναίου","Αγίου Τρύφωνος"],
     "items": [
      {"kind":"verse","ref":"verses/23"},
      {"kind":"hymn","ref":"menaion/02-01.1","role":"X","label":"Στιχηρά. Προεόρτια"},
@@ -210,7 +209,6 @@
      {"kind":"hymn","ref":"menaion/02-01.8","role":"X","label":"Προεόρτιον"}
     ],
     "also": {
-     "label": "Αγίου Αναστασίου",
      "items": [
       {"kind":"verse","ref":"verses/25"},
       {"kind":"hymn","ref":"menaion/02-01.1","role":"X","label":"Στιχηρά. Προεόρτια"},
@@ -258,12 +256,12 @@
     [
      {"kind":"verse","ref":"ordinary/343"},
      {"kind":"verse","ref":"ordinary/637"},
-     {"kind":"hymn","ref":"supplement/02-01.1","role":"X","label":"Απολυτίκιον. Έτερον"}
+     {"kind":"hymn","ref":"supplement/02-01.1","role":"X","label":"Απολυτίκιον. Του Αγίου Τρύφωνος"}
     ]
    ],
    "entrance": [
     {"kind":"hymn","ref":"menaion/02-01.13","role":"X","label":"Απολυτίκιον. Προεόρτιον"},
-    {"kind":"hymn","ref":"supplement/02-01.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/02-01.1","role":"X","label":"Απολυτίκιον. Του Αγίου Τρύφωνος"},
     {"kind":"church"},
     {"kind":"hymn","ref":"menaion/02-01.14","role":"X","label":"Κοντάκιον"}
    ],
@@ -315,7 +313,7 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"hymn","ref":"menaion/02-01.13","role":"X","label":"Απολυτίκιον. Προεόρτιον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"supplement/02-01.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/02-01.1","role":"X","label":"Απολυτίκιον. Του Αγίου Τρύφωνος"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/02-01.13","role":"X","label":"Προεόρτιον"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
@@ -656,7 +654,7 @@
       {"kind":"say","ref":"ordinary/2","role":"X"},
       {"kind":"hymn","ref":"menaion/02-01.13","role":"X","label":"Απολυτίκιον. Προεόρτιον"},
       {"kind":"glory"},
-      {"kind":"hymn","ref":"supplement/02-01.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/02-01.1","role":"X","label":"Απολυτίκιον. Του Αγίου Τρύφωνος"},
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"menaion/02-01.13","role":"X","label":"Προεόρτιον"},
       {"kind":"ektenia"},
@@ -675,7 +673,7 @@
    ]
   },
   "menaionApolytikia": {
-   "labels": ["Του Μηναίου","Έτερον"],
+   "labels": ["Του Μηναίου","Αγίου Τρύφωνος"],
    "matins": [
     {
      "part": 0,
@@ -12108,7 +12106,6 @@
     }
    },
    "sticheraChoice": {
-    "labels": ["Της ημέρας","Αγίας Φιλοθέης"],
     "items": [
      {"kind":"verse","ref":"verses/25"},
      {"kind":"hymn","ref":"supplement/02-19.3","role":"X","label":"Της Αγίας"},
@@ -12650,7 +12647,7 @@
    ]
   },
   "menaionApolytikia": {
-   "labels": ["Της ημέρας","Του Αγίου"],
+   "labels": ["Της ημέρας","Αποστόλου Αρχίππου"],
    "matins": [
     {
      "part": 0,

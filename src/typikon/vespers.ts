@@ -116,12 +116,13 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   // Μαζί και τα στιχηρά του, όπου ο Άγιος έχει δική του ακολουθία (Δίπτυχα, Τυπικό): οι ίδιες καρτέλες εκεί που αλλάζουν.
   const stichera = texts?.sticheraChoice;
   const withStichera = (items: TextItem[], build: (items: TextItem[]) => Block[]): Block[] => {
-    if (!stichera) return build(items);
-    const options = [
-      { value: apolytikion?.common ? 'common' : 'menaion', label: stichera.labels[0], blocks: build(items) },
-      { value: 'panegyric', label: stichera.labels[1], blocks: build(replaceStichera(items, stichera.items)) },
-      ...(stichera.also ? [{ value: 'common', label: stichera.also.label, blocks: build(replaceStichera(items, stichera.also.items)) }] : []),
-    ];
+    if (!stichera || !apolytikion) return build(items);
+    // (Χωρίς δικά του στιχηρά, π.χ. ο Απόστολος Άρχιππος 19/2: της ημέρας, που έχουν και τα δικά του.)
+    const own: Partial<Record<ServiceVariant, TextItem[]>> = { panegyric: stichera.items, common: stichera.also?.items };
+    const options = choiceOptions(apolytikion).map((o) => {
+      const mine = own[o.value];
+      return { ...o, blocks: build(mine ? replaceStichera(items, mine) : items) };
+    });
     return addSticheraChoice(options, tab);
   };
   const fromTexts = !!full?.some((p) => p.section === 'lord-i-have-cried') && !dayTexts(ctx)?.presanctified;
@@ -404,17 +405,20 @@ function dailyProkeimenon(items: TextItem[], saturdayEvening: boolean): TextItem
   return [...items.slice(0, first), refrain, { ...refrain }, items[verse]!, { ...refrain }, ...items.slice(end)];
 }
 
+type ApolytikionChoice = { labels: [string, string]; common?: { label: string }; also?: { label: string } };
+
+/** Οι επιλογές του Εσπερινού, ίδιες (και με τα ίδια ονόματα) στα στιχηρά και στα απολυτίκια. Πρώτη η προεπιλογή: του Μηναίου. */
+function choiceOptions({ labels, common, also }: ApolytikionChoice): { value: ServiceVariant; label: string }[] {
+  const day = { value: 'menaion' as const, label: labels[0] };
+  const saint = { value: 'panegyric' as const, label: labels[1] };
+  if (common) return [{ value: 'common', label: common.label }, day, saint];
+  return [day, saint, ...(also ? [{ value: 'common' as const, label: also.label }] : [])];
+}
+
 /** Οι καρτέλες της επιλογής απολυτικίου, ακριβώς πριν από το πρώτο απολυτίκιο. */
-function addApolytikionChoice(blocks: Block[], { labels, common, also }: { labels: [string, string]; common?: { label: string }; also?: { label: string } }, tab: ServiceVariant): void {
-  const options = [
-    { value: 'menaion', label: labels[0] },
-    { value: 'panegyric', label: labels[1] },
-  ];
-  const third = common ?? also;
-  if (third) options.push({ value: 'common', label: third.label });
+function addApolytikionChoice(blocks: Block[], choice: ApolytikionChoice, tab: ServiceVariant): void {
+  const options = choiceOptions(choice);
   const pick = options.find((o) => o.value === tab) ?? options[0]!;
-  // Πρώτη καρτέλα η προεπιλογή: του Μηναίου.
-  if (common) options.unshift(options.pop()!);
   blocks.splice(blocks.findIndex((b) => b.kind === 'var'), 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
 }
 

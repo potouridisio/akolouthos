@@ -211,7 +211,7 @@ export interface DayTexts {
      * Τα στιχηρά του Αγίου στο «Κύριε εκέκραξα» (από τον πρώτο στίχο τους ώς το τέλος), όπου τα Δίπτυχα ή το Τυπικό τού
      * δίνουν δική του ακολουθία (scripts/text-fixes/own-stichera). Μαζί με το apolytikionChoice: μία επιλογή για όλο τον Εσπερινό.
      */
-    sticheraChoice?: { labels: [string, string]; items: TextItem[]; also?: { label: string; items: TextItem[] } };
+    sticheraChoice?: { items: TextItem[]; also?: { items: TextItem[] } };
     lordIHaveCried?: TextItem[]; prokeimenon?: TextItem[]; aposticha?: TextItem[]; apolytikia?: TextItem[]; readings?: TextItem[] };
   matins?: {
     /** Ολόκληρος ο Όρθρος, ανά μέρος (section: «lauds», «doxology» κ.λπ., με σημάδια για όσα συνθέτει η εφαρμογή). */

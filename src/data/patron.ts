@@ -41,7 +41,7 @@ export const PATRON_DAYS: Record<string, PatronDay> = {
     keywords: [['τρυφων']],
     communion: IN_MEMORY,
     also: {
-      label: 'Ναός Αγίου Αναστασίου',
+      label: 'Αγίου Αναστασίου',
       keywords: [['αναστασι', 'ναυπλ'], ['αναστασι', 'νεομαρτυρ']],
       apolytikion: {
         after: 'Ὁ Μάρτυς σου',

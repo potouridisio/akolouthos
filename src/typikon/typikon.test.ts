@@ -762,7 +762,7 @@ describe('Στον Ναό του Αγίου: απολυτίκιο στη Λει�
     const sung = (sv: Service) => sv.sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'var' ? [b.text ?? ''] : []));
     const choice = (sv: Service) => sv.sections.flatMap((s) => s.blocks).find((b) => b.kind === 'choice');
     const has = (sv: Service, re: RegExp) => sung(sv).some((t) => loose(re).test(t));
-    expect(choice(lit({}))).toMatchObject({ value: 'menaion', options: [{ value: 'menaion' }, { value: 'panegyric' }, { value: 'common', label: 'Ναός Αγίου Αναστασίου' }] });
+    expect(choice(lit({}))).toMatchObject({ value: 'menaion', options: [{ value: 'menaion' }, { value: 'panegyric' }, { value: 'common', label: 'Αγίου Αναστασίου' }] });
     expect(has(lit({}), /^Τοις ξίφεσιν/)).toBe(false);
     const ana = lit({ variant: 'common' });
     expect(has(ana, /^Τοις ξίφεσιν ετμήθη/)).toBe(true);
@@ -934,6 +934,18 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
       // Ίδιοι στίχοι του ψαλμού, με ένα στιχηρό στον καθένα.
       const verses = (blocks: ReturnType<typeof part>) => blocks.flatMap((b) => (b.kind === 'text' && b.role === 'St' ? [b.text] : []));
       expect([iso, verses(own)]).toEqual([iso, verses(day)]);
+    }
+  });
+  it('κάθε επιλογή με το ίδιο όνομα και τις ίδιες καρτέλες σε όλο τον Εσπερινό, και του Αγίου ίδια σε Όρθρο και Λειτουργία', () => {
+    const choices = (id: 'vespers' | 'matins' | 'liturgy', date: Date) =>
+      buildService(id, buildDay(date)).sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'choice' && b.name === 'apolytikion' ? [b.options] : []));
+    for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) {
+      if (!DAY_TEXTS[isoDate(date)]?.vespers?.sticheraChoice) continue;
+      const [first, ...rest] = choices('vespers', date);
+      expect([isoDate(date), rest.length]).toEqual([isoDate(date), 1]);
+      for (const other of rest) expect(other).toEqual(first);
+      const names = first!.map((o) => o.label);
+      for (const id of ['matins', 'liturgy'] as const) for (const options of choices(id, date)) for (const o of options) expect([isoDate(date), id, names]).toEqual([isoDate(date), id, expect.arrayContaining([o.label])]);
     }
   });
   it('31/1 εσπέρας: τρίτη καρτέλα του Αγίου Αναστασίου του Ναυπλιέως, στιχηρά και απολυτίκιο, προεπιλεγμένη στον Ναό του', () => {

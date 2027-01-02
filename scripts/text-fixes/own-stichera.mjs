@@ -26,15 +26,14 @@ function today(iso) {
   return { items, hymns: items.filter((x) => x.kind === 'hymn'), verses: items.filter((x) => x.kind === 'verse') };
 }
 /** Κάθε στιχηρό μετά από τον στίχο του (οι τελευταίοι στίχοι)· Δόξα, Και νυν. */
-function build(iso, labels, stichera, doxastikon, theotokion) {
+function build(iso, stichera, doxastikon, theotokion) {
   const verses = today(iso).verses.slice(-stichera.length);
-  return { labels, items: [...stichera.flatMap((h, i) => [verses[i], h]), { kind: 'glory' }, doxastikon, { kind: 'bothnow' }, theotokion] };
+  return { items: [...stichera.flatMap((h, i) => [verses[i], h]), { kind: 'glory' }, doxastikon, { kind: 'bothnow' }, theotokion] };
 }
 
 const tryphon = today('2027-02-01').hymns;
 days['2027-02-01'].vespers.sticheraChoice = build(
   '2027-02-01',
-  ['Του Μηναίου', 'Αγίου Τρύφωνος'],
   [
     ...tryphon.slice(0, 2),
     ...tryphon.slice(3, 6),
@@ -52,10 +51,8 @@ days['2027-02-01'].vespers.sticheraChoice = build(
 
 const ANASTASIOS = 'Αγίου Αναστασίου';
 days['2027-02-01'].vespers.sticheraChoice.also = {
-  label: ANASTASIOS,
   items: build(
     '2027-02-01',
-    [],
     [
       ...tryphon.slice(0, 3),
       ...of(
@@ -99,7 +96,6 @@ Object.assign(days['2027-02-01'].vespers.apolytikionChoice, {
 
 days['2027-02-19'].vespers.sticheraChoice = build(
   '2027-02-19',
-  ['Της ημέρας', 'Αγίας Φιλοθέης'],
   [
     ...of(
       'Της Αγίας',
@@ -127,7 +123,6 @@ days['2027-02-19'].vespers.sticheraChoice = build(
 const midfeast = today('2027-05-27').hymns;
 days['2027-05-27'].vespers.sticheraChoice = build(
   '2027-05-27',
-  ['Της ημέρας', 'Με Άγιο Ιωάννη'],
   [
     ...midfeast.slice(0, 3),
     ...of(
@@ -145,6 +140,19 @@ days['2027-05-27'].vespers.sticheraChoice = build(
   ),
   midfeast.at(-1),
 );
+
+// Ένα όνομα για κάθε Άγιο, σε Εσπερινό, Όρθρο και Λειτουργία.
+const rename = (value, from, to) => {
+  if (Array.isArray(value)) for (const x of value) rename(x, from, to);
+  else if (value && typeof value === 'object') {
+    if (value.label === from) value.label = to;
+    for (const x of Object.values(value)) rename(x, from, to);
+  }
+};
+rename(days['2027-02-01'], 'Απολυτίκιον. Έτερον', 'Απολυτίκιον. Του Αγίου Τρύφωνος');
+days['2027-02-01'].vespers.apolytikionChoice.labels[1] = 'Αγίου Τρύφωνος';
+days['2027-02-01'].menaionApolytikia.labels[1] = 'Αγίου Τρύφωνος';
+days['2027-02-19'].menaionApolytikia.labels[1] = 'Αποστόλου Αρχίππου';
 
 for (const iso of ['2027-02-01', '2027-02-19', '2027-05-27']) {
   const v = days[iso].vespers;

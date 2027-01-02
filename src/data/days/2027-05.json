@@ -17218,7 +17218,6 @@
     ]
    },
    "sticheraChoice": {
-    "labels": ["Της ημέρας","Με Άγιο Ιωάννη"],
     "items": [
      {"kind":"verse","ref":"verses/25"},
      {"kind":"hymn","ref":"pentecostarion/pascha+25.1","role":"X","label":"Στιχηρά. Της Μεσοπεντηκοστής"},
