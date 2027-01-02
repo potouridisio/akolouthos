@@ -1,4 +1,5 @@
 import { DISMISSAL_MEMORY, DISMISSAL_SAINTS } from '../data/dismissal-saints';
+import { patronDay } from '../data/patron';
 import { DAY_TEXTS } from '../data/days';
 import { isoDate } from '../lib/route';
 import type { Block, Feast, Hymn, Ref, VariableBlock } from '../data/types';
@@ -425,13 +426,15 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
   // Οι Άγιοι της ημέρας όπως στην απόλυση του αρχικού κειμένου (για τις ημέρες που καλύπτει)· αλλιώς από τη δική μας βάση.
   // Όπου το αρχικό κείμενο δεν ονομάζει Άγιο, «του αγίου (της ημέρας), ου και την μνήμην επιτελούμεν» (φυλλάδες):
   // από τη δική μας βάση ή από τη μνήμη της ημέρας στο αρχικό κείμενο («Μνήμη του Οσίου…», ήδη σε γενική).
+  // (Όπου ψάλλεται μόνο η ακολουθία του Αγίου του Ναού: εκείνος. src/data/patron.ts)
+  const patron = service === 'matins' || service === 'liturgy' ? patronDay(isoDate(ctx.date), ctx.patron)?.genitive : undefined;
   const daySaints = DISMISSAL_SAINTS[isoDate(ctx.date)];
   const memory = DISMISSAL_MEMORY[isoDate(ctx.date)];
   // (Και οι δύο, όταν είναι άλλοι Άγιοι: π.χ. 17/12 ο Προφήτης Δανιήλ και οι τρεις Παίδες του αρχικού κειμένου και ο Άγιος Διονύσιος.)
   const names = (s: string) => (unaccented(s).match(/\p{Lu}\p{L}{3,}/gu) ?? []).filter((w) => !TITLES.has(w));
   const other = !!memory && !!day?.genitive && !names(day.genitive).some((w) => unaccented(memory).includes(w));
-  const saints = other ? `${memory}, καὶ ${day!.genitive}` : (day?.genitive ?? memory);
-  if (daySaints) text += daySaints;
+  const saints = patron ?? (other ? `${memory}, καὶ ${day!.genitive}` : (day?.genitive ?? memory));
+  if (daySaints && !patron) text += daySaints;
   else if (saints) text += `${saints}, ${relativePronoun(saints)} καὶ τὴν μνήμην ἐπιτελοῦμεν· `;
   return `${text}καὶ πάντων τῶν ἁγίων, ἐλεήσαι καὶ σώσαι ἡμᾶς, ὡς ἀγαθὸς καὶ φιλάνθρωπος καὶ ἐλεήμων Θεός.`;
 }

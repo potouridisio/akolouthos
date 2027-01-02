@@ -18,7 +18,8 @@ export function dayTexts(ctx: DayContext): DayTexts | undefined {
   const day = raw && ctx.menaionApolytikia ? withMenaionApolytikia(raw) : raw;
   // (Του δεύτερου Αγίου μαζί με του Μηναίου, π.χ. 1/2: ο Τρύφων του Μηναίου και ο Αναστάσιος.)
   const patron = patronDay(isoDate(ctx.date), ctx.patron);
-  const own = day && patron?.own ? withOwnHymns(day, patron.own) : day;
+  const served = day?.ownService && patron ? { ...day, ...day.ownService } : day;
+  const own = served && patron?.own ? withOwnHymns(served, patron.own) : served;
   return own && patron?.apolytikion ? withPatronApolytikion(own, patron.apolytikion) : own;
 }
 
@@ -108,9 +109,11 @@ export function addMenaionChoice(sections: Section[], others: Section[][], optio
   // Μαζί με το πρώτο απολυτίκιο που αλλάζει: όσα ψάλλονται πριν από αυτό (αναστάσιμο, «Δόξα») και οι στίχοι του Αντιφώνου.
   const sung = (b: Block | undefined) =>
     (b?.kind === 'var' && !loose(/^Θεός Κύριος/).test(b.label)) || (b?.kind === 'text' && (b.role === 'St' || loose(/^(Δόξα Πατρί|Και νυν)/).test(b.text)));
-  sections.forEach((s, i) => {
+  // (Το ίδιο μέρος στην άλλη επιλογή: με το όνομά του, γιατί η ακολουθία του Αγίου μπορεί να έχει άλλα μέρη, π.χ. 10/4.)
+  const part = (s: Section) => s.id.replace(/^(part-.+)-\d+$/, '$1');
+  sections.forEach((s) => {
     // Η πρώτη θέση όπου διαφέρει από οποιαδήποτε άλλη επιλογή.
-    const diffs = others.map((o) => s.blocks.findIndex((b, k) => said(b) !== said(o[i]?.blocks[k]))).filter((k) => k >= 0);
+    const diffs = others.map((o) => o.find((x) => part(x) === part(s))).map((o) => s.blocks.findIndex((b, k) => said(b) !== said(o?.blocks[k]))).filter((k) => k >= 0);
     if (!diffs.length) return;
     let at = Math.min(...diffs);
     // (Στιχηρά και απόστιχα: στον στίχο του πρώτου που αλλάζει, όχι στην αρχή τους.)

@@ -739,8 +739,8 @@ describe('Στον Ναό του Αγίου (Τυπικόν)', () => {
 describe('Στον Ναό του Αγίου: απολυτίκιο στη Λειτουργία (Τυπικόν)', () => {
   it.each([
     [2027, 4, 10, 'Ιερός Ναός Αγίου Γρηγορίου Ε΄', /^Δημητσάνης τον γόνον/, /^Απόστολοι, Μάρτυρες/],
-    [2027, 5, 5, 'Ιερός Ναός Αγίας Ειρήνης', /^Ο Χριστός η ειρήνη/, null],
-  ] as const)('%i-%i-%i', (y, m, d, name, hymn, kept) => {
+    [2027, 5, 5, 'Ιερός Ναός Αγίας Ειρήνης', /^Ο Χριστός η ειρήνη/, /^Στύλος γέγονας/],
+  ] as const)('%i-%i-%i', (y, m, d, name, hymn, replaced) => {
     const sung = (o: Parameters<typeof buildService>[2], church?: typeof nikolaos) =>
       buildService('liturgy', buildDay(ymd(y, m, d), church ? { church } : {}), o).sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'var' ? [b.text ?? ''] : []));
     const has = (a: string[], re: RegExp) => a.some((t) => loose(re).test(t));
@@ -748,11 +748,26 @@ describe('Στον Ναό του Αγίου: απολυτίκιο στη Λει�
     expect(has(plain, hymn)).toBe(false);
     expect(has(own, hymn)).toBe(true);
     expect(has(sung({ variant: 'panegyric' }), hymn)).toBe(true);
-    if (kept) expect(has(own, kept)).toBe(true);
-    // 5/5: στη θέση του Αγίου Αθανασίου.
-    if (!kept) {
-      expect(has(plain, /^Στύλος γέγονας/)).toBe(true);
-      expect(has(own, /^Στύλος γέγονας/)).toBe(false);
+    // Στη θέση των απολυτικίων της ημέρας.
+    expect(has(plain, replaced)).toBe(true);
+    expect(has(own, replaced)).toBe(false);
+  });
+  it('10/4, Άγιος Γρηγόριος Ε΄: μόνη η ακολουθία του σε Όρθρο και Λειτουργία, χωρίς τίποτα του Τριωδίου ή της 13ης Νοεμβρίου', () => {
+    const day = buildDay(ymd(2027, 4, 10));
+    const of = (id: 'matins' | 'liturgy', variant?: 'panegyric') => buildService(id, day, { variant }).sections;
+    const said = (sections: ReturnType<typeof of>) => sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'choice' ? [] : [b.text ?? '']));
+    const has = (texts: string[], re: RegExp) => texts.some((t) => loose(re).test(t));
+    const matins = said(of('matins', 'panegyric'));
+    for (const re of [/^Θεός Κύριος/, /^Οσίως ιέρευσας/, /^Ως έαρ νοητόν/, /^Το στόμα μου λαλήσει/, /^Είπεν ο Κύριος προς τους εληλυθότας/, /^Της ευσεβείας την οδόν/, /^Υπερούσιε Θεότης/, /^Ιεράρχης ένθεος/, /^Σώμά σου Πάτερ/, /^Πάτερ Γρηγόριε σοφέ/, /^Της εν Χριστώ ελευθερίας/, /^Οι ωδές δ΄ ως θ΄/])
+      expect([re, has(matins, re)]).toEqual([re, true]);
+    for (const re of [/^Αλληλούϊα\. Αλληλούϊα/, /^Απόστολοι, Μάρτυρες/, /Χρυσοστόμου, ου/, /Εισόδω σου/]) expect([re, has(matins, re)]).toEqual([re, false]);
+    const liturgy = said(of('liturgy', 'panegyric'));
+    for (const re of [/^Αδελφοί, τοιούτος ημίν/, /^Είπεν ο Κύριος· εγώ ειμι η θύρα/, /^Εις μνημόσυνον/, /Γρηγορίου του Ε΄, .* ου και την μνήμην/]) expect([re, has(liturgy, re)]).toEqual([re, true]);
+    // Προεπιλογή της ημέρας, με τις ίδιες καρτέλες μία φορά σε κάθε ενότητα που αλλάζει.
+    expect(has(said(of('matins')), /^Απόστολοι, Μάρτυρες/)).toBe(true);
+    for (const sections of [of('matins'), of('matins', 'panegyric'), of('liturgy'), of('liturgy', 'panegyric')]) {
+      const counts = sections.map((s) => s.blocks.filter((b) => b.kind === 'choice').length);
+      expect(Math.max(...counts)).toBe(1);
     }
   });
   it('1/2: τρίτη καρτέλα για τον Ναό του Αγίου Αναστασίου, με του Μηναίου του Τρύφωνος', () => {

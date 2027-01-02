@@ -195,6 +195,11 @@ export interface DayTexts {
     matins: { part: number; at: number; count: number; items: TextItem[]; original?: TextItem[] }[];
     liturgy: { antiphon3?: TextItem[]; entrance?: TextItem[]; entranceOriginal?: TextItem[] };
   };
+  /**
+   * Ολόκληρος ο Όρθρος και η Λειτουργία του Αγίου, όπου το Τυπικό αφήνει τα της ημέρας και ψάλλεται μόνη η ακολουθία του
+   * (scripts/text-fixes/own-service): δεύτερη καρτέλα, προεπιλεγμένη στον Ναό του (src/data/patron.ts).
+   */
+  ownService?: Pick<DayTexts, 'matins' | 'liturgy'>;
   /** Η μνήμη της ημέρας όπως στο Μηναίον. */
   memory?: string;
   vespers?: {
