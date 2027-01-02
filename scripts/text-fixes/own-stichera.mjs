@@ -141,6 +141,15 @@ days['2027-05-27'].vespers.sticheraChoice = build(
   midfeast.at(-1),
 );
 
+// 16/12, Άγιος Μόδεστος (Τυπικό: ακολουθία του όπου τιμάται): τα στιχηρά του δε βρέθηκαν. Στη θέση του Προφήτου Αγγαίου η
+// ένδειξη (ίδια με του src/data/patron.ts), με τους στίχους.
+{
+  const { items } = today('2026-12-16');
+  const first = items.findIndex((x) => x.label === 'Του Προφήτου') - 1;
+  const rest = items.slice(first).filter((x) => x.label !== 'Του Προφήτου');
+  days['2026-12-16'].vespers.sticheraChoice = { items: [{ kind: 'notice', text: 'Τα στιχηρά του Αγίου δεν υπάρχουν ακόμη. Ψάλλονται από τη φυλλάδα του.' }, ...rest] };
+}
+
 // Ένα όνομα για κάθε Άγιο, σε Εσπερινό, Όρθρο και Λειτουργία.
 const rename = (value, from, to) => {
   if (Array.isArray(value)) for (const x of value) rename(x, from, to);
@@ -154,7 +163,14 @@ days['2027-02-01'].vespers.apolytikionChoice.labels[1] = 'Αγίου Τρύφω�
 days['2027-02-01'].menaionApolytikia.labels[1] = 'Αγίου Τρύφωνος';
 days['2027-02-19'].menaionApolytikia.labels[1] = 'Αποστόλου Αρχίππου';
 
-for (const iso of ['2027-02-01', '2027-02-19', '2027-05-27']) {
+days['2026-12-16'].menaionApolytikia.labels[1] = 'Προφήτου Αγγαίου';
+days['2027-06-11'].menaionApolytikia.labels[1] = 'Των Αποστόλων';
+rename(days['2026-12-16'], 'Απολυτίκιον. Έτερον', 'Απολυτίκιον. Του Προφήτου Αγγαίου');
+rename(days['2027-06-11'], 'Απολυτίκιον. Έτερον', 'Απολυτίκιον. Των Αποστόλων');
+// 5/5: το «Χριστός ανέστη» στο τέλος των Αποστίχων είχε ετικέτα «Του Αγίου».
+for (const p of days['2027-05-05'].vespers.full) for (const x of p.items) if (x.label === 'Του Αγίου' && /^Χριστὸς ἀνέστη/.test(x.text)) x.label = 'Του Πάσχα';
+
+for (const iso of ['2026-12-16', '2027-02-01', '2027-02-19', '2027-05-27']) {
   const v = days[iso].vespers;
   console.log(iso, v.apolytikionChoice.labels, v.apolytikionChoice.common?.label, v.sticheraChoice.items.length);
 }

@@ -910,7 +910,7 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
     const days = { '2027-02-01': /^Νόμοις τεθραμμέν/, '2027-02-19': /^Το πανάριστον σκήνωμα/, '2027-05-27': /^Ήστραψεν ως ήλιος/ };
     const where: Record<string, RegExp> = { '2027-02-01': /^Εκ βαθέων/, '2027-02-19': /^Εάν ανομίας/, '2027-05-27': /^Ότι παρά τω Κυρίω/ };
     const found: string[] = [];
-    for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) if (DAY_TEXTS[isoDate(date)]?.vespers?.sticheraChoice) found.push(isoDate(date));
+    for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) if (DAY_TEXTS[isoDate(date)]?.vespers?.sticheraChoice?.items.every((x) => x.kind !== 'notice')) found.push(isoDate(date));
     expect(found).toEqual(Object.keys(days));
     for (const [iso, first] of Object.entries(days)) {
       const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
@@ -940,13 +940,35 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
     const choices = (id: 'vespers' | 'matins' | 'liturgy', date: Date) =>
       buildService(id, buildDay(date)).sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'choice' && b.name === 'apolytikion' ? [b.options] : []));
     for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) {
-      if (!DAY_TEXTS[isoDate(date)]?.vespers?.sticheraChoice) continue;
+      const d = DAY_TEXTS[isoDate(date)];
+      if (!d?.vespers?.apolytikionChoice && !PATRON_DAYS[isoDate(date)]) continue;
       const [first, ...rest] = choices('vespers', date);
-      expect([isoDate(date), rest.length]).toEqual([isoDate(date), 1]);
+      if (!first) continue;
+      if (DAY_TEXTS[isoDate(date)]?.vespers?.sticheraChoice) expect([isoDate(date), rest.length]).toEqual([isoDate(date), 1]);
       for (const other of rest) expect(other).toEqual(first);
       const names = first!.map((o) => o.label);
       for (const id of ['matins', 'liturgy'] as const) for (const options of choices(id, date)) for (const o of options) expect([isoDate(date), id, names]).toEqual([isoDate(date), id, expect.arrayContaining([o.label])]);
     }
+  }, 60_000);
+  it('Άγιοι με δική τους ακολουθία: οι ύμνοι τους στη θέση της ημέρας, ή η ένδειξη ότι λείπουν, με τους ίδιους στίχους', () => {
+    const cried = (date: Date, variant: 'menaion' | 'panegyric' | 'common') => buildService('vespers', buildDay(date), { variant }).sections.find((s) => s.id === 'lord-i-have-cried')!.blocks;
+    const verses = (b: Block[]) => b.flatMap((x) => (x.kind === 'text' && x.role === 'St' ? [`${x.fold ?? ''}|${x.text}`] : []));
+    const notices = (b: Block[]) => b.flatMap((x) => (x.kind === 'rubric' && /δεν υπάρχουν ακόμη/.test(x.text) ? [x.text] : []));
+    for (const [date, pronoun] of [[ymd(2026, 11, 9), 'της'], [ymd(2026, 12, 16), 'του'], [ymd(2027, 4, 10), 'του']] as const) {
+      const own = cried(date, 'panegyric');
+      const day = cried(date, 'menaion');
+      expect([isoDate(date), notices(own)]).toEqual([isoDate(date), [expect.stringMatching(new RegExp(`^Τα στιχηρά .* Ψάλλονται από τη φυλλάδα ${pronoun}\\.$`))]]);
+      expect([isoDate(date), verses(own)]).toEqual([isoDate(date), verses(day)]);
+      expect(notices(day)).toEqual([]);
+    }
+    // Της Αγίας Ειρήνης (Μηναίον): 3 εις 4, χωρίς δικό της Δοξαστικό· το απολυτίκιό της στα Απόστιχα.
+    const sung = (variant: 'menaion' | 'panegyric') =>
+      buildService('vespers', buildDay(ymd(2027, 5, 5)), { variant }).sections.filter((s) => /^(lord-i-have-cried|aposticha)/.test(s.id)).flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'var' ? [b.text ?? ''] : []));
+    const irene = [/^Πορφύραν εξ αίματος/, /^Πορφύραν εξ αίματος/, /^Πυρός καταφλέγοντος/, /^Εθέλχθης τω έρωτι/, /^Ο διά σε θεοπάτωρ/];
+    expect(sung('panegyric').slice(4, 9)).toEqual(irene.map((re) => expect.stringMatching(loose(re))));
+    expect(sung('panegyric').some((t) => loose(/^Ο Χριστός η ειρήνη/).test(t))).toBe(true);
+    expect(sung('panegyric').some((t) => loose(/^(Πάλιν ημίν|Στύλος γέγονας|Χριστού τον Ιεράρχην)/).test(t))).toBe(false);
+    expect(sung('menaion').some((t) => loose(/^Διωγμούς εκαρτέρησας/).test(t))).toBe(true);
   });
   it('31/1 εσπέρας: τρίτη καρτέλα του Αγίου Αναστασίου του Ναυπλιέως, στιχηρά και απολυτίκιο, προεπιλεγμένη στον Ναό του', () => {
     const build = (o: Parameters<typeof buildService>[2], church?: string) =>

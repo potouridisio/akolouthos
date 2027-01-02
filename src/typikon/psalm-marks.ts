@@ -77,6 +77,11 @@ export function markPsalms(blocks: Block[], { heads, verses, noFill, versesFrom 
         marked = true;
       }
     }
+    // (Όπου τα στιχηρά του Αγίου λείπουν: η ένδειξη είναι στη θέση του πρώτου.)
+    if (!marked && b.kind === 'rubric' && loose(/^Τα στιχηρά .*δεν υπάρχουν/).test(b.text)) {
+      out.push(r('Στίχοι'));
+      marked = true;
+    }
     out.push(b);
   });
   if (versesFrom) {

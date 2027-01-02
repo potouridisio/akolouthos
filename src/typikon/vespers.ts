@@ -31,7 +31,7 @@ import { ref, type DayContext } from './context';
 import { normalizeGreek } from './church';
 import { apolytikiaBlocks, dismissalBlocks } from './hymns';
 import { buildPresanctified } from './presanctified';
-import { textBlocks, dayTexts } from './day-texts';
+import { textBlocks, dayTexts, withItsVerse } from './day-texts';
 import { foldBeforeStichera, markPsalms } from './psalm-marks';
 import { DAY_TEXTS, kathismaText, type TextItem } from '../data/days';
 import { loose, looseEquals, looseStarts } from '../lib/greek';
@@ -424,7 +424,8 @@ function addApolytikionChoice(blocks: Block[], choice: ApolytikionChoice, tab: S
 
 /** Τα στιχηρά του Αγίου στη θέση της ημέρας: από τον πρώτο στίχο τους ώς το τέλος. */
 function replaceStichera(items: TextItem[], own: TextItem[]): TextItem[] {
-  const at = items.findIndex((x) => x.kind === 'verse' && x.text === own[0]!.text);
+  const verse = own.find((x) => x.kind === 'verse');
+  const at = items.findIndex((x) => x.kind === 'verse' && x.text === verse?.text);
   // (Όπου το αρχικό κείμενο αρχίζει από μεταγενέστερο στίχο, τους προηγούμενους τους συμπληρώνει το markLordIHaveCried.)
   return [...items.slice(0, Math.max(at, 0)), ...own];
 }
@@ -439,8 +440,8 @@ function addSticheraChoice(all: { value: string; label: string; blocks: Block[] 
   const same = (i: number) => all.every((o) => JSON.stringify(o.blocks[i]) === JSON.stringify(blocks[i]));
   let at = blocks.findIndex((_, i) => !same(i));
   if (at < 0) return blocks;
-  const prev = blocks[at - 1];
-  if (prev?.kind === 'text' && prev.role === 'St') at--;
+  // (Ύμνος σε κάποια από τις επιλογές: μαζί με τον στίχο του.)
+  at = Math.min(...all.map((o) => withItsVerse(o.blocks, at)));
   const options = all.map(({ value, label }) => ({ value, label }));
   return [...blocks.slice(0, at), { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label }, ...blocks.slice(at)];
 }

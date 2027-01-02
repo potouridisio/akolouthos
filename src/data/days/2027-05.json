@@ -2597,7 +2597,7 @@
       {"kind":"bothnow"},
       {"kind":"hymn","ref":"pentecostarion/pascha+1.13","role":"X","label":"Του Πάσχα"},
       {"kind":"hymn","ref":"menaion/05-05.6","role":"X","label":"Του Αγίου"},
-      {"kind":"hymn","ref":"pentecostarion/pascha+1.14","role":"X","label":"Του Αγίου"},
+      {"kind":"hymn","ref":"pentecostarion/pascha+1.14","role":"X","label":"Του Πάσχα"},
       {"kind":"say","ref":"ordinary/45","role":"D"},
       {"kind":"say","ref":"ordinary/46","role":"An"},
       {"kind":"say","ref":"ordinary/47","role":"I"},

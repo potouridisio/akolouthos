@@ -17,8 +17,48 @@ export function dayTexts(ctx: DayContext): DayTexts | undefined {
   const raw = DAY_TEXTS[isoDate(ctx.date)];
   const day = raw && ctx.menaionApolytikia ? withMenaionApolytikia(raw) : raw;
   // (Του δεύτερου Αγίου μαζί με του Μηναίου, π.χ. 1/2: ο Τρύφων του Μηναίου και ο Αναστάσιος.)
-  const patron = patronDay(isoDate(ctx.date), ctx.patron)?.apolytikion;
-  return day && patron ? withPatronApolytikion(day, patron) : day;
+  const patron = patronDay(isoDate(ctx.date), ctx.patron);
+  const own = day && patron?.own ? withOwnHymns(day, patron.own) : day;
+  return own && patron?.apolytikion ? withPatronApolytikion(own, patron.apolytikion) : own;
+}
+
+/** Στη θέση των ύμνων της ημέρας οι δικοί του του Αγίου, ή η ένδειξη ότι λείπουν (src/data/patron.ts). */
+function withOwnHymns(day: DayTexts, own: NonNullable<PatronDay['own']>): DayTexts {
+  const replaced = (items: TextItem[]): TextItem[] => {
+    const out: TextItem[] = [];
+    const noticed = new Set<string>();
+    let merge = false; // («Δόξα» χωρίς Δοξαστικό: «Δόξα, Και νυν».)
+    for (const x of items) {
+      const o = x.kind === 'hymn' ? own.find((y) => y.starts.some((s) => x.text?.startsWith(s))) : undefined;
+      if (!o) {
+        out.push(merge && x.kind === 'bothnow' ? { ...x, kind: 'glorybothnow' } : x);
+        merge = false;
+        continue;
+      }
+      const hymn = o.hymns?.[o.starts.findIndex((s) => x.text?.startsWith(s))];
+      if (hymn) {
+        out.push({ kind: 'hymn', role: 'X', ...hymn });
+        continue;
+      }
+      if (out.at(-1)?.kind === 'glory') {
+        out.pop();
+        merge = true;
+      }
+      if (!o.notice || noticed.has(o.notice)) continue;
+      noticed.add(o.notice);
+      // (Πριν από τον στίχο του πρώτου.)
+      out.splice(out.at(-1)?.kind === 'verse' ? out.length - 1 : out.length, 0, { kind: 'notice', text: o.notice });
+    }
+    return out;
+  };
+  const parts = (full?: { section: string; items: TextItem[] }[]) => full?.map((p) => ({ ...p, items: replaced(p.items) }));
+  const { vespers: v, matins: m, liturgy: l } = day;
+  return {
+    ...day,
+    ...(v && { vespers: { ...v, ...(v.full && { full: parts(v.full) }), ...(v.lordIHaveCried && { lordIHaveCried: replaced(v.lordIHaveCried) }) } }),
+    ...(m && { matins: { ...m, ...(m.full && { full: parts(m.full) }) } }),
+    ...(l && { liturgy: { ...l, ...(l.antiphons && { antiphons: l.antiphons.map(replaced) }), ...(l.entrance && { entrance: replaced(l.entrance) }) } }),
+  };
 }
 
 /** Στον Ναό του Αγίου: το απολυτίκιό του στην Είσοδο της Λειτουργίας, στη θέση ενός ή μετά από ένα (src/data/patron.ts). */
@@ -26,7 +66,7 @@ function withPatronApolytikion(day: DayTexts, { hymn, replace, after }: NonNulla
   const entrance = [...(day.liturgy?.entrance ?? [])];
   const i = entrance.findIndex((x) => x.kind === 'hymn' && (x.text ?? '').startsWith(replace ?? after ?? '\0'));
   if (i < 0) return day;
-  const item: TextItem = { kind: 'hymn', label: hymn.label, tone: hymn.tone, melody: hymn.melody, text: hymn.text, role: 'X' };
+  const item: TextItem = { kind: 'hymn', role: 'X', ...hymn };
   entrance.splice(replace ? i : i + 1, replace ? 1 : 0, item);
   return { ...day, liturgy: { ...day.liturgy, entrance } };
 }
@@ -51,6 +91,12 @@ function withMenaionApolytikia(day: DayTexts): DayTexts {
   };
 }
 
+/** Η θέση μαζί με τον στίχο του ύμνου, αν προηγείται. (Η ένδειξη για κείμενο που λείπει είναι ήδη πριν από τον στίχο.) */
+export function withItsVerse(blocks: Block[], at: number): number {
+  const prev = blocks[at - 1];
+  return blocks[at]?.kind === 'var' && prev?.kind === 'text' && prev.role === 'St' ? at - 1 : at;
+}
+
 /**
  * Οι καρτέλες «του Αγίου / του Μηναίου» στον Όρθρο και τη Λειτουργία: πριν από τα απολυτίκια κάθε ενότητας που αλλάζει.
  * changed: η ίδια ακολουθία με την άλλη επιλογή.
@@ -67,7 +113,9 @@ export function addMenaionChoice(sections: Section[], others: Section[][], optio
     const diffs = others.map((o) => s.blocks.findIndex((b, k) => said(b) !== said(o[i]?.blocks[k]))).filter((k) => k >= 0);
     if (!diffs.length) return;
     let at = Math.min(...diffs);
-    while (sung(s.blocks[at - 1])) at--;
+    // (Στιχηρά και απόστιχα: στον στίχο του πρώτου που αλλάζει, όχι στην αρχή τους.)
+    if (/^(lord-i-have-cried|aposticha)$/.test(s.id)) at = withItsVerse(s.blocks, at);
+    else while (sung(s.blocks[at - 1])) at--;
     s.blocks.splice(at, 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
   });
 }
@@ -234,7 +282,7 @@ export function textBlocks(rawItems: TextItem[], place: string, fallbackLabel: s
     }
     else if (x.kind === 'verse') out.push(t(x.text ?? '', 'St'));
     else if (x.kind === 'refrain') out.push(t(x.text ?? '', role(x) ?? 'X')); // (Επωδός: ψάλλεται.)
-    else if (x.kind === 'heading') out.push(r(x.text ?? ''));
+    else if (x.kind === 'heading' || x.kind === 'notice') out.push(r(x.text ?? ''));
     // (Ψαλμός σε ένα κείμενο: στίχο προς στίχο, όπως στο Ωρολόγιο.)
     else if (x.kind === 'read') out.push(...psalmVerses(items[i - 1]?.kind === 'heading' ? items[i - 1]!.text : undefined, x.text ?? '').map((v) => t(v, 'An')));
     else if (x.kind === 'say') out.push(t(x.text ?? '', role(x)));

@@ -10593,7 +10593,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Του Προφήτου Αγγαίου"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"octoechos/tone4.17","role":"X","label":"Θεοτοκίον"},
       {"kind":"ektenia"},
@@ -10628,6 +10628,16 @@
       {"kind":"hymn","ref":"octoechos/tone2.13","role":"X","label":"Θεοτοκίον"}
      ]
     }
+   },
+   "sticheraChoice": {
+    "items": [
+     {"kind":"notice","ref":"ordinary/1358"},
+     {"kind":"verse","ref":"verses/28"},
+     {"kind":"verse","ref":"verses/29"},
+     {"kind":"verse","ref":"verses/30"},
+     {"kind":"glorybothnow"},
+     {"kind":"hymn","ref":"menaion/12-16.4","role":"X","label":"Σταυροθεοτοκίον"}
+    ]
    }
   },
   "liturgy": {
@@ -10659,7 +10669,7 @@
    ],
    "entrance": [
     {"kind":"hymn","ref":"horologion/11","role":"X","label":"Του Σταυρού"},
-    {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+    {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Του Προφήτου Αγγαίου"},
     {"kind":"church"},
     {"kind":"hymn","ref":"horologion/3","role":"X","label":"Κοντάκιον της Ημέρας. Του Σταυρού"}
    ],
@@ -10709,7 +10719,7 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Του Προφήτου Αγγαίου"},
       {"kind":"glory"},
       {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Το αυτό"},
       {"kind":"bothnow"},
@@ -11118,7 +11128,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/12-16.1","role":"X","label":"Απολυτίκιον. Του Προφήτου Αγγαίου"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"octoechos/tone4.18","role":"X","label":"Θεοτοκίον"},
       {"kind":"ektenia"},
@@ -11137,7 +11147,7 @@
    ]
   },
   "menaionApolytikia": {
-   "labels": ["Του Μηναίου","Έτερον"],
+   "labels": ["Του Μηναίου","Προφήτου Αγγαίου"],
    "matins": [
     {
      "part": 0,

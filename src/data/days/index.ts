@@ -168,7 +168,9 @@ export function psalterVerses(psalm: number): string[] | undefined {
 
 /** Ένα κομμάτι της ακολουθίας: στίχος, ύμνος (με ετικέτα, ήχο, πηγή) ή «Δόξα»/«Και νυν». */
 export interface TextItem {
-  kind: 'verse' | 'hymn' | 'glory' | 'bothnow' | 'glorybothnow' | 'church' | 'refrain' | 'heading' | 'read' | 'say' | 'kathisma' | 'ektenia' | 'stereosai' | 'dismissal' | 'greatLitany';
+  kind: 'verse' | 'hymn' | 'glory' | 'bothnow' | 'glorybothnow' | 'church' | 'refrain' | 'heading' | 'read' | 'say' | 'kathisma' | 'ektenia' | 'stereosai' | 'dismissal' | 'greatLitany'
+    /** Ένδειξη της εφαρμογής: το κείμενο του Αγίου λείπει. */
+    | 'notice';
   /** Για το «say»: ποιος το λέει (D, I, X, L, An). */
   role?: string;
   text?: string;

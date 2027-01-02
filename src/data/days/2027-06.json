@@ -6691,7 +6691,7 @@
       {"kind":"read","ref":"ordinary/43"},
       {"kind":"say","ref":"ordinary/44","role":"I"},
       {"kind":"say","ref":"ordinary/2","role":"X"},
-      {"kind":"hymn","ref":"supplement/06-11.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/06-11.1","role":"X","label":"Απολυτίκιον. Των Αποστόλων"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"pentecostarion/pascha+39.12","role":"X","label":"Απολυτίκιον της Εορτής"},
       {"kind":"say","ref":"ordinary/45","role":"D"},
@@ -6715,7 +6715,7 @@
      ["λουκα","κριμαι"]
     ],
     "items": [
-     {"kind":"hymn","ref":"supplement/06-11.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+     {"kind":"hymn","ref":"supplement/06-11.1","role":"X","label":"Απολυτίκιον. Των Αποστόλων"},
      {"kind":"glory"},
      {"kind":"hymn","ref":"supplement/06-11.2","role":"X","label":"Του Αγίου Λουκά του Ιατρού"},
      {"kind":"bothnow"},
@@ -6814,7 +6814,7 @@
       {"kind":"refrain","ref":"verses/43","role":"X"},
       {"kind":"verse","ref":"verses/46"},
       {"kind":"refrain","ref":"verses/43","role":"X"},
-      {"kind":"hymn","ref":"supplement/06-11.1","role":"X","label":"Απολυτίκιον. Έτερον"},
+      {"kind":"hymn","ref":"supplement/06-11.1","role":"X","label":"Απολυτίκιον. Των Αποστόλων"},
       {"kind":"glorybothnow"},
       {"kind":"hymn","ref":"pentecostarion/pascha+39.12","role":"X","label":"Απολυτίκιον της Εορτής"},
       {"kind":"say","ref":"ordinary/70","role":"I"},
@@ -7181,13 +7181,13 @@
       {"kind":"say","ref":"horologion/127","role":"X"},
       {"kind":"say","ref":"horologion/128","role":"X"},
       {"kind":"say","ref":"horologion/129","role":"X"},
-      {"kind":"hymn","ref":"supplement/06-11.1","role":"X","label":"Απολυτίκιον. Έτερον"}
+      {"kind":"hymn","ref":"supplement/06-11.1","role":"X","label":"Απολυτίκιον. Των Αποστόλων"}
      ]
     }
    ]
   },
   "menaionApolytikia": {
-   "labels": ["Του Μηναίου","Έτερον"],
+   "labels": ["Του Μηναίου","Των Αποστόλων"],
    "matins": [
     {
      "part": 0,

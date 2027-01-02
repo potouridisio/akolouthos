@@ -144,7 +144,7 @@ function withMenaionChoice(ctx: DayContext, variant: ServiceVariant | undefined,
   const choice = dayTexts(ctx)?.menaionApolytikia;
   const patron = PATRON_DAYS[isoDate(ctx.date)];
   if (!choice && !patron) return build(ctx);
-  const labels: [string, string] = choice?.labels ?? ['Της ημέρας', patron!.label];
+  const labels: [string, string] = choice?.labels ?? [patron!.day ?? 'Της ημέρας', patron!.label];
   const second = patron?.also;
   // Της ημέρας (του Μηναίου), του Αγίου (ή του Ναού του) και, όπου υπάρχει, του Ναού του δεύτερου Αγίου (π.χ. 1/2).
   const all: { value: ServiceVariant; label: string; service: Service }[] = [
@@ -182,7 +182,8 @@ function buildServiceRaw(id: ServiceId, ctx: DayContext, opts: ServiceOptions): 
   switch (id) {
     case 'vespers':
       // Προηγιασμένη με ό,τι αλλάζει στον Ναό του Αγίου (src/data/patron.ts): καρτέλες όπως στον Όρθρο και τη Λειτουργία.
-      if (PATRON_DAYS[isoDate(ctx.date)]?.presanctified) return withMenaionChoice(ctx, opts.variant, (c) => buildVespers(c, undefined, opts.artoklasia));
+      // Ομοίως όπου ο Άγιος έχει δικούς του ύμνους (own).
+      if (PATRON_DAYS[isoDate(ctx.date)]?.presanctified || PATRON_DAYS[isoDate(ctx.date)]?.own) return withMenaionChoice(ctx, opts.variant, (c) => buildVespers(c, undefined, opts.artoklasia));
       return buildVespers(ctx, opts.variant, opts.artoklasia);
     case 'matins':
       return withMenaionChoice(ctx, opts.variant, buildMatins);
