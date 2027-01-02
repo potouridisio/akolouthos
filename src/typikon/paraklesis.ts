@@ -1,4 +1,5 @@
-import type { Service } from '../data/types';
+import type { Block, Service } from '../data/types';
+import { MEGALYNARIA } from '../data/megalynaria';
 import {
   METAMORPHOSIS_MEGALYNARION,
   PARAKLESIS_END,
@@ -10,7 +11,7 @@ import {
 import { v } from '../data/build';
 import { dismissalText } from './hymns';
 import { inRangeMMDD } from '../calendar';
-import { ref, type DayContext } from './context';
+import { feastRef, ref, type DayContext } from './context';
 
 export type ParaklesisKind = 'small' | 'great';
 
@@ -39,6 +40,23 @@ export function noParaklesis(date: Date): boolean {
   return date.getMonth() === 7 && date.getDate() <= 13 && (date.getDay() === 6 || date.getDate() === 5);
 }
 
+/**
+ * «Το Μεγαλυνάριον του Ναού»: του Αγίου του Ναού από τις ρυθμίσεις, και του δεύτερου μετά (ναοί με δύο Αγίους). Χωρίς Ναό,
+ * ή όπου δεν έχουμε κείμενο, μένει η οδηγία του βιβλίου. Της Μεταμορφώσεως όχι δύο φορές, όταν έχει ήδη ψαλεί (6–13/8).
+ */
+function churchMegalynaria(ctx: DayContext, rubric: Block, metamorphosis: boolean): Block[] {
+  const card = (feast: DayContext['churchFeast'], label: string): Block[] => {
+    const text = feast && MEGALYNARIA[feast.id];
+    if (!text) return [];
+    return metamorphosis && feast.id === '08-06-transfiguration' ? [] : [v(label, feastRef(feast, ctx, 'Μεγαλυνάριον'), text, { role: 'X' })];
+  };
+  const { churchFeast: first, churchFeast2: second } = ctx;
+  return [
+    ...(first && MEGALYNARIA[first.id] ? card(first, 'Μεγαλυνάριον του Ναού') : [rubric]),
+    ...(second !== first ? card(second, 'Μεγαλυνάριον του Ναού (β΄ Αγίου)') : []),
+  ];
+}
+
 /** Παρακλητικός Κανών (Μικρός ή Μέγας), όπως στο αρχικό κείμενο (Ωρολόγιον). Η απόλυση συντίθεται κατά την ημέρα. */
 export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = paraklesisKind(ctx.date)): Service {
   const notes: string[] = [];
@@ -63,7 +81,7 @@ export function buildParaklesis(ctx: DayContext, kind: ParaklesisKind = parakles
         ...sec,
         blocks: sec.blocks
           .filter((b, i) => !(i === 0 && b.kind === 'rubric' && b.text.trim() === sec.title.trim()))
-          .flatMap((b) => (metamorphosis && b.kind === 'rubric' && b.text === 'Το Μεγαλυνάριον του Ναού.' ? [...METAMORPHOSIS_MEGALYNARION, b] : [b])),
+          .flatMap((b) => (b.kind === 'rubric' && b.text === 'Το Μεγαλυνάριον του Ναού.' ? [...(metamorphosis ? METAMORPHOSIS_MEGALYNARION : []), ...churchMegalynaria(ctx, b, metamorphosis)] : [b])),
       })),
       { ...last, blocks: [...last.blocks, v('Απόλυσις', ref('Ιερατικόν', 'Απόλυσις', 'συντίθεται κατά την ημέρα'), dismissalText(ctx, 'vespers'), { role: 'I' }), ...end] },
     ],

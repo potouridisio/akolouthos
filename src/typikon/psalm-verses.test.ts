@@ -76,6 +76,33 @@ describe('ίδια εμφάνιση παντού', () => {
     expect(has(new Date(2027, 7, 6))).toEqual([false, true, true]);
     expect(text(new Date(2026, 11, 28))).not.toContain('Αυγούστου');
   });
+
+  it('Παράκλησις: το Μεγαλυνάριον του Ναού από τον επιλεγμένο Ναό', async () => {
+    const { buildDay } = await import('./context');
+    const { buildService } = await import('.');
+    const { feastById, patronFeasts } = await import('./church');
+    const { MENAION } = await import('../data/menaion');
+    const { MOVABLE } = await import('../data/movable');
+    const { MEGALYNARIA } = await import('../data/megalynaria');
+    const RUBRIC = 'Το Μεγαλυνάριον του Ναού.';
+    const text = (d: Date, feastId?: string, feastId2?: string) =>
+      JSON.stringify(buildService('paraklesis', buildDay(d, { church: feastId ? { id: 'x', name: 'Ναός', feastId, feastId2 } : null })).sections);
+    const winter = new Date(2027, 0, 4);
+    expect(text(winter)).toContain(RUBRIC);
+    for (const d of [winter, new Date(2027, 7, 2), new Date(2027, 7, 3)]) {
+      expect(text(d, '12-06-nicholas')).toContain('Ὀρφανῶν προστάτην σε');
+      expect(text(d, '12-06-nicholas')).not.toContain(RUBRIC);
+    }
+    const two = text(winter, '07-27-panteleimon', '11-09-nectarius');
+    expect(two.indexOf('Ῥεῖθρα ἰαμάτων')).toBeGreaterThan(0);
+    expect(two.indexOf('Ὤφθης Ἐκκλησίας')).toBeGreaterThan(two.indexOf('Ῥεῖθρα ἰαμάτων'));
+    // Ναός της Μεταμορφώσεως στις 6/8: μία φορά.
+    expect(text(new Date(2027, 7, 6), '08-06-transfiguration').split('Θέλων ἐπιδεῖξαι').length).toBe(2);
+    // Κάθε κλειδί είναι εορτή, και κάθε εορτή που μπορεί να έχει ένας Ναός έχει κείμενο, εκτός από όσες δε βρέθηκαν.
+    expect(Object.keys(MEGALYNARIA).filter((id) => !feastById(id))).toEqual([]);
+    const all = [...Object.values(MENAION).flat(), ...Object.values(MOVABLE)].filter((f) => f.keywords).concat(patronFeasts().map((p) => p.feast));
+    expect([...new Set(all.map((f) => f.id))].filter((id) => !MEGALYNARIA[id]).sort()).toEqual(['m-lazarus-saturday', 'm-pascha']);
+  });
 });
 
 describe('Μεγάλες Ώρες, Α΄ Ώρα', () => {
