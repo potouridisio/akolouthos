@@ -362,7 +362,7 @@
    σβήνει και εμφανίζεται όπως όταν αλλάζει η ακολουθία. Η ίδια η καρτέλα μένει. */
 [data-swap] ~ li,
 [data-section]:has([data-swap]) ~ [data-section] {
-  transition: opacity var(--swap-ms, 200ms) ease-in-out;
+  transition: opacity var(--swap-ms, 200ms) var(--ease-out);
 }
 [data-swap='out'] ~ li,
 [data-section]:has([data-swap='out']) ~ [data-section] {
