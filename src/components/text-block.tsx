@@ -112,8 +112,9 @@ export function TextBlock({ block, code, here, checkMode, text, onTap, continued
   const sp = block.role ? SPEAKER[block.role] : null;
   return (
     <div data-part="piece" data-code={code} data-role={block.role} onClick={onTap} className={`-mx-2 flex gap-4 rounded-lg px-2 py-2 ${MOTION} ${here ? HERE : ''}`}>
-      {/* Σε συνέχεια του ίδιου ομιλητή το σήμα εννοείται. Φαίνεται όταν η γραμμή είναι τονισμένη («είμαι εδώ»). */}
-      {block.role && sp ? <RoleBadge role={block.role} faded={continued && !here} /> : <span className="w-6 flex-none" aria-hidden="true" />}
+      {/* Σε συνέχεια του ίδιου ομιλητή το σήμα εννοείται. Φαίνεται όταν η γραμμή είναι τονισμένη («είμαι εδώ»).
+          (key: όταν αλλάζει το κείμενο, π.χ. με καρτέλα, το σήμα αλλάζει αμέσως μαζί του, χωρίς το δικό του σβήσιμο.) */}
+      {block.role && sp ? <RoleBadge key={String(continued)} role={block.role} faded={continued && !here} /> : <span className="w-6 flex-none" aria-hidden="true" />}
       {/* text-wrap: pretty: χωρίς μοναχικές λέξεις στην τελευταία γραμμή. */}
       <p className="m-0 min-w-0 flex-1 text-pretty">
         {checkMode && <CodeTag code={code} />}

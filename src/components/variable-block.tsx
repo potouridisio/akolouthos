@@ -112,7 +112,7 @@ export function VariableBlock({
                 }
                 className={`-mx-2 flex gap-4 rounded-lg px-2 py-2 ${MOTION} ${hereLine === i ? "bg-here" : ""}`}
               >
-                {sp.role ? <RoleBadge role={sp.role} faded={sp.continued && hereLine !== i} /> : <span className="w-6 flex-none" aria-hidden="true" />}
+                {sp.role ? <RoleBadge key={String(sp.continued)} role={sp.role} faded={sp.continued && hereLine !== i} /> : <span className="w-6 flex-none" aria-hidden="true" />}
                 <div className="min-w-0 flex-1 text-pretty">{content}</div>
               </div>
             );
