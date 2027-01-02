@@ -5,7 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Card } from '@/components/ui/card';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { BADGE, Button, FOCUS, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconChurch, IconFast, IconInfo, IconMusic, IconSettings, IconSpinner, LABEL, Logo, MOTION, SECTION_TITLE, TapTip, useOnePopover, VALUE } from './kit';
+import { BADGE, Button, FOCUS, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconFast, IconInfo, IconMusic, IconSettings, LABEL, Logo, MOTION, SECTION_TITLE, TapTip, useOnePopover, VALUE } from './kit';
 
 import { dayMonth, dayMonthShort, eothinonName, fastFor, startOfDay, toneOfDay, toneValue, weekdayName } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
@@ -32,16 +32,12 @@ interface Props {
   tiles: ReactNode;
   /** Ανοίγει το ημερολόγιο νηστείας. */
   onFast: () => void;
-  /** Ανοίγει την επιλογή ναού. */
-  onChurch?: () => void;
-  /** Ο αυτόματος ναός ψάχνει ακόμα τον κοντινότερο ναό. */
-  churchSearching?: boolean;
   /** Ανοίγει τις ρυθμίσεις. */
   onSettings?: () => void;
 }
 
 /** Ένα στοιχείο της ημέρας: εικονίδιο, μικρή ετικέτα και τιμή (κουμπί όταν ανοίγει κάτι). */
-function Fact({ icon: Icon, caption, children, onClick, part, busy = false }: { icon: ComponentType<{ className?: string }>; caption: string; children: ReactNode; onClick?: () => void; part?: string; busy?: boolean }) {
+function Fact({ icon: Icon, caption, children, onClick, part }: { icon: ComponentType<{ className?: string }>; caption: string; children: ReactNode; onClick?: () => void; part?: string }) {
   // Ετικέτα και τιμή. Τα κελιά της ίδιας σειράς έχουν ίσο ύψος (το grid τα τεντώνει).
   const body = (
     <>
@@ -60,15 +56,6 @@ function Fact({ icon: Icon, caption, children, onClick, part, busy = false }: { 
   );
   // (relative + z-10 στην εστίαση: ο δακτύλιος φαίνεται πάνω από τα διπλανά κελιά.)
   const box = 'relative flex h-full items-start gap-2 bg-card px-4 py-4 text-left focus-visible:z-10 sm:py-5';
-  // Σε αναμονή (π.χ. ο αυτόματος ναός ψάχνει): ανενεργό, με ένδειξη φόρτωσης στη θέση του βέλους.
-  if (onClick && busy) {
-    return (
-      <button type="button" data-part={part} disabled aria-busy="true" className={`${box} cursor-default`}>
-        {body}
-        <IconSpinner className="animate-spin self-center text-ink-soft" />
-      </button>
-    );
-  }
   return onClick ? (
     // Πατιέται: βέλος δεξιά (όπως στις λίστες) και χρώμα στο πέρασμα του δείκτη.
     <button type="button" data-part={part} onClick={onClick} className={`group ${box} cursor-pointer hover:bg-gold-bg ${MOTION}`}>
@@ -165,10 +152,10 @@ function DayTitle({ day, today, onPick, onToday }: { day: Date; today: Date; onP
 const dayMonthYear = (d: Date) => `${dayMonth(d)} ${d.getFullYear()}`;
 
 /**
- * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία, περίοδος, ναός) και οι ακολουθίες της ως πλακίδια.
+ * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία, περίοδος) και οι ακολουθίες της ως πλακίδια.
  * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
  */
-export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, uncovered = false, onToday, tiles, onFast, onChurch, churchSearching = false, onSettings }: Props) {
+export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, uncovered = false, onToday, tiles, onFast, onSettings }: Props) {
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const tone = toneOfDay(ctx.date);
   const fastToday = fastFor(startOfDay(now));
@@ -219,10 +206,10 @@ export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, 
       {tiles}
 
       <p className={`mb-2 mt-8 ${SECTION_TITLE}`}>Η ημέρα</p>
-      {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): δύο στήλες και στο κινητό. */}
-      {/* Μία κάρτα με τέσσερα κελιά. Μία λεπτή γραμμή ανάμεσα, όχι διπλή. Τα γωνιακά κελιά έχουν τη στρογγύλευση της κάρτας,
+      {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): μία στήλη στο κινητό, δύο σε μεγαλύτερη οθόνη. */}
+      {/* Μία κάρτα με τρία κελιά, το τελευταίο σε όλο το πλάτος (τρία δίπλα δίπλα δε χωρούν). Μία λεπτή γραμμή ανάμεσα, όχι διπλή. Τα γωνιακά κελιά έχουν τη στρογγύλευση της κάρτας,
           ώστε ο δακτύλιος εστίασης να μην κόβεται στις γωνίες. */}
-      <Card className="grid grid-cols-1 gap-0 rounded-2xl border-line py-0 shadow-none *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl sm:*:nth-3:rounded-bl-2xl sm:*:last:rounded-bl-none">
+      <Card className="grid grid-cols-1 gap-0 rounded-2xl border-line py-0 shadow-none *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:first:border-r sm:*:last:col-span-2 *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl">
         <Fact icon={IconMusic} caption="Ήχος">
           {tone ? toneValue(tone) : 'Χωρίς ήχο'}
           {ctx.eothinon && <span className="font-normal text-ink-soft">, {eothinonName(ctx.eothinon)}</span>}
@@ -238,9 +225,6 @@ export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, 
         </Fact>
         <Fact icon={IconCalendar} caption="Περίοδος">
           {ctx.lection}
-        </Fact>
-        <Fact icon={IconChurch} caption="Ναός" onClick={onChurch} busy={churchSearching && !ctx.church}>
-          {ctx.church?.name ?? <span className="font-normal text-ink-soft">{churchSearching ? 'Αναζήτηση ναού…' : 'Επιλογή ναού'}</span>}
         </Fact>
       </Card>
 

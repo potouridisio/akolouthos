@@ -248,7 +248,7 @@ export default function App() {
   const nextButton = next && <NextServiceTile id={next} label={CONTINUE[next] ?? ''} onClick={() => changeRef.current(next)} />;
 
   // Αυτόματος ναός: ο κοντινότερος, σε κάθε άνοιγμα (μέχρι να διαλέξει κάποιος ναό με το χέρι).
-  const churchSearching = useNearestChurch(settings.churchAuto, settings.church, (c) => update({ church: c }));
+  useNearestChurch(settings.churchAuto, settings.church, (c) => update({ church: c }));
   // Παλιά επιλογή που δεν είναι ορθόδοξος ναός (π.χ. τζαμί από την παλιά αναζήτηση): καθαρίζεται.
   useEffect(() => {
     const c = settings.church;
@@ -800,8 +800,6 @@ export default function App() {
             navigate(null);
           }}
           onFast={() => openDialog('fast')}
-          onChurch={() => openDialog('settings')}
-          churchSearching={churchSearching}
           onSettings={() => openDialog('settings')}
           tiles={<ServiceTabs active={picked ?? serviceId} current={otherDay ? null : liveId} onSelect={openService} available={servicesOn(route?.date ?? liturgicalDate('matins', now))} />}
         />

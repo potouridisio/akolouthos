@@ -35,7 +35,7 @@ export function NextServiceTile({ id, label, onClick }: { id: ServiceId; label: 
     <button type="button" data-part="next-service" onClick={onClick} className={`group relative my-8 w-full pr-12 font-sans ring-inset print:hidden ${TILE} ${TILE_IDLE}`}>
       <Icon className="size-6" />
       <span className={`leading-tight ${HEADING}`}>{label}</span>
-      {/* (Ίδιο βέλος με τα πλακίδια «Νηστεία» και «Ναός»: στη μέση, δεξιά.) */}
+      {/* (Ίδιο βέλος με το κελί «Νηστεία»: στη μέση, δεξιά.) */}
       <IconChevron className={`absolute right-4 top-1/2 -translate-y-1/2 text-ink-soft group-hover:text-brand ${MOTION}`} />
     </button>
   );
