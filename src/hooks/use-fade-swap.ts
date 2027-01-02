@@ -5,8 +5,8 @@ import { flushSync } from 'react-dom';
 export const lessMotion = () => typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Το σβήσιμο του παλιού περιεχομένου και η εμφάνιση του νέου. */
-const FADE_OUT_MS = 120;
-export const FADE_IN_MS = 250;
+const FADE_OUT_MS = 160;
+export const FADE_IN_MS = 375;
 
 /** Δείχνει ή κρύβει το περιεχόμενο που αλλάζει, σε τόσα ms. */
 export type Show = (to: 'out' | 'in', ms: number) => void;
