@@ -57,7 +57,7 @@ export function Footer({ onService, onFast, onSettings, storeBadge = false }: Pr
             <Logo className="size-8" />
             Ακόλουθος
           </p>
-          <p className={`mt-4 max-w-xs ${NOTE} text-sm leading-6`}>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στο ναό, με οδηγίες για τους πιστούς, και σε PDF. Κατά το Τυπικό και τα Δίπτυχα της Εκκλησίας της Ελλάδος. Λειτουργεί και χωρίς σύνδεση.</p>
+          <p className={`mt-4 max-w-xs ${NOTE} text-sm leading-6`}>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στο ναό, με οδηγίες για τους πιστούς, και σε PDF. Λειτουργεί και χωρίς σύνδεση.</p>
           {/* Σήματα καταστημάτων (όχι μέσα στην ίδια την εφαρμογή κινητού). */}
           {storeBadge && <StoreBadges />}
         </div>
@@ -83,7 +83,7 @@ export function Footer({ onService, onFast, onSettings, storeBadge = false }: Pr
       </div>
       <div className="mx-auto max-w-3xl">
         <div className="flex flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className={NOTE}>Κείμενα από τα λειτουργικά βιβλία της Εκκλησίας.</p>
+          <p className={NOTE}>Κατά το Τυπικό και τα Δίπτυχα της Εκκλησίας της Ελλάδος.</p>
           <p className={`flex flex-none items-center gap-4 ${LABEL} text-xs`}>
             {/* (Ανεξάρτητη στατική σελίδα: πλήρης φόρτωση, όχι μέσα στην εφαρμογή.) */}
             <a href="/aporrito/" className="underline-offset-4 hover:underline">
