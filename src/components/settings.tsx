@@ -8,8 +8,6 @@ import { showElement, useFadeSwap } from '../hooks/use-fade-swap';
 import { canNotify, NOTIFY_HOURS, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
 import { isNative } from '../lib/native';
 
-export type SettingsTab = 'general' | 'reading';
-
 /** Οι καρτέλες των Ρυθμίσεων: το περιεχόμενο αλλάζει με το ίδιο σβήσιμο όπως οι ακολουθίες. */
 function FadeTabs({ initial, list, children }: { initial: string; list: ReactNode; children: (panel: (value: string) => { value: string; forceMount: true; className: string }) => ReactNode }) {
   /** Η επιλεγμένη καρτέλα (αμέσως), και αυτή που φαίνεται το περιεχόμενό της (αφού σβήσει η προηγούμενη). */
@@ -46,21 +44,19 @@ function FadeTabs({ initial, list, children }: { initial: string; list: ReactNod
 
 interface Props {
   open?: boolean;
-  /** Καρτέλα στο άνοιγμα: «Ανάγνωση» από τη μπάρα της ανάγνωσης, αλλιώς «Περιεχόμενο». */
-  tab?: SettingsTab;
   settings: S;
   update: (patch: Partial<S>) => void;
   onClose: () => void;
 }
 
-export function Settings({ open = true, tab = 'general', settings, update, onClose }: Props) {
+export function Settings({ open = true, settings, update, onClose }: Props) {
   const [notifyDenied, setNotifyDenied] = useState<NotificationPermission | null>(null);
   return (
     <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
       {/* Καρτέλες: «Περιεχόμενο» (ναός), «Ανάγνωση» (εμφάνιση) και, όπου υποστηρίζονται, «Ειδοποιήσεις». Η καθεμιά με
           το ύψος της. */}
       <FadeTabs
-      initial={tab}
+      initial="general"
       list={
       <Tabs.List aria-label="Ρυθμίσεις" className={`mb-4 ${SEGMENTS} ${canNotify ? 'grid-cols-3' : 'grid-cols-2'}`}>
         <Tabs.Trigger value="general" className={SEGMENT}>

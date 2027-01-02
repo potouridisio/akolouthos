@@ -152,7 +152,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     window.history.replaceState(null, '', '/');
   });
 
-  it('Ρυθμίσεις: από τη μπάρα της ανάγνωσης στην «Ανάγνωση», από την κεφαλίδα στο «Περιεχόμενο»', async () => {
+  it('Ρυθμίσεις: από παντού ανοίγουν στο «Περιεχόμενο»', async () => {
     const tabFrom = async (pick: (c: HTMLElement) => Element) => {
       window.history.replaceState(null, '', '/2026-12-10/orthros/');
       const { container } = render(<App />);
@@ -164,7 +164,7 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
       return tab;
     };
     const bar = () => [...document.querySelectorAll('[data-part="floating"] button')].find((b) => b.textContent === 'Ρυθμίσεις')!;
-    expect(await tabFrom(bar)).toBe('Ανάγνωση');
+    expect(await tabFrom(bar)).toBe('Περιεχόμενο');
     expect(await tabFrom((c) => c.querySelector('button[aria-label="Ρυθμίσεις"]')!)).toBe('Περιεχόμενο');
     // Και από το πλακίδιο «Ναός».
     const tile = (c: HTMLElement) => [...c.querySelectorAll('[data-part="header"] button')].find((b) => b.textContent!.startsWith('Ναός'))!;
