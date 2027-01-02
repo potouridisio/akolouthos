@@ -788,7 +788,10 @@ describe('Στον Ναό του Αγίου: απολυτίκιο στη Λει�
     for (const re of [/^Ευφραίνου η Σιών/, /^Στόματι πηλίνω/, /^Ιακώβου μάκαρ σε/, /^Τις λαλήσει/, /^Χριστός γεννάται/, /^Το εξαποστειλάριο του Αγίου δεν υπάρχει/, /Μοδέστου, αρχιεπισκόπου Ιεροσολύμων/])
       expect([String(re), has(matins, re)]).toEqual([String(re), true]);
     const liturgy = sv('liturgy', { variant: 'common' });
-    for (const re of [/^Τέκνον Τιμόθεε, ενδυναμού/, /^Η Παρθένος σήμερον/, /Εις μνημόσυνον αιώνιον/]) expect([String(re), has(liturgy, re)]).toEqual([String(re), true]);
+    // Τα αναγνώσματά του από το Ευαγγέλιον και τον Απόστολο.
+    const gospel = (x: Service) => x.sections.flatMap((y) => y.blocks).flatMap((b) => (b.kind === 'var' && /^Ευαγγέλιο/.test(b.label) ? [b.label] : []));
+    expect([gospel(matins)[0], gospel(liturgy)[0]]).toEqual([expect.stringContaining('Ιωάν. 10:1 – 9'), expect.stringContaining('Ιωάν. 10:9 – 16')]);
+    for (const re of [/^Αδελφοί, τοιούτος ημίν έπρεπεν αρχιερεύς/, /^Η Παρθένος σήμερον/, /Εις μνημόσυνον αιώνιον/]) expect([String(re), has(liturgy, re)]).toEqual([String(re), true]);
   });
   it('1/2: τρίτη καρτέλα για τον Ναό του Αγίου Αναστασίου, με του Μηναίου του Τρύφωνος', () => {
     const day = ymd(2027, 2, 1);

@@ -249,6 +249,8 @@ function modest(days, books) {
   const T = MODEST;
   const { hymn, fromBook, litany, glory, bothnow, both } = tools(books);
   const model = structuredClone(days['2027-02-10']);
+  /** Το Ευαγγέλιο του Όρθρου, ως τον Ν΄ Ψαλμό. */
+  const untilPsalm50 = (items) => items.findIndex((x) => x.kind === 'heading' && /^Ψαλμός 50/.test(x.text));
   const day = days['2026-12-16'];
   const part = (name) => model.matins.full.find((p) => p.section === name).items;
   const from = (iso, name) => days[iso].matins.full.find((p) => p.section === name).items;
@@ -305,7 +307,8 @@ function modest(days, books) {
       ...litany(part('kathismata')),
     ],
     anavathmoi: [...anavathmoi.slice(0, at(anavathmoi)), ...prokeimenon],
-    'psalm-50': part('psalm-50').map((x) => {
+    // Ευαγγέλιον Ιωάν. 10:1 – 9, της 13ης Νοεμβρίου (Ευαγγέλιον, 16 Δεκ.: «ἀμφότερα 13ης Νοεμβρίου»).
+    'psalm-50': [...from('2026-11-13', 'psalm-50').slice(0, untilPsalm50(from('2026-11-13', 'psalm-50'))), ...part('psalm-50').slice(untilPsalm50(part('psalm-50')))].map((x) => {
       if (/^Ταῖς τοῦ Ἀθλοφόρου/.test(x.text ?? '')) return { ...x, text: books.menaion['11-09.142'] };
       if (x.kind === 'hymn' && /^Ιδιόμελον/.test(x.label)) return { kind: 'hymn', role: 'X', label: 'Ιδιόμελον. Ήχος πλ. β΄', text: T.idiomelon };
       return x.text ? { ...x, text: x.text.replace(CHARALAMBOS, MODEST_NAME) } : x;
@@ -345,6 +348,9 @@ function modest(days, books) {
   const verse = (id) => ({ kind: 'verse', text: books.ordinary[id] });
   const liturgy = {
     ...model.liturgy,
+    // Εβρ. 7:26 – 8:2 (Απόστολος, 16 Δεκ.) και Ιωάν. 10:9 – 16 (Ευαγγέλιον), της 13ης Νοεμβρίου, με το προκείμενο και το
+    // αλληλουιάριο του ίδιου Αποστόλου.
+    readings: structuredClone(days['2026-11-13'].liturgy.readings),
     antiphons: [...model.liturgy.antiphons.slice(0, 2), [verse('228'), verse('217'), plain]],
     entrance: [apolytikion, { kind: 'church' }, fromBook('Κοντάκιον', 'menaion', '11-29.4', 'Μηναίον')],
   };
