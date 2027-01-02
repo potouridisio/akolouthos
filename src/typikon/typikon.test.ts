@@ -770,6 +770,25 @@ describe('Στον Ναό του Αγίου: απολυτίκιο στη Λει�
       expect(Math.max(...counts)).toBe(1);
     }
   });
+  it('16/12, Άγιος Μόδεστος: τρίτη καρτέλα με μόνη την ακολουθία του σε Όρθρο και Λειτουργία, χωρίς τίποτα της 10ης Φεβρουαρίου', () => {
+    const sv = (id: 'matins' | 'liturgy', o: Parameters<typeof buildService>[2] = {}, church?: string) =>
+      buildService(id, buildDay(ymd(2026, 12, 16), church ? { church: { ...nikolaos, name: church, feastId: undefined } } : {}), o);
+    const texts = (s: Service) => s.sections.flatMap((x) => x.blocks).map((b) => b.text ?? '');
+    const has = (s: Service, re: RegExp) => texts(s).some((t) => loose(re).test(t));
+    const choice = (s: Service) => s.sections.flatMap((x) => x.blocks).find((b) => b.kind === 'choice');
+    for (const id of ['matins', 'liturgy'] as const) {
+      const own = sv(id, { variant: 'common' });
+      expect(choice(sv(id))).toMatchObject({ value: 'menaion', options: [{ label: 'Του Μηναίου' }, { label: 'Προφήτου Αγγαίου' }, { label: 'Αγίου Μοδέστου' }] });
+      expect(choice(sv(id, {}, 'Άγιος Μόδεστος'))).toMatchObject({ value: 'common' });
+      expect([id, has(own, /^Οσίως τον βίον σου/), has(own, /Χαραλάμπ|Χαράλαμπ|Ελευθέριε|Αθλοφόρου πρεσβ/)]).toEqual([id, true, false]);
+      for (const variant of ['menaion', 'panegyric'] as const) expect([id, variant, has(sv(id, { variant }), /^Οσίως τον βίον σου/)]).toEqual([id, variant, false]);
+    }
+    const matins = sv('matins', { variant: 'common' });
+    for (const re of [/^Ευφραίνου η Σιών/, /^Στόματι πηλίνω/, /^Ιακώβου μάκαρ σε/, /^Τις λαλήσει/, /^Χριστός γεννάται/, /^Το εξαποστειλάριο του Αγίου δεν υπάρχει/, /Μοδέστου, αρχιεπισκόπου Ιεροσολύμων/])
+      expect([String(re), has(matins, re)]).toEqual([String(re), true]);
+    const liturgy = sv('liturgy', { variant: 'common' });
+    for (const re of [/^Τέκνον Τιμόθεε, ενδυναμού/, /^Η Παρθένος σήμερον/, /Εις μνημόσυνον αιώνιον/]) expect([String(re), has(liturgy, re)]).toEqual([String(re), true]);
+  });
   it('1/2: τρίτη καρτέλα για τον Ναό του Αγίου Αναστασίου, με του Μηναίου του Τρύφωνος', () => {
     const day = ymd(2027, 2, 1);
     const lit = (o: Parameters<typeof buildService>[2], church?: string) =>
@@ -879,8 +898,12 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
         expect([date, id, def]).toEqual([date, id, men]);
         const at = own!.sections.flatMap((s, i) => (s.blocks.some((b) => b.kind === 'choice') ? [i] : []));
         expect([date, id, at.length > 0]).toEqual([date, id, true]);
+        // (Όπου ο δεύτερος Άγιος έχει ολόκληρη δική του ακολουθία, π.χ. 16/12, καρτέλες και εκεί που αλλάζει μόνο εκείνη.)
+        const also = PATRON_DAYS[isoDate(date)]?.also;
+        const bare = (s: Service['sections'][number]) => s.blocks.filter((b) => b.kind !== 'choice');
         own!.sections.forEach((s, i) => {
           const other = men!.sections[i]!;
+          if (also?.genitive && JSON.stringify(bare(s)) === JSON.stringify(bare(other))) return;
           if (!at.includes(i)) return expect([date, id, other]).toEqual([date, id, s]);
           // (Όπου το Τυπικό το προβλέπει, στον Ναό του Αγίου και το κοινωνικό: src/data/patron.ts.)
           const patron = !!PATRON_DAYS[isoDate(date)]?.communion && s.title === 'Κοινωνικόν';
@@ -889,7 +912,7 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
           expect([date, id, s.title, s.blocks[0]]).toMatchObject([date, id, s.title, { kind: 'choice', value: 'panegyric' }]);
           // (Τρίτη καρτέλα όπου ο Ναός του δεύτερου Αγίου έχει δικά του, π.χ. 1/2: src/data/patron.ts, also.)
           const options = (s.blocks[0] as { options?: { label: string }[] }).options ?? [];
-          expect([date, id, options[0]?.label, options.length]).toEqual([date, id, choice.labels[0], PATRON_DAYS[isoDate(date)]?.also && id === 'liturgy' ? 3 : 2]);
+          expect([date, id, options[0]?.label, options.length]).toEqual([date, id, choice.labels[0], also && (id === 'liturgy' || also.genitive) ? 3 : 2]);
           expect(other.blocks[0]).toMatchObject({ kind: 'choice', value: 'menaion' });
           expect(other.blocks.slice(1)).not.toEqual(s.blocks.slice(1));
         });

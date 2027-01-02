@@ -18,7 +18,7 @@ export function dayTexts(ctx: DayContext): DayTexts | undefined {
   const day = raw && ctx.menaionApolytikia ? withMenaionApolytikia(raw) : raw;
   // (Του δεύτερου Αγίου μαζί με του Μηναίου, π.χ. 1/2: ο Τρύφων του Μηναίου και ο Αναστάσιος.)
   const patron = patronDay(isoDate(ctx.date), ctx.patron);
-  const served = day?.ownService && patron ? { ...day, ...day.ownService } : day;
+  const served = day?.ownService && patron?.genitive ? { ...day, ...day.ownService } : day;
   const own = served && patron?.own ? withOwnHymns(served, patron.own) : served;
   return own && patron?.apolytikion ? withPatronApolytikion(own, patron.apolytikion) : own;
 }
@@ -112,14 +112,18 @@ export function addMenaionChoice(sections: Section[], others: Section[][], optio
   // (Το ίδιο μέρος στην άλλη επιλογή: με το όνομά του, γιατί η ακολουθία του Αγίου μπορεί να έχει άλλα μέρη, π.χ. 10/4.)
   const part = (s: Section) => s.id.replace(/^(part-.+)-\d+$/, '$1');
   sections.forEach((s) => {
-    // Η πρώτη θέση όπου διαφέρει από οποιαδήποτε άλλη επιλογή.
+    // Η πρώτη θέση όπου διαφέρει από κάθε άλλη επιλογή (π.χ. 16/12, μετά τη Δοξολογία: του Αγίου από την αρχή, του Μηναίου
+    // μόνο στο απολυτίκιο).
     const diffs = others.map((o) => o.find((x) => part(x) === part(s))).map((o) => s.blocks.findIndex((b, k) => said(b) !== said(o?.blocks[k]))).filter((k) => k >= 0);
-    if (!diffs.length) return;
-    let at = Math.min(...diffs);
-    // (Στιχηρά και απόστιχα: στον στίχο του πρώτου που αλλάζει, όχι στην αρχή τους.)
-    if (/^(lord-i-have-cried|aposticha)$/.test(s.id)) at = withItsVerse(s.blocks, at);
-    else while (sung(s.blocks[at - 1])) at--;
-    s.blocks.splice(at, 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
+    const places = diffs.map((d) => {
+      let at = d;
+      // (Στιχηρά και απόστιχα: στον στίχο του πρώτου που αλλάζει, όχι στην αρχή τους.)
+      if (/^(lord-i-have-cried|aposticha)$/.test(s.id)) at = withItsVerse(s.blocks, at);
+      else while (sung(s.blocks[at - 1])) at--;
+      return at;
+    });
+    // (Από το τέλος, ώστε να μη μετακινούνται οι προηγούμενες θέσεις.)
+    for (const at of [...new Set(places)].sort((a, b) => b - a)) s.blocks.splice(at, 0, { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label });
   });
 }
 

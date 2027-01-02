@@ -167,8 +167,9 @@ function withMenaionChoice(ctx: DayContext, variant: ServiceVariant | undefined,
           : 'menaion';
   // Ίδιοι τίτλοι σε όλες (οι ετικέτες της ημέρας, π.χ. «Των Αποστόλων», δε λένε «Απολυτίκιον»).
   // (Όχι όπου ο Άγιος έχει ολόκληρη δική του ακολουθία, με άλλα μέρη.)
-  const titles = dayTexts(ctx)?.ownService ? [] : variants[1]!.service.sections.map((s) => s.title);
-  for (const x of variants) x.service.sections.forEach((s, i) => (s.title = titles[i] ?? s.title));
+  const titled = variants.filter((x) => !(x.value === 'panegyric' ? patron : x.value === 'common' ? second : undefined)?.genitive);
+  const titles = titled[1]?.service.sections.map((s) => s.title) ?? [];
+  for (const x of titled) x.service.sections.forEach((s, i) => (s.title = titles[i] ?? s.title));
   const service = variants.find((x) => x.value === pick)!.service;
   addMenaionChoice(
     service.sections,
