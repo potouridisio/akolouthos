@@ -16,7 +16,8 @@ export function GospelDialog({ open, gospel, onClose }: Props) {
     <Modal open={open} title="Ευαγγέλιο" onClose={onClose}>
       {gospel ? (
         <>
-          <p className={`mb-4 mt-0 ${LABEL}`}>{gospel.cite}</p>
+          {/* (Απόσταση και ύψος γραμμής όπως οι ετικέτες των πεδίων: FieldLabel.) */}
+          <p className={`mb-2 mt-0 leading-none ${LABEL}`}>{gospel.cite}</p>
           {/* (Το μέγεθος και το διάστιχο των Ρυθμίσεων, όπως στην ανάγνωση.) */}
           <div data-part="gospel-text" className="flex flex-col gap-4 text-pretty text-(length:--text-size) leading-(--text-leading)">
             {substitute(gospel.block.text ?? '').split('\n').map((line, i) => (
