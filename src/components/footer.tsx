@@ -57,7 +57,7 @@ export function Footer({ onService, onFast, onSettings, storeBadge = false }: Pr
             <Logo className="size-8" />
             Ακόλουθος
           </p>
-          <p className={`mt-4 max-w-xs ${NOTE} text-sm leading-6`}>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στο ναό, με οδηγίες για τους πιστούς, και σε PDF. Λειτουργεί και χωρίς σύνδεση.</p>
+          <p className={`mt-4 max-w-xs ${NOTE} text-sm leading-6`}>Οι ορθόδοξες ακολουθίες της ημέρας, όπως ψάλλονται στο ναό, με οδηγίες για τους πιστούς, και σε PDF. Κατά το Τυπικό και τα Δίπτυχα της Εκκλησίας της Ελλάδος. Λειτουργεί και χωρίς σύνδεση.</p>
           {/* Σήματα καταστημάτων (όχι μέσα στην ίδια την εφαρμογή κινητού). */}
           {storeBadge && <StoreBadges />}
         </div>
