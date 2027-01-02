@@ -204,12 +204,14 @@ export interface DayTexts {
      */
     apolytikionChoice?: { labels: [string, string]; keywords: string[][]; items: TextItem[]; own?: boolean;
       /** Τρίτη καρτέλα: του Μηναίου (ή της ημέρας), όταν η δεύτερη είναι άλλου Αγίου. */
-      common?: { label: string; items: TextItem[] } };
+      common?: { label: string; items: TextItem[] };
+      /** Ή τρίτη καρτέλα ενός ακόμη Αγίου (1/2, Αναστάσιος ο Ναυπλιεύς), προεπιλεγμένη στον Ναό του. */
+      also?: { label: string; keywords: string[][]; items: TextItem[] } };
     /**
      * Τα στιχηρά του Αγίου στο «Κύριε εκέκραξα» (από τον πρώτο στίχο τους ώς το τέλος), όπου τα Δίπτυχα ή το Τυπικό τού
      * δίνουν δική του ακολουθία (scripts/text-fixes/own-stichera). Μαζί με το apolytikionChoice: μία επιλογή για όλο τον Εσπερινό.
      */
-    sticheraChoice?: { labels: [string, string]; items: TextItem[] };
+    sticheraChoice?: { labels: [string, string]; items: TextItem[]; also?: { label: string; items: TextItem[] } };
     lordIHaveCried?: TextItem[]; prokeimenon?: TextItem[]; aposticha?: TextItem[]; apolytikia?: TextItem[]; readings?: TextItem[] };
   matins?: {
     /** Ολόκληρος ο Όρθρος, ανά μέρος (section: «lauds», «doxology» κ.λπ., με σημάδια για όσα συνθέτει η εφαρμογή). */

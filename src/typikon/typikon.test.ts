@@ -908,6 +908,7 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
   }, 60_000);
   it('στιχηρά του Αγίου ως επιλογή, μόνο όπου τα Δίπτυχα ή το Τυπικό τού δίνουν δική του ακολουθία: 1/2, 19/2, 27/5', () => {
     const days = { '2027-02-01': /^Νόμοις τεθραμμέν/, '2027-02-19': /^Το πανάριστον σκήνωμα/, '2027-05-27': /^Ήστραψεν ως ήλιος/ };
+    const where: Record<string, RegExp> = { '2027-02-01': /^Εκ βαθέων/, '2027-02-19': /^Εάν ανομίας/, '2027-05-27': /^Ότι παρά τω Κυρίω/ };
     const found: string[] = [];
     for (let date = COVERAGE_FROM; date <= COVERAGE_TO; date = addDays(date, 1)) if (DAY_TEXTS[isoDate(date)]?.vespers?.sticheraChoice) found.push(isoDate(date));
     expect(found).toEqual(Object.keys(days));
@@ -915,15 +916,16 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
       const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
       const part = (variant?: 'panegyric' | 'menaion' | 'common') => buildService('vespers', buildDay(ymd(y, m, d)), { variant }).sections.find((s) => s.id === 'lord-i-have-cried')!.blocks;
       const sung = (blocks: ReturnType<typeof part>) => blocks.flatMap((b) => (b.kind === 'var' ? [b.text ?? ''] : []));
-      // Προεπιλογή της ημέρας· μία φορά οι καρτέλες, πριν από το πρώτο στιχηρό και τον στίχο του.
+      // Προεπιλογή της ημέρας· μία φορά οι καρτέλες, στον στίχο του Ψαλμού 129 όπου αλλάζουν τα στιχηρά.
       const day = part();
       const own = part('panegyric');
       for (const blocks of [day, own]) {
         expect([iso, blocks.filter((b) => b.kind === 'choice').length]).toEqual([iso, 1]);
         const at = blocks.findIndex((b) => b.kind === 'choice');
-        expect(at).toBeLessThan(blocks.findIndex((b) => b.kind === 'var'));
-        expect([iso, blocks[at - 1]]).toMatchObject([iso, { fold: expect.any(String) }]);
+        expect([iso, blocks[at + 1]!.text]).toEqual([iso, expect.stringMatching(loose(where[iso]!))]);
       }
+      const upTo = (blocks: ReturnType<typeof part>) => blocks.slice(0, blocks.findIndex((b) => b.kind === 'choice'));
+      expect(upTo(own)).toEqual(upTo(day));
       const option = day.find((b) => b.kind === 'choice') as { value: string; options: { value: string }[] };
       expect(option.value).toBe(option.options[0]!.value);
       expect(part(option.value as 'menaion')).toEqual(day);
@@ -933,6 +935,22 @@ describe('Επιλογή απολυτικίων στον Εσπερινό', () =
       const verses = (blocks: ReturnType<typeof part>) => blocks.flatMap((b) => (b.kind === 'text' && b.role === 'St' ? [b.text] : []));
       expect([iso, verses(own)]).toEqual([iso, verses(day)]);
     }
+  });
+  it('31/1 εσπέρας: τρίτη καρτέλα του Αγίου Αναστασίου του Ναυπλιέως, στιχηρά και απολυτίκιο, προεπιλεγμένη στον Ναό του', () => {
+    const build = (o: Parameters<typeof buildService>[2], church?: string) =>
+      buildService('vespers', buildDay(ymd(2027, 2, 1), church ? { church: { ...nikolaos, name: church, feastId: undefined } } : {}), o);
+    const part = (sv: Service, id: string) => sv.sections.find((s) => s.id === id)!.blocks;
+    const sung = (sv: Service, id: string) => part(sv, id).flatMap((b) => (b.kind === 'var' ? [b.text ?? ''] : []));
+    const values = (sv: Service) => sv.sections.flatMap((s) => s.blocks).flatMap((b) => (b.kind === 'choice' && b.name === 'apolytikion' ? [[b.value, b.options.length]] : []));
+    const ana = build({ variant: 'common' });
+    // Προεόρτια 3, του Αγίου 3, Δόξα του Αγίου, Και νυν προεόρτιον.
+    const hymns = [/^Η σεπτή ευτρεπίζεται/, /^Η παστάς/, /^Συμεών ιερώτατε/, /^Τον σοφόν Αναστάσιον/, /^Ου βασάνων/, /^Τον Χριστόν ωμολόγησας/, /^Δεύτε φιλεόρτων/, /^Σήμερον Συμεών/];
+    expect(sung(ana, 'lord-i-have-cried')).toEqual(hymns.map((re) => expect.stringMatching(loose(re))));
+    expect(sung(ana, 'apolytikia').slice(0, 3)).toEqual([/^Ο Μάρτυς σου,? Κύριε/, /^Τοις ξίφεσιν ετμήθη/, /^Ουράνιος χορός/].map((re) => expect.stringMatching(loose(re))));
+    // Μία επιλογή σε στιχηρά και απολυτίκια· κάθε Άγιος στον Ναό του.
+    expect(values(build({}))).toEqual([['menaion', 3], ['menaion', 3]]);
+    expect(values(build({}, 'Άγιος Αναστάσιος ο Ναυπλιεύς'))).toEqual([['common', 3], ['common', 3]]);
+    expect(values(build({}, 'Άγιος Τρύφων'))).toEqual([['panegyric', 3], ['panegyric', 3]]);
   });
   it('17/12 εσπέρας, Άγιοι Σεβαστιανός και συν αυτώ: πρώτα του Μηναίου, όπως στα Δίπτυχα· το δικό τους στη δεύτερη καρτέλα', () => {
     const sv = buildService('vespers', buildDay(ymd(2026, 12, 18)));

@@ -104,12 +104,26 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   // Δίπτυχα 2026 και 2027.
   const apolytikion = texts?.apolytikionChoice;
   const tab: ServiceVariant =
-    variant ?? (apolytikion && isPatronChurch(ctx, apolytikion) ? 'panegyric' : apolytikion?.common ? 'common' : 'menaion');
-  const picked = tab === 'panegyric' ? apolytikion?.items : tab === 'common' ? apolytikion?.common?.items : undefined;
-  // Μαζί και τα στιχηρά του, όπου ο Άγιος έχει δική του ακολουθία (Δίπτυχα, Τυπικό): οι ίδιες καρτέλες και πριν από αυτά.
+    variant ??
+    (apolytikion?.also && isPatronChurch(ctx, apolytikion.also)
+      ? 'common'
+      : apolytikion && isPatronChurch(ctx, apolytikion)
+        ? 'panegyric'
+        : apolytikion?.common
+          ? 'common'
+          : 'menaion');
+  const picked = tab === 'panegyric' ? apolytikion?.items : tab === 'common' ? (apolytikion?.common ?? apolytikion?.also)?.items : undefined;
+  // Μαζί και τα στιχηρά του, όπου ο Άγιος έχει δική του ακολουθία (Δίπτυχα, Τυπικό): οι ίδιες καρτέλες εκεί που αλλάζουν.
   const stichera = texts?.sticheraChoice;
-  const withStichera = (items: TextItem[]) => (stichera && tab === 'panegyric' ? replaceStichera(items, stichera.items) : items);
-  const withSticheraTabs = (blocks: Block[]) => (stichera ? addSticheraChoice(blocks, stichera.labels, apolytikion?.common ? 'common' : 'menaion', tab) : blocks);
+  const withStichera = (items: TextItem[], build: (items: TextItem[]) => Block[]): Block[] => {
+    if (!stichera) return build(items);
+    const options = [
+      { value: apolytikion?.common ? 'common' : 'menaion', label: stichera.labels[0], blocks: build(items) },
+      { value: 'panegyric', label: stichera.labels[1], blocks: build(replaceStichera(items, stichera.items)) },
+      ...(stichera.also ? [{ value: 'common', label: stichera.also.label, blocks: build(replaceStichera(items, stichera.also.items)) }] : []),
+    ];
+    return addSticheraChoice(options, tab);
+  };
   const fromTexts = !!full?.some((p) => p.section === 'lord-i-have-cried') && !dayTexts(ctx)?.presanctified;
   // Εσπερινός με Είσοδο (π.χ. 9/12, η Σύλληψις της Αγίας Άννης: «Εις τον εσπερινόν γίνεται είσοδος», Δίπτυχα): Μέγας,
   // με αρτοκλασία. Χωρίς Είσοδο απλός, και σε εορτάσιμες ημέρες (π.χ. 11/11, 14/11, 15/12: «Άνευ εισόδου»).
@@ -134,6 +148,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   }
 
   if (fromTexts && full) {
+    const cried = (items: TextItem[]) => markLordIHaveCried(textBlocks(items, 'Εσπερινός', 'Στιχηρόν', [], { ctx, service: 'vespers' }), ctx);
     const used = new Set<string>();
     full.forEach((p, i) => {
       if (p.section === 'start') return;
@@ -146,9 +161,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
           ? p.items.filter((x) => x.kind !== 'ektenia')
           : p.section === 'prokeimenon'
             ? dailyProkeimenon(p.items, isSatEve)
-            : p.section === 'lord-i-have-cried'
-              ? withStichera(p.items)
-              : p.items;
+            : p.items;
       // «Πληρώσωμεν την εσπερινήν δέησιν» (ενορία, 9/12/2026)· το αρχικό κείμενο γράφει σκέτο «την δέησιν».
       const evening = (p.section === 'apolytikia' && picked ? withApolytikia(items, picked) : items).map((x) =>
         looseEquals(x.text, 'Πληρώσωμεν την δέησιν ημών τω Κυρίω.') ? { ...x, text: 'Πληρώσωμεν τὴν ἑσπερινὴν δέησιν ἡμῶν τῷ Κυρίῳ.' } : x,
@@ -164,7 +177,7 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
       // Η Είσοδος (όπου το αρχικό κείμενο έχει το «Σοφία. Ορθοί.»): με την οδηγία, όπως στις ημέρες χωρίς κείμενα.
       const entrance = p.section === 'entrance' && isEntrance(p.items);
       const title = vespersTitle(p.section, items);
-      const done = id === 'lord-i-have-cried' ? withSticheraTabs(markLordIHaveCried(blocks, ctx)) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks;
+      const done = id === 'lord-i-have-cried' ? withStichera(items, cried) : entrance ? [r('Είσοδος μετά θυμιατού.'), ...blocks] : blocks;
       // Δύο συνεχόμενα κομμάτια με τον ίδιο τίτλο (π.χ. τα απόστιχα της Διακαινησίμου): μία ενότητα, ένα chip.
       const prev = sections.at(-1);
       if (prev && prev.title === title && id.startsWith('part-')) prev.blocks.push(...done);
@@ -180,11 +193,11 @@ export function buildVespers(ctx: DayContext, variant?: ServiceVariant, artoklas
   // ψαλμός ώς τον πρώτο στίχο τους.)
   const firstVerse = texts?.lordIHaveCried?.find((x) => x.kind === 'verse')?.text ?? '';
   const cut = PSALM_140_141.findIndex((v) => looseEquals(v, firstVerse));
-  const kekr: Block[] = [
+  const kekr = (stichera: TextItem[]): Block[] => [
     ...PSALM_140_141.slice(0, cut < 0 ? undefined : cut).map((s, i) => t(s, i < 2 ? 'X' : 'St')),
-    ...(texts?.lordIHaveCried?.length ? textBlocks(withStichera(texts.lordIHaveCried), LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν') : LORD_I_HAVE_CRIED_VERSES.map((s) => t(s, 'St'))),
+    ...(stichera.length ? textBlocks(stichera, LORD_I_HAVE_CRIED_TITLE, 'Στιχηρόν') : LORD_I_HAVE_CRIED_VERSES.map((s) => t(s, 'St'))),
   ];
-  sections.push({ id: 'lord-i-have-cried', title: LORD_I_HAVE_CRIED_TITLE, blocks: withSticheraTabs(markLordIHaveCried(kekr, ctx)) });
+  sections.push({ id: 'lord-i-have-cried', title: LORD_I_HAVE_CRIED_TITLE, blocks: withStichera(texts?.lordIHaveCried ?? [], (items) => markLordIHaveCried(kekr(items), ctx)) });
 
   // 5. Είσοδος, Φως ιλαρόν, Προκείμενο (και το Ευαγγέλιο, όπου το έχει το αρχικό κείμενο)
   const entr: Block[] = [];
@@ -392,12 +405,13 @@ function dailyProkeimenon(items: TextItem[], saturdayEvening: boolean): TextItem
 }
 
 /** Οι καρτέλες της επιλογής απολυτικίου, ακριβώς πριν από το πρώτο απολυτίκιο. */
-function addApolytikionChoice(blocks: Block[], { labels, common }: { labels: [string, string]; common?: { label: string } }, tab: ServiceVariant): void {
+function addApolytikionChoice(blocks: Block[], { labels, common, also }: { labels: [string, string]; common?: { label: string }; also?: { label: string } }, tab: ServiceVariant): void {
   const options = [
     { value: 'menaion', label: labels[0] },
     { value: 'panegyric', label: labels[1] },
   ];
-  if (common) options.push({ value: 'common', label: common.label });
+  const third = common ?? also;
+  if (third) options.push({ value: 'common', label: third.label });
   const pick = options.find((o) => o.value === tab) ?? options[0]!;
   // Πρώτη καρτέλα η προεπιλογή: του Μηναίου.
   if (common) options.unshift(options.pop()!);
@@ -411,16 +425,19 @@ function replaceStichera(items: TextItem[], own: TextItem[]): TextItem[] {
   return [...items.slice(0, Math.max(at, 0)), ...own];
 }
 
-/** Οι καρτέλες των στιχηρών (του Μηναίου ή του Αγίου), πριν από τον στίχο του πρώτου. */
-function addSticheraChoice(blocks: Block[], labels: [string, string], day: ServiceVariant, tab: ServiceVariant): Block[] {
-  const own = tab === 'panegyric';
-  const options = [
-    { value: day, label: labels[0] },
-    { value: 'panegyric', label: labels[1] },
-  ];
-  const pick = options[own ? 1 : 0]!;
-  let at = blocks.findIndex((b) => b.kind === 'var');
-  while (at > 0 && blocks[at - 1]!.kind !== 'choice' && !(blocks[at - 1] as { fold?: string }).fold) at--;
+/**
+ * Τα στιχηρά της επιλογής, με τις καρτέλες εκεί όπου αλλάζουν: στον πρώτο στίχο που δεν έχει το ίδιο στιχηρό σε όλες (1/2,
+ * «Ἐκ βαθέων»: του Αγίου Τρύφωνος έχει στιχηρό, του Μηναίου όχι). Πρώτη επιλογή η προεπιλεγμένη.
+ */
+function addSticheraChoice(all: { value: string; label: string; blocks: Block[] }[], tab: ServiceVariant): Block[] {
+  const pick = all.find((o) => o.value === tab) ?? all[0]!;
+  const { blocks } = pick;
+  const same = (i: number) => all.every((o) => JSON.stringify(o.blocks[i]) === JSON.stringify(blocks[i]));
+  let at = blocks.findIndex((_, i) => !same(i));
+  if (at < 0) return blocks;
+  const prev = blocks[at - 1];
+  if (prev?.kind === 'text' && prev.role === 'St') at--;
+  const options = all.map(({ value, label }) => ({ value, label }));
   return [...blocks.slice(0, at), { kind: 'choice', name: 'apolytikion', options, value: pick.value, text: pick.label }, ...blocks.slice(at)];
 }
 

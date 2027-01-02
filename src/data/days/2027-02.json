@@ -161,13 +161,29 @@
    ],
    "apolytikionChoice": {
     "labels": ["Του Μηναίου","Έτερον"],
-    "keywords": [],
+    "keywords": [
+     ["τρυφων"]
+    ],
     "items": [
      {"kind":"hymn","ref":"supplement/02-01.1","role":"X","label":"Απολυτίκιον. Έτερον"},
      {"kind":"glorybothnow"},
      {"kind":"hymn","ref":"menaion/02-01.13","role":"X","label":"Προεόρτιον"}
     ],
-    "own": true
+    "own": true,
+    "also": {
+     "label": "Αγίου Αναστασίου",
+     "keywords": [
+      ["αναστασι","ναυπλ"],
+      ["αναστασι","νεομαρτυρ"]
+     ],
+     "items": [
+      {"kind":"hymn","ref":"menaion/11-10.84","role":"X","label":"Απολυτίκιον. Του Μηναίου"},
+      {"kind":"glory"},
+      {"kind":"hymn","ref":"supplement/02-01.5","role":"X","label":"Απολυτίκιον. Του Αγίου Αναστασίου"},
+      {"kind":"bothnow"},
+      {"kind":"hymn","ref":"menaion/02-01.13","role":"X","label":"Προεόρτιον"}
+     ]
+    }
    },
    "sticheraChoice": {
     "labels": ["Του Μηναίου","Αγίου Τρύφωνος"],
@@ -192,7 +208,28 @@
      {"kind":"hymn","ref":"menaion/02-01.7","role":"X","label":"Δοξαστικόν"},
      {"kind":"bothnow"},
      {"kind":"hymn","ref":"menaion/02-01.8","role":"X","label":"Προεόρτιον"}
-    ]
+    ],
+    "also": {
+     "label": "Αγίου Αναστασίου",
+     "items": [
+      {"kind":"verse","ref":"verses/25"},
+      {"kind":"hymn","ref":"menaion/02-01.1","role":"X","label":"Στιχηρά. Προεόρτια"},
+      {"kind":"verse","ref":"verses/26"},
+      {"kind":"hymn","ref":"menaion/02-01.2","role":"X","label":"Στιχηρά. Προεόρτια"},
+      {"kind":"verse","ref":"verses/27"},
+      {"kind":"hymn","ref":"menaion/02-01.3","role":"X","label":"Στιχηρά. Προεόρτια"},
+      {"kind":"verse","ref":"verses/28"},
+      {"kind":"hymn","ref":"supplement/02-01.6","role":"X","label":"Του Αγίου Αναστασίου"},
+      {"kind":"verse","ref":"verses/29"},
+      {"kind":"hymn","ref":"supplement/02-01.7","role":"X","label":"Του Αγίου Αναστασίου"},
+      {"kind":"verse","ref":"verses/30"},
+      {"kind":"hymn","ref":"supplement/02-01.8","role":"X","label":"Του Αγίου Αναστασίου"},
+      {"kind":"glory"},
+      {"kind":"hymn","ref":"supplement/02-01.9","role":"X","label":"Δοξαστικόν"},
+      {"kind":"bothnow"},
+      {"kind":"hymn","ref":"menaion/02-01.8","role":"X","label":"Προεόρτιον"}
+     ]
+    }
    }
   },
   "liturgy": {
