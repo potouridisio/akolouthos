@@ -125,6 +125,17 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     window.history.replaceState(null, '', '/');
   });
 
+  it('από την ειδοποίηση: το Ευαγγέλιο εκείνης της ημέρας, και με το κλείσιμο η ημέρα', async () => {
+    window.history.replaceState(null, '', '/2026-12-16/evangelio/');
+    const { container } = render(<App />);
+    expect(window.location.pathname).toBe('/evangelio/');
+    expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Μαρκ. 8:30 – 34');
+    expect(container.querySelector('[data-part="date"]')!.textContent).toContain('16');
+    await act(async () => void fireEvent.click(document.querySelector('[role="dialog"] button[aria-label="Κλείσιμο"]')!));
+    await waitFor(() => expect(window.location.pathname).toBe('/2026-12-16/'));
+    window.history.replaceState(null, '', '/');
+  });
+
   it('η νηστεία ακολουθεί την ημερομηνία που διαλέγεται', () => {
     const fastOn = (dt: string) => {
       localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: dt }));

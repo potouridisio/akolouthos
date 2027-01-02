@@ -1,11 +1,13 @@
 import { type ReactNode, useRef, useState } from 'react';
 import { Tabs } from 'radix-ui';
 import { Modal } from './modal';
-import { Choice, FieldLabel, Hint, SEGMENT, SEGMENTS } from './kit';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Choice, FieldLabel, Hint, LABEL, SEGMENT, SEGMENTS } from './kit';
 import { ChurchFeastField, ChurchSelect, isFeastChurch, PatronSelect } from './church-picker';
 import type { LineHeight, Settings as S, TextSize, Theme } from '../hooks/use-settings';
 import { showElement, useFadeSwap } from '../hooks/use-fade-swap';
-import { canNotify, NOTIFY_HOURS, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
+import { canNotify, GOSPEL_HOUR, NOTIFY_HOURS, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
 import { isNative } from '../lib/native';
 
 /** Οι καρτέλες των Ρυθμίσεων: το περιεχόμενο αλλάζει με το ίδιο σβήσιμο όπως οι ακολουθίες. */
@@ -50,7 +52,21 @@ interface Props {
 }
 
 export function Settings({ open = true, settings, update, onClose }: Props) {
-  const [notifyDenied, setNotifyDenied] = useState<NotificationPermission | null>(null);
+  /** Άρνηση της άδειας, και ποιο πεδίο τη ζήτησε: εκεί φαίνεται το μήνυμα. */
+  const [denied, setDenied] = useState<{ field: 'eve' | 'gospel'; state: NotificationPermission } | null>(null);
+  /** Με άνοιγμα ειδοποίησης ζητείται η άδεια· αν δε δοθεί, μένει κλειστή. */
+  const allow = (field: 'eve' | 'gospel', patch: Partial<S>) => {
+    setDenied(null);
+    void requestNotifyPermission().then((p) => (p === 'granted' ? update(patch) : setDenied({ field, state: p })));
+  };
+  const deniedText = (field: 'eve' | 'gospel'): string | null =>
+    denied?.field !== field
+      ? null
+      : denied.state === 'default'
+        ? 'Δεν επιτράπηκαν. Δοκιμάστε ξανά και πατήστε «Να επιτρέπεται» στο παράθυρο που ανοίγει.'
+        : isNative
+          ? 'Οι ειδοποιήσεις είναι κλειστές για τον Ακόλουθο. Ανοίξτε τις από τις ρυθμίσεις της συσκευής (Εφαρμογές → Ακόλουθος → Ειδοποιήσεις) και δοκιμάστε ξανά.'
+          : 'Ο browser έχει αποκλείσει τις ειδοποιήσεις για τον ιστότοπο και δεν ξαναρωτά. Πατήστε το εικονίδιο αριστερά από τη διεύθυνση → Άδειες (ή Ρυθμίσεις ιστότοπου) → Ειδοποιήσεις → Να επιτρέπονται, και δοκιμάστε ξανά. Αν είναι ήδη ανοιχτές, δείτε ότι ο browser έχει άδεια για ειδοποιήσεις στις ρυθμίσεις του κινητού.';
   return (
     <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
       {/* Καρτέλες: «Περιεχόμενο» (ναός), «Ανάγνωση» (εμφάνιση) και, όπου υποστηρίζονται, «Ειδοποιήσεις». Η καθεμιά με
@@ -165,9 +181,9 @@ export function Settings({ open = true, settings, update, onClose }: Props) {
                 id={id}
                 value={settings.notify}
                 onChange={(notify) => {
-                  setNotifyDenied(null);
-                  if (notify === 'off') return update({ notify });
-                  void requestNotifyPermission().then((p) => (p === 'granted' ? update({ notify }) : setNotifyDenied(p)));
+                  if (notify !== 'off') return allow('eve', { notify });
+                  setDenied(null);
+                  update({ notify });
                 }}
                 options={[
                   { value: 'off', label: 'Καμία' },
@@ -176,15 +192,7 @@ export function Settings({ open = true, settings, update, onClose }: Props) {
                   { value: 'fasts', label: 'Μόνο νηστεία' },
                 ]}
               />
-              <Hint>
-                {notifyDenied === 'default'
-                  ? 'Δεν επιτράπηκαν. Διαλέξτε ξανά και πατήστε «Να επιτρέπεται» στο παράθυρο που ανοίγει.'
-                  : notifyDenied === 'denied'
-                    ? isNative
-                      ? 'Οι ειδοποιήσεις είναι κλειστές για τον Ακόλουθο. Ανοίξτε τις από τις ρυθμίσεις της συσκευής (Εφαρμογές → Ακόλουθος → Ειδοποιήσεις) και διαλέξτε ξανά.'
-                      : 'Ο browser έχει αποκλείσει τις ειδοποιήσεις για τον ιστότοπο και δεν ξαναρωτά. Πατήστε το εικονίδιο αριστερά από τη διεύθυνση → Άδειες (ή Ρυθμίσεις ιστότοπου) → Ειδοποιήσεις → Να επιτρέπονται, και διαλέξτε ξανά. Αν είναι ήδη ανοιχτές, δείτε ότι ο browser έχει άδεια για ειδοποιήσεις στις ρυθμίσεις του κινητού.'
-                    : 'Την προηγούμενη ημέρα: οι μεγάλες εορτές και οι Άγιοι με πολυέλεο ή αγρυπνία, και η αρχή κάθε νηστείας.'}
-              </Hint>
+              <Hint>{deniedText('eve') ?? 'Την προηγούμενη ημέρα: οι μεγάλες εορτές και οι Άγιοι με πολυέλεο ή αγρυπνία, και η αρχή κάθε νηστείας.'}</Hint>
             </>
           )}
         </FieldLabel>
@@ -204,6 +212,22 @@ export function Settings({ open = true, settings, update, onClose }: Props) {
             )}
           </FieldLabel>
         )}
+        {/* Χωριστά από τις άλλες: κάθε πρωί, όχι την παραμονή. */}
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-4">
+            <Label htmlFor="notify-gospel" className={LABEL}>Ευαγγέλιο της ημέρας</Label>
+            <Switch
+              id="notify-gospel"
+              checked={settings.notifyGospel}
+              onCheckedChange={(on) => {
+                if (on) return allow('gospel', { notifyGospel: true });
+                setDenied(null);
+                update({ notifyGospel: false });
+              }}
+            />
+          </div>
+          <Hint>{deniedText('gospel') ?? `Στις ${GOSPEL_HOUR}:00 το πρωί της ίδιας ημέρας${isNative ? '' : ', ώρα Ελλάδας'}.`}</Hint>
+        </div>
       </Tabs.Content>
       )}
       </>

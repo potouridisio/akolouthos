@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planNotifications } from './notifications';
+import { planGospels, planNotifications } from './notifications';
 
 const on = (list: ReturnType<typeof planNotifications>, y: number, m: number, d: number) =>
   list.find((n) => n.id === y * 10000 + m * 100 + d);
@@ -64,8 +64,39 @@ describe('Web Push: τα κείμενα για τον server', () => {
     expect(feed['2027-03-25']?.url).toBe('/2027-03-25/');
     expect(feed['2027-03-15']?.fasts?.title).toBe('Αύριο νηστεία');
     expect(feed['2027-03-15']?.feasts).toBeUndefined();
+    // Καθημερινή της Τεσσαρακοστής: ούτε εορτή ούτε Ευαγγέλιο.
     expect(feed['2027-03-16']).toBeUndefined();
     // (Και η ίδια η πρώτη ημέρα: 1/1, Περιτομή.)
-    expect(Object.keys(feed)).toHaveLength(107);
+    expect(Object.values(feed).filter((e) => e.both)).toHaveLength(107);
+  });
+
+  it('το Ευαγγέλιο της ίδιας ημέρας, και σε ημέρα χωρίς άλλη ειδοποίηση', async () => {
+    const { pushFeed } = await import('./notifications');
+    const feed = pushFeed(new Date(2027, 0, 1), 365);
+    expect(feed['2027-01-06']?.gospel).toMatchObject({ title: 'Ευαγγέλιο της ημέρας', url: '/2027-01-06/evangelio/' });
+    expect(feed['2027-01-06']?.gospel?.body).toMatch(/^Ματθ\. 3:13 – 17\n.+…$/);
+    expect(feed['2027-01-11']).toMatchObject({ gospel: { title: 'Ευαγγέλιο της ημέρας' } });
+    expect(feed['2027-01-11']?.both).toBeUndefined();
+    // Χωρίς κείμενα ακόμη (μετά τις 30/6/2027).
+    expect(feed['2027-08-15']?.gospel).toBeUndefined();
+  });
+});
+
+describe('Ευαγγέλιο της ημέρας (εφαρμογή κινητού)', () => {
+  it('στις 8:00 της ίδιας ημέρας· το σημερινό μόνο πριν από τις 8:00', () => {
+    const early = planGospels(new Date(2027, 0, 2, 7));
+    expect(early[0]).toMatchObject({ at: new Date(2027, 0, 2, 8), url: '/2027-01-02/evangelio/' });
+    expect(planGospels(new Date(2027, 0, 2, 9))[0]!.at).toEqual(new Date(2027, 0, 3, 8));
+    expect(planGospels(new Date(2027, 2, 16, 7), 1)).toEqual([]);
+  });
+
+  it('μαζί με τις άλλες: ως 64 (όριο του iOS), με διαφορετικά id που χωράνε σε int32', () => {
+    for (let m = 0; m < 6; m++) {
+      const now = new Date(2027, m, 1, 7);
+      const all = [...planNotifications(now, 'both'), ...planGospels(now)];
+      expect(all.length).toBeLessThanOrEqual(64);
+      expect(new Set(all.map((n) => n.id)).size).toBe(all.length);
+      expect(Math.max(...all.map((n) => n.id))).toBeLessThan(2 ** 31);
+    }
   });
 });

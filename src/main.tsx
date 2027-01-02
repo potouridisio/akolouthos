@@ -9,10 +9,10 @@ import 'lenis/dist/lenis.css';
 import './styles.css';
 import App from './app';
 import { dataFor, ensureData, prefetchAround } from './data/days';
-import { parseRoute } from './lib/route';
+import { gospelDayPath, parseRoute } from './lib/route';
 
 /** Η ημέρα που θα φανεί πρώτη: της διεύθυνσης («/2026-11-09/orthros/»), αλλιώς η σημερινή. */
-const firstDay = parseRoute(window.location.pathname)?.date ?? new Date();
+const firstDay = parseRoute(gospelDayPath(window.location.pathname) ?? window.location.pathname)?.date ?? new Date();
 
 /** Όταν ησυχάσει ο browser (το Safari δεν έχει requestIdleCallback). */
 const whenIdle = (run: () => void) => ('requestIdleCallback' in window ? window.requestIdleCallback(run) : setTimeout(run, 2000));

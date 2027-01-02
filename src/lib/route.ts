@@ -56,6 +56,11 @@ export function routePath(date: Date, service: ServiceId | null): string {
   return `/${isoDate(servedDay({ date, service }))}/${service ? `${SERVICE_SLUGS[service]}/` : ''}`;
 }
 
+/** Το Ευαγγέλιο μιας ημέρας («/2027-01-02/evangelio/»): η ημέρα, με το παράθυρό του ανοιχτό (από την ειδοποίηση). */
+export const gospelPath = (day: Date): string => `/${isoDate(day)}/evangelio/`;
+/** «/2027-01-02/evangelio/» → «/2027-01-02/». Οτιδήποτε άλλο → null. */
+export const gospelDayPath = (pathname: string): string | null => /^(\/\d{4}-\d{2}-\d{2}\/)evangelio\/?$/.exec(pathname)?.[1] ?? null;
+
 /**
  * Μια στιγμή που αντιστοιχεί στην ακολουθία της λειτουργικής ημέρας: ο Εσπερινός και το Απόδειπνο
  * το προηγούμενο απόγευμα/βράδυ, ο Όρθρος το πρωί, η Λειτουργία πριν το μεσημέρι, η Παράκληση το απόγευμα.

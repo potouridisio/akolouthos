@@ -27,6 +27,8 @@ export interface Settings {
   notify: NotifyMode;
   /** Η ώρα τους, την προηγούμενη ημέρα (12–22). */
   notifyHour: number;
+  /** Το Ευαγγέλιο της ημέρας, κάθε πρωί. */
+  notifyGospel: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   collapsed: [],
   notify: 'off',
   notifyHour: NOTIFY_HOUR,
+  notifyGospel: false,
 };
 
 import { OLD_IDS } from '../lib/old-ids';

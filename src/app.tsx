@@ -9,7 +9,7 @@ import { isCovered } from './lib/coverage';
 import { createReadingStore } from './lib/reading-state';
 import { heldReading, HOLD_MS, readPosition, restorable, snippet, writePosition } from './lib/reading-position';
 import { useKeepAwake } from './hooks/use-keep-awake';
-import { isoDate, parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
+import { gospelDayPath, isoDate, parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
 import { FADE_IN_MS, showElement, useFadeSwap } from './hooks/use-fade-swap';
 import { easeInOut, useLenis } from './hooks/use-lenis';
 import { LINE_HEIGHTS, TEXT_SIZES, useSettings } from './hooks/use-settings';
@@ -72,6 +72,15 @@ const CONTINUE: Partial<Record<ServiceId, string>> = {
 };
 /** Η εγγραφή του διαλόγου στο ιστορικό: η σελίδα από κάτω. */
 type DialogState = { dialog: boolean; under: string };
+/** «/2027-01-02/evangelio/» (από την ειδοποίηση): στο ιστορικό η ημέρα, και πάνω της το Ευαγγέλιο, όπως όταν ανοίγει με το χέρι. */
+function unfoldGospel(pathname: string, replace: boolean): string | null {
+  const under = gospelDayPath(pathname);
+  if (!under) return null;
+  if (replace) window.history.replaceState(null, '', under);
+  else if (window.location.pathname !== under) window.history.pushState(null, '', under);
+  window.history.pushState({ dialog: true, under } satisfies DialogState, '', DIALOGS.gospel.path);
+  return under;
+}
 
 
 
@@ -80,6 +89,7 @@ export default function App() {
   const [settings, update] = useSettings();
   // Διεύθυνση ημέρας/ακολουθίας («/2026-11-09/orthros/»): δείχνει εκείνη την ακολουθία, χωρίς να αλλάζει τις ρυθμίσεις.
   const [route, setRoute] = useState<Route | null>(() => {
+    unfoldGospel(window.location.pathname, true);
     // (Ανανέωση με ανοιχτό διάλογο: η ημέρα της σελίδας από κάτω.)
     const under = dialogAt(window.location.pathname) && (window.history.state as DialogState | null)?.under;
     return parseRoute(under || window.location.pathname);
@@ -305,19 +315,20 @@ export default function App() {
     return () => media.removeEventListener('change', apply);
   }, [settings.theme]);
 
-  // Οι ειδοποιήσεις (αύριο εορτή / νηστεία), σε κάθε άνοιγμα και σε κάθε αλλαγή της ρύθμισης: στην εφαρμογή κινητού
+  // Οι ειδοποιήσεις (αύριο εορτή / νηστεία, Ευαγγέλιο της ημέρας), σε κάθε άνοιγμα και σε κάθε αλλαγή της ρύθμισης: στην εφαρμογή κινητού
   // γράφονται ξανά για τις επόμενες 60 ημέρες· στον browser η εγγραφή στον server του Web Push (μόνο όταν αλλάξει).
   useEffect(() => {
-    if (canNotify) void syncNotifications(settings.notify, settings.notifyHour).catch(() => undefined);
-  }, [settings.notify, settings.notifyHour]);
+    if (canNotify) void syncNotifications(settings.notify, settings.notifyHour, settings.notifyGospel).catch(() => undefined);
+  }, [settings.notify, settings.notifyHour, settings.notifyGospel]);
   // Πάτημα σε ειδοποίηση (εφαρμογή κινητού): η σελίδα της ημέρας της, στη θέση ό,τι φαίνεται (και ανοιχτού διαλόγου).
   useEffect(
     () =>
       onNotificationTap((path) => {
-        if (window.location.pathname !== path) window.history.pushState(null, '', path);
-        setDialog(null);
+        const under = unfoldGospel(path, false);
+        if (!under && window.location.pathname !== path) window.history.pushState(null, '', path);
+        setDialog(under ? 'gospel' : null);
         setManual(null);
-        setRoute(parseRoute(path));
+        setRoute(parseRoute(under ?? path));
       }),
     [],
   );
