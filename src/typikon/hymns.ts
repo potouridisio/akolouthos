@@ -1,3 +1,4 @@
+import { otherSaintLabel } from './church';
 import { DISMISSAL_MEMORY, DISMISSAL_SAINTS } from '../data/dismissal-saints';
 import { patronDay } from '../data/patron';
 import { DAY_TEXTS } from '../data/days';
@@ -179,11 +180,11 @@ export function apolytikiaPicks(ctx: DayContext, service: 'vespers' | 'matins' |
   if (cf && cf !== f.main && cf !== f.saint && cf !== f.afterfeast?.feast && cf !== f.movable) {
     picks.push({ label: 'Απολυτίκιον του Ναού', hymn: apolOf(cf, ctx), ref: feastRef(cf, ctx, 'Απολυτίκιον'), source: 'church' });
   }
-  // Ναός με δύο Αγίους: και του δεύτερου, μετά του πρώτου (όχι αν είναι ήδη Άγιος ή εορτή της ημέρας). (Ενορία, 8/12/2026:
+  // Ναός με περισσότερους Αγίους: και των άλλων, μετά του πρώτου (όχι αν είναι ήδη Άγιος ή εορτή της ημέρας). (Ενορία, 8/12/2026:
   // μετά του Αγίου Παντελεήμονος του Ναού, του Αγίου Νεκταρίου.)
-  const cf2 = service === 'liturgy' ? ctx.churchFeast2 : undefined;
-  if (cf2 && cf2 !== cf && cf2 !== f.main && cf2 !== f.saint && cf2 !== f.afterfeast?.feast && cf2 !== f.movable) {
-    picks.push({ label: 'Απολυτίκιον του Ναού (β΄ Αγίου)', hymn: apolOf(cf2, ctx), ref: feastRef(cf2, ctx, 'Απολυτίκιον'), source: 'church' });
+  for (const [i, x] of (service === 'liturgy' ? ctx.otherChurchFeasts : []).entries()) {
+    if (x === f.main || x === f.saint || x === f.afterfeast?.feast || x === f.movable) continue;
+    picks.push({ label: `Απολυτίκιον του Ναού ${otherSaintLabel(i)}`, hymn: apolOf(x, ctx), ref: feastRef(x, ctx, 'Απολυτίκιον'), source: 'church' });
   }
 
   if (picks.length === 0) {
@@ -419,8 +420,7 @@ export function dismissalText(ctx: DayContext, service: 'vespers' | 'matins' | '
   if (cf?.genitive) {
     if (cf.genitive !== day?.genitive) parts.push(cf.genitive);
   } else parts.push('τοῦ ἁγίου (τοῦ ναοῦ)');
-  const cf2 = ctx.churchFeast2;
-  if (cf2?.genitive && cf2.genitive !== day?.genitive && cf2.genitive !== cf?.genitive) parts.push(cf2.genitive);
+  for (const x of ctx.otherChurchFeasts) if (x.genitive && x.genitive !== day?.genitive && !parts.includes(x.genitive)) parts.push(x.genitive);
   if (service === 'liturgy' && !looseEquals(day?.genitive, CHRYSOSTOM)) parts.push(CHRYSOSTOM);
   let text = `${parts.join('· ')}· τῶν ἁγίων καὶ δικαίων θεοπατόρων Ἰωακεὶμ καὶ Ἄννης, `;
   // Οι Άγιοι της ημέρας όπως στην απόλυση του αρχικού κειμένου (για τις ημέρες που καλύπτει)· αλλιώς από τη δική μας βάση.

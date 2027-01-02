@@ -38,8 +38,8 @@ export interface DayContext {
   lection: string;
   church: Church | null;
   churchFeast: Feast | null;
-  /** Δεύτερος Άγιος του ναού (αν έχει οριστεί). */
-  churchFeast2: Feast | null;
+  /** Οι άλλοι Άγιοι του ναού, με τη σειρά που ορίστηκαν (χωρίς τον πρώτο). */
+  otherChurchFeasts: Feast[];
   /** Δεσποτική εορτή (παραλείπονται τα αναστάσιμα). */
   despotic: boolean;
   /** Εορτή με Μεγάλη Δοξολογία / μεγάλο Εσπερινό. */
@@ -97,7 +97,7 @@ export function buildDay(date: Date, opts: BuildOptions = {}): DayContext {
     lection: lectionLabel(d),
     church,
     churchFeast,
-    churchFeast2: church?.feastId2 ? feastById(church.feastId2) : null,
+    otherChurchFeasts: [...new Set(church?.otherFeastIds ?? [])].flatMap((id) => feastById(id) ?? []).filter((x) => x !== churchFeast),
     despotic,
     festal,
     commemorations: [...new Set(commemorations.flatMap(splitMemories))],

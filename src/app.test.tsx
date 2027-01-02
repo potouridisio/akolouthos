@@ -286,6 +286,26 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     window.history.replaceState(null, '', '/');
   });
 
+  it('Άλλοι Άγιοι του Ναού: όσοι θέλει κανείς, η λίστα μένει ανοιχτή, και ο παλιός δεύτερος Άγιος μένει', async () => {
+    localStorage.setItem('analogion.settings.v1', JSON.stringify({ churchAuto: false, church: { id: 'x', name: 'Άγιος Γεώργιος', feastId: '04-23-george', feastId2: '02-10-charalambos' } }));
+    window.history.replaceState(null, '', '/rythmiseis/');
+    render(<App />);
+    const ids = () => JSON.parse(localStorage.getItem('analogion.settings.v1')!).church.otherFeastIds;
+    expect(ids()).toEqual(['02-10-charalambos']);
+    const field = () => [...document.querySelectorAll('[role="dialog"] button[role="combobox"]')].find((b) => b.textContent!.includes('Χαραλάμπους'))!;
+    await act(async () => void fireEvent.click(field()));
+    // Ο επιλεγμένος πρώτος στη λίστα. Κάθε πάτημα βάζει ή βγάζει έναν.
+    const options = () => document.querySelectorAll('[role="option"]');
+    expect(options()[0]!.textContent).toContain('Χαραλάμπους');
+    await act(async () => void fireEvent.click(options()[1]!));
+    await act(async () => void fireEvent.click(options()[2]!));
+    expect(ids()).toHaveLength(3);
+    await act(async () => void fireEvent.click(options()[0]!));
+    expect(ids()).toHaveLength(2);
+    expect(ids()).not.toContain('02-10-charalambos');
+    window.history.replaceState(null, '', '/');
+  });
+
   it('οι παλιές ρυθμίσεις (analogio) μεταφέρονται στο νέο κλειδί', () => {
     // (Σταθερή ώρα, Όρθρος με δεήσεις: αλλιώς το τεστ εξαρτάται από την ώρα που τρέχει, π.χ. Μικρό Απόδειπνο χωρίς Επίσκοπο.)
     localStorage.setItem('analogio.settings.v1', JSON.stringify({ place: 'village', testDateTime: '2026-12-02T07:00' }));

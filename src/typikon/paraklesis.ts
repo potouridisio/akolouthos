@@ -1,3 +1,4 @@
+import { otherSaintLabel } from './church';
 import type { Block, Service } from '../data/types';
 import { MEGALYNARIA } from '../data/megalynaria';
 import {
@@ -41,7 +42,7 @@ export function noParaklesis(date: Date): boolean {
 }
 
 /**
- * «Το Μεγαλυνάριον του Ναού»: του Αγίου του Ναού από τις ρυθμίσεις, και του δεύτερου μετά (ναοί με δύο Αγίους). Χωρίς Ναό,
+ * «Το Μεγαλυνάριον του Ναού»: του Αγίου του Ναού από τις ρυθμίσεις, και των άλλων μετά (ναοί με περισσότερους Αγίους). Χωρίς Ναό,
  * ή όπου δεν έχουμε κείμενο, μένει η οδηγία του βιβλίου. Της Μεταμορφώσεως όχι δύο φορές, όταν έχει ήδη ψαλεί (6–13/8).
  */
 function churchMegalynaria(ctx: DayContext, rubric: Block, metamorphosis: boolean): Block[] {
@@ -50,10 +51,10 @@ function churchMegalynaria(ctx: DayContext, rubric: Block, metamorphosis: boolea
     if (!text) return [];
     return metamorphosis && feast.id === '08-06-transfiguration' ? [] : [v(label, feastRef(feast, ctx, 'Μεγαλυνάριον'), text, { role: 'X' })];
   };
-  const { churchFeast: first, churchFeast2: second } = ctx;
+  const { churchFeast: first, otherChurchFeasts: others } = ctx;
   return [
     ...(first && MEGALYNARIA[first.id] ? card(first, 'Μεγαλυνάριον του Ναού') : [rubric]),
-    ...(second !== first ? card(second, 'Μεγαλυνάριον του Ναού (β΄ Αγίου)') : []),
+    ...others.flatMap((x, i) => card(x, `Μεγαλυνάριον του Ναού ${otherSaintLabel(i)}`)),
   ];
 }
 

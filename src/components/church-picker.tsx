@@ -247,7 +247,7 @@ const FEAST_CHURCH = "feast:";
 export const isFeastChurch = (c: Church | null) => !!c?.id.startsWith(FEAST_CHURCH);
 
 /**
- * Ναός που δεν υπάρχει στη λίστα: μόνο η εορτή του (η ίδια λίστα Αγίων με τον «Δεύτερο Άγιο»). Γίνεται ναός με το όνομα της
+ * Ναός που δεν υπάρχει στη λίστα: μόνο η εορτή του (η ίδια λίστα Αγίων με τους «Άλλους Αγίους»). Γίνεται ναός με το όνομα της
  * εορτής, για το απολυτίκιο, το κοντάκιο και τη μνημόνευση στην απόλυση. Με ναό από τη λίστα δε φαίνεται. Το ίδιο στις
  * Ρυθμίσεις και στο παράθυρο «Ναός».
  */
@@ -260,8 +260,8 @@ export function ChurchFeastField({ current, onSelect }: { current: Church | null
         <>
           <PatronSelect
             id={id}
-            value={feastOnly ? current?.feastId : undefined}
-            onChange={(feastId) => {
+            value={feastOnly && current?.feastId ? [current.feastId] : []}
+            onChange={([feastId]) => {
               const feast = feastById(feastId);
               onSelect(feast ? { id: `${FEAST_CHURCH}${feast.id}`, name: feast.name, feastId: feast.id, custom: true } : null);
             }}
@@ -309,35 +309,50 @@ export function ChurchPicker({ open = true, current, onSelect, onClose }: Props)
 }
 
 /**
- * Δεύτερος Άγιος του ναού (ναοί με δύο Αγίους): επιλογή από τις εορτές του Μηναίου, με αναζήτηση χωρίς τόνους και
- * καταλήξεις. Ίδιο πεδίο με τα άλλα: εικονίδιο, «Επιλογή …» όταν είναι κενό, Χ για καθαρισμό.
+ * Επιλογή Αγίου από τις εορτές του Μηναίου, με αναζήτηση χωρίς τόνους και καταλήξεις: ενός (η εορτή του Ναού) ή, με
+ * «multiple», πολλών (οι άλλοι Άγιοι του Ναού): η λίστα μένει ανοιχτή και κάθε πάτημα βάζει ή βγάζει έναν. Ίδιο πεδίο με
+ * τα άλλα: εικονίδιο, «Επιλογή …» όταν είναι κενό, Χ για καθαρισμό.
  */
-export function PatronSelect({ id, value, exclude, onChange }: { id?: string; value?: string; exclude?: string; onChange: (feastId?: string) => void }) {
+export function PatronSelect({ id, value, exclude, multiple = false, onChange }: { id?: string; value: string[]; exclude?: string; multiple?: boolean; onChange: (feastIds: string[]) => void }) {
   const [open, setOpen] = useState(false);
-  const all = patronFeasts().filter(({ feast }) => feast.id !== exclude);
-  const current = all.find(({ feast }) => feast.id === value)?.feast ?? null;
+  /** Όσοι ήταν επιλεγμένοι στο άνοιγμα: πρώτοι στη λίστα, για να βγαίνουν εύκολα (δε μετακινούνται όσο πατιούνται). */
+  const [pinned, setPinned] = useState<string[]>([]);
+  const feasts = patronFeasts().filter(({ feast }) => feast.id !== exclude);
+  const selected = value.flatMap((v) => feasts.find(({ feast }) => feast.id === v)?.feast ?? []);
+  const all = [...feasts.filter(({ feast }) => pinned.includes(feast.id)), ...feasts.filter(({ feast }) => !pinned.includes(feast.id))];
   const dateOf = (key: string) => dayMonth(new Date(2024, Number(key.slice(0, 2)) - 1, Number(key.slice(3, 5))));
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(o) => {
+        if (o) setPinned(multiple ? value : []);
+        setOpen(o);
+      }}
+    >
       <PopoverAnchor asChild>
         <div className="relative">
           <PopoverTrigger asChild>
-            <Button id={id} role="combobox" aria-expanded={open} className={cn("w-full justify-start font-normal", current && "pr-12 has-[>svg]:pr-12")}>
+            <Button id={id} role="combobox" aria-expanded={open} className={cn("h-auto min-h-10 w-full justify-start font-normal", selected.length > 0 && "pr-12 has-[>svg]:pr-12", selected.length > 1 && "items-start [&>svg]:mt-0.5")}>
               <IconChurch className="text-muted-foreground" />
-              {current ? (
-                <span className="min-w-0 truncate">{current.name}</span>
+              {selected.length > 0 ? (
+                // Ένας σε κάθε γραμμή: φαίνονται όλοι.
+                <span className="flex min-w-0 flex-col gap-1 text-left">
+                  {selected.map((f) => (
+                    <span key={f.id} className="truncate">{f.name}</span>
+                  ))}
+                </span>
               ) : (
-                <span className="min-w-0 truncate text-muted-foreground">Επιλογή Αγίου</span>
+                <span className="min-w-0 truncate text-muted-foreground">{multiple ? "Επιλογή Αγίων" : "Επιλογή Αγίου"}</span>
               )}
             </Button>
           </PopoverTrigger>
-          {current && (
+          {selected.length > 0 && (
             <UIButton
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label="Καθαρισμός Αγίου"
-              onClick={() => onChange(undefined)}
+              aria-label={multiple ? "Καθαρισμός Αγίων" : "Καθαρισμός Αγίου"}
+              onClick={() => onChange([])}
               className="absolute top-1 right-1 text-muted-foreground"
             >
               <IconClose />
@@ -349,7 +364,7 @@ export function PatronSelect({ id, value, exclude, onChange }: { id?: string; va
         {/* (Φίλτρο χωρίς τόνους και καταλήξεις: «Αγίου Χαραλ» βρίσκει «Του αγίου ιερομάρτυρος Χαραλάμπους».) */}
         <Command className="bg-transparent" filter={(v, search) => (nameMatches(v, search) ? 1 : 0)}>
           <CommandInput aria-label="Αναζήτηση Αγίου" placeholder="Όνομα Αγίου" className="focus-visible:shadow-none" />
-          <CommandList className="max-h-80">
+          <CommandList aria-multiselectable={multiple || undefined} className="max-h-80">
             <CommandEmpty>Δε βρέθηκε Άγιος με αυτό το όνομα.</CommandEmpty>
             {/* Σε CommandGroup όπως οι άλλες λίστες: το ίδιο κενό γύρω από το επιλεγμένο. */}
             <CommandGroup>
@@ -358,14 +373,15 @@ export function PatronSelect({ id, value, exclude, onChange }: { id?: string; va
                 key={feast.id}
                 value={`${feast.name} ${dateOf(key)}`}
                 onSelect={() => {
-                  onChange(feast.id);
+                  if (multiple) return onChange(value.includes(feast.id) ? value.filter((v) => v !== feast.id) : [...value, feast.id]);
+                  onChange([feast.id]);
                   setOpen(false);
                 }}
                 className="items-start gap-4 px-3 py-2"
               >
                 <span className="min-w-0 flex-1 truncate font-medium">{feast.name}</span>
                 <span className={`flex-none leading-5 ${NOTE}`}>{dateOf(key)}</span>
-                <PhCheck className={cn("mt-0.5 size-4 text-brand", feast.id === value ? "opacity-100" : "opacity-0")} />
+                <PhCheck className={cn("mt-0.5 size-4 text-brand", value.includes(feast.id) ? "opacity-100" : "opacity-0")} />
               </CommandItem>
             ))}
             </CommandGroup>

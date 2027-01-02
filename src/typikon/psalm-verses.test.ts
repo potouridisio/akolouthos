@@ -85,17 +85,18 @@ describe('ίδια εμφάνιση παντού', () => {
     const { MOVABLE } = await import('../data/movable');
     const { MEGALYNARIA } = await import('../data/megalynaria');
     const RUBRIC = 'Το Μεγαλυνάριον του Ναού.';
-    const text = (d: Date, feastId?: string, feastId2?: string) =>
-      JSON.stringify(buildService('paraklesis', buildDay(d, { church: feastId ? { id: 'x', name: 'Ναός', feastId, feastId2 } : null })).sections);
+    const text = (d: Date, feastId?: string, ...otherFeastIds: string[]) =>
+      JSON.stringify(buildService('paraklesis', buildDay(d, { church: feastId ? { id: 'x', name: 'Ναός', feastId, otherFeastIds } : null })).sections);
     const winter = new Date(2027, 0, 4);
     expect(text(winter)).toContain(RUBRIC);
     for (const d of [winter, new Date(2027, 7, 2), new Date(2027, 7, 3)]) {
       expect(text(d, '12-06-nicholas')).toContain('Ὀρφανῶν προστάτην σε');
       expect(text(d, '12-06-nicholas')).not.toContain(RUBRIC);
     }
-    const two = text(winter, '07-27-panteleimon', '11-09-nectarius');
+    const two = text(winter, '07-27-panteleimon', '11-09-nectarius', '12-06-nicholas');
     expect(two.indexOf('Ῥεῖθρα ἰαμάτων')).toBeGreaterThan(0);
     expect(two.indexOf('Ὤφθης Ἐκκλησίας')).toBeGreaterThan(two.indexOf('Ῥεῖθρα ἰαμάτων'));
+    expect(two.indexOf('Ὀρφανῶν προστάτην σε')).toBeGreaterThan(two.indexOf('Ὤφθης Ἐκκλησίας'));
     // Ναός της Μεταμορφώσεως στις 6/8: μία φορά.
     expect(text(new Date(2027, 7, 6), '08-06-transfiguration').split('Θέλων ἐπιδεῖξαι').length).toBe(2);
     // Κάθε κλειδί είναι εορτή, και κάθε εορτή που μπορεί να έχει ένας Ναός έχει κείμενο, εκτός από όσες δε βρέθηκαν.

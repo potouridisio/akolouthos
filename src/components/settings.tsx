@@ -87,18 +87,19 @@ export function Settings({ open = true, settings, update, onClose }: Props) {
         )}
       </FieldLabel>
         <ChurchFeastField current={settings.church} onSelect={(church) => update({ church, churchAuto: false })} />
-        {/* Ναός με δύο Αγίους (π.χ. Αγίου Παντελεήμονος και Αγίου Χαραλάμπους): ο δεύτερος, από τις εορτές του Μηναίου. */}
+        {/* Ναός με περισσότερους Αγίους (π.χ. Αγίου Παντελεήμονος και Αγίου Χαραλάμπους): οι άλλοι, από τις εορτές του Μηναίου. */}
         {settings.church && (
-          <FieldLabel label="Δεύτερος Άγιος του Ναού">
+          <FieldLabel label="Άλλοι Άγιοι του Ναού">
             {(id) => (
               <>
                 <PatronSelect
                   id={id}
-                  value={settings.church?.feastId2}
+                  multiple
+                  value={settings.church?.otherFeastIds ?? []}
                   exclude={settings.church?.feastId}
-                  onChange={(feastId2) => update({ church: { ...settings.church!, feastId2 }, churchAuto: false })}
+                  onChange={(otherFeastIds) => update({ church: { ...settings.church!, otherFeastIds }, churchAuto: false })}
                 />
-                <Hint>Για ναούς με δύο Αγίους: το απολυτίκιό του μετά του Ναού, και μνημόνευση στην απόλυση.</Hint>
+                <Hint>Για ναούς με περισσότερους Αγίους: τα απολυτίκιά τους μετά του Ναού, και μνημόνευση στην απόλυση.</Hint>
               </>
             )}
           </FieldLabel>

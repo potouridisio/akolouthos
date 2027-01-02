@@ -211,13 +211,14 @@ describe('Απόλυσις', () => {
     expect(txt).toMatch(loose(/Νικολάου/));
     expect(txt).toMatch(loose(/Χρυσοστόμου/));
   });
-  it('Ναός με δύο Αγίους: απολυτίκια και απόλυση και για τον δεύτερο, μετά τον πρώτο', () => {
-    const church = { id: 'two', name: 'Ι.Ν. Αγίου Γεωργίου', feastId: '04-23-george', feastId2: '02-10-charalambos' };
+  it('Ναός με τρεις Αγίους: απολυτίκια και απόλυση για όλους, με τη σειρά τους', () => {
+    const church = { id: 'two', name: 'Ι.Ν. Αγίου Γεωργίου', feastId: '04-23-george', otherFeastIds: ['02-10-charalambos', '12-06-nicholas'] };
     const ctx = buildDay(ymd(2026, 12, 3), { church });
-    const labels = apolytikiaPicks(ctx, 'liturgy').map((p) => p.label);
-    expect(labels.indexOf('Απολυτίκιον του Ναού (β΄ Αγίου)')).toBeGreaterThan(labels.indexOf('Απολυτίκιον του Ναού'));
+    const labels = apolytikiaPicks(ctx, 'liturgy').map((p) => p.label).filter((l) => l.includes('του Ναού'));
+    expect(labels).toEqual(['Απολυτίκιον του Ναού', 'Απολυτίκιον του Ναού (β΄ Αγίου)', 'Απολυτίκιον του Ναού (γ΄ Αγίου)']);
     const txt = dismissalText(ctx, 'vespers');
     expect(txt.search(loose(/Χαραλάμπους/))).toBeGreaterThan(txt.search(loose(/Γεωργίου/)));
+    expect(txt.search(loose(/Νικολάου/))).toBeGreaterThan(txt.search(loose(/Χαραλάμπους/)));
   });
   it('Χριστούγεννα: ειδική αρχή', () => {
     expect(looseStarts(dismissalText(buildDay(ymd(2026, 12, 25)), 'vespers'), 'Ο εν σπηλαίω γεννηθείς')).toBe(true);
