@@ -1,5 +1,6 @@
 import Lenis, { type LenisOptions } from 'lenis';
 import { type RefObject, useEffect, useRef } from 'react';
+import { lessMotion } from './use-fade-swap';
 
 /** Ξεκινά και σταματά αργά (η προεπιλογή του Lenis ξεκινά με όλη την ταχύτητα). */
 export const easeInOut = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -12,7 +13,7 @@ export function useLenis(area: RefObject<HTMLElement | null>, options?: LenisOpt
   const lenis = useRef<Lenis | null>(null);
   useEffect(() => {
     const el = area.current;
-    if (!el || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el || lessMotion()) return;
     const l = new Lenis({ wrapper: el, content: (el.firstElementChild as HTMLElement | null) ?? el, autoRaf: true, lerp: 0.12, ...options });
     lenis.current = l;
     return () => {

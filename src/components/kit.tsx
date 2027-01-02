@@ -228,7 +228,7 @@ export const SELECTED = 'bg-gold-bg text-brand ring-1 ring-brand';
 /** Καρτέλες επιλογής σε πλαίσιο (Ρυθμίσεις, επιλογές μέσα στην ακολουθία): το πλαίσιο, με τις στήλες ξεχωριστά, και η κάθε
  *  καρτέλα. Ενεργή (data-state) με το ήπιο στυλ επιλογής. Χωρά και όνομα σε δύο γραμμές. */
 export const SEGMENTS = 'grid gap-1 rounded-lg border bg-card p-1';
-export const SEGMENT = `min-h-8 cursor-pointer rounded-lg px-1 text-sm font-medium leading-tight text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${FOCUS}`;
+export const SEGMENT = `min-h-8 cursor-pointer rounded-lg px-1 text-sm font-medium leading-tight text-muted-foreground hover:text-ink data-[state=active]:bg-gold-bg data-[state=active]:text-brand ${MOTION} ${FOCUS}`;
 export const BADGE = 'rounded-lg bg-paper-2 px-2 py-1 text-xs font-semibold text-ink-soft';
 /** Ετικέτα μεταβλητού κειμένου («Απολυτίκιο», «Κοντάκιο»): το χρυσό σημαίνει πάντα «μεταβλητό». */
 export const VAR_BADGE = 'rounded-lg bg-gold-bg px-2 py-1 text-xs font-semibold text-gold';

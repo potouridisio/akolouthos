@@ -1,17 +1,48 @@
-import { useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { Tabs } from 'radix-ui';
 import { Modal } from './modal';
 import { Choice, FieldLabel, Hint, SEGMENT, SEGMENTS } from './kit';
 import { ChurchFeastField, ChurchSelect, isFeastChurch, PatronSelect } from './church-picker';
 import type { LineHeight, Settings as S, TextSize, Theme } from '../hooks/use-settings';
+import { showElement, useFadeSwap } from '../hooks/use-fade-swap';
 import { canNotify, NOTIFY_HOURS, requestNotifyPermission, type NotifyMode } from '../lib/notifications';
 import { isNative } from '../lib/native';
 
-/** Περιεχόμενο καρτέλας: με το δικό του ύψος (η σύντομη «Ανάγνωση» δεν κρατά το ύψος του «Περιεχομένου» ούτε κυλά).
-    Μένει στη σελίδα (forceMount) και κρύβεται όταν δεν είναι ενεργό. */
-const PANEL = 'flex flex-col gap-6 outline-none data-[state=inactive]:hidden';
-
 export type SettingsTab = 'general' | 'reading';
+
+/** Οι καρτέλες των Ρυθμίσεων: το περιεχόμενο αλλάζει με το ίδιο σβήσιμο όπως οι ακολουθίες. */
+function FadeTabs({ initial, list, children }: { initial: string; list: ReactNode; children: (panel: (value: string) => { value: string; forceMount: true; className: string }) => ReactNode }) {
+  /** Η επιλεγμένη καρτέλα (αμέσως), και αυτή που φαίνεται το περιεχόμενό της (αφού σβήσει η προηγούμενη). */
+  const [picked, setPicked] = useState(initial);
+  const [shown, setShown] = useState(initial);
+  const panels = useRef<HTMLDivElement>(null);
+  const { swap } = useFadeSwap();
+  // Περιεχόμενο καρτέλας: με το δικό του ύψος (η σύντομη «Ανάγνωση» δεν κρατά το ύψος του «Περιεχομένου» ούτε κυλά).
+  // Μένει στη σελίδα (forceMount) και κρύβεται όταν δε φαίνεται.
+  const panel = (value: string) => ({ value, forceMount: true as const, className: `flex-col gap-6 outline-none ${value === shown ? 'flex' : 'hidden'}` });
+  return (
+    <Tabs.Root
+      value={picked}
+      onValueChange={(value) =>
+        swap({
+          show: showElement(panels.current),
+          pick: () => setPicked(value),
+          change: () => {
+            setPicked(value);
+            setShown(value);
+          },
+        })
+      }
+    >
+      {list}
+      {/* Η στήλη μικραίνει ως το πλάτος του παραθύρου (minmax(0,1fr)): αλλιώς παίρνει το πλάτος του πλατύτερου
+          περιεχομένου και βγαίνει από την οθόνη. */}
+      <div ref={panels} className="grid grid-cols-[minmax(0,1fr)]">
+        {children(panel)}
+      </div>
+    </Tabs.Root>
+  );
+}
 
 interface Props {
   open?: boolean;
@@ -28,7 +59,9 @@ export function Settings({ open = true, tab = 'general', settings, update, onClo
     <Modal open={open} title="Ρυθμίσεις" onClose={onClose} size="narrow">
       {/* Καρτέλες: «Περιεχόμενο» (ναός), «Ανάγνωση» (εμφάνιση) και, όπου υποστηρίζονται, «Ειδοποιήσεις». Η καθεμιά με
           το ύψος της. */}
-      <Tabs.Root defaultValue={tab}>
+      <FadeTabs
+      initial={tab}
+      list={
       <Tabs.List aria-label="Ρυθμίσεις" className={`mb-4 ${SEGMENTS} ${canNotify ? 'grid-cols-3' : 'grid-cols-2'}`}>
         <Tabs.Trigger value="general" className={SEGMENT}>
           Περιεχόμενο
@@ -42,10 +75,11 @@ export function Settings({ open = true, tab = 'general', settings, update, onClo
           </Tabs.Trigger>
         )}
       </Tabs.List>
-      {/* Η στήλη μικραίνει ως το πλάτος του παραθύρου (minmax(0,1fr)): αλλιώς παίρνει το πλάτος του πλατύτερου
-          περιεχομένου και βγαίνει από την οθόνη. */}
-      <div className="grid grid-cols-[minmax(0,1fr)]">
-      <Tabs.Content value="general" forceMount className={PANEL}>
+      }
+      >
+      {(panel) => (
+      <>
+      <Tabs.Content {...panel('general')}>
       <FieldLabel label="Ναός">
         {(fieldId) => (
         <>
@@ -75,7 +109,7 @@ export function Settings({ open = true, tab = 'general', settings, update, onClo
         )}
       </Tabs.Content>
 
-      <Tabs.Content value="reading" forceMount className={PANEL}>
+      <Tabs.Content {...panel('reading')}>
         <FieldLabel label="Θέμα">
             {(id) => (
               <>
@@ -126,7 +160,7 @@ export function Settings({ open = true, tab = 'general', settings, update, onClo
       {/* Ειδοποιήσεις: στην εφαρμογή κινητού (τοπικές) και στον browser (Web Push). Με την επιλογή ζητείται η άδεια· αν δε
           δοθεί, μένουν κλειστές. */}
       {canNotify && (
-      <Tabs.Content value="notifications" forceMount className={PANEL}>
+      <Tabs.Content {...panel('notifications')}>
         <FieldLabel label="Ειδοποιήσεις">
           {(id) => (
             <>
@@ -175,8 +209,9 @@ export function Settings({ open = true, tab = 'general', settings, update, onClo
         )}
       </Tabs.Content>
       )}
-      </div>
-      </Tabs.Root>
+      </>
+      )}
+      </FadeTabs>
     </Modal>
   );
 }

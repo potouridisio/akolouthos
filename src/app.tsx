@@ -1,5 +1,4 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { flushSync } from 'react-dom';
 import { dataVersion, subscribeData } from './data/days';
 import { isNative, setStatusBarDark } from './lib/native';
 import { canNotify, onNotificationTap, syncNotifications } from './lib/notifications';
@@ -11,6 +10,7 @@ import { createReadingStore } from './lib/reading-state';
 import { heldReading, HOLD_MS, readPosition, restorable, snippet, writePosition } from './lib/reading-position';
 import { useKeepAwake } from './hooks/use-keep-awake';
 import { isoDate, parseRoute, parseTodayRoute, routeMoment, routeOn, routePath, servedDay, SERVICE_SLUGS, type Route } from './lib/route';
+import { FADE_IN_MS, showElement, useFadeSwap } from './hooks/use-fade-swap';
 import { easeInOut, useLenis } from './hooks/use-lenis';
 import { LINE_HEIGHTS, TEXT_SIZES, useSettings } from './hooks/use-settings';
 import { useNow } from './hooks/use-now';
@@ -50,10 +50,6 @@ function pieceAtReadingLine(): HTMLElement | null {
   }
   return at;
 }
-
-/** Αλλαγή ακολουθίας: σβήσιμο του παλιού κειμένου, εμφάνιση του νέου. */
-const FADE_OUT_MS = 200;
-const FADE_IN_MS = 500;
 
 /** Οι διάλογοι με δική τους διεύθυνση (και τίτλο καρτέλας). */
 const DIALOGS = {
@@ -360,69 +356,45 @@ export default function App() {
   };
   /** Η περιοχή της ανάγνωσης (τίτλος και κείμενα), που σβήνει και εμφανίζεται όταν αλλάζει η ακολουθία. */
   const reader = useRef<HTMLDivElement>(null);
-  const fade = (to: '0' | '1', ms: number) => {
-    const el = reader.current;
-    if (!el) return;
-    el.style.transition = `opacity ${ms}ms ease-in-out`;
-    el.style.opacity = to;
-  };
   /** Η ακολουθία που μόλις πατήθηκε: το πλακίδιό της επιλέγεται αμέσως, πριν αλλάξει το κείμενο. */
   const [picked, setPicked] = useState<ServiceId | null>(null);
-  const swapTimer = useRef(0);
-  // Αλλαγή ακολουθίας με σβήσιμο: το παλιό κείμενο σβήνει, αλλάζει όσο δε φαίνεται, και εμφανίζεται το νέο.
-  // (Χωρίς κίνηση για όσους έχουν ζητήσει λιγότερη: τότε δεν υπάρχει Lenis.)
-  const changeService = (id: ServiceId, glide = false) => {
-    window.clearTimeout(swapTimer.current);
-    const swap = () => {
-      toText.current = glide;
-      selectRef.current(id);
-      setPicked(null);
-    };
-    if (!lenis.current) return swap();
-    setPicked(id);
-    fade('0', FADE_OUT_MS);
-    swapTimer.current = window.setTimeout(() => {
-      flushSync(swap);
-      // (Αφού φανεί στην οθόνη το πρώτο καρέ της νέας ακολουθίας, που αργεί: αλλιώς η εμφάνιση τελείωνε πριν τη δει κανείς.)
-      requestAnimationFrame(() => {
-        swapTimer.current = window.setTimeout(() => requestAnimationFrame(() => fade('1', FADE_IN_MS)));
-      });
-    }, FADE_OUT_MS);
-  };
+  const serviceFade = useFadeSwap();
+  const changeService = (id: ServiceId, glide = false) =>
+    serviceFade.swap({
+      show: showElement(reader.current),
+      pick: () => setPicked(id),
+      change: () => {
+        toText.current = glide;
+        selectRef.current(id);
+        setPicked(null);
+      },
+    });
   changeRef.current = changeService;
   /** Η καρτέλα που μόλις πατήθηκε μέσα στο κείμενο: επιλέγεται αμέσως, πριν αλλάξουν τα κείμενα. */
   const [pickedTab, setPickedTab] = useState<{ name: string; value: string } | null>(null);
-  const tabTimer = useRef(0);
-  // Αλλαγή καρτέλας μέσα στο κείμενο (Μηναίο ή Άγιος, με ή χωρίς αρτοκλασία): το ίδιο σβήσιμο με την αλλαγή ακολουθίας,
-  // μόνο σε ό,τι ακολουθεί την καρτέλα (data-swap, styles.css).
-  const changeTab = (from: HTMLElement | null, tab: { name: string; value: string }) => {
-    window.clearTimeout(tabTimer.current);
-    const swap = () => {
-      if (tab.name === 'apolytikion') setVariantPick({ key: variantKey, value: tab.value as ServiceVariant });
-      else setArtoPick({ key: variantKey, value: tab.value === 'with' });
-      setPickedTab(null);
-    };
-    if (!lenis.current || !from) return swap();
-    const fadeTab = (to: 'out' | 'in', ms: number) => {
-      reader.current?.style.setProperty('--swap-ms', `${ms}ms`);
-      from.dataset.swap = to;
-    };
-    setPickedTab(tab);
-    fadeTab('out', FADE_OUT_MS);
-    tabTimer.current = window.setTimeout(() => {
-      flushSync(swap);
-      requestAnimationFrame(() => {
-        tabTimer.current = window.setTimeout(() => requestAnimationFrame(() => fadeTab('in', FADE_IN_MS)));
-      });
-    }, FADE_OUT_MS);
-  };
+  const tabFade = useFadeSwap();
+  // Αλλαγή καρτέλας μέσα στο κείμενο (Μηναίο ή Άγιος, με ή χωρίς αρτοκλασία): σβήνει μόνο ό,τι ακολουθεί την καρτέλα
+  // (data-swap, styles.css).
+  const changeTab = (from: HTMLElement, tab: { name: string; value: string }) =>
+    tabFade.swap({
+      show: (to, ms) => {
+        reader.current?.style.setProperty('--swap-ms', `${ms}ms`);
+        from.dataset.swap = to;
+      },
+      pick: () => setPickedTab(tab),
+      change: () => {
+        if (tab.name === 'apolytikion') setVariantPick({ key: variantKey, value: tab.value as ServiceVariant });
+        else setArtoPick({ key: variantKey, value: tab.value === 'with' });
+        setPickedTab(null);
+      },
+    });
   const openService = (id: ServiceId) => {
     // (Η ήδη επιλεγμένη: τίποτα δεν ξανασχεδιάζεται.)
     if (id === serviceId) {
       // (Και όταν μόλις είχε πατηθεί άλλη, που δεν πρόλαβε να αλλάξει.)
-      window.clearTimeout(swapTimer.current);
+      serviceFade.cancel();
       setPicked(null);
-      fade('1', FADE_IN_MS);
+      showElement(reader.current)('in', FADE_IN_MS);
       return glideToText();
     }
     changeService(id, true);
@@ -766,7 +738,7 @@ export default function App() {
                 role="radio"
                 aria-checked={active === o.value}
                 data-state={active === o.value ? 'active' : 'inactive'}
-                onClick={(e) => active !== o.value && changeTab(e.currentTarget.closest('li'), { name: b.name, value: o.value })}
+                onClick={(e) => active !== o.value && changeTab(e.currentTarget.closest('li')!, { name: b.name, value: o.value })}
                 className={SEGMENT}
               >
                 {o.label}
