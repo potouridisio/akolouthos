@@ -5,11 +5,12 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Calendar } from '@/components/ui/calendar';
 import { Card } from '@/components/ui/card';
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { BADGE, Button, FOCUS, HEADING, IconButton, IconCalendar, IconChevron, IconToday, IconFast, IconInfo, IconMusic, IconSettings, LABEL, Logo, MOTION, SECTION_TITLE, TapTip, useOnePopover, VALUE } from './kit';
+import { BADGE, Button, FOCUS, HEADING, IconBook, IconButton, IconCalendar, IconChevron, IconToday, IconFast, IconInfo, IconMusic, IconSettings, LABEL, Logo, MOTION, SECTION_TITLE, TapTip, useOnePopover, VALUE } from './kit';
 
 import { dayMonth, dayMonthShort, eothinonName, fastFor, startOfDay, toneOfDay, toneValue, weekdayName } from '../calendar';
 import { COVERAGE_FROM, COVERAGE_TO } from '../lib/coverage';
 import type { DayContext } from '../typikon';
+import type { DayGospel } from '../typikon/gospel';
 import { MemoryLine } from './memory-line';
 import type { Service } from '../data/types';
 
@@ -32,6 +33,10 @@ interface Props {
   tiles: ReactNode;
   /** Ανοίγει το ημερολόγιο νηστείας. */
   onFast: () => void;
+  /** Το Ευαγγέλιο της ημέρας (null: δε διαβάζεται, undefined: δεν υπάρχουν κείμενα). */
+  gospel: DayGospel | null | undefined;
+  /** Ανοίγει το Ευαγγέλιο της ημέρας. */
+  onGospel: () => void;
   /** Ανοίγει τις ρυθμίσεις. */
   onSettings?: () => void;
 }
@@ -152,10 +157,10 @@ function DayTitle({ day, today, onPick, onToday }: { day: Date; today: Date; onP
 const dayMonthYear = (d: Date) => `${dayMonth(d)} ${d.getFullYear()}`;
 
 /**
- * Πίνακας «Σήμερα»: η ημέρα (μνήμη, ήχος, νηστεία, περίοδος) και οι ακολουθίες της ως πλακίδια.
+ * Πίνακας «Σήμερα»: η ημέρα (μνήμη, περίοδος, Ευαγγέλιο, νηστεία, ήχος) και οι ακολουθίες της ως πλακίδια.
  * Από κάτω ακολουθεί η ανάγνωση της επιλεγμένης ακολουθίας.
  */
-export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, uncovered = false, onToday, tiles, onFast, onSettings }: Props) {
+export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, uncovered = false, onToday, tiles, onFast, gospel, onGospel, onSettings }: Props) {
   // Η νηστεία αφορά την πολιτική ημέρα (την τροφή σήμερα), όχι τη λειτουργική.
   const tone = toneOfDay(ctx.date);
   const fastToday = fastFor(startOfDay(now));
@@ -207,12 +212,15 @@ export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, 
 
       <p className={`mb-2 mt-8 ${SECTION_TITLE}`}>Η ημέρα</p>
       {/* Με μια ματιά (και στην καρτέλα «Σήμερα»): μία στήλη στο κινητό, δύο σε μεγαλύτερη οθόνη. */}
-      {/* Μία κάρτα με τρία κελιά, το τελευταίο σε όλο το πλάτος (τρία δίπλα δίπλα δε χωρούν). Μία λεπτή γραμμή ανάμεσα, όχι διπλή. Τα γωνιακά κελιά έχουν τη στρογγύλευση της κάρτας,
+      {/* Κατά σημασία: ποια ημέρα είναι, το Ευαγγέλιό της, η νηστεία, ο ήχος.
+          Μία κάρτα με τέσσερα κελιά. Μία λεπτή γραμμή ανάμεσα, όχι διπλή. Τα γωνιακά κελιά έχουν τη στρογγύλευση της κάρτας,
           ώστε ο δακτύλιος εστίασης να μην κόβεται στις γωνίες. */}
-      <Card className="grid grid-cols-1 gap-0 rounded-2xl border-line py-0 shadow-none *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:first:border-r sm:*:last:col-span-2 *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl">
-        <Fact icon={IconMusic} caption="Ήχος">
-          {tone ? toneValue(tone) : 'Χωρίς ήχο'}
-          {ctx.eothinon && <span className="font-normal text-ink-soft">, {eothinonName(ctx.eothinon)}</span>}
+      <Card className="grid grid-cols-1 gap-0 rounded-2xl border-line py-0 shadow-none *:border-line *:not-last:border-b sm:grid-cols-2 sm:*:not-last:border-b-0 sm:*:odd:border-r sm:*:nth-[-n+2]:border-b *:first:rounded-t-2xl *:last:rounded-b-2xl sm:*:first:rounded-tr-none sm:*:nth-2:rounded-tr-2xl sm:*:nth-3:rounded-bl-2xl sm:*:last:rounded-bl-none">
+        <Fact icon={IconCalendar} caption="Περίοδος">
+          {ctx.lection}
+        </Fact>
+        <Fact icon={IconBook} caption="Ευαγγέλιο" part="gospel" onClick={gospel ? onGospel : undefined}>
+          {gospel ? gospel.cite : gospel === null ? 'Χωρίς Ευαγγέλιο' : 'Δεν υπάρχει ακόμη'}
         </Fact>
         <Fact
           icon={IconFast}
@@ -223,8 +231,9 @@ export function Header({ ctx, now, testMode, pinned = false, today, onPickDate, 
         >
           {fastToday.text}
         </Fact>
-        <Fact icon={IconCalendar} caption="Περίοδος">
-          {ctx.lection}
+        <Fact icon={IconMusic} caption="Ήχος">
+          {tone ? toneValue(tone) : 'Χωρίς ήχο'}
+          {ctx.eothinon && <span className="font-normal text-ink-soft">, {eothinonName(ctx.eothinon)}</span>}
         </Fact>
       </Card>
 

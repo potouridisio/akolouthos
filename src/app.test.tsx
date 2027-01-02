@@ -106,6 +106,25 @@ describe('UI: ενδεικτικές ημέρες, όλες οι ακολουθ�
     expect(fast).toContain('Νηστεία των Χριστουγέννων');
   });
 
+  it('η ημέρα κατά σημασία: Περίοδος, Ευαγγέλιο, Νηστεία, Ήχος· το Ευαγγέλιο ανοίγει σε παράθυρο', async () => {
+    window.history.replaceState(null, '', '/2026-12-16/orthros/');
+    const { container } = render(<App />);
+    const gospel = container.querySelector<HTMLButtonElement>('button[data-part="gospel"]')!;
+    expect(gospel.textContent).toContain('Μαρκ. 8:30 – 34');
+    expect([...gospel.parentElement!.children].map((x) => x.textContent!.match(/^(Περίοδος|Ευαγγέλιο|Νηστεία|Ήχος)/)?.[0])).toEqual(['Περίοδος', 'Ευαγγέλιο', 'Νηστεία', 'Ήχος']);
+    await act(async () => void fireEvent.click(gospel));
+    expect(window.location.pathname).toBe('/evangelio/');
+    // Σκέτο το κείμενο: χωρίς κάρτα και σήματα ρόλων.
+    expect(document.querySelector('[role="dialog"] [data-part="gospel-text"]')!.textContent!.length).toBeGreaterThan(200);
+    expect(document.querySelector('[role="dialog"] [data-part="var"]')).toBeNull();
+    cleanup();
+    // Καθημερινή της Τεσσαρακοστής: δε διαβάζεται, δεν πατιέται.
+    window.history.replaceState(null, '', '/2027-03-16/orthros/');
+    expect(render(<App />).container.querySelector('[data-part="gospel"]')).toMatchObject({ tagName: 'DIV', textContent: expect.stringContaining('Χωρίς Ευαγγέλιο') });
+    cleanup();
+    window.history.replaceState(null, '', '/');
+  });
+
   it('η νηστεία ακολουθεί την ημερομηνία που διαλέγεται', () => {
     const fastOn = (dt: string) => {
       localStorage.setItem('analogion.settings.v1', JSON.stringify({ testDateTime: dt }));

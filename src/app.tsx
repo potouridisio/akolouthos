@@ -27,6 +27,7 @@ import { FastCalendar } from './components/fast-calendar';
 import { CompactBar } from './components/compact-bar';
 import { FloatingBar } from './components/floating-bar';
 import { Footer } from './components/footer';
+import { GospelDialog } from './components/gospel-dialog';
 import { FindDialog } from './components/find-dialog';
 import type { FindMatch } from './lib/find';
 import { Settings } from './components/settings';
@@ -35,6 +36,7 @@ import { Button, FOCUS, IconChevron, IconInfo, IconPdf, IconSpinner, MOTION, SEG
 import { ScrollArea } from './components/ui/scroll-area';
 import { Separator } from './components/ui/separator';
 import { sameSpeaker } from './typikon/tips';
+import { gospelOfDay } from './typikon/gospel';
 import { TooltipProvider } from './components/ui/tooltip';
 import { copyText, firstWords, substitute } from './lib/format';
 
@@ -54,6 +56,7 @@ function pieceAtReadingLine(): HTMLElement | null {
 /** Οι διάλογοι με δική τους διεύθυνση (και τίτλο καρτέλας). */
 const DIALOGS = {
   fast: { path: '/nisteia/', title: 'Νηστεία' },
+  gospel: { path: '/evangelio/', title: 'Ευαγγέλιο' },
   settings: { path: '/rythmiseis/', title: 'Ρυθμίσεις' },
   church: { path: '/naos/', title: 'Ναός' },
   search: { path: '/anazitisi/', title: 'Αναζήτηση' },
@@ -76,7 +79,11 @@ type DialogState = { dialog: boolean; under: string };
 export default function App() {
   const [settings, update] = useSettings();
   // Διεύθυνση ημέρας/ακολουθίας («/2026-11-09/orthros/»): δείχνει εκείνη την ακολουθία, χωρίς να αλλάζει τις ρυθμίσεις.
-  const [route, setRoute] = useState<Route | null>(() => parseRoute(window.location.pathname));
+  const [route, setRoute] = useState<Route | null>(() => {
+    // (Ανανέωση με ανοιχτό διάλογο: η ημέρα της σελίδας από κάτω.)
+    const under = dialogAt(window.location.pathname) && (window.history.state as DialogState | null)?.under;
+    return parseRoute(under || window.location.pathname);
+  });
   const liveNow = useNow(settings.testDateTime);
   const liveNowRef = useRef(liveNow);
   liveNowRef.current = liveNow;
@@ -217,6 +224,11 @@ export default function App() {
   const heroDate = route ? servedDay(route) : startOfDay(now);
   const heroCtx = useMemo(
     () => buildDay(heroDate, { church: settings.church }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [heroDate.getTime(), settings.church, dataVer],
+  );
+  const gospel = useMemo(
+    () => gospelOfDay(heroDate, { church: settings.church }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [heroDate.getTime(), settings.church, dataVer],
   );
@@ -800,6 +812,8 @@ export default function App() {
             navigate(null);
           }}
           onFast={() => openDialog('fast')}
+          gospel={gospel}
+          onGospel={() => openDialog('gospel')}
           onSettings={() => openDialog('settings')}
           tiles={<ServiceTabs active={picked ?? serviceId} current={otherDay ? null : liveId} onSelect={openService} available={servicesOn(route?.date ?? liturgicalDate('matins', now))} />}
         />
@@ -867,6 +881,7 @@ export default function App() {
         )}
         {/* Τα παράθυρα μένουν στη σελίδα (open), ώστε να παίζει η κίνηση και στο άνοιγμα και στο κλείσιμο. */}
         <FastCalendar open={dialog === 'fast'} now={liveNow} onClose={closeDialog} />
+        <GospelDialog open={dialog === 'gospel'} gospel={gospel} onClose={closeDialog} />
         <FindDialog
           open={dialog === 'search'}
           sections={service.sections}
